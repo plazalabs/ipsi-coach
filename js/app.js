@@ -5,6 +5,24 @@ import { evaluateStrategy } from "./core/strategy.js";
 import { renderHomeView, renderHomeLiveSection } from "./views/homeView.js";
 import { renderTreeView, renderTreeInputHint, renderTreeResultDynamicArea } from "./views/treeView.js";
 import { hasTreeDataForSusiType } from "./core/tree.js";
+import { buildTargetReverseProfile } from "./core/bottomup.js";
+import {
+  renderBottomupView,
+  renderBottomupSearchResults,
+  renderBottomupCardsOnly,
+} from "./views/bottomupView.js";
+import {
+  renderTechtreeView,
+  renderSusiTechTreeResultsOnly,
+  renderJeongsiTechTreeResultsOnly,
+} from "./views/techtreeView.js";
+import {
+  getCurrentMonth,
+  normalizeGradeFilter,
+  normalizeMonth,
+  stepAcademicMonth,
+} from "./core/calendar.js";
+import { renderCalendarView } from "./views/calendarView.js";
 import { renderSusiView, renderSusiResultsSection } from "./views/susiView.js";
 import { renderJeongsiView, renderJeongsiResultsSection } from "./views/jeongsiView.js";
 import { renderConverterView, renderConverterResultSection } from "./views/converterView.js";
@@ -14,7 +32,7 @@ import { escapeHtml } from "./icons.js";
 
 const STORAGE_KEY = "ipsi_coach_state_v2";
 const LEGACY_STORAGE_KEY = "ipsi_coach_state_v1";
-const VALID_VIEWS = ["tree", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const VALID_VIEWS = ["tree", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 
 const DEFAULT_TREE_STATE = {
   step: "root", // "root" | "susi-type" | "input" | "result"
@@ -35,6 +53,20 @@ const DEFAULT_TREE_STATE = {
 const DEFAULT_STATE = {
   view: "tree",
   tree: structuredClone(DEFAULT_TREE_STATE),
+  bottomup: {
+    query: "",
+    selectedTarget: null,
+  },
+  techtree: {
+    mode: "susi", // "susi" | "jeongsi" | "saenggibu"
+    susiUpgrades: { kor: 0, math: 0, eng: 0 },
+    extraKor: 0,
+    extraMath: 0,
+  },
+  calendar: {
+    gradeFilter: "all", // "all" | "g1" | "g2" | "g3"
+    selectedMonth: getCurrentMonth(),
+  },
   scale: "5",
   gradeYear: "고2-2",
   track: "이과",
@@ -86,6 +118,8 @@ let data = {
   jeongsi: [],
   inquiry2028: null,
   strategyRules: null,
+  recommendedSubjects: null,
+  calendarSchedule: null,
 };
 
 let toastTimer = null;
@@ -104,6 +138,16 @@ function loadInitialState() {
         // 첫 화면은 항상 입시 트리에서 시작 (URL 해시나 공유 링크로 진입한 경우 아래에서 우선 적용)
         view: "tree",
         tree: { ...structuredClone(DEFAULT_TREE_STATE), ...(saved.tree || {}), step: "root" },
+        bottomup: { ...merged.bottomup, ...(saved.bottomup || {}), selectedTarget: null },
+        techtree: {
+          ...merged.techtree,
+          ...(saved.techtree || {}),
+          susiUpgrades: { ...merged.techtree.susiUpgrades, ...(saved.techtree?.susiUpgrades || {}) },
+        },
+        calendar: {
+          gradeFilter: normalizeGradeFilter(saved.calendar?.gradeFilter || "all"),
+          selectedMonth: getCurrentMonth(),
+        },
         susiFilter: { ...merged.susiFilter, ...(saved.susiFilter || {}) },
         jeongsiFilter: { ...merged.jeongsiFilter, ...(saved.jeongsiFilter || {}) },
         conv: { ...merged.conv, ...(saved.conv || {}) },
@@ -160,7 +204,11 @@ function showToast(msg) {
 }
 
 function updateNavIndicators() {
-  const isTreeMode = state.view === "tree";
+  const isTreeMode =
+    state.view === "tree" ||
+    state.view === "bottomup" ||
+    state.view === "techtree" ||
+    state.view === "calendar";
   const shell = document.getElementById("app-shell");
   if (shell) {
     shell.classList.toggle("mode-tree", isTreeMode);
@@ -202,6 +250,15 @@ function render() {
 
   let html = "";
   switch (state.view) {
+    case "bottomup":
+      html = renderBottomupView(state, data);
+      break;
+    case "techtree":
+      html = renderTechtreeView(state, data);
+      break;
+    case "calendar":
+      html = renderCalendarView(state, data);
+      break;
     case "home":
       html = renderHomeView(state, data);
       break;
@@ -249,6 +306,27 @@ function updateDynamicArea() {
       if (prepClearBtn) prepClearBtn.hidden = !state.tree.prepQuery;
       const summaryBtn = document.querySelector(".tree-result-footer-actions [data-nav='summary'] span");
       if (summaryBtn) summaryBtn.textContent = `상담 요약 카드 보기 (담아둔 대학 ${state.savedIds.length}개)`;
+    }
+  } else if (state.view === "bottomup") {
+    if (state.bottomup.selectedTarget) {
+      const area = document.getElementById("bottomup-cards-dynamic");
+      if (area) {
+        const profile = buildTargetReverseProfile(state.bottomup.selectedTarget, state, data);
+        if (profile) area.innerHTML = renderBottomupCardsOnly(profile, state);
+      }
+    } else {
+      const area = document.getElementById("bottomup-search-results");
+      if (area) area.innerHTML = renderBottomupSearchResults(state, data);
+      const clearBtn = document.getElementById("bu-search-clear");
+      if (clearBtn) clearBtn.hidden = !state.bottomup.query;
+    }
+  } else if (state.view === "techtree") {
+    if (state.techtree.mode === "jeongsi") {
+      const area = document.getElementById("techtree-jeongsi-results");
+      if (area) area.innerHTML = renderJeongsiTechTreeResultsOnly(state, data);
+    } else if (state.techtree.mode === "susi") {
+      const area = document.getElementById("techtree-susi-results");
+      if (area) area.innerHTML = renderSusiTechTreeResultsOnly(state, data);
     }
   } else if (state.view === "susi") {
     const area = document.getElementById("susi-dynamic-area");
@@ -314,6 +392,97 @@ function handleAction(target, eventType) {
     }
     case "enter-virtual-mode": {
       setView("home");
+      break;
+    }
+    case "bu-search": {
+      state.bottomup.query = target.value;
+      updateDynamicArea();
+      break;
+    }
+    case "bu-clear-search": {
+      state.bottomup.query = "";
+      const input = document.getElementById("bu-search-input");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "bu-select-target": {
+      const univId = target.getAttribute("data-univ-id");
+      const dept = target.getAttribute("data-dept");
+      if (univId && dept) {
+        state.bottomup.selectedTarget = { univId, dept };
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      break;
+    }
+    case "bu-jump-target": {
+      const univId = target.getAttribute("data-univ-id");
+      const dept = target.getAttribute("data-dept");
+      if (univId && dept) {
+        state.bottomup.selectedTarget = { univId, dept };
+        setView("bottomup");
+      }
+      break;
+    }
+    case "bu-clear-target": {
+      state.bottomup.selectedTarget = null;
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tt-mode": {
+      const mode = target.getAttribute("data-val");
+      if (["susi", "jeongsi", "saenggibu"].includes(mode)) {
+        state.techtree.mode = mode;
+        render();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      break;
+    }
+    case "tt-susi-subj": {
+      const subj = target.getAttribute("data-subj");
+      const val = Number(target.getAttribute("data-val") || 0);
+      if (subj in state.techtree.susiUpgrades) {
+        state.techtree.susiUpgrades[subj] = Math.max(0, Math.min(2, val));
+        render();
+      }
+      break;
+    }
+    case "tt-jeongsi-q": {
+      const subj = target.getAttribute("data-subj");
+      const delta = Number(target.getAttribute("data-delta") || 0);
+      if (subj === "kor") {
+        state.techtree.extraKor = Math.max(0, Math.min(5, (state.techtree.extraKor || 0) + delta));
+        render();
+      } else if (subj === "math") {
+        state.techtree.extraMath = Math.max(0, Math.min(5, (state.techtree.extraMath || 0) + delta));
+        render();
+      }
+      break;
+    }
+    case "cal-grade": {
+      state.calendar.gradeFilter = normalizeGradeFilter(target.getAttribute("data-val"));
+      render();
+      break;
+    }
+    case "cal-month": {
+      state.calendar.selectedMonth = normalizeMonth(target.getAttribute("data-month"), getCurrentMonth());
+      render();
+      break;
+    }
+    case "cal-step-month": {
+      const delta = Number(target.getAttribute("data-delta") || 0);
+      state.calendar.selectedMonth = stepAcademicMonth(state.calendar.selectedMonth, delta);
+      render();
+      break;
+    }
+    case "cal-jump-now": {
+      state.calendar.selectedMonth = getCurrentMonth();
+      render();
       break;
     }
     case "tree-choose-path": {
@@ -831,7 +1000,7 @@ function handleAction(target, eventType) {
         state.savedIds.push(id);
         showToast(`요약 카드에 담았어요 (${state.savedIds.length}/8)`);
       }
-      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree") {
+      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree" || state.view === "bottomup") {
         updateDynamicArea();
       } else {
         render();
@@ -1046,14 +1215,24 @@ async function init() {
   setupEvents();
 
   try {
-    const [univs, susi, jeongsi, inquiry2028, strategyRules] = await Promise.all([
+    const [univs, susi, jeongsi, inquiry2028, strategyRules, recommendedSubjects, calendarSchedule] = await Promise.all([
       fetch("./data/universities.json").then((r) => r.json()),
       fetch("./data/susi-cutoffs.json").then((r) => r.json()),
       fetch("./data/jeongsi-cutoffs.json").then((r) => r.json()),
       fetch("./data/inquiry-2028.json").then((r) => r.json()),
       fetch("./data/strategy-rules.json").then((r) => r.json()),
+      fetch("./data/recommended-subjects-2028.json").then((r) => r.json()),
+      fetch("./data/calendar-schedule.json").then((r) => r.json()),
     ]);
-    data = { universities: univs, susi, jeongsi, inquiry2028, strategyRules };
+    data = {
+      universities: univs,
+      susi,
+      jeongsi,
+      inquiry2028,
+      strategyRules,
+      recommendedSubjects,
+      calendarSchedule,
+    };
 
     // 삭제·변경된 ID가 savedIds에 남아있으면 정리하여 배지 숫자와 실제 요약표 일치 보장
     const validIds = new Set([...susi.map((r) => r.id), ...jeongsi.map((r) => r.id)]);

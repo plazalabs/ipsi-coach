@@ -22,6 +22,7 @@ import {
   filterPrepUniversities,
 } from "../core/tree.js";
 import { GLOSSARY } from "../core/glossary.js";
+import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 function formatCampusName(u) {
@@ -135,6 +136,35 @@ function renderRootStep(data) {
             <span class="tree-hero-hint">11월 수능(모의고사) 점수로 가·나·다군 총 3곳 지원해요.</span>
           </div>
           <div class="tree-hero-foot tabular">공식 입결 ${data.jeongsi.length.toLocaleString()}개 학과</div>
+        </button>
+      </div>
+
+      <div class="tree-quick-grid" role="group" aria-label="목표 역산, 성적 올리기 테크트리 및 학생부 달력">
+        <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
+          <span class="tree-quick-icon">${ICONS.target}</span>
+          <span class="tree-quick-copy">
+            <strong>목표 대학·학과 역산</strong>
+            <span>상명대 천안·서울대 의대 등 가고 싶은 학과에 필요한 성적과 2028 권장과목을 바로 봐요.</span>
+          </span>
+          <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
+
+        <button type="button" class="tree-quick-btn tree-quick-techtree" data-nav="techtree">
+          <span class="tree-quick-icon">${ICONS.trendingUp}</span>
+          <span class="tree-quick-copy">
+            <strong>성적 올리기 테크트리</strong>
+            <span>국·수·영 등급이나 수능 몇 문제 더 맞히면 열리는 대학 라인 + 생기부 가이드를 봐요.</span>
+          </span>
+          <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
+
+        <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
+          <span class="tree-quick-icon">${ICONS.calendar}</span>
+          <span class="tree-quick-copy">
+            <strong>학생부 달력 (고1·고2·고3)</strong>
+            <span>학년별 할 일을 한 달력에 겹쳐 보고, 모의고사·내신·수시·수능·정시 일정을 한눈에 봐요.</span>
+          </span>
+          <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
       </div>
 
@@ -507,6 +537,9 @@ function renderPrepResultStep(state, data) {
         </div>
       </section>
 
+      <!-- 수시 외부 공식 자료 링크 (서울시교육청 · 대학어디가) -->
+      ${renderExternalLinksSection("susi", { susiType: tree.susiType })}
+
       <div class="tree-result-footer-actions no-print">
         <button type="button" class="btn-secondary" data-action="tree-back">다른 수시 전형 고르기</button>
         <button type="button" class="btn-secondary" data-action="tree-reset">처음으로 돌아가기</button>
@@ -868,6 +901,9 @@ function renderVerdictResultStep(state, data) {
       <div id="tree-result-dynamic" class="stack">
         ${renderTreeResultDynamicArea(state, data)}
       </div>
+
+      <!-- 전형별 외부 공식 자료 링크 (서울시교육청 · 대학어디가) -->
+      ${renderExternalLinksSection(isJeongsi ? "jeongsi" : "susi", isJeongsi ? {} : { susiType: tree.susiType })}
 
       <!-- 하단 연결 버튼 -->
       <div class="tree-result-footer-actions no-print">

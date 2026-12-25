@@ -6,6 +6,7 @@ import {
   getCutMetricLabels,
 } from "../core/evaluator.js";
 import { GLOSSARY } from "../core/glossary.js";
+import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 const REGIONS = [
@@ -311,6 +312,9 @@ export function renderJeongsiView(state, data) {
       <div id="jeongsi-dynamic-area" class="stack">
         ${renderJeongsiResultsSection(state, data)}
       </div>
+
+      <!-- 정시 외부 공식 자료 링크 (서울시교육청 · 대학어디가) -->
+      ${renderExternalLinksSection("jeongsi")}
     </div>
   `;
 }

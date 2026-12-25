@@ -82,6 +82,42 @@ export function renderHomeLiveSection(state, data) {
     <section aria-label="핵심 기능 메뉴">
       <h2 class="section-title">무엇을 확인해 볼까요?</h2>
       <div class="menu-grid">
+        <button type="button" class="menu-card" data-nav="bottomup">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.target}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric menu-metric-blue">전형별 역산</div>
+            <h3 class="menu-title">목표 대학·학과 역산</h3>
+            <p class="menu-desc">가고 싶은 학과의 교과·학종·정시 필요 성적 + 2028 권장과목</p>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="techtree">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.trendingUp}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric">단계 노드</div>
+            <h3 class="menu-title">성적 올리기 테크트리</h3>
+            <p class="menu-desc">국·수·영 등급·수능 문제 수 상향 시 열리는 대학 라인 + 생기부 가이드</p>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="calendar">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.calendar}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric menu-metric-blue">고1·고2·고3</div>
+            <h3 class="menu-title">학생부 달력 보기</h3>
+            <p class="menu-desc">학년별 색깔 겹침 달력 + 모의고사·내신·수시·수능·정시 공통 띠</p>
+          </div>
+        </button>
+
         <button type="button" class="menu-card" data-nav="susi">
           <div class="menu-card-top">
             <span class="menu-icon-box">${ICONS.university}</span>

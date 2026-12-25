@@ -2441,6 +2441,2318 @@ button.tier-tile:hover {
 }
 
 /* ==========================================================================
+   바텀업 (목표 역산) + 테크트리 + 2028 권장과목 스타일
+   - 진학사·메가스터디·EBS 카드 위계 참고 + 더 단순하게 + Stitch 시안 색상 계승
+   - 최소 글자 14px(--text-sm), 최소 버튼 48px, 명시적 transition만 사용
+   ========================================================================== */
+
+/* 입시 트리 첫 화면의 목표 역산 / 테크트리 / 학생부 달력 큰 진입 카드 3개 */
+.tree-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .tree-quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .tree-quick-calendar {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .tree-quick-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tree-quick-calendar {
+    grid-column: auto;
+  }
+}
+
+.tree-quick-btn {
+  width: 100%;
+  min-height: 92px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #c5d4f6;
+  background-color: var(--surface-card);
+  color: var(--on-surface);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+
+.tree-quick-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--appropriate);
+  box-shadow: var(--shadow-md);
+  background-color: #f6f9ff;
+}
+
+.tree-quick-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background-color: var(--surface-low);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tree-quick-bottomup .tree-quick-icon {
+  background-color: var(--appropriate-bg);
+  color: var(--appropriate);
+}
+
+.tree-quick-techtree .tree-quick-icon {
+  background-color: var(--safe-bg);
+  color: var(--safe);
+}
+
+.tree-quick-calendar .tree-quick-icon {
+  background-color: var(--bold-bg);
+  color: var(--bold);
+}
+
+.tree-quick-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-quick-copy strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.tree-quick-copy span {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+.tree-quick-arrow {
+  color: var(--appropriate);
+  flex-shrink: 0;
+}
+
+/* 목표 역산 (Bottom-Up) 검색 및 인기 목표 */
+.bu-search-card {
+  gap: 16px;
+}
+
+.bu-big-search {
+  min-height: 58px;
+}
+
+.bu-big-search .search-input {
+  min-height: 54px;
+  font-size: 1.0625rem;
+}
+
+.bu-search-hint {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  line-height: 1.55;
+}
+
+.bu-results-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bu-search-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .bu-search-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.bu-search-item {
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline);
+  background-color: var(--surface-card);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.bu-search-item:hover {
+  border-color: var(--appropriate);
+  background-color: #f6f9ff;
+  transform: translateY(-1px);
+}
+
+.bu-search-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bu-search-item-univ {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--appropriate);
+}
+
+.bu-search-item-dept {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.bu-search-item-meta {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+.bu-search-item-arrow {
+  color: var(--outline-strong);
+  flex-shrink: 0;
+}
+
+.bu-popular-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.bu-popular-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .bu-popular-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 860px) {
+  .bu-popular-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bu-popular-btn {
+  width: 100%;
+  min-height: 128px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #c3d2f4;
+  background-color: var(--surface-card);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+
+.bu-popular-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  background-color: #f7faff;
+}
+
+.bu-popular-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bu-popular-tag {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--appropriate);
+}
+
+.bu-popular-arrow {
+  color: var(--primary);
+  display: inline-flex;
+}
+
+.bu-popular-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.bu-popular-sub {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+/* 목표 상세: 배너 + 내 성적 비교 스트립 + 전형별 카드 3종 */
+.bu-banner-univ {
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--on-primary-container);
+}
+
+.bu-my-score-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: var(--surface-low);
+  border-color: #c5d4f6;
+}
+
+.bu-score-strip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bu-score-strip-head strong {
+  color: var(--primary);
+  font-size: 1.0625rem;
+}
+
+.bu-score-strip-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 680px) {
+  .bu-score-strip-controls {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.bu-score-control-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bu-score-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.bu-mini-toggle {
+  display: inline-flex;
+  border-radius: 8px;
+  padding: 2px;
+  background-color: #dce6ff;
+  gap: 2px;
+}
+
+.bu-mini-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.bu-mini-btn.is-active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.bu-tracks-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .bu-tracks-grid {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
+
+.bu-track-card {
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--outline);
+  border-top: 5px solid var(--outline);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bu-track-safe { border-top-color: var(--safe); }
+.bu-track-appropriate { border-top-color: var(--appropriate); }
+.bu-track-bold { border-top-color: var(--bold); }
+.bu-track-reach { border-top-color: var(--reach); }
+.bu-track-pending { border-top-color: var(--pending); background-color: #fafbfe; }
+
+.bu-track-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bu-track-type {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--appropriate);
+}
+
+.bu-track-title {
+  margin: 2px 0 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.bu-primary-metric {
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bu-primary-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.bu-primary-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.bu-primary-sub {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+.bu-track-empty-msg {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.55;
+}
+
+.bu-hakjong-mini-guide {
+  background-color: var(--surface-low);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: var(--text-sm);
+  color: var(--on-surface);
+}
+
+.bu-hakjong-mini-guide strong {
+  color: var(--primary);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.bu-hakjong-mini-guide ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bu-track-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.bu-track-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e6ebf5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 2028 대교협 권장과목 ('이 과목 들어야 해요') */
+.bu-subjects-card {
+  border: 2px solid var(--appropriate);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bu-subjects-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bu-subjects-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--appropriate-bg);
+  color: var(--appropriate);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bu-subj-match-note {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+.bu-subj-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .bu-subj-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.bu-subj-box {
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bu-subj-box-core {
+  background-color: var(--appropriate-bg);
+  border: 1.5px solid #9db8f8;
+}
+
+.bu-subj-box-rec {
+  background-color: var(--safe-bg);
+  border: 1.5px solid #9ad7b3;
+}
+
+.bu-subj-box-unified {
+  grid-column: 1 / -1;
+  background-color: var(--surface-low);
+  border: 1.5px solid #b8cbf5;
+}
+
+.bu-subj-box-label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.bu-subj-box-val {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--on-surface);
+  line-height: 1.5;
+}
+
+.bu-subj-extra {
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--on-surface);
+}
+
+.bu-subj-empty {
+  background-color: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+/* ==========================================================================
+   테크트리 (Tech-Tree) 단계 노드 및 생기부 가이드
+   ========================================================================== */
+
+.tt-mode-tabs {
+  padding: 6px;
+}
+
+.tt-mode-tabs .seg-btn {
+  min-height: 52px;
+  font-size: var(--text-body);
+}
+
+.tt-subject-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tt-subject-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .tt-subject-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tt-subj-box {
+  background-color: var(--surface);
+  border: 1px solid #d9e2f5;
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tt-subj-name {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tt-seg-btn {
+  min-height: 44px;
+  font-size: var(--text-sm);
+  padding: 6px;
+}
+
+.tt-q-box {
+  background-color: var(--surface);
+  border: 1px solid #d9e2f5;
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tt-q-display {
+  flex: 1;
+  background-color: #ffffff;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-md);
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
+.tt-q-display strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.tt-q-display span {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+/* 실시간 시뮬레이션 요약 배너 */
+.tt-sim-summary {
+  background: linear-gradient(145deg, var(--primary) 0%, var(--primary-container) 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 680px) {
+  .tt-sim-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tt-sim-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tt-sim-metric span {
+  font-size: var(--text-sm);
+  color: var(--on-primary-container);
+}
+
+.tt-sim-metric strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.tt-new-pill {
+  font-style: normal;
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--safe-bg);
+  color: var(--safe-ink);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.tt-new-pill-light {
+  font-style: normal;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #d7fbe3;
+  color: #003916;
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+/* 테크트리 세로 단계 노드 사다리 */
+.tt-node-ladder {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tt-node {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.tt-node-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tt-node-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-body);
+  font-weight: 800;
+  flex-shrink: 0;
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border: 2px solid var(--outline-strong);
+}
+
+.tt-node.is-current .tt-node-dot {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.tt-node.is-reached .tt-node-dot {
+  background-color: var(--safe);
+  color: #ffffff;
+  border-color: var(--safe);
+}
+
+.tt-node-line {
+  width: 3px;
+  flex: 1;
+  min-height: 20px;
+  margin-top: 6px;
+  background-color: #c8d5f2;
+  border-radius: 999px;
+}
+
+.tt-node:last-child .tt-node-line {
+  display: none;
+}
+
+.tt-node-card {
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tt-node.is-current .tt-node-card {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
+.tt-node.is-reached .tt-node-card {
+  border-color: var(--safe);
+  background-color: #fbfffc;
+}
+
+.tt-node-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tt-node-status {
+  display: inline-block;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--appropriate);
+  margin-bottom: 2px;
+}
+
+.tt-node.is-current .tt-node-status {
+  color: var(--primary);
+}
+
+.tt-node.is-reached .tt-node-status {
+  color: var(--safe);
+}
+
+.tt-node-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.tt-node-sub {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+.tt-node-score {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tt-node-score strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tt-node-score span {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.tt-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e6ebf5;
+}
+
+.tt-line-row {
+  background-color: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.tt-line-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tt-line-name {
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tt-line-count {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.tt-line-univs {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+.tt-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #d3dcf2;
+}
+
+.tt-highlights-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.tt-highlights-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .tt-highlights-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tt-highlight-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #c3d2f4;
+  background-color: #ffffff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.tt-highlight-btn:hover {
+  border-color: var(--appropriate);
+  background-color: var(--surface-low);
+}
+
+.tt-highlight-btn strong {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tt-highlight-btn span {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+/* 생기부 전형별 가이드 */
+.tt-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .tt-guide-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tt-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tt-guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tt-guide-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tt-guide-oneliner {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--on-surface);
+  line-height: 1.5;
+}
+
+.tt-guide-body {
+  font-size: var(--text-sm);
+  color: var(--on-surface);
+}
+
+.tt-guide-body strong {
+  display: block;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.tt-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.55;
+}
+
+.tt-guide-tip {
+  margin-top: auto;
+  background-color: var(--surface-low);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: var(--text-sm);
+  color: var(--primary);
+  line-height: 1.5;
+}
+
+.tt-saenggibu-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background-color: var(--surface-low);
+  border-color: #c3d2f4;
+}
+
+/* ==========================================================================
+   학생부 달력 (고1 초록 / 고2 파랑 / 고3 주황 겹침 + 맨 아래 공통 일정 띠)
+   - 큰 글자(최소 14px, 본문 16px+), 큰 버튼(최소 48~56px), WCAG AA 대비
+   ========================================================================== */
+
+.cal-stage {
+  max-width: 1080px;
+}
+
+.cal-head {
+  gap: 8px;
+}
+
+.cal-year-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--surface-low);
+  border: 1.5px solid #c3d2f4;
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+/* 지금 달 자동 강조 배너 */
+.cal-now-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+.cal-now-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 240px;
+}
+
+.cal-now-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cal-now-banner-copy strong {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.cal-now-banner-copy span {
+  font-size: var(--text-sm);
+  color: var(--on-primary-container);
+  line-height: 1.45;
+}
+
+.cal-now-banner-btn {
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  border: 2px solid #ffd166;
+  background-color: #ffd166;
+  color: #001840;
+  font-size: var(--text-body);
+  font-weight: 800;
+  transition: transform 140ms ease-out, background-color 140ms ease-out;
+}
+
+.cal-now-banner-btn:hover {
+  transform: translateY(-1px);
+  background-color: #ffe08a;
+}
+
+.cal-now-banner-status {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(217, 226, 255, 0.4);
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.cal-now-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--reach);
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cal-now-pill-lg {
+  padding: 6px 14px;
+  font-size: 0.9375rem;
+  background-color: #ffd166;
+  color: #001840;
+}
+
+/* 학년 전환 버튼 카드 */
+.cal-filter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cal-filter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-filter-label {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cal-grade-btns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .cal-grade-btns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .cal-grade-btns {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.cal-grade-btn {
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--on-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.cal-grade-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-btn-title {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.cal-btn-sub {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.3;
+}
+
+.cal-btn-all.is-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.cal-btn-all.is-active .cal-btn-sub {
+  color: var(--on-primary-container);
+}
+
+.cal-btn-g1 {
+  border-color: #9ddcb4;
+  background-color: #f6fdf8;
+}
+.cal-btn-g1 .cal-btn-title {
+  color: var(--safe);
+}
+.cal-btn-g1.is-active {
+  background-color: var(--safe);
+  border-color: var(--safe);
+  color: #ffffff;
+}
+.cal-btn-g1.is-active .cal-btn-title,
+.cal-btn-g1.is-active .cal-btn-sub {
+  color: #ffffff;
+}
+
+.cal-btn-g2 {
+  border-color: #b5ccf9;
+  background-color: #f5f8ff;
+}
+.cal-btn-g2 .cal-btn-title {
+  color: var(--appropriate);
+}
+.cal-btn-g2.is-active {
+  background-color: var(--appropriate);
+  border-color: var(--appropriate);
+  color: #ffffff;
+}
+.cal-btn-g2.is-active .cal-btn-title,
+.cal-btn-g2.is-active .cal-btn-sub {
+  color: #ffffff;
+}
+
+.cal-btn-g3 {
+  border-color: #f4c892;
+  background-color: #fffaf3;
+}
+.cal-btn-g3 .cal-btn-title {
+  color: var(--bold);
+}
+.cal-btn-g3.is-active {
+  background-color: var(--bold);
+  border-color: var(--bold);
+  color: #ffffff;
+}
+.cal-btn-g3.is-active .cal-btn-title,
+.cal-btn-g3.is-active .cal-btn-sub {
+  color: #ffffff;
+}
+
+/* 색깔 약속 범례 */
+.cal-legend-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 820px) {
+  .cal-legend-row {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+.cal-legend-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 5px solid var(--outline);
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.45;
+}
+
+.cal-legend-g1 {
+  background-color: var(--safe-bg);
+  border-left-color: var(--safe);
+  color: var(--safe-ink);
+}
+
+.cal-legend-g2 {
+  background-color: var(--appropriate-bg);
+  border-left-color: var(--appropriate);
+  color: var(--appropriate-ink);
+}
+
+.cal-legend-g3 {
+  background-color: var(--bold-bg);
+  border-left-color: var(--bold);
+  color: var(--bold-ink);
+}
+
+/* 한 달력 겹침 보드 */
+.cal-board {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cal-board-tip {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-low);
+  border: 1.5px solid #c3d2f4;
+  color: var(--primary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.cal-semester-block {
+  background-color: var(--surface-card);
+  border: 2px solid #cdd7ee;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-semester-head {
+  padding: 14px 18px;
+  background-color: var(--surface-low);
+  border-bottom: 2px solid #cdd7ee;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-semester-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cal-semester-sub {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--on-surface-muted);
+}
+
+.cal-grid-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cal-grid {
+  min-width: 780px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cal-row {
+  display: grid;
+  grid-template-columns: 122px repeat(6, minmax(110px, 1fr));
+  border-bottom: 1.5px solid #dde4f3;
+}
+
+.cal-row:last-child {
+  border-bottom: none;
+}
+
+.cal-row-label {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-right: 2px solid #cdd7ee;
+  background-color: #f8faff;
+}
+
+.cal-row-label-head {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+  align-items: center;
+  text-align: center;
+}
+
+.cal-month-head {
+  min-height: 68px;
+  padding: 10px 8px;
+  border: none;
+  border-right: 1px solid #e4eaf7;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background-color 140ms ease-out;
+}
+
+.cal-month-head:last-child {
+  border-right: none;
+}
+
+.cal-month-head:hover {
+  background-color: var(--surface-low);
+}
+
+.cal-month-num {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.15;
+}
+
+.cal-month-year {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cal-month-head.is-current-month {
+  background-color: #fff6db;
+  box-shadow: inset 0 4px 0 var(--reach);
+}
+
+.cal-month-head.is-selected-month {
+  background-color: #e4edff;
+  box-shadow: inset 0 0 0 3px var(--appropriate);
+}
+
+.cal-month-head.is-current-month.is-selected-month {
+  background-color: #fff0c2;
+  box-shadow: inset 0 0 0 3px var(--reach);
+}
+
+/* 학년별 배지 & 행 색깔 */
+.cal-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cal-badge-g1 {
+  background-color: var(--safe);
+  color: #ffffff;
+}
+
+.cal-badge-g2 {
+  background-color: var(--appropriate);
+  color: #ffffff;
+}
+
+.cal-badge-g3 {
+  background-color: var(--bold);
+  color: #ffffff;
+}
+
+.cal-grade-mini {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  line-height: 1.3;
+}
+
+.cal-label-g1 {
+  background-color: #f1fbf4;
+  border-left: 5px solid var(--safe);
+}
+
+.cal-label-g2 {
+  background-color: #f2f6ff;
+  border-left: 5px solid var(--appropriate);
+}
+
+.cal-label-g3 {
+  background-color: #fff8ee;
+  border-left: 5px solid var(--bold);
+}
+
+.cal-cell {
+  min-height: 82px;
+  padding: 10px 8px;
+  border: none;
+  border-right: 1px solid #e4eaf7;
+  background-color: #ffffff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 140ms ease-out;
+}
+
+.cal-cell:last-child {
+  border-right: none;
+}
+
+.cal-cell:hover {
+  background-color: #f6f9ff;
+}
+
+.cal-cell.is-current-month {
+  background-color: #fffcf0;
+}
+
+.cal-cell.is-selected-month {
+  background-color: #f0f5ff;
+  box-shadow: inset 2px 0 0 var(--appropriate), inset -2px 0 0 var(--appropriate);
+}
+
+.cal-cell-pill {
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cal-pill-g1 {
+  background-color: var(--safe-bg);
+  color: var(--safe-ink);
+  border-left: 4px solid var(--safe);
+}
+
+.cal-pill-g2 {
+  background-color: var(--appropriate-bg);
+  color: var(--appropriate-ink);
+  border-left: 4px solid var(--appropriate);
+}
+
+.cal-pill-g3 {
+  background-color: var(--bold-bg);
+  color: var(--bold-ink);
+  border-left: 4px solid var(--bold);
+}
+
+.cal-cell-kw {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* 맨 아래 공통 일정 띠 (진한 남색 기반 바닥 띠) */
+.cal-common-band {
+  background-color: #edf2fc;
+  border-top: 3px solid var(--primary);
+}
+
+.cal-label-common {
+  background-color: var(--primary);
+  color: #ffffff;
+  border-right-color: var(--primary-container);
+}
+
+.cal-common-band-title {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.cal-common-band-sub {
+  font-size: var(--text-sm);
+  color: var(--on-primary-container);
+  line-height: 1.3;
+}
+
+.cal-common-cell {
+  padding: 10px 7px;
+  border-right: 1px solid #cdd7ee;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+.cal-common-cell:last-child {
+  border-right: none;
+}
+
+.cal-common-cell.is-current-month {
+  background-color: #fff6db;
+}
+
+.cal-common-cell.is-selected-month {
+  background-color: #dfe9ff;
+  box-shadow: inset 2px 0 0 var(--appropriate), inset -2px 0 0 var(--appropriate);
+}
+
+.cal-common-chip {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #b9c9ea;
+  background-color: #ffffff;
+  color: var(--on-surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 130ms ease-out, border-color 130ms ease-out;
+}
+
+.cal-common-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+
+.cal-common-chip.is-important {
+  border-width: 2px;
+  border-color: var(--reach);
+  background-color: #fff5f5;
+}
+
+.cal-common-chip.cal-ev-csat {
+  background-color: var(--reach);
+  border-color: var(--reach);
+  color: #ffffff;
+}
+
+.cal-common-chip.cal-ev-csat .cal-chip-text {
+  color: #ffffff;
+}
+
+.cal-common-chip.cal-ev-susi.is-important,
+.cal-common-chip.cal-ev-jeongsi.is-important {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.cal-common-chip.cal-ev-susi.is-important .cal-chip-text,
+.cal-common-chip.cal-ev-jeongsi.is-important .cal-chip-text {
+  color: #ffffff;
+}
+
+.cal-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-chip-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cal-chip-tag.is-confirmed {
+  background-color: #e4edff;
+  color: var(--primary);
+}
+
+.cal-chip-tag.is-season {
+  background-color: #eef0f6;
+  color: var(--pending-ink);
+}
+
+.cal-common-chip.cal-ev-csat .cal-chip-tag.is-confirmed,
+.cal-common-chip.cal-ev-susi.is-important .cal-chip-tag.is-confirmed,
+.cal-common-chip.cal-ev-jeongsi.is-important .cal-chip-tag.is-confirmed {
+  background-color: #ffd166;
+  color: #001840;
+}
+
+.cal-chip-text {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.25;
+}
+
+/* 고른 달 큰 상세 카드 */
+.cal-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border: 2px solid #c3d2f4;
+}
+
+.cal-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cal-detail-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-detail-month-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.cal-detail-sem-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--surface-low);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.cal-detail-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.25;
+}
+
+.cal-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-step-btn,
+.cal-jump-now-btn {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--outline);
+  background-color: #ffffff;
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.cal-step-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--appropriate);
+}
+
+.cal-jump-now-btn {
+  border-color: var(--reach);
+  background-color: var(--reach-bg);
+  color: var(--reach-ink);
+}
+
+.cal-jump-now-btn:hover {
+  background-color: #ffd6d6;
+}
+
+.cal-detail-grades {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 780px) {
+  .cal-detail-grades:not(.is-single) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cal-grade-detail {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--outline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cal-detail-g1 {
+  background-color: #f6fdf8;
+  border-color: #8fd3a8;
+}
+
+.cal-detail-g2 {
+  background-color: #f4f8ff;
+  border-color: #a9c4f7;
+}
+
+.cal-detail-g3 {
+  background-color: #fff9f0;
+  border-color: #f0be82;
+}
+
+.cal-grade-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-grade-focus-tag {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--on-surface-muted);
+}
+
+.cal-grade-detail-title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1.35;
+}
+
+.cal-grade-detail-desc {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--on-surface);
+  line-height: 1.55;
+}
+
+.cal-grade-tip {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 24, 64, 0.12);
+  font-size: var(--text-sm);
+  color: var(--on-surface);
+  line-height: 1.5;
+}
+
+.cal-detail-common {
+  padding-top: 14px;
+  border-top: 2px solid #e4eaf7;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-detail-common-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cal-common-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .cal-common-list {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+}
+
+.cal-common-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid #cdd7ee;
+  background-color: #f9fbff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-common-item.is-important {
+  border-color: var(--reach);
+  background-color: #fff8f8;
+}
+
+.cal-common-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-common-item-cat {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cal-common-item-target {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+}
+
+.cal-common-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cal-common-item-title {
+  font-size: 1.125rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.cal-common-item-date {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--appropriate);
+}
+
+.cal-common-item.is-important .cal-common-item-date {
+  color: var(--reach);
+}
+
+.cal-common-item-desc {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--on-surface);
+  line-height: 1.5;
+}
+
+.cal-common-item-src {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+}
+
+/* 연간 공통 일정 5대 요약 + 2028 참고 + 출처 */
+.cal-milestone-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .cal-milestone-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .cal-milestone-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cal-milestone-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #cdd7ee;
+  background-color: #f9fbff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-milestone-card.is-highlight {
+  border: 2px solid var(--primary);
+  background-color: #ffffff;
+}
+
+.cal-milestone-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-milestone-head strong {
+  font-size: 1.0625rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.cal-milestone-value {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--appropriate);
+  line-height: 1.45;
+}
+
+.cal-milestone-card.is-highlight .cal-milestone-value {
+  color: var(--reach);
+  font-size: 1.125rem;
+}
+
+.cal-milestone-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.5;
+}
+
+.cal-next2028-card {
+  background-color: #f5f8ff;
+  border: 2px solid #b8ccf6;
+}
+
+.cal-next2028-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .cal-next2028-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.cal-next2028-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: #ffffff;
+  border: 1.5px solid #cdd7ee;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cal-next2028-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-next2028-top strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.cal-next2028-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--on-surface);
+  line-height: 1.45;
+}
+
+.cal-source-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--on-surface);
+}
+
+.cal-source-scope {
+  color: var(--on-surface-muted);
+}
+
+/* ==========================================================================
+   외부 공식 입시 자료 링크 큰 버튼 섹션 (서울시교육청 · 대학어디가 · 대학 입학처)
+   - 큰 버튼(최소 높이 136px), 큰 글자(최소 14px), 명시적 transition만 사용
+   ========================================================================== */
+
+.ext-links-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+  border: 2px solid #b9ccf5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ext-links-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ext-links-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ext-links-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ext-links-sub {
+  margin: 4px 0 0;
+  font-size: var(--text-body);
+  color: var(--on-surface-muted);
+  line-height: 1.5;
+}
+
+.ext-links-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .ext-links-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+.ext-link-btn {
+  min-height: 148px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #b8c9f0;
+  background-color: #ffffff;
+  color: var(--on-surface);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+
+.ext-link-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+
+.ext-link-edu {
+  border-color: #166534;
+  background-color: #f6fdf8;
+}
+
+.ext-link-edu:hover {
+  background-color: #eaf9ef;
+  border-color: #14532d;
+}
+
+.ext-link-adiga {
+  border-color: var(--appropriate);
+  background-color: #f5f9ff;
+}
+
+.ext-link-adiga:hover {
+  background-color: #e8f1ff;
+  border-color: var(--primary);
+}
+
+.ext-link-univ {
+  border-color: var(--primary);
+  background-color: #f3f6fc;
+}
+
+.ext-link-univ:hover {
+  background-color: #e4ecfb;
+  border-color: var(--primary-container);
+}
+
+.ext-link-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ext-link-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ext-badge-edu {
+  background-color: #dcfce7;
+  color: #14532d;
+}
+
+.ext-badge-adiga {
+  background-color: #dbeafe;
+  color: #1e3a8a;
+}
+
+.ext-badge-univ {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.ext-link-out {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: rgba(0, 24, 64, 0.08);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ext-link-label {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.ext-link-desc {
+  font-size: var(--text-sm);
+  color: var(--on-surface);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.ext-link-foot {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 24, 64, 0.12);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--appropriate);
+}
+
+.ext-link-edu .ext-link-foot {
+  color: #166534;
+}
+
+.ext-link-univ .ext-link-foot {
+  color: var(--primary);
+}
+
+.ext-links-footnote {
+  margin: 0;
+}
+
+/* ==========================================================================
    Reduced Motion & A4 Print Styles
    ========================================================================== */
 
@@ -2498,7 +4810,12 @@ button.tier-tile:hover {
   .result-card,
   .decision-card,
   .ruler-seg,
-  .hakjong-pill {
+  .hakjong-pill,
+  .cal-grade-badge,
+  .cal-cell-pill,
+  .cal-common-band,
+  .cal-common-chip,
+  .cal-now-pill {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

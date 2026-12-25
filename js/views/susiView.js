@@ -7,6 +7,7 @@ import {
   getCutMetricLabels,
 } from "../core/evaluator.js";
 import { GLOSSARY } from "../core/glossary.js";
+import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 const REGIONS = [
@@ -314,6 +315,9 @@ export function renderSusiView(state, data) {
       <div id="susi-dynamic-area" class="stack">
         ${renderSusiResultsSection(state, data)}
       </div>
+
+      <!-- 수시 외부 공식 자료 링크 (서울시교육청 · 대학어디가) -->
+      ${renderExternalLinksSection("susi", { susiType: susiFilter.admType })}
     </div>
   `;
 }
