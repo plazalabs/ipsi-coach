@@ -1,14 +1,13 @@
 /**
- * 외부 공식 입시 자료 링크 모듈
- * - 서울진로진학정보센터(jinhak.or.kr, 서울특별시교육청 운영)
- *   · 하위 세부 경로 URL은 웹 직접 접속 미확인 상태이므로 대표 주소(https://www.jinhak.or.kr)만 연결
- * - 대입정보포털 어디가(adiga.kr, 한국대학교육협의회 운영)
- *   · 2026-12-26 기준 라이브 사이트맵·HTTP 응답으로 확인된 공식 URL만 연결
- * - 각 대학 입학처(universities.json 공식 admissionUrl)
- * - 민간 사설 사이트(예: jinhak.com) 혼동 연결 절대 금지
+ * 외부 공식 입시 자료 링크 모듈 (P1-06 URL 허용 정책 및 CSP 인라인 스타일 제거 적용)
+ * - 서울진로진학정보센터(jinhak.or.kr, 서울특별시교육청 운영): 확인된 대표 주소만 연결
+ * - 대입정보포털 어디가(adiga.kr, 한국대학교육협의회 운영): 확인된 공식 URL만 연결
+ * - 각 대학 입학처(universities.json 공식 admissionUrl): validateExternalUrl 검증 후 연결
+ * - 민간 사설 사이트(jinhak.com) 혼동 연결 절대 금지
  */
 
 import { ICONS, escapeHtml } from "../icons.js";
+import { validateExternalUrl } from "./security.js";
 
 export const EXTERNAL_LINK_CATALOG = Object.freeze({
   jinhakHome: Object.freeze({
@@ -94,14 +93,6 @@ export const EXTERNAL_LINK_CATALOG = Object.freeze({
   }),
 });
 
-/**
- * 화면 맥락별 외부 공식 자료 링크 구성 반환
- * @param {"susi"|"jeongsi"|"target"|"calendar"} context
- * @param {object} [options]
- * @param {string} [options.susiType] - "교과" | "학종" | "논술" | "실기·특기자" 등
- * @param {object} [options.univ] - universities.json 대학 객체 (target 전용)
- * @param {string} [options.displayUniv] - 화면 표시용 대학명 (target 전용)
- */
 export function getExternalLinksForContext(context, options = {}) {
   const C = EXTERNAL_LINK_CATALOG;
 
@@ -144,7 +135,7 @@ export function getExternalLinksForContext(context, options = {}) {
           badge: "대교협 어디가 · 로그인 필요",
           label: "대학어디가 수시 성적분석",
           tag: "로그인 후 이용",
-          desc: "내 학생부 성적을 입력해 대학별 수시 환산점수와 작년 입시결과를 비교해요.",
+          desc: "대학별 공식 환산식 기준 수시 성적분석과 연도별 입시결과를 대교협 포털에서 확인해요.",
           url: C.adigaSusiAnalysis.url,
           loginRequired: true,
         },
@@ -167,7 +158,7 @@ export function getExternalLinksForContext(context, options = {}) {
           badge: "서울시교육청 · jinhak.or.kr",
           label: "교육청 자료 더 보기",
           tag: "정시 자료 · 대표 주소",
-          desc: "서울진로진학정보센터에서 서울시교육청 정시 지원 전략과 진학자료집을 확인해요.",
+          desc: "서울진로진학정보센터에서 서울시교육청 정시 진학자료집을 확인해요.",
           url: C.jinhakHome.url,
           loginRequired: false,
         },
@@ -177,7 +168,7 @@ export function getExternalLinksForContext(context, options = {}) {
           badge: "대교협 어디가 · adiga.kr",
           label: "대학어디가 정시 입결·평가기준 보기",
           tag: "비로그인 바로 열람",
-          desc: "전국 대학의 전형 평가기준과 전년도 정시·수시 결과공개 자료를 한눈에 봐요.",
+          desc: "전국 대학의 전형 평가기준과 공식 정시·수시 결과공개 자료를 한눈에 봐요.",
           url: C.adigaCriteriaResult.url,
           loginRequired: false,
         },
@@ -187,7 +178,7 @@ export function getExternalLinksForContext(context, options = {}) {
           badge: "대교협 어디가 · 로그인 필요",
           label: "대학어디가 정시 성적분석",
           tag: "로그인 후 이용",
-          desc: "수능 점수를 넣어 가·나·다군 대학별 환산점수와 전년도 입시결과를 비교해요.",
+          desc: "대학별 공식 수능 환산식(영역별 가중치·영어 감점 포함)으로 대교협 포털에서 확인해요.",
           url: C.adigaJeongsiAnalysis.url,
           loginRequired: true,
         },
@@ -198,10 +189,9 @@ export function getExternalLinksForContext(context, options = {}) {
   if (context === "target") {
     const univ = options.univ || {};
     const univLabel = options.displayUniv || univ.name || "선택한 대학";
-    const univUrl =
-      (univ.admissionUrl && /^https?:\/\//.test(univ.admissionUrl) && univ.admissionUrl) ||
-      (univ.website && /^https?:\/\//.test(univ.website) && univ.website) ||
-      "";
+    const admCheck = validateExternalUrl(univ.admissionUrl);
+    const webCheck = validateExternalUrl(univ.website);
+    const univUrl = (admCheck.allowed && admCheck.url) || (webCheck.allowed && webCheck.url) || "";
 
     const links = [];
     if (univUrl) {
@@ -211,7 +201,7 @@ export function getExternalLinksForContext(context, options = {}) {
         badge: "대학 공식 입학처",
         label: `${univLabel} 입학처 바로가기`,
         tag: "최신 모집요강 · 공식 입결",
-        desc: `${univLabel}의 최신 수시·정시 모집요강과 전년도 입시결과 원문을 바로 확인해요.`,
+        desc: `${univLabel}의 최신 수시·정시 모집요강과 공식 입시결과 원문을 바로 확인해요.`,
         url: univUrl,
         loginRequired: false,
       });
@@ -224,7 +214,7 @@ export function getExternalLinksForContext(context, options = {}) {
         badge: "서울시교육청 · jinhak.or.kr",
         label: "교육청 자료 더 보기",
         tag: "대학별 자료 · 대표 주소",
-        desc: `서울진로진학정보센터에서 서울시교육청의 대학별 전형 분석과 진학자료집을 찾아봐요.`,
+        desc: "서울진로진학정보센터에서 서울시교육청의 대학별 전형 분석과 진학자료집을 찾아봐요.",
         url: C.jinhakHome.url,
         loginRequired: false,
       },
@@ -234,7 +224,7 @@ export function getExternalLinksForContext(context, options = {}) {
         badge: "대교협 어디가 · adiga.kr",
         label: "대학어디가 대학별 정보 보기",
         tag: "비로그인 바로 열람",
-        desc: `대입정보포털 어디가에서 ${univLabel}의 대학정보·모집요강·전년도 결과를 확인해요.`,
+        desc: `대입정보포털 어디가에서 ${univLabel}의 대학정보·모집요강·공식 결과를 확인해요.`,
         url: C.adigaUnivInfo.url,
         loginRequired: false,
       }
@@ -251,7 +241,6 @@ export function getExternalLinksForContext(context, options = {}) {
     };
   }
 
-  // calendar (기본값)
   return {
     context: "calendar",
     title: "교육청 · 공식 대입 자료 더 보기",
@@ -276,7 +265,7 @@ export function getExternalLinksForContext(context, options = {}) {
         badge: "대교협 어디가 · adiga.kr",
         label: "대학어디가 공식 대입일정 보기",
         tag: "비로그인 바로 열람",
-        desc: "대입정보포털 어디가에서 올해 수시·수능·정시 공식 일정을 한눈에 확인해요.",
+        desc: "대입정보포털 어디가에서 수시·수능·정시 최신 공식 일정을 한눈에 확인해요.",
         url: C.adigaSchedule.url,
         loginRequired: false,
       },
@@ -294,9 +283,6 @@ export function getExternalLinksForContext(context, options = {}) {
   };
 }
 
-/**
- * 큰 버튼형 외부 공식 자료 링크 카드 섹션 HTML 렌더링
- */
 export function renderExternalLinksSection(context, options = {}) {
   const block = getExternalLinksForContext(context, options);
 
@@ -306,7 +292,7 @@ export function renderExternalLinksSection(context, options = {}) {
         <div class="ext-links-title-row">
           <span class="ext-links-icon" aria-hidden="true">${ICONS.book}</span>
           <div>
-            <h2 class="section-title" style="margin:0;">${escapeHtml(block.title)}</h2>
+            <h2 class="section-title no-margin">${escapeHtml(block.title)}</h2>
             <p class="ext-links-sub">${escapeHtml(block.subtitle)}</p>
           </div>
         </div>
@@ -314,11 +300,15 @@ export function renderExternalLinksSection(context, options = {}) {
 
       <div class="ext-links-grid">
         ${block.links
-          .map(
-            (item) => `
+          .map((item) => {
+            const checked = validateExternalUrl(item.url);
+            if (!checked.allowed) {
+              return `<div class="ext-link-btn ext-link-disabled"><strong class="ext-link-label">${escapeHtml(item.label)}</strong><span class="ext-link-desc">링크 정책 확인 필요</span></div>`;
+            }
+            return `
           <a
             class="ext-link-btn ext-link-${escapeHtml(item.kind)}"
-            href="${escapeHtml(item.url)}"
+            href="${escapeHtml(checked.url)}"
             target="_blank"
             rel="noopener noreferrer"
             data-ext-id="${escapeHtml(item.id)}"
@@ -332,8 +322,8 @@ export function renderExternalLinksSection(context, options = {}) {
             <span class="ext-link-desc">${escapeHtml(item.desc)}</span>
             <span class="ext-link-foot">${escapeHtml(item.tag)} · 새 창 열기</span>
           </a>
-        `
-          )
+        `;
+          })
           .join("")}
       </div>
 

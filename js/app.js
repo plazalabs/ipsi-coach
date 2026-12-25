@@ -1,10 +1,24 @@
 import { GLOSSARY } from "./core/glossary.js";
-import { matchKoreanSearch } from "./core/evaluator.js";
-import { encodeShareState, decodeShareState, buildSummaryMarkdown } from "./core/summary.js";
+import { switchGradeScale } from "./core/converter.js";
+import { matchUnifiedSearch } from "./core/search.js";
+import {
+  buildShareUrl,
+  decodeShareState,
+  buildSummaryMarkdown,
+} from "./core/summary.js";
+import { buildComparisonCsv } from "./core/compare.js";
 import { evaluateStrategy } from "./core/strategy.js";
+import { sanitizeStoredState, sanitizeRowId } from "./core/security.js";
 import { renderHomeView, renderHomeLiveSection } from "./views/homeView.js";
 import { renderTreeView, renderTreeInputHint, renderTreeResultDynamicArea } from "./views/treeView.js";
 import { hasTreeDataForSusiType } from "./core/tree.js";
+import {
+  createChunkLoader,
+  createInitialLoadStatus,
+  loadCoreDatasets,
+  retryCoreDataset,
+  defaultFetchJson,
+} from "./core/dataLoader.js";
 import { buildTargetReverseProfile } from "./core/bottomup.js";
 import {
   renderBottomupView,
@@ -27,21 +41,30 @@ import { renderSusiView, renderSusiResultsSection } from "./views/susiView.js";
 import { renderJeongsiView, renderJeongsiResultsSection } from "./views/jeongsiView.js";
 import { renderConverterView, renderConverterResultSection } from "./views/converterView.js";
 import { renderStrategyView } from "./views/strategyView.js";
-import { renderSummaryView, getSavedEvaluatedItems } from "./views/summaryView.js";
-import { escapeHtml } from "./icons.js";
+import {
+  renderSummaryView,
+  getSavedEvaluatedItems,
+  getCompareEvaluatedItems,
+} from "./views/summaryView.js";
 
-const STORAGE_KEY = "ipsi_coach_state_v2";
-const LEGACY_STORAGE_KEY = "ipsi_coach_state_v1";
+const STORAGE_KEY = "ipsi_coach_state_v3";
+const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
 const VALID_VIEWS = ["tree", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 
 const DEFAULT_TREE_STATE = {
-  step: "root", // "root" | "susi-type" | "input" | "result"
-  path: null, // "susi" | "jeongsi"
-  susiType: null, // "교과" | "학종" | "논술" | "실기·특기자"
+  step: "root",
+  path: null,
+  susiType: null,
   hakjongStrengths: [],
   region: "전체",
+  year: "전체",
   tier: "전체",
   group: "전체",
+  campus: "전체",
+  eligibility: "전체",
+  statKind: "전체",
+  unit: "전체",
+  sampleStatus: "전체",
   onlyMyTrack: true,
   query: "",
   limit: 30,
@@ -56,29 +79,48 @@ const DEFAULT_STATE = {
   bottomup: {
     query: "",
     selectedTarget: null,
+    selectedRowIds: { gyogwa: null, hakjong: null, jeongsi: null },
   },
   techtree: {
-    mode: "susi", // "susi" | "jeongsi" | "saenggibu"
+    mode: "susi",
     susiUpgrades: { kor: 0, math: 0, eng: 0 },
     extraKor: 0,
     extraMath: 0,
   },
   calendar: {
-    gradeFilter: "all", // "all" | "g1" | "g2" | "g3"
+    gradeFilter: "all",
     selectedMonth: getCurrentMonth(),
   },
+  holisticUnivFilter: "전체",
   scale: "5",
   gradeYear: "고2-2",
   track: "이과",
   gpa: 2.1,
+  gpaByScale: { "5": 2.1, "9": null },
   pct: 78.0,
   engGrade: 2,
   subjPct: { kor: 78, math: 79, inq: 77 },
   savedIds: [],
+  compareIds: [],
+  persistSensitiveScores: false,
+  isSharedPreview: false,
+  sharedLinkMeta: null,
+  shareOptions: {
+    includeSavedIds: true,
+    includeSensitiveProfile: false,
+  },
+  clipboardFallbackText: "",
+  storageBlocked: false,
   susiFilter: {
     region: "전체",
     admType: "전체",
+    year: "전체",
     tier: "전체",
+    campus: "전체",
+    eligibility: "전체",
+    statKind: "전체",
+    unit: "전체",
+    sampleStatus: "전체",
     onlyMyTrack: true,
     query: "",
     limit: 40,
@@ -87,18 +129,26 @@ const DEFAULT_STATE = {
   jeongsiFilter: {
     region: "전체",
     group: "전체",
+    year: "전체",
     tier: "전체",
+    campus: "전체",
+    eligibility: "전체",
+    statKind: "전체",
+    unit: "전체",
+    sampleStatus: "전체",
     onlyMyTrack: true,
     query: "",
     limit: 40,
     showAllPending: false,
   },
   conv: {
-    mode: "5to9",
+    mode: "rank",
     val5: 2.1,
     val9: 3.1,
-    rank: 15,
-    total: 200,
+    rank: 20,
+    total: 178,
+    tieCount: 1,
+    unrecorded: false,
   },
   strategy: {
     targetZone: "지방·전국",
@@ -111,72 +161,104 @@ const DEFAULT_STATE = {
   },
 };
 
+let localBackupState = null;
 let state = loadInitialState();
+const loadStatus = createInitialLoadStatus();
+
 let data = {
   universities: [],
   susi: [],
   jeongsi: [],
+  cutoffsMeta: null,
   inquiry2028: null,
   strategyRules: null,
   recommendedSubjects: null,
+  holisticReview: null,
   calendarSchedule: null,
+  _loadStatus: loadStatus,
 };
+let chunkLoader = null;
+let isLoadingChunks = false;
 
 let toastTimer = null;
 let isComposing = false;
 let lastModalTrigger = null;
 
-function loadInitialState() {
-  let merged = structuredClone(DEFAULT_STATE);
+function readStorageRaw() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_STORAGE_KEYS) {
+        raw = localStorage.getItem(k);
+        if (raw) break;
+      }
+    }
+    return { raw, blocked: false };
+  } catch {
+    return { raw: null, blocked: true };
+  }
+}
+
+function loadInitialState() {
+  const { raw, blocked } = readStorageRaw();
+  let merged = structuredClone(DEFAULT_STATE);
+  merged.storageBlocked = blocked;
+
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      const { state: clean } = sanitizeStoredState(parsed, DEFAULT_STATE);
       merged = {
-        ...merged,
-        ...saved,
-        // 첫 화면은 항상 입시 트리에서 시작 (URL 해시나 공유 링크로 진입한 경우 아래에서 우선 적용)
+        ...clean,
         view: "tree",
-        tree: { ...structuredClone(DEFAULT_TREE_STATE), ...(saved.tree || {}), step: "root" },
-        bottomup: { ...merged.bottomup, ...(saved.bottomup || {}), selectedTarget: null },
-        techtree: {
-          ...merged.techtree,
-          ...(saved.techtree || {}),
-          susiUpgrades: { ...merged.techtree.susiUpgrades, ...(saved.techtree?.susiUpgrades || {}) },
-        },
+        tree: { ...structuredClone(DEFAULT_TREE_STATE), step: "root" },
+        bottomup: { ...structuredClone(DEFAULT_STATE.bottomup) },
         calendar: {
-          gradeFilter: normalizeGradeFilter(saved.calendar?.gradeFilter || "all"),
+          gradeFilter: normalizeGradeFilter(parsed?.calendar?.gradeFilter || "all"),
           selectedMonth: getCurrentMonth(),
         },
-        susiFilter: { ...merged.susiFilter, ...(saved.susiFilter || {}) },
-        jeongsiFilter: { ...merged.jeongsiFilter, ...(saved.jeongsiFilter || {}) },
-        conv: { ...merged.conv, ...(saved.conv || {}) },
-        strategy: { ...merged.strategy, ...(saved.strategy || {}) },
-        subjPct: { ...merged.subjPct, ...(saved.subjPct || {}) },
+        storageBlocked: blocked,
       };
+    } catch {
+      // 손상된 JSON 복구: 기본 상태로 안전 초기화
     }
-  } catch {
-    // ignore storage errors
   }
 
-  // URL 공유 파라미터가 있으면 우선 적용
-  if (window.location.search && window.location.search.length > 1) {
-    const shared = decodeShareState(window.location.search);
-    if (shared.scale) merged.scale = shared.scale;
-    if (shared.gradeYear) merged.gradeYear = shared.gradeYear;
-    if (shared.track) merged.track = shared.track;
-    if (shared.gpa != null) merged.gpa = shared.gpa;
-    if (shared.pct != null) merged.pct = shared.pct;
-    if (shared.engGrade != null) merged.engGrade = shared.engGrade;
-    if (shared.region) merged.susiFilter.region = shared.region;
-    if (shared.savedIds) {
-      merged.savedIds = shared.savedIds;
+  // 공유 링크 감지 (새 #share=... 포맷 우선, 구형 ?... 호환 열람)
+  // 중요(P1-05): 공유 열람이 사용자의 localStorage 저장 상태를 자동 덮어쓰지 않도록 분리
+  const rawHash = window.location.hash || "";
+  const rawSearch = window.location.search || "";
+  let shareSource = "";
+  if (rawHash.startsWith("#share=")) {
+    shareSource = rawHash;
+  } else if (rawSearch.length > 1) {
+    shareSource = rawSearch;
+  }
+
+  if (shareSource) {
+    const decoded = decodeShareState(shareSource);
+    if (decoded._meta?.hasShareData) {
+      localBackupState = structuredClone(merged);
+      merged.isSharedPreview = true;
+      merged.sharedLinkMeta = decoded._meta;
+      if (decoded.scale) merged.scale = decoded.scale;
+      if (decoded.gradeYear) merged.gradeYear = decoded.gradeYear;
+      if (decoded.track) merged.track = decoded.track;
+      if (decoded.gpa != null) {
+        merged.gpa = decoded.gpa;
+        merged.gpaByScale[merged.scale] = decoded.gpa;
+      }
+      if (decoded.pct != null) merged.pct = decoded.pct;
+      if (decoded.engGrade != null) merged.engGrade = decoded.engGrade;
+      if (decoded.region) merged.susiFilter.region = decoded.region;
+      if (decoded.savedIds) {
+        merged.savedIds = decoded.savedIds;
+      }
       merged.view = "summary";
     }
   }
 
-  // URL 해시(#susi 등)가 있으면 해당 화면으로 바로 이동
-  const hashView = window.location.hash.replace(/^#/, "");
+  const hashView = rawHash.replace(/^#/, "");
   if (VALID_VIEWS.includes(hashView)) {
     merged.view = hashView;
   }
@@ -184,12 +266,47 @@ function loadInitialState() {
   return merged;
 }
 
+/**
+ * 저장소 영속화 (P1-05 / P1-06)
+ * - 공유 열람 모드에서는 사용자의 localStorage를 덮어쓰지 않음
+ * - 기본 설정(persistSensitiveScores === false)에서는 관심 목록(savedIds)·비교 목록·필터만 저장하고
+ *   민감 성적(gpa/pct/engGrade)은 같은 오리진 공유 저장소에 영구 저장하지 않음
+ */
 function persistState() {
+  if (state.isSharedPreview) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const payload = {
+      savedIds: state.savedIds,
+      compareIds: state.compareIds,
+      persistSensitiveScores: state.persistSensitiveScores,
+      calendar: { gradeFilter: state.calendar.gradeFilter },
+      susiFilter: { region: state.susiFilter.region, admType: state.susiFilter.admType, year: state.susiFilter.year },
+      jeongsiFilter: { region: state.jeongsiFilter.region, group: state.jeongsiFilter.group, year: state.jeongsiFilter.year },
+    };
+    if (state.persistSensitiveScores) {
+      payload.scale = state.scale;
+      payload.gradeYear = state.gradeYear;
+      payload.track = state.track;
+      payload.gpa = state.gpa;
+      payload.gpaByScale = state.gpaByScale;
+      payload.pct = state.pct;
+      payload.engGrade = state.engGrade;
+      payload.subjPct = state.subjPct;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    state.storageBlocked = false;
   } catch {
-    // ignore quota errors
+    state.storageBlocked = true;
   }
+}
+
+function announceSr(msg) {
+  const sr = document.getElementById("sr-status");
+  if (!sr) return;
+  sr.textContent = "";
+  window.requestAnimationFrame(() => {
+    sr.textContent = msg;
+  });
 }
 
 function showToast(msg) {
@@ -200,7 +317,17 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.hidden = true;
-  }, 2400);
+  }, 2600);
+}
+
+function focusViewHeading() {
+  const main = document.getElementById("app-main");
+  if (!main) return;
+  const heading = main.querySelector("h1");
+  if (heading) {
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
 }
 
 function updateNavIndicators() {
@@ -217,15 +344,9 @@ function updateNavIndicators() {
 
   const modeBtn = document.getElementById("header-mode-btn");
   if (modeBtn) {
-    if (isTreeMode) {
-      modeBtn.setAttribute("data-action", "enter-virtual-mode");
-      modeBtn.setAttribute("aria-label", "자유 가상 탐색 모드로 전환");
-      modeBtn.innerHTML = `<span>가상 탐색</span>`;
-    } else {
-      modeBtn.setAttribute("data-action", "tree-reset");
-      modeBtn.setAttribute("aria-label", "입시 트리 첫 화면으로 이동");
-      modeBtn.innerHTML = `<span>입시 트리</span>`;
-    }
+    modeBtn.textContent = isTreeMode ? "자유 탐색" : "입시 트리";
+    modeBtn.setAttribute("data-action", isTreeMode ? "enter-virtual-mode" : "tree-reset");
+    modeBtn.setAttribute("aria-label", isTreeMode ? "자유 탐색 모드로 전환" : "입시 트리 첫 화면으로 이동");
   }
 
   const navCount = document.getElementById("nav-saved-count");
@@ -244,9 +365,25 @@ function updateNavIndicators() {
   });
 }
 
-function render() {
+function render(options = {}) {
   const main = document.getElementById("app-main");
   if (!main) return;
+
+  if (isLoadingChunks && needsChunksForView()) {
+    main.textContent = "";
+    const box = document.createElement("div");
+    box.className = "card loading-box";
+    const h = document.createElement("h2");
+    h.className = "section-title no-margin";
+    h.textContent = "공식 입결 데이터를 불러오고 있어요…";
+    const p = document.createElement("p");
+    p.className = "source-caption mt-8";
+    p.textContent = "전국 대학 분할 데이터를 검증하며 가져오는 중이에요.";
+    box.append(h, p);
+    main.append(box);
+    updateNavIndicators();
+    return;
+  }
 
   let html = "";
   switch (state.view) {
@@ -286,13 +423,15 @@ function render() {
   main.innerHTML = html;
   updateNavIndicators();
   persistState();
+
+  if (options.focusHeading) {
+    focusViewHeading();
+  }
 }
 
-/**
- * 입력창(검색어·숫자 입력)을 파괴하지 않고 결과 영역만 부분 갱신하여
- * 한글 IME 조합과 소수점 타이핑이 절대 끊기지 않게 유지한다.
- */
-function updateDynamicArea() {
+function updateDynamicArea(options = {}) {
+  const { restoreFocusSelector } = options;
+
   if (state.view === "tree") {
     if (state.tree.step === "input") {
       const hint = document.getElementById("tree-input-hint");
@@ -305,7 +444,9 @@ function updateDynamicArea() {
       const prepClearBtn = document.getElementById("tree-prep-search-clear");
       if (prepClearBtn) prepClearBtn.hidden = !state.tree.prepQuery;
       const summaryBtn = document.querySelector(".tree-result-footer-actions [data-nav='summary'] span");
-      if (summaryBtn) summaryBtn.textContent = `상담 요약 카드 보기 (담아둔 대학 ${state.savedIds.length}개)`;
+      if (summaryBtn) summaryBtn.textContent = `요약·비교 카드 보기 (담아둔 대학 ${state.savedIds.length}개)`;
+      const h2 = area?.querySelector("h2");
+      if (h2) announceSr(h2.textContent || "");
     }
   } else if (state.view === "bottomup") {
     if (state.bottomup.selectedTarget) {
@@ -316,7 +457,11 @@ function updateDynamicArea() {
       }
     } else {
       const area = document.getElementById("bottomup-search-results");
-      if (area) area.innerHTML = renderBottomupSearchResults(state, data);
+      if (area) {
+        area.innerHTML = renderBottomupSearchResults(state, data);
+        const h2 = area.querySelector("h2");
+        if (h2) announceSr(h2.textContent || "");
+      }
       const clearBtn = document.getElementById("bu-search-clear");
       if (clearBtn) clearBtn.hidden = !state.bottomup.query;
     }
@@ -330,12 +475,20 @@ function updateDynamicArea() {
     }
   } else if (state.view === "susi") {
     const area = document.getElementById("susi-dynamic-area");
-    if (area) area.innerHTML = renderSusiResultsSection(state, data);
+    if (area) {
+      area.innerHTML = renderSusiResultsSection(state, data);
+      const h2 = area.querySelector("h2");
+      if (h2) announceSr(h2.textContent || "");
+    }
     const clearBtn = document.getElementById("susi-search-clear");
     if (clearBtn) clearBtn.hidden = !state.susiFilter.query;
   } else if (state.view === "jeongsi") {
     const area = document.getElementById("jeongsi-dynamic-area");
-    if (area) area.innerHTML = renderJeongsiResultsSection(state, data);
+    if (area) {
+      area.innerHTML = renderJeongsiResultsSection(state, data);
+      const h2 = area.querySelector("h2");
+      if (h2) announceSr(h2.textContent || "");
+    }
     const clearBtn = document.getElementById("jeongsi-search-clear");
     if (clearBtn) clearBtn.hidden = !state.jeongsiFilter.query;
   } else if (state.view === "home") {
@@ -345,8 +498,17 @@ function updateDynamicArea() {
     const area = document.getElementById("converter-dynamic-area");
     if (area) area.innerHTML = renderConverterResultSection(state);
   }
+
   updateNavIndicators();
   persistState();
+
+  // 같은 화면 내 저장/비교 버튼 클릭 시 포커스가 BODY로 이동하지 않도록 동일 버튼 복귀 (P2-08)
+  if (restoreFocusSelector) {
+    const el = document.querySelector(restoreFocusSelector);
+    if (el && typeof el.focus === "function") {
+      el.focus({ preventScroll: true });
+    }
+  }
 }
 
 function clampGpa(val, scale) {
@@ -358,20 +520,74 @@ function clampPct(val) {
   return Math.round(Math.min(100, Math.max(0, val)) * 10) / 10;
 }
 
+function needsChunksForView() {
+  if (!chunkLoader) return false;
+  if (state.view === "tree") {
+    if (state.tree.step === "result") {
+      if (state.tree.path === "jeongsi") return !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
+      if (state.tree.path === "susi") return !chunkLoader.isSusiTypeReady(state.tree.susiType) && loadStatus.susi?.status !== "error";
+    }
+    return false;
+  }
+  if (state.view === "susi") return !chunkLoader.isAllSusiReady() && loadStatus.susi?.status !== "error";
+  if (state.view === "jeongsi") return !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
+  if (state.view === "home" || state.view === "bottomup" || state.view === "techtree" || state.view === "summary") {
+    const needS = !chunkLoader.isAllSusiReady() && loadStatus.susi?.status !== "error";
+    const needJ = !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
+    return needS || needJ;
+  }
+  return false;
+}
+
+async function ensureDataForCurrentView() {
+  if (!chunkLoader || !needsChunksForView()) return;
+  isLoadingChunks = true;
+  render();
+  try {
+    if (state.view === "tree" && state.tree.step === "result") {
+      if (state.tree.path === "jeongsi") await chunkLoader.ensureJeongsi();
+      else if (state.tree.path === "susi") await chunkLoader.ensureSusiType(state.tree.susiType);
+    } else if (state.view === "susi") {
+      await chunkLoader.ensureAllSusi();
+    } else if (state.view === "jeongsi") {
+      await chunkLoader.ensureJeongsi();
+    } else {
+      await chunkLoader.ensureAll();
+    }
+    if (chunkLoader.isAllSusiReady() && chunkLoader.isJeongsiReady()) {
+      const validIds = new Set([...data.susi.map((r) => r.id), ...data.jeongsi.map((r) => r.id)]);
+      state.savedIds = state.savedIds.filter((id) => validIds.has(id));
+      state.compareIds = state.compareIds.filter((id) => validIds.has(id));
+    }
+  } catch {
+    // 부분 실패 상태는 loadStatus에 기록되고 해당 화면에 재시도 버튼 노출
+  } finally {
+    isLoadingChunks = false;
+    render({ focusHeading: true });
+  }
+}
+
 function setView(viewName, syncHash = true) {
   const next = VALID_VIEWS.includes(viewName) ? viewName : "tree";
   state.view = next;
   if (syncHash && window.location.hash !== `#${next}`) {
     history.pushState(null, "", `#${next}`);
   }
-  render();
+  render({ focusHeading: true });
   window.scrollTo({ top: 0, behavior: "instant" });
+  ensureDataForCurrentView();
 }
 
 function resetTreeFilters() {
   state.tree.region = "전체";
+  state.tree.year = "전체";
   state.tree.tier = "전체";
   state.tree.group = "전체";
+  state.tree.campus = "전체";
+  state.tree.eligibility = "전체";
+  state.tree.statKind = "전체";
+  state.tree.unit = "전체";
+  state.tree.sampleStatus = "전체";
   state.tree.onlyMyTrack = true;
   state.tree.query = "";
   state.tree.limit = 30;
@@ -380,11 +596,56 @@ function resetTreeFilters() {
   state.tree.prepLimit = 16;
 }
 
+async function handleRetryLoad(datasetKey) {
+  if (datasetKey === "susi") {
+    loadStatus.susi = { status: "loading", error: null };
+    isLoadingChunks = true;
+    render();
+    try {
+      await chunkLoader.ensureAllSusi();
+      showToast("수시 공식 입결 데이터를 다시 불러왔어요.");
+    } catch {
+      showToast("수시 데이터 재시도에 실패했어요.");
+    } finally {
+      isLoadingChunks = false;
+      render({ focusHeading: true });
+    }
+    return;
+  }
+  if (datasetKey === "jeongsi") {
+    loadStatus.jeongsi = { status: "loading", error: null };
+    isLoadingChunks = true;
+    render();
+    try {
+      await chunkLoader.ensureJeongsi();
+      showToast("정시 공식 입결 데이터를 다시 불러왔어요.");
+    } catch {
+      showToast("정시 데이터 재시도에 실패했어요.");
+    } finally {
+      isLoadingChunks = false;
+      render({ focusHeading: true });
+    }
+    return;
+  }
+  const res = await retryCoreDataset(datasetKey, data, loadStatus, defaultFetchJson);
+  if (res.ok) {
+    showToast("데이터를 다시 불러왔어요.");
+  } else {
+    showToast("다시 불러오기에 실패했어요.");
+  }
+  render({ focusHeading: true });
+}
+
 function handleAction(target, eventType) {
   const action = target.getAttribute("data-action");
   if (!action) return;
 
   switch (action) {
+    case "retry-load": {
+      const key = target.getAttribute("data-dataset");
+      if (key) handleRetryLoad(key);
+      break;
+    }
     case "tree-reset": {
       state.tree = structuredClone(DEFAULT_TREE_STATE);
       setView("tree");
@@ -414,8 +675,19 @@ function handleAction(target, eventType) {
       const dept = target.getAttribute("data-dept");
       if (univId && dept) {
         state.bottomup.selectedTarget = { univId, dept };
-        render();
+        state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
+        render({ focusHeading: true });
         window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      break;
+    }
+    case "bu-select-track": {
+      const kind = target.getAttribute("data-track-kind");
+      const rowId = sanitizeRowId(target.value);
+      if (kind && rowId) {
+        if (!state.bottomup.selectedRowIds) state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
+        state.bottomup.selectedRowIds[kind] = rowId;
+        updateDynamicArea({ restoreFocusSelector: `#bu-track-select-${kind}` });
       }
       break;
     }
@@ -424,13 +696,15 @@ function handleAction(target, eventType) {
       const dept = target.getAttribute("data-dept");
       if (univId && dept) {
         state.bottomup.selectedTarget = { univId, dept };
+        state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
         setView("bottomup");
       }
       break;
     }
     case "bu-clear-target": {
       state.bottomup.selectedTarget = null;
-      render();
+      state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
       break;
     }
@@ -438,7 +712,7 @@ function handleAction(target, eventType) {
       const mode = target.getAttribute("data-val");
       if (["susi", "jeongsi", "saenggibu"].includes(mode)) {
         state.techtree.mode = mode;
-        render();
+        render({ focusHeading: true });
         window.scrollTo({ top: 0, behavior: "instant" });
       }
       break;
@@ -456,10 +730,10 @@ function handleAction(target, eventType) {
       const subj = target.getAttribute("data-subj");
       const delta = Number(target.getAttribute("data-delta") || 0);
       if (subj === "kor") {
-        state.techtree.extraKor = Math.max(0, Math.min(5, (state.techtree.extraKor || 0) + delta));
+        state.techtree.extraKor = Math.max(0, Math.min(6, (state.techtree.extraKor || 0) + delta));
         render();
       } else if (subj === "math") {
-        state.techtree.extraMath = Math.max(0, Math.min(5, (state.techtree.extraMath || 0) + delta));
+        state.techtree.extraMath = Math.max(0, Math.min(6, (state.techtree.extraMath || 0) + delta));
         render();
       }
       break;
@@ -485,6 +759,11 @@ function handleAction(target, eventType) {
       render();
       break;
     }
+    case "holistic-univ": {
+      state.holisticUnivFilter = target.getAttribute("data-val") || "전체";
+      render();
+      break;
+    }
     case "tree-choose-path": {
       const chosen = target.getAttribute("data-val");
       state.tree.path = chosen;
@@ -492,8 +771,11 @@ function handleAction(target, eventType) {
       resetTreeFilters();
       state.tree.step = chosen === "susi" ? "susi-type" : "input";
       state.view = "tree";
-      render();
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
+      if (chunkLoader && chosen === "jeongsi") {
+        chunkLoader.ensureJeongsi().catch(() => {});
+      }
       break;
     }
     case "tree-choose-susi-type": {
@@ -501,10 +783,13 @@ function handleAction(target, eventType) {
       state.tree.path = "susi";
       state.tree.susiType = sub;
       resetTreeFilters();
-      state.tree.step = hasTreeDataForSusiType(data.susi, sub) ? "input" : "result";
+      state.tree.step = hasTreeDataForSusiType(data.susi, sub, data.cutoffsMeta) ? "input" : "result";
       state.view = "tree";
-      render();
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
+      if (chunkLoader && state.tree.step === "input") {
+        chunkLoader.ensureSusiType(sub).catch(() => {});
+      }
       break;
     }
     case "tree-toggle-strength": {
@@ -519,13 +804,14 @@ function handleAction(target, eventType) {
       state.tree.step = "result";
       state.tree.limit = 30;
       state.tree.tier = "전체";
-      render();
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
+      ensureDataForCurrentView();
       break;
     }
     case "tree-edit-input": {
       state.tree.step = "input";
-      render();
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
       break;
     }
@@ -541,13 +827,13 @@ function handleAction(target, eventType) {
           state.tree.path = null;
         }
       } else if (state.tree.step === "result") {
-        if (state.tree.path === "susi" && !hasTreeDataForSusiType(data.susi, state.tree.susiType)) {
+        if (state.tree.path === "susi" && !hasTreeDataForSusiType(data.susi, state.tree.susiType, data.cutoffsMeta)) {
           state.tree.step = "susi-type";
         } else {
           state.tree.step = "input";
         }
       }
-      render();
+      render({ focusHeading: true });
       window.scrollTo({ top: 0, behavior: "instant" });
       break;
     }
@@ -563,6 +849,12 @@ function handleAction(target, eventType) {
       render();
       break;
     }
+    case "tree-year": {
+      state.tree.year = target.value || "전체";
+      state.tree.limit = 30;
+      updateDynamicArea();
+      break;
+    }
     case "tree-group": {
       state.tree.group = target.value;
       state.tree.limit = 30;
@@ -573,6 +865,20 @@ function handleAction(target, eventType) {
       state.tree.onlyMyTrack = target.value === "mine";
       state.tree.limit = 30;
       updateDynamicArea();
+      break;
+    }
+    case "tree-relax-track": {
+      state.tree.onlyMyTrack = false;
+      render();
+      break;
+    }
+    case "tree-adv-filter": {
+      const key = target.getAttribute("data-key");
+      if (key) {
+        state.tree[key] = target.value || "전체";
+        state.tree.limit = 30;
+        updateDynamicArea();
+      }
       break;
     }
     case "tree-search": {
@@ -641,15 +947,22 @@ function handleAction(target, eventType) {
     case "tree-open-virtual-detail": {
       if (state.tree.path === "jeongsi") {
         state.jeongsiFilter.region = state.tree.region;
+        state.jeongsiFilter.year = state.tree.year || "전체";
         state.jeongsiFilter.group = state.tree.group;
         state.jeongsiFilter.tier = state.tree.tier;
         state.jeongsiFilter.onlyMyTrack = state.tree.onlyMyTrack;
         state.jeongsiFilter.query = state.tree.query;
         setView("jeongsi");
       } else {
-        state.susiFilter.admType =
-          state.tree.susiType === "교과" || state.tree.susiType === "학종" ? state.tree.susiType : "전체";
+        const mappedAdm =
+          state.tree.susiType === "실기·특기자"
+            ? "실기"
+            : ["교과", "학종", "논술", "실기"].includes(state.tree.susiType)
+              ? state.tree.susiType
+              : "전체";
+        state.susiFilter.admType = mappedAdm;
         state.susiFilter.region = state.tree.region;
+        state.susiFilter.year = state.tree.year || "전체";
         state.susiFilter.tier = state.tree.tier;
         state.susiFilter.onlyMyTrack = state.tree.onlyMyTrack;
         state.susiFilter.query = state.tree.query;
@@ -658,11 +971,15 @@ function handleAction(target, eventType) {
       break;
     }
     case "set-scale": {
+      // P0-03: 등급제 전환 시 기존 숫자의 조용한 재사용 금지! 체제별 별도 보존/재입력 요청
       const nextScale = target.getAttribute("data-val");
-      state.scale = nextScale;
-      state.gpa = clampGpa(state.gpa, nextScale);
-      if (nextScale === "5") state.conv.val5 = state.gpa;
-      else state.conv.val9 = state.gpa;
+      const switched = switchGradeScale(state, nextScale);
+      state.scale = switched.scale;
+      state.gpa = switched.gpa;
+      state.gpaByScale = switched.gpaByScale;
+      if (switched.needsReinput) {
+        showToast(`${state.scale}등급제로 바꿨어요. ${state.scale}등급제 내신을 새로 입력해 주세요.`);
+      }
       render();
       break;
     }
@@ -678,7 +995,9 @@ function handleAction(target, eventType) {
     }
     case "step-gpa": {
       const delta = Number(target.getAttribute("data-delta") || 0);
-      state.gpa = clampGpa(state.gpa + delta, state.scale);
+      const base = typeof state.gpa === "number" && Number.isFinite(state.gpa) ? state.gpa : state.scale === "5" ? 2.0 : 3.0;
+      state.gpa = clampGpa(base + delta, state.scale);
+      state.gpaByScale[state.scale] = state.gpa;
       if (state.scale === "5") state.conv.val5 = state.gpa;
       else state.conv.val9 = state.gpa;
       render();
@@ -688,21 +1007,31 @@ function handleAction(target, eventType) {
       const maxGpa = state.scale === "5" ? 5.0 : 9.0;
       const v = parseFloat(target.value);
       if (eventType === "input") {
-        if (Number.isFinite(v) && v >= 1.0 && v <= maxGpa) {
+        if (target.value === "") {
+          state.gpa = null;
+          state.gpaByScale[state.scale] = null;
+          updateDynamicArea();
+        } else if (Number.isFinite(v) && v >= 1.0 && v <= maxGpa) {
           state.gpa = Math.round(v * 100) / 100;
+          state.gpaByScale[state.scale] = state.gpa;
           if (state.scale === "5") state.conv.val5 = state.gpa;
           else state.conv.val9 = state.gpa;
           updateDynamicArea();
         }
       } else if (eventType === "change") {
-        if (!Number.isFinite(v)) {
-          target.value = state.gpa.toFixed(2);
+        if (target.value === "") {
+          state.gpa = null;
+          state.gpaByScale[state.scale] = null;
+          updateDynamicArea();
+        } else if (!Number.isFinite(v)) {
+          target.value = typeof state.gpa === "number" ? state.gpa.toFixed(2) : "";
         } else {
           const clamped = clampGpa(v, state.scale);
           if (Math.abs(clamped - v) > 0.001) {
             showToast(`${state.scale}등급제는 1.00 ~ ${maxGpa.toFixed(2)} 사이로 입력해 주세요.`);
           }
           state.gpa = clamped;
+          state.gpaByScale[state.scale] = state.gpa;
           if (state.scale === "5") state.conv.val5 = state.gpa;
           else state.conv.val9 = state.gpa;
           target.value = state.gpa.toFixed(2);
@@ -730,10 +1059,30 @@ function handleAction(target, eventType) {
       render();
       break;
     }
+    case "susi-year": {
+      state.susiFilter.year = target.value || "전체";
+      state.susiFilter.limit = 40;
+      updateDynamicArea();
+      break;
+    }
     case "susi-track-toggle": {
       state.susiFilter.onlyMyTrack = target.value === "mine";
       state.susiFilter.limit = 40;
       render();
+      break;
+    }
+    case "susi-relax-track": {
+      state.susiFilter.onlyMyTrack = false;
+      render();
+      break;
+    }
+    case "susi-adv-filter": {
+      const key = target.getAttribute("data-key");
+      if (key) {
+        state.susiFilter[key] = target.value || "전체";
+        state.susiFilter.limit = 40;
+        updateDynamicArea();
+      }
       break;
     }
     case "susi-tier": {
@@ -766,9 +1115,7 @@ function handleAction(target, eventType) {
       break;
     }
     case "susi-reset-filters": {
-      state.susiFilter = {
-        ...DEFAULT_STATE.susiFilter,
-      };
+      state.susiFilter = { ...DEFAULT_STATE.susiFilter };
       render();
       showToast("수시 필터를 초기화했어요.");
       break;
@@ -843,10 +1190,30 @@ function handleAction(target, eventType) {
       render();
       break;
     }
+    case "jeongsi-year": {
+      state.jeongsiFilter.year = target.value || "전체";
+      state.jeongsiFilter.limit = 40;
+      updateDynamicArea();
+      break;
+    }
     case "jeongsi-track-toggle": {
       state.jeongsiFilter.onlyMyTrack = target.value === "mine";
       state.jeongsiFilter.limit = 40;
       render();
+      break;
+    }
+    case "jeongsi-relax-track": {
+      state.jeongsiFilter.onlyMyTrack = false;
+      render();
+      break;
+    }
+    case "jeongsi-adv-filter": {
+      const key = target.getAttribute("data-key");
+      if (key) {
+        state.jeongsiFilter[key] = target.value || "전체";
+        state.jeongsiFilter.limit = 40;
+        updateDynamicArea();
+      }
       break;
     }
     case "jeongsi-tier": {
@@ -879,9 +1246,7 @@ function handleAction(target, eventType) {
       break;
     }
     case "jeongsi-reset-filters": {
-      state.jeongsiFilter = {
-        ...DEFAULT_STATE.jeongsiFilter,
-      };
+      state.jeongsiFilter = { ...DEFAULT_STATE.jeongsiFilter };
       render();
       showToast("정시 필터를 초기화했어요.");
       break;
@@ -951,6 +1316,16 @@ function handleAction(target, eventType) {
       }
       break;
     }
+    case "conv-tie": {
+      const v = parseInt(target.value, 10);
+      if (Number.isFinite(v) && v >= 1) {
+        state.conv.tieCount = v;
+        updateDynamicArea();
+      } else if (eventType === "change") {
+        target.value = String(state.conv.tieCount || 1);
+      }
+      break;
+    }
     case "conv-total": {
       const v = parseInt(target.value, 10);
       if (Number.isFinite(v) && v >= 1) {
@@ -961,11 +1336,17 @@ function handleAction(target, eventType) {
       }
       break;
     }
+    case "conv-unrecorded": {
+      state.conv.unrecorded = Boolean(target.checked);
+      render();
+      break;
+    }
     case "apply-conv-to-susi": {
-      state.scale = target.getAttribute("data-scale");
+      state.scale = target.getAttribute("data-scale") === "9" ? "9" : "5";
       state.gpa = Number(target.getAttribute("data-gpa"));
+      state.gpaByScale[state.scale] = state.gpa;
       setView("susi");
-      showToast(`${state.scale}등급제 ${state.gpa.toFixed(2)}등급으로 수시 목록을 열었어요.`);
+      showToast(`${state.scale}등급제 ${state.gpa.toFixed(2)}등급으로 수시 입결 탐색을 열었어요.`);
       break;
     }
     case "strat-set": {
@@ -987,7 +1368,8 @@ function handleAction(target, eventType) {
       break;
     }
     case "toggle-save": {
-      const id = target.getAttribute("data-id");
+      const id = sanitizeRowId(target.getAttribute("data-id"));
+      if (!id) return;
       const idx = state.savedIds.indexOf(id);
       if (idx >= 0) {
         state.savedIds.splice(idx, 1);
@@ -1000,8 +1382,32 @@ function handleAction(target, eventType) {
         state.savedIds.push(id);
         showToast(`요약 카드에 담았어요 (${state.savedIds.length}/8)`);
       }
+      const focusSel = `[data-action="toggle-save"][data-id="${id}"]`;
       if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree" || state.view === "bottomup") {
-        updateDynamicArea();
+        updateDynamicArea({ restoreFocusSelector: focusSel });
+      } else {
+        render();
+      }
+      break;
+    }
+    case "toggle-compare": {
+      const id = sanitizeRowId(target.getAttribute("data-id"));
+      if (!id) return;
+      const idx = state.compareIds.indexOf(id);
+      if (idx >= 0) {
+        state.compareIds.splice(idx, 1);
+        showToast("비교 목록에서 뺐어요.");
+      } else {
+        if (state.compareIds.length >= 4) {
+          showToast("비교는 최대 4개까지 담을 수 있어요.");
+          return;
+        }
+        state.compareIds.push(id);
+        showToast(`비교 목록에 담았어요 (${state.compareIds.length}/4 · 요약·비교 탭에서 확인)`);
+      }
+      const focusSel = `[data-action="toggle-compare"][data-id="${id}"]`;
+      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree") {
+        updateDynamicArea({ restoreFocusSelector: focusSel });
       } else {
         render();
       }
@@ -1013,23 +1419,87 @@ function handleAction(target, eventType) {
       showToast("담아둔 대학 목록을 비웠어요.");
       break;
     }
+    case "toggle-share-saved-ids": {
+      state.shareOptions.includeSavedIds = Boolean(target.checked);
+      render();
+      break;
+    }
+    case "toggle-share-sensitive": {
+      state.shareOptions.includeSensitiveProfile = Boolean(target.checked);
+      render();
+      break;
+    }
+    case "toggle-persist-scores": {
+      state.persistSensitiveScores = Boolean(target.checked);
+      persistState();
+      showToast(state.persistSensitiveScores ? "이 기기에 성적 입력을 기억해요." : "성적 영구 저장을 껐어요.");
+      render();
+      break;
+    }
+    case "clear-all-data": {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
+      } catch {
+        // ignore
+      }
+      state = structuredClone(DEFAULT_STATE);
+      state.gpa = null;
+      state.gpaByScale = { "5": null, "9": null };
+      state.savedIds = [];
+      state.compareIds = [];
+      render({ focusHeading: true });
+      showToast("내 성적과 저장 기록을 모두 지웠어요.");
+      break;
+    }
+    case "apply-shared-to-local": {
+      state.isSharedPreview = false;
+      state.sharedLinkMeta = null;
+      localBackupState = null;
+      persistState();
+      history.replaceState(null, "", "#summary");
+      render();
+      showToast("공유 목록을 내 저장소에 반영했어요.");
+      break;
+    }
+    case "exit-shared-preview": {
+      if (localBackupState) {
+        state = structuredClone(localBackupState);
+        localBackupState = null;
+      } else {
+        state.isSharedPreview = false;
+      }
+      state.view = "summary";
+      history.replaceState(null, "", "#summary");
+      render({ focusHeading: true });
+      showToast("내 기존 저장 상태로 돌아왔어요.");
+      break;
+    }
+    case "dismiss-clipboard-fallback": {
+      state.clipboardFallbackText = "";
+      render();
+      break;
+    }
     case "print-summary": {
       window.print();
       break;
     }
     case "copy-share-url": {
-      const qs = encodeShareState({
-        scale: state.scale,
-        gradeYear: state.gradeYear,
-        track: state.track,
-        gpa: state.gpa,
-        pct: state.pct,
-        engGrade: state.engGrade,
-        region: state.susiFilter.region,
-        savedIds: state.savedIds,
+      // 기본 공유: 성적·학년·영어·계열 제외 (P1-05)
+      const url = buildShareUrl(`${window.location.origin}${window.location.pathname}`, state, {
+        includeSavedIds: state.shareOptions?.includeSavedIds !== false,
+        includeSensitiveProfile: false,
       });
-      const url = `${window.location.origin}${window.location.pathname}?${qs}`;
-      copyToClipboard(url, "공유 링크를 복사했어요!");
+      copyToClipboard(url, "성적이 제외된 기본 공유 링크를 복사했어요!");
+      break;
+    }
+    case "confirm-copy-sensitive-share": {
+      // 민감 성적 포함: 사용자가 체크박스로 포함 항목 및 위험 확인 후 별도 버튼 클릭 시에만 발행
+      const url = buildShareUrl(`${window.location.origin}${window.location.pathname}`, state, {
+        includeSavedIds: state.shareOptions?.includeSavedIds !== false,
+        includeSensitiveProfile: true,
+      });
+      copyToClipboard(url, "성적 포함 공유 링크를 복사했어요. 전달 범위에 주의해 주세요.");
       break;
     }
     case "copy-summary-text": {
@@ -1048,8 +1518,36 @@ function handleAction(target, eventType) {
         profile: state,
         savedItems,
         strategyResult,
+        includeProfile: state.shareOptions?.includeSensitiveProfile === true,
       });
-      copyToClipboard(text, "카톡 공유용 요약 텍스트를 복사했어요!");
+      copyToClipboard(text, "요약 텍스트를 복사했어요!");
+      break;
+    }
+    case "copy-compare-csv": {
+      const items = getCompareEvaluatedItems(state, data);
+      const csv = buildComparisonCsv(items);
+      copyToClipboard(csv, "비교 결과 CSV를 복사했어요!");
+      break;
+    }
+    case "download-compare-csv": {
+      const items = getCompareEvaluatedItems(state, data);
+      const csv = buildComparisonCsv(items);
+      try {
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ipsi-coach-compare-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("비교 CSV 파일을 내려받았어요.");
+      } catch {
+        state.clipboardFallbackText = csv;
+        render();
+        showToast("자동 다운로드가 차단되어 아래 복사 영역에 CSV를 표시했어요.");
+      }
       break;
     }
     default:
@@ -1062,43 +1560,59 @@ async function copyToClipboard(text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
     } else {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+      throw new Error("clipboard_unavailable");
     }
+    state.clipboardFallbackText = "";
     showToast(successMsg);
   } catch {
-    showToast("복사에 실패했어요. 인쇄 버튼을 이용해 주세요.");
+    // 클립보드 차단 환경에서도 앱이 살아 있고 수동 복사 UI 제공 (P1-05)
+    state.clipboardFallbackText = text;
+    if (state.view === "summary") {
+      render();
+    }
+    showToast("클립보드 자동 복사가 차단되었어요. 화면의 복사 영역에서 직접 복사해 주세요.");
   }
 }
 
+/**
+ * 용어사전 렌더링: DOM API + textContent로 안전 생성 (P1-06)
+ */
 function renderGlossaryItems(query = "") {
   const list = document.getElementById("glossary-list");
   if (!list) return;
+  list.textContent = "";
+
   const entries = Object.values(GLOSSARY).filter(
-    (item) => !query || matchKoreanSearch(`${item.term} ${item.plain} ${item.category || ""}`, query)
+    (item) => !query || matchUnifiedSearch(`${item.term} ${item.plain} ${item.category || ""}`, query)
   );
   if (entries.length === 0) {
-    list.innerHTML = `<p class="source-caption" style="text-align:center; padding:24px 0;">일치하는 용어가 없어요. 다른 단어로 검색해 보세요.</p>`;
+    const p = document.createElement("p");
+    p.className = "source-caption glossary-empty";
+    p.textContent = "일치하는 용어가 없어요. 다른 단어로 검색해 보세요.";
+    list.append(p);
     return;
   }
-  let html = "";
+
   let prevCat = null;
   for (const item of entries) {
     if (item.category && item.category !== prevCat) {
       prevCat = item.category;
-      html += `<div class="glossary-cat-title">${escapeHtml(item.category)}</div>`;
+      const catEl = document.createElement("div");
+      catEl.className = "glossary-cat-title";
+      catEl.textContent = item.category;
+      list.append(catEl);
     }
-    html += `
-      <div class="glossary-item">
-        <div class="glossary-term">${escapeHtml(item.term)}</div>
-        <div class="glossary-plain">${escapeHtml(item.plain)}</div>
-      </div>`;
+    const wrap = document.createElement("div");
+    wrap.className = "glossary-item";
+    const termEl = document.createElement("div");
+    termEl.className = "glossary-term";
+    termEl.textContent = item.term;
+    const plainEl = document.createElement("div");
+    plainEl.className = "glossary-plain";
+    plainEl.textContent = item.plain;
+    wrap.append(termEl, plainEl);
+    list.append(wrap);
   }
-  list.innerHTML = html;
 }
 
 function setupGlossaryModal() {
@@ -1164,7 +1678,9 @@ function setupGlossaryModal() {
 
 function setupEvents() {
   window.addEventListener("hashchange", () => {
-    const hashView = window.location.hash.replace(/^#/, "") || "tree";
+    const rawHash = window.location.hash || "";
+    if (rawHash.startsWith("#share=")) return;
+    const hashView = rawHash.replace(/^#/, "") || "tree";
     if (VALID_VIEWS.includes(hashView) && hashView !== state.view) {
       setView(hashView, false);
     }
@@ -1204,7 +1720,7 @@ function setupEvents() {
   document.addEventListener("input", (e) => {
     if (isComposing) return;
     const actionEl = e.target.closest("[data-action]");
-    if (actionEl && actionEl.tagName === "INPUT") {
+    if (actionEl && actionEl.tagName === "INPUT" && actionEl.type !== "checkbox") {
       handleAction(actionEl, "input");
     }
   });
@@ -1214,43 +1730,12 @@ async function init() {
   setupGlossaryModal();
   setupEvents();
 
-  try {
-    const [univs, susi, jeongsi, inquiry2028, strategyRules, recommendedSubjects, calendarSchedule] = await Promise.all([
-      fetch("./data/universities.json").then((r) => r.json()),
-      fetch("./data/susi-cutoffs.json").then((r) => r.json()),
-      fetch("./data/jeongsi-cutoffs.json").then((r) => r.json()),
-      fetch("./data/inquiry-2028.json").then((r) => r.json()),
-      fetch("./data/strategy-rules.json").then((r) => r.json()),
-      fetch("./data/recommended-subjects-2028.json").then((r) => r.json()),
-      fetch("./data/calendar-schedule.json").then((r) => r.json()),
-    ]);
-    data = {
-      universities: univs,
-      susi,
-      jeongsi,
-      inquiry2028,
-      strategyRules,
-      recommendedSubjects,
-      calendarSchedule,
-    };
+  // P1-05: 개별 데이터셋 독립 로드(Promise.allSettled) -> 달력 단독 404 등이 전체 앱을 막지 않음!
+  await loadCoreDatasets(data, loadStatus, defaultFetchJson);
+  chunkLoader = createChunkLoader(data, defaultFetchJson, loadStatus);
 
-    // 삭제·변경된 ID가 savedIds에 남아있으면 정리하여 배지 숫자와 실제 요약표 일치 보장
-    const validIds = new Set([...susi.map((r) => r.id), ...jeongsi.map((r) => r.id)]);
-    state.savedIds = state.savedIds.filter((id) => validIds.has(id));
-
-    render();
-  } catch (err) {
-    const main = document.getElementById("app-main");
-    if (main) {
-      main.innerHTML = `
-        <div class="card">
-          <h2 class="section-title">데이터를 불러오지 못했어요</h2>
-          <p>정적 웹 서버(예: GitHub Pages 또는 <code>python3 -m http.server</code>)에서 열어 주세요.</p>
-          <p class="source-caption">${escapeHtml(String(err))}</p>
-        </div>
-      `;
-    }
-  }
+  render();
+  await ensureDataForCurrentView();
 }
 
 init();

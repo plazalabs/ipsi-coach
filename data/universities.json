@@ -11,8 +11,8 @@
     "admissionUrl": "https://www.cku.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_015",
@@ -71,8 +71,8 @@
     "admissionUrl": "https://www.kduniv.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_004",
@@ -101,8 +101,8 @@
     "admissionUrl": "https://www.gwnu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_032",
@@ -116,8 +116,8 @@
     "admissionUrl": "https://www.gwnu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_122",
@@ -131,8 +131,8 @@
     "admissionUrl": "https://www.sangji.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_134",
@@ -146,8 +146,8 @@
     "admissionUrl": "https://mirae.yonsei.ac.kr/wj/index.do",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_185",
@@ -161,8 +161,8 @@
     "admissionUrl": "https://www.cnue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_212",
@@ -176,8 +176,8 @@
     "admissionUrl": "https://www.halla.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_211",
@@ -191,8 +191,8 @@
     "admissionUrl": "https://www.hallym.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_024",
@@ -206,8 +206,8 @@
     "admissionUrl": "https://admission.gachon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_021",
@@ -221,8 +221,8 @@
     "admissionUrl": "https://www.catholic.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_017",
@@ -236,8 +236,8 @@
     "admissionUrl": "https://www.kangnam.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_009",
@@ -266,8 +266,8 @@
     "admissionUrl": "https://www.kduniv.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_049",
@@ -281,8 +281,8 @@
     "admissionUrl": "https://www.ginue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_048",
@@ -312,7 +312,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_098",
@@ -326,8 +326,8 @@
     "admissionUrl": "https://www.daejin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_087",
@@ -341,8 +341,8 @@
     "admissionUrl": "https://www.ltu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_086",
@@ -357,7 +357,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_114",
@@ -371,8 +371,8 @@
     "admissionUrl": "https://www.stu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_112",
@@ -386,8 +386,8 @@
     "admissionUrl": "https://www.sjs.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_108",
@@ -401,8 +401,8 @@
     "admissionUrl": "https://www.sungkyul.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_148",
@@ -416,8 +416,8 @@
     "admissionUrl": "https://www.suwoncatholic.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_147",
@@ -431,8 +431,8 @@
     "admissionUrl": "https://ipsi.suwon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_141",
@@ -446,8 +446,8 @@
     "admissionUrl": "https://www.shinhan.ac.kr/",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_140",
@@ -462,7 +462,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_139",
@@ -476,8 +476,8 @@
     "admissionUrl": "https://www.acts.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_138",
@@ -492,7 +492,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_137",
@@ -506,8 +506,8 @@
     "admissionUrl": "https://www.anyang.ac.kr/main/index.do",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_136",
@@ -521,8 +521,8 @@
     "admissionUrl": "https://www.anyang.ac.kr/main/index.do",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_177",
@@ -536,8 +536,8 @@
     "admissionUrl": "https://www.yewon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_176",
@@ -551,8 +551,8 @@
     "admissionUrl": "https://ipsi.yongin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_166",
@@ -566,8 +566,8 @@
     "admissionUrl": "https://www.eulji.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_165",
@@ -581,8 +581,8 @@
     "admissionUrl": "https://www.eulji.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_161",
@@ -596,7 +596,7 @@
     "admissionUrl": "https://www.iccu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": false
   },
   {
@@ -611,8 +611,8 @@
     "admissionUrl": "https://www.iccu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_159",
@@ -626,8 +626,8 @@
     "admissionUrl": "https://admission.inu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_158",
@@ -642,7 +642,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_197",
@@ -656,8 +656,8 @@
     "admissionUrl": "https://admission.cau.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_196",
@@ -671,8 +671,8 @@
     "admissionUrl": "https://admission.sangha.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_193",
@@ -686,8 +686,8 @@
     "admissionUrl": "https://www.cha.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_182",
@@ -701,8 +701,8 @@
     "admissionUrl": "https://www.calvin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_181",
@@ -717,7 +717,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_179",
@@ -731,8 +731,8 @@
     "admissionUrl": "https://www.hknu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_178",
@@ -746,8 +746,23 @@
     "admissionUrl": "https://www.tukorea.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
+  },
+  {
+    "id": "u_233",
+    "name": "한국외국어대학교",
+    "campus": "글로벌캠퍼스",
+    "region": "경기·인천",
+    "sido": "경기도",
+    "type": "사립",
+    "schoolKind": "대학교",
+    "website": "https://www.hufs.ac.kr",
+    "admissionUrl": "https://adms.hufs.ac.kr",
+    "source": "2026 입결 보완본 캠퍼스 매칭 보완 (경기도 용인 글로벌캠퍼스)",
+    "sourceUrl": "https://adms.hufs.ac.kr",
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_215",
@@ -761,8 +776,8 @@
     "admissionUrl": "https://www.kau.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_207",
@@ -776,8 +791,8 @@
     "admissionUrl": "https://www.hansei.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_206",
@@ -792,7 +807,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_204",
@@ -821,8 +836,8 @@
     "admissionUrl": "https://iphak.uhs.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_225",
@@ -836,8 +851,8 @@
     "admissionUrl": "https://www.hsmu.ac.kr/",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_040",
@@ -851,7 +866,7 @@
     "admissionUrl": "https://www.kwangshin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": false
   },
   {
@@ -866,7 +881,7 @@
     "admissionUrl": "https://www.gjc.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": false
   },
   {
@@ -881,8 +896,8 @@
     "admissionUrl": "https://www.gist.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_036",
@@ -896,8 +911,8 @@
     "admissionUrl": "https://www.gnue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_035",
@@ -911,8 +926,8 @@
     "admissionUrl": "https://www.gwangju.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_034",
@@ -926,8 +941,8 @@
     "admissionUrl": "https://www.kwu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_029",
@@ -941,8 +956,8 @@
     "admissionUrl": "https://www.kunsan.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_027",
@@ -956,8 +971,8 @@
     "admissionUrl": "https://ipsi.mokpo.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_076",
@@ -971,8 +986,8 @@
     "admissionUrl": "https://www.mmu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_074",
@@ -1001,8 +1016,8 @@
     "admissionUrl": "https://www.nambu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_091",
@@ -1016,8 +1031,8 @@
     "admissionUrl": "https://www.dsu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_083",
@@ -1031,8 +1046,8 @@
     "admissionUrl": "https://www.mcu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_150",
@@ -1046,8 +1061,8 @@
     "admissionUrl": "https://www.sehan.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_149",
@@ -1061,8 +1076,8 @@
     "admissionUrl": "https://www.songwon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_129",
@@ -1076,8 +1091,8 @@
     "admissionUrl": "https://www.youngsan.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_128",
@@ -1091,8 +1106,8 @@
     "admissionUrl": "https://www.jesus.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_127",
@@ -1121,8 +1136,8 @@
     "admissionUrl": "https://www.woosuk.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_170",
@@ -1136,8 +1151,8 @@
     "admissionUrl": "https://www.wku.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_156",
@@ -1151,8 +1166,8 @@
     "admissionUrl": "https://admission.jnu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_155",
@@ -1166,8 +1181,8 @@
     "admissionUrl": "https://admission.jnu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_154",
@@ -1196,8 +1211,8 @@
     "admissionUrl": "https://www.jnue.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_152",
@@ -1211,8 +1226,8 @@
     "admissionUrl": "https://www.jj.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_200",
@@ -1226,8 +1241,8 @@
     "admissionUrl": "https://ibhak.chosun.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_188",
@@ -1241,8 +1256,8 @@
     "admissionUrl": "https://www.cdu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_220",
@@ -1256,8 +1271,8 @@
     "admissionUrl": "https://www.kentech.ac.kr/",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_203",
@@ -1271,8 +1286,8 @@
     "admissionUrl": "https://www.hanil.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_231",
@@ -1286,8 +1301,8 @@
     "admissionUrl": "https://www.honam.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_230",
@@ -1301,7 +1316,7 @@
     "admissionUrl": "https://www.htus.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": false
   },
   {
@@ -1316,8 +1331,8 @@
     "admissionUrl": "https://www.howon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_026",
@@ -1350,6 +1365,21 @@
     "hasJeongsiData": true
   },
   {
+    "id": "u_234",
+    "name": "경북대학교",
+    "campus": "상주캠퍼스",
+    "region": "대구·경북",
+    "sido": "경상북도",
+    "type": "국립",
+    "schoolKind": "대학교",
+    "website": "https://www.knu.ac.kr",
+    "admissionUrl": "https://ipsi1.knu.ac.kr",
+    "source": "2026 입결 보완본 캠퍼스 매칭 보완 (경상북도 상주캠퍼스)",
+    "sourceUrl": "https://ipsi1.knu.ac.kr",
+    "hasSusiData": true,
+    "hasJeongsiData": false
+  },
+  {
     "id": "u_051",
     "name": "경운대학교",
     "campus": "본교",
@@ -1361,8 +1391,8 @@
     "admissionUrl": "https://www.ikw.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_050",
@@ -1391,8 +1421,8 @@
     "admissionUrl": "https://www.kiu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_045",
@@ -1406,8 +1436,8 @@
     "admissionUrl": "https://www.kmu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_031",
@@ -1421,8 +1451,8 @@
     "admissionUrl": "https://www.andong.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_028",
@@ -1436,8 +1466,8 @@
     "admissionUrl": "https://www.kumoh.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_064",
@@ -1451,8 +1481,8 @@
     "admissionUrl": "https://www.gimcheon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_057",
@@ -1466,8 +1496,8 @@
     "admissionUrl": "https://www.cu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_056",
@@ -1481,8 +1511,8 @@
     "admissionUrl": "https://www.dgist.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_055",
@@ -1496,8 +1526,8 @@
     "admissionUrl": "https://www.dnue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_054",
@@ -1511,8 +1541,8 @@
     "admissionUrl": "https://www.daegu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_053",
@@ -1526,8 +1556,8 @@
     "admissionUrl": "https://www.dgau.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_103",
@@ -1541,8 +1571,8 @@
     "admissionUrl": "https://www.dhu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_102",
@@ -1556,8 +1586,8 @@
     "admissionUrl": "https://www.daeshin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_095",
@@ -1571,8 +1601,8 @@
     "admissionUrl": "https://wise.dongguk.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_089",
@@ -1586,8 +1616,8 @@
     "admissionUrl": "https://www.dyu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_143",
@@ -1601,8 +1631,8 @@
     "admissionUrl": "https://sgu.ac.kr/ko/main.php",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_133",
@@ -1616,8 +1646,8 @@
     "admissionUrl": "https://enter.yu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_132",
@@ -1646,8 +1676,8 @@
     "admissionUrl": "https://www.uu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_180",
@@ -1661,7 +1691,7 @@
     "admissionUrl": "https://www.postech.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": false
   },
   {
@@ -1676,8 +1706,8 @@
     "admissionUrl": "https://www.handong.edu",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_022",
@@ -1691,8 +1721,8 @@
     "admissionUrl": "https://www.kkot.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_012",
@@ -1706,8 +1736,8 @@
     "admissionUrl": "https://www.kku.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_011",
@@ -1721,8 +1751,8 @@
     "admissionUrl": "https://www.konyang.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_010",
@@ -1736,8 +1766,8 @@
     "admissionUrl": "https://www.konyang.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_043",
@@ -1751,8 +1781,8 @@
     "admissionUrl": "https://sejong.korea.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_041",
@@ -1766,8 +1796,8 @@
     "admissionUrl": "https://www.gjue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_030",
@@ -1796,8 +1826,8 @@
     "admissionUrl": "https://www.ut.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_068",
@@ -1826,8 +1856,8 @@
     "admissionUrl": "https://www.kdu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_065",
@@ -1841,8 +1871,8 @@
     "admissionUrl": "https://www.ggu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_063",
@@ -1856,8 +1886,8 @@
     "admissionUrl": "https://www.kornu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_061",
@@ -1871,8 +1901,8 @@
     "admissionUrl": "https://www.nsu.ac.kr/",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_060",
@@ -1902,7 +1932,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_101",
@@ -1916,8 +1946,8 @@
     "admissionUrl": "https://www.dcatholic.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_100",
@@ -1931,8 +1961,8 @@
     "admissionUrl": "https://www.dju.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_099",
@@ -1946,8 +1976,8 @@
     "admissionUrl": "https://www.daejeon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_084",
@@ -1961,8 +1991,8 @@
     "admissionUrl": "https://www.mokwon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_082",
@@ -1976,8 +2006,8 @@
     "admissionUrl": "https://www.pcu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_081",
@@ -1991,8 +2021,8 @@
     "admissionUrl": "https://www.bu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_123",
@@ -2006,7 +2036,7 @@
     "admissionUrl": "https://admission.smu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
+    "hasSusiData": true,
     "hasJeongsiData": true
   },
   {
@@ -2021,8 +2051,8 @@
     "admissionUrl": "https://www.seowon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_109",
@@ -2036,8 +2066,8 @@
     "admissionUrl": "https://www.sunmoon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_104",
@@ -2051,8 +2081,8 @@
     "admissionUrl": "https://www.semyung.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_145",
@@ -2066,8 +2096,8 @@
     "admissionUrl": "https://ipsi.sch.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_174",
@@ -2081,8 +2111,8 @@
     "admissionUrl": "https://www.wsu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_173",
@@ -2111,8 +2141,8 @@
     "admissionUrl": "https://www.U1.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_167",
@@ -2126,8 +2156,8 @@
     "admissionUrl": "https://www.eulji.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_199",
@@ -2141,8 +2171,8 @@
     "admissionUrl": "https://www.joongbu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_195",
@@ -2156,8 +2186,8 @@
     "admissionUrl": "https://www.jwu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_191",
@@ -2171,8 +2201,8 @@
     "admissionUrl": "https://www.chungwoon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_190",
@@ -2186,8 +2216,8 @@
     "admissionUrl": "https://www.cje.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_189",
@@ -2201,8 +2231,8 @@
     "admissionUrl": "https://www.cju.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_184",
@@ -2217,7 +2247,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_183",
@@ -2232,7 +2262,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_224",
@@ -2246,8 +2276,8 @@
     "admissionUrl": "https://www.kaist.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_223",
@@ -2261,8 +2291,8 @@
     "admissionUrl": "https://www.knue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_222",
@@ -2276,8 +2306,8 @@
     "admissionUrl": "https://www.koreatech.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_218",
@@ -2291,8 +2321,8 @@
     "admissionUrl": "https://www.knuh.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_216",
@@ -2306,8 +2336,8 @@
     "admissionUrl": "https://www.kbtus.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_214",
@@ -2321,8 +2351,8 @@
     "admissionUrl": "https://ibsi.hannam.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_210",
@@ -2351,8 +2381,8 @@
     "admissionUrl": "https://www.hanseo.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_229",
@@ -2366,8 +2396,8 @@
     "admissionUrl": "https://www.hoseo.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_226",
@@ -2381,8 +2411,8 @@
     "admissionUrl": "https://admission.hongik.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_025",
@@ -2396,8 +2426,8 @@
     "admissionUrl": "https://www.kaya.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_007",
@@ -2411,8 +2441,8 @@
     "admissionUrl": "https://www.kyungnam.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_001",
@@ -2427,7 +2457,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_052",
@@ -2441,8 +2471,8 @@
     "admissionUrl": "https://www.ks.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_042",
@@ -2456,8 +2486,8 @@
     "admissionUrl": "https://www.kosin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_075",
@@ -2472,7 +2502,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_073",
@@ -2486,8 +2516,8 @@
     "admissionUrl": "https://www.changwon.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_072",
@@ -2531,8 +2561,8 @@
     "admissionUrl": "https://www.kmou.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_093",
@@ -2546,8 +2576,8 @@
     "admissionUrl": "https://www.tu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_092",
@@ -2561,8 +2591,8 @@
     "admissionUrl": "https://www.dongseo.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_090",
@@ -2577,7 +2607,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_088",
@@ -2591,8 +2621,8 @@
     "admissionUrl": "https://ipsi.deu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_080",
@@ -2606,8 +2636,8 @@
     "admissionUrl": "https://www.cup.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_079",
@@ -2621,8 +2651,8 @@
     "admissionUrl": "https://www.bnue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_078",
@@ -2651,8 +2681,8 @@
     "admissionUrl": "https://www.bufs.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_126",
@@ -2666,8 +2696,8 @@
     "admissionUrl": "https://www.bpu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_142",
@@ -2681,8 +2711,8 @@
     "admissionUrl": "https://www.silla.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_131",
@@ -2696,8 +2726,8 @@
     "admissionUrl": "https://www.ysu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_130",
@@ -2711,8 +2741,8 @@
     "admissionUrl": "https://www.ysu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_172",
@@ -2726,8 +2756,8 @@
     "admissionUrl": "https://www.unist.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_171",
@@ -2742,7 +2772,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_163",
@@ -2756,8 +2786,8 @@
     "admissionUrl": "https://www.inje.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_162",
@@ -2786,8 +2816,8 @@
     "admissionUrl": "https://www.cue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_192",
@@ -2801,8 +2831,8 @@
     "admissionUrl": "https://www.cs.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_020",
@@ -2816,8 +2846,8 @@
     "admissionUrl": "https://www.catholic.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_019",
@@ -2831,8 +2861,8 @@
     "admissionUrl": "https://www.catholic.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_018",
@@ -2846,8 +2876,8 @@
     "admissionUrl": "https://www.mtu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_016",
@@ -2861,8 +2891,8 @@
     "admissionUrl": "https://gangseo.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_013",
@@ -2891,8 +2921,8 @@
     "admissionUrl": "https://enter.kyonggi.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_046",
@@ -2906,8 +2936,8 @@
     "admissionUrl": "https://iphak.khu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_044",
@@ -2921,8 +2951,8 @@
     "admissionUrl": "https://oku.korea.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_039",
@@ -2951,8 +2981,8 @@
     "admissionUrl": "https://admission.kookmin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_097",
@@ -2966,8 +2996,8 @@
     "admissionUrl": "https://www.duksung.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_096",
@@ -2981,8 +3011,8 @@
     "admissionUrl": "https://ipsi.dongguk.edu",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_094",
@@ -2996,8 +3026,8 @@
     "admissionUrl": "https://www.dongduk.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_085",
@@ -3011,8 +3041,8 @@
     "admissionUrl": "https://iphak.mju.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_125",
@@ -3026,8 +3056,8 @@
     "admissionUrl": "https://www.syu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_124",
@@ -3056,8 +3086,8 @@
     "admissionUrl": "https://admission.sogang.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_120",
@@ -3071,8 +3101,8 @@
     "admissionUrl": "https://www.skuniv.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_119",
@@ -3086,8 +3116,8 @@
     "admissionUrl": "https://www.seoultech.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_118",
@@ -3101,8 +3131,8 @@
     "admissionUrl": "https://www.snue.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_117",
@@ -3116,8 +3146,8 @@
     "admissionUrl": "https://www.scu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_116",
@@ -3131,8 +3161,8 @@
     "admissionUrl": "https://admission.snu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_115",
@@ -3146,8 +3176,8 @@
     "admissionUrl": "https://admission.uos.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_113",
@@ -3161,8 +3191,8 @@
     "admissionUrl": "https://www.swu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_111",
@@ -3176,8 +3206,8 @@
     "admissionUrl": "https://shyu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_107",
@@ -3191,8 +3221,8 @@
     "admissionUrl": "https://www.skhu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_106",
@@ -3206,8 +3236,8 @@
     "admissionUrl": "https://admission.skku.edu",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_105",
@@ -3221,8 +3251,8 @@
     "admissionUrl": "https://www.sungshin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_151",
@@ -3251,8 +3281,8 @@
     "admissionUrl": "https://www.sookmyung.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_144",
@@ -3267,7 +3297,7 @@
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
     "hasSusiData": true,
-    "hasJeongsiData": false
+    "hasJeongsiData": true
   },
   {
     "id": "u_135",
@@ -3281,8 +3311,8 @@
     "admissionUrl": "https://admission.yonsei.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_164",
@@ -3296,8 +3326,8 @@
     "admissionUrl": "https://admission.ewha.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_157",
@@ -3311,8 +3341,8 @@
     "admissionUrl": "https://www.puts.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_198",
@@ -3326,8 +3356,8 @@
     "admissionUrl": "https://admission.cau.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_187",
@@ -3341,8 +3371,8 @@
     "admissionUrl": "https://www.chongshin.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_186",
@@ -3356,8 +3386,8 @@
     "admissionUrl": "https://www.chugye.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_221",
@@ -3371,8 +3401,8 @@
     "admissionUrl": "https://www.bible.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_219",
@@ -3386,8 +3416,8 @@
     "admissionUrl": "https://adms.hufs.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_217",
@@ -3401,8 +3431,8 @@
     "admissionUrl": "https://www.knsu.ac.kr/",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_208",
@@ -3416,8 +3446,8 @@
     "admissionUrl": "https://www.hansung.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_205",
@@ -3431,8 +3461,8 @@
     "admissionUrl": "https://go.hanyang.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_227",
@@ -3446,8 +3476,8 @@
     "admissionUrl": "https://admission.hongik.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_202",
@@ -3461,8 +3491,8 @@
     "admissionUrl": "https://www.jeju.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   },
   {
     "id": "u_201",
@@ -3476,7 +3506,7 @@
     "admissionUrl": "https://ibsi.jejunu.ac.kr",
     "source": "공공데이터포털 전국대학및전문대학정보표준데이터 (한국대학교육협의회, 기준연도 2025)",
     "sourceUrl": "https://www.data.go.kr/data/15107736/standard.do",
-    "hasSusiData": false,
-    "hasJeongsiData": false
+    "hasSusiData": true,
+    "hasJeongsiData": true
   }
 ]

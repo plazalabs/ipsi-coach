@@ -1,38 +1,61 @@
 {
   "meta": {
     "title": "학생부 · 대입 연간 달력",
-    "academicYear": "2026학년도 학사 · 2027학년도 대입 기준",
+    "academicYear": "2026~2027 학사 · 2027~2028학년도 대입 공식 일정",
     "period": "2026년 3월 ~ 2027년 2월",
     "verifiedAt": "2026-12-26",
-    "notice": "공식 발표로 확인한 시험·원서 일정만 날짜를 적었고, 학교마다 다른 중간·기말고사와 방학·생기부 마감은 지어낸 날짜 없이 시즌으로 표기했어요.",
+    "notice": "공식 공고로 확인한 20건만 날짜를 적었고, 서울교육청 연간표에 '예정'으로만 표기된 4건(2027년 6·8월 학평, 2028학년도 6·8월 모평)은 확정처럼 보이지 않게 날짜를 비우고 '예정(미확정)'으로 유지했어요. 학교마다 다른 중간·기말고사와 생기부 마감은 시즌으로 표기했어요.",
     "sources": [
       {
-        "id": "src_kcue_2027",
-        "org": "한국대학교육협의회(대교협)",
-        "title": "2027학년도 대학입학전형기본사항 (2024.8.28 발표)",
-        "url": "https://www.kcue.or.kr",
-        "scope": "수시 원서접수·전형기간·합격발표, 정시 원서접수·군별 전형·합격발표, 추가모집"
+        "id": "src_sen_2026",
+        "org": "서울특별시교육청",
+        "title": "2026년 전국연합학력평가 · 2027학년도 수능 응시원서/모평/성적 통지 공고",
+        "url": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+        "scope": "2026년 3·5·6·7·9·10월 학평, 2027학년도 수능 6·9월 모평, 수능 원서접수(8/24~9/4), 수능(11/19), 성적 통지(12/11)"
       },
       {
-        "id": "src_kice_2027",
-        "org": "한국교육과정평가원",
-        "title": "2027학년도 대학수학능력시험 시행기본계획",
-        "url": "https://www.suneung.re.kr",
-        "scope": "고3 6월·9월 수능 모의평가, 수능 본시험일(11/19), 성적 통지일(12/11)"
+        "id": "src_moe_2027",
+        "org": "교육부 · 한국대학교육협의회(대교협)",
+        "title": "2027학년도 대학입학전형기본사항",
+        "url": "https://www.moe.go.kr/boardCnts/fileDown.do?fileSeq=372b41b980d65217ab932234c3f239b6&m=0303&s=moe",
+        "scope": "2027학년도 대입 수시 원서접수(2026.9.7~9.11), 정시 원서접수(2027.1.4~1.7)"
       },
       {
-        "id": "src_edu_2026",
-        "org": "시도교육청 (서울·경기·부산·인천)",
-        "title": "2026학년도 전국연합학력평가 시행일정",
-        "url": "https://www.sen.go.kr",
-        "scope": "고1·2·3 3월·6월·9월·10월 및 고3 5월·7월 전국연합학력평가 (기존 11월 고1·2 학평은 2026학년도 10월 20일 시행)"
+        "id": "src_sen_2027",
+        "org": "서울특별시교육청",
+        "title": "2027년 전국연합학력평가 연간 시행일정 안내",
+        "url": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "scope": "2027년 3·5·7·10월 학평 확정 날짜 및 2027년 6·8월 학평 / 2028학년도 6·8월 모평 예정(미확정) 표기"
       },
       {
-        "id": "src_kcue_2028",
-        "org": "한국대학교육협의회(대교협) · 교육부",
-        "title": "2028학년도 대학입학전형기본사항",
-        "url": "https://www.adiga.kr",
-        "scope": "현 고1·고2 참고용 2028학년도 수시·수능·정시 확정 일정 및 8월 하반기 모평 이동 안내"
+        "id": "src_kcue_moe_2028",
+        "org": "교육부 · 한국대학교육협의회(대교협)",
+        "title": "2028학년도 대학입학전형기본사항 및 2028 수능 시행일 안내",
+        "url": "https://www.kcue.or.kr/_upload/news/2026/10/20/application_ab1942705812e69b5fd5bd8277987ab3.pdf",
+        "scope": "2028학년도 수시 원서접수(2027.9.20~9.23), 2028 수능(2027.11.18), 정시 원서접수(2028.1.3~1.6)"
+      }
+    ],
+    "officialTotalCount": 24,
+    "officialConfirmedCount": 20,
+    "officialTentativeCount": 4,
+    "rawFile": "raw/달력_인스팅트.xlsx",
+    "validFrom": "2026-03-01",
+    "validUntil": "2027-02-28",
+    "timezone": "Asia/Seoul",
+    "academicYearLabel": "2026학년도 고교 학사력 (2026.03~2027.02)",
+    "admissionYearLabel": "2027·2028학년도 대입 공식 일정",
+    "officialCurrentYearLinks": [
+      {
+        "label": "대입정보포털 어디가 공식 대입일정",
+        "url": "https://www.adiga.kr/uct/cas/scheduleView.do?menuId=PCUCTCAS1000"
+      },
+      {
+        "label": "서울시교육청 학력평가 공고",
+        "url": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036"
+      },
+      {
+        "label": "서울진로진학정보센터",
+        "url": "https://www.jinhak.or.kr"
       }
     ]
   },
@@ -105,7 +128,8 @@
           "target": "고1·고2·고3",
           "plainDesc": "새 학기 첫 전국연합학력평가예요. 전국 학생들 사이에서 내 위치를 처음 확인해요.",
           "source": "서울특별시교육청 주관 · 2026학년도 전국연합학력평가 시행일정",
-          "important": false
+          "important": false,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036"
         }
       ]
     },
@@ -191,7 +215,8 @@
           "target": "고3",
           "plainDesc": "고3만 치르는 전국연합학력평가예요. 6월 평가원 모의평가 전 실력을 점검해요.",
           "source": "경기도교육청 주관 · 2026학년도 전국연합학력평가 시행일정",
-          "important": false
+          "important": false,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036"
         }
       ]
     },
@@ -234,7 +259,8 @@
           "target": "고1·고2·고3",
           "plainDesc": "고3은 수능 출제기관(평가원) 6월 모의평가, 고1·고2는 교육청 전국연합학력평가를 치러요.",
           "source": "한국교육과정평가원(2027 수능 시행기본계획) · 부산광역시교육청(2026 학력평가 시행일정)",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://bbedu.sen.go.kr/CMS/notice/notice01/1354983_4917.html"
         }
       ]
     },
@@ -289,7 +315,8 @@
           "target": "고3",
           "plainDesc": "고3 대상 교육청 전국연합학력평가예요. 기말고사 직후 수능 감각을 되살려요.",
           "source": "인천광역시교육청 주관 · 2026학년도 전국연합학력평가 시행일정",
-          "important": false
+          "important": false,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036"
         }
       ]
     },
@@ -333,6 +360,19 @@
           "plainDesc": "학교별로 1학기 생활기록부 입력과 확인을 마감해요. 고3은 수시 제출용 생기부가 최종 확정돼요.",
           "source": "학교별 학사일정 상이 (시즌 표기)",
           "important": false
+        },
+        {
+          "id": "ev_csat_apply",
+          "category": "csat",
+          "title": "2027학년도 수능 응시원서 접수(토·공휴일 제외)",
+          "shortLabel": "8/24~9/4 수능 원서",
+          "dateType": "confirmed",
+          "dateLabel": "2026.8.24(월) ~ 9.4(금)",
+          "target": "고3·졸업생·기타 응시자격 충족자",
+          "plainDesc": "수능 시험을 보기 위한 응시원서를 접수하는 기간이에요(토·공휴일 제외). 재학생은 소속 고등학교에서 신청해요.",
+          "source": "서울특별시교육청 공고 · 2027학년도 수능 응시원서 접수 안내",
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069",
+          "important": true
         }
       ]
     },
@@ -375,7 +415,8 @@
           "target": "고1·고2·고3",
           "plainDesc": "고3은 수시 원서 접수 직전 마지막 평가원 모의평가, 고1·2는 교육청 학력평가를 치러요.",
           "source": "한국교육과정평가원(2027 수능 시행기본계획) · 인천광역시교육청(2026 학력평가 시행일정)",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260617101642336&q_bbsSn=1069"
         },
         {
           "id": "ev_susi_apply",
@@ -387,7 +428,8 @@
           "target": "고3 · 졸업생 (공통 대입)",
           "plainDesc": "전국 4년제 대학 수시모집 원서를 접수해요. 대학별로 기간 중 3일 이상 운영하며 최대 6곳 지원해요.",
           "source": "한국대학교육협의회(대교협) 「2027학년도 대학입학전형기본사항」",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.moe.go.kr/boardCnts/fileDown.do?fileSeq=372b41b980d65217ab932234c3f239b6&m=0303&s=moe"
         }
       ]
     },
@@ -442,7 +484,8 @@
           "target": "고1·고2·고3",
           "plainDesc": "전 학년이 함께 치르는 전국연합학력평가예요. 기존 11월 고1·2 학평이 2026학년도에는 10월 20일로 시행돼요.",
           "source": "경기도교육청(고1·2) · 서울특별시교육청(고3) · 2026학년도 전국연합학력평가 시행일정",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036"
         }
       ]
     },
@@ -485,7 +528,8 @@
           "target": "고3 · 졸업생 (공통 대입)",
           "plainDesc": "1년 입시의 가장 큰 시험인 2027학년도 대학수학능력시험 본시험 날이에요.",
           "source": "한국교육과정평가원 「2027학년도 대학수학능력시험 시행기본계획」",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069"
         },
         {
           "id": "ev_susi_interview",
@@ -552,7 +596,8 @@
           "target": "고3 · 졸업생",
           "plainDesc": "수능 성적표가 나오고 수시 합격자 발표가 마감돼요. (수시 등록 12/21~23 · 충원 등록 마감 12/30)",
           "source": "한국교육과정평가원 · 한국대학교육협의회 「2027학년도 대학입학전형기본사항」",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069"
         }
       ]
     },
@@ -595,7 +640,8 @@
           "target": "고3 · 졸업생 (공통 대입)",
           "plainDesc": "수능 점수로 가·나·다군 총 3곳에 지원하는 정시 원서 접수 기간이에요. (전형기간 1/11~1/31)",
           "source": "한국대학교육협의회(대교협) 「2027학년도 대학입학전형기본사항」",
-          "important": true
+          "important": true,
+          "sourceUrl": "https://www.moe.go.kr/boardCnts/fileDown.do?fileSeq=372b41b980d65217ab932234c3f239b6&m=0303&s=moe"
         }
       ]
     },
@@ -656,33 +702,503 @@
     }
   ],
   "nextYear2028Notice": {
-    "title": "현 고1·고2 참고 — 2028학년도 대입(2027년 시행)에서 달라지는 공식 일정",
-    "summary": "2028학년도 대입은 추석 연휴와 8월 하반기 모의평가 이동으로 수시 원서 접수가 9월 중순 이후로 옮겨져요.",
+    "title": "현 고1·고2 참고 — 2027년 학평 · 2028학년도 대입 공식 일정 (확정 7건 · 예정 4건)",
+    "summary": "달력 공식 원문 기준 2027년 학평·2028학년도 대입 일정이에요. 6·8월 학평과 6·8월 모평은 교육청 연간표에 '예정'으로만 표기되어 확정 날짜를 비우고 예정(미확정)으로 표시했어요.",
     "items": [
       {
-        "label": "2027년 전국 모의고사",
-        "value": "3·6·8·10월 시즌 (하반기 모평 8월 말 이동 예정 · 세부 날짜는 교육청 공식 확정 전 시즌 표기)",
-        "dateType": "season",
-        "source": "교육부·대교협 발표 (2027년 시도교육청 세부 공고 전)"
-      },
-      {
-        "label": "2028학년도 수시 원서 접수",
-        "value": "2027.9.20(월) ~ 9.23(목) 중 3일 이상",
+        "id": "off_14",
+        "label": "2027년 3월 전국연합학력평가",
+        "value": "2027.3.24(수)",
+        "rawDate": "2027-03-24",
+        "target": "고1·고2·고3",
         "dateType": "confirmed",
-        "source": "한국대학교육협의회 「2028학년도 대학입학전형기본사항」"
+        "statusLabel": "확정",
+        "source": "서울특별시교육청 공식 안내",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": ""
       },
       {
+        "id": "off_15",
+        "label": "2027년 5월 전국연합학력평가",
+        "value": "2027.5.11(화)",
+        "rawDate": "2027-05-11",
+        "target": "고3",
+        "dateType": "confirmed",
+        "statusLabel": "확정",
+        "source": "서울특별시교육청 공식 안내",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": ""
+      },
+      {
+        "id": "off_16",
+        "label": "2027년 7월 전국연합학력평가",
+        "value": "2027.7.8(목)",
+        "rawDate": "2027-07-08",
+        "target": "고3",
+        "dateType": "confirmed",
+        "statusLabel": "확정",
+        "source": "서울특별시교육청 공식 안내",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": ""
+      },
+      {
+        "id": "off_17",
+        "label": "2028학년도 대입 수시 원서접수(기간 중 대학별 3일 이상)",
+        "value": "2027.9.20(월) ~ 9.23(목)",
+        "rawDate": "2027-09-20/2027-09-23",
+        "target": "고3·졸업생·전형별 지원자격 충족자",
+        "dateType": "confirmed",
+        "statusLabel": "확정",
+        "source": "한국대학교육협의회(대교협) 공식 발표",
+        "sourceUrl": "https://www.kcue.or.kr/_upload/news/2026/10/20/application_ab1942705812e69b5fd5bd8277987ab3.pdf",
+        "tentativeNote": ""
+      },
+      {
+        "id": "off_18",
+        "label": "2027년 10월 전국연합학력평가",
+        "value": "2027.10.19(화)",
+        "rawDate": "2027-10-19",
+        "target": "고1·고2·고3",
+        "dateType": "confirmed",
+        "statusLabel": "확정",
+        "source": "서울특별시교육청 공식 안내",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": ""
+      },
+      {
+        "id": "off_19",
         "label": "2028학년도 수능",
-        "value": "2027.11.18(목) (성적 통지 2027.12.10(금) 예정)",
+        "value": "2027.11.18(목)",
+        "rawDate": "2027-11-18",
+        "target": "고3·졸업생·기타 응시자격 충족자",
         "dateType": "confirmed",
-        "source": "한국대학교육협의회 「2028학년도 대학입학전형기본사항」"
+        "statusLabel": "확정",
+        "source": "교육부 공식 발표",
+        "sourceUrl": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=103512&lev=0",
+        "tentativeNote": ""
       },
       {
-        "label": "2028학년도 정시 원서 접수",
-        "value": "2028.1.3(월) ~ 1.6(목) 중 3일 이상",
+        "id": "off_20",
+        "label": "2028학년도 대입 정시 원서접수(기간 중 대학별 3일 이상)",
+        "value": "2028.1.3(월) ~ 1.6(목)",
+        "rawDate": "2028-01-03/2028-01-06",
+        "target": "고3·졸업생·전형별 지원자격 충족자",
         "dateType": "confirmed",
-        "source": "한국대학교육협의회 「2028학년도 대학입학전형기본사항」"
+        "statusLabel": "확정",
+        "source": "한국대학교육협의회(대교협) 공식 발표",
+        "sourceUrl": "https://www.kcue.or.kr/_upload/news/2026/10/20/application_ab1942705812e69b5fd5bd8277987ab3.pdf",
+        "tentativeNote": ""
+      },
+      {
+        "id": "off_21",
+        "label": "2027년 6월 전국연합학력평가",
+        "value": "날짜 미확정 (예정 · 추후 공고)",
+        "rawDate": "",
+        "target": "고1·고2",
+        "dateType": "tentative",
+        "statusLabel": "예정(미확정)",
+        "source": "서울특별시교육청 (예정 표기 · 모평은 평가원 후속 시행계획 기준)",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요."
+      },
+      {
+        "id": "off_22",
+        "label": "2027년 8월 전국연합학력평가",
+        "value": "날짜 미확정 (예정 · 추후 공고)",
+        "rawDate": "",
+        "target": "고1·고2",
+        "dateType": "tentative",
+        "statusLabel": "예정(미확정)",
+        "source": "서울특별시교육청 (예정 표기 · 모평은 평가원 후속 시행계획 기준)",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요."
+      },
+      {
+        "id": "off_23",
+        "label": "2028학년도 수능 6월 모의평가",
+        "value": "날짜 미확정 (예정 · 추후 공고)",
+        "rawDate": "",
+        "target": "고3·졸업생·기타 응시자격 충족자",
+        "dateType": "tentative",
+        "statusLabel": "예정(미확정)",
+        "source": "서울특별시교육청 (예정 표기 · 모평은 평가원 후속 시행계획 기준)",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요. 모의평가는 한국교육과정평가원 후속 시행계획이 기준이에요."
+      },
+      {
+        "id": "off_24",
+        "label": "2028학년도 수능 8월 모의평가",
+        "value": "날짜 미확정 (예정 · 추후 공고)",
+        "rawDate": "",
+        "target": "고3·졸업생·기타 응시자격 충족자",
+        "dateType": "tentative",
+        "statusLabel": "예정(미확정)",
+        "source": "서울특별시교육청 (예정 표기 · 모평은 평가원 후속 시행계획 기준)",
+        "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+        "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요. 모의평가는 한국교육과정평가원 후속 시행계획이 기준이에요."
       }
     ]
-  }
+  },
+  "officialSchedule": [
+    {
+      "id": "off_01",
+      "title": "2026년 3월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-03-24",
+      "startDate": "2026-03-24",
+      "endDate": "2026-03-24",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.3.24(화)",
+      "target": "고1·고2·고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_02",
+      "title": "2026년 5월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-05-07",
+      "startDate": "2026-05-07",
+      "endDate": "2026-05-07",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.5.7(목)",
+      "target": "고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_03",
+      "title": "2026년 6월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-06-04",
+      "startDate": "2026-06-04",
+      "endDate": "2026-06-04",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.6.4(목)",
+      "target": "고1·고2",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_04",
+      "title": "2027학년도 수능 6월 모의평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-06-04",
+      "startDate": "2026-06-04",
+      "endDate": "2026-06-04",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.6.4(목)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://bbedu.sen.go.kr/CMS/notice/notice01/1354983_4917.html",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_05",
+      "title": "2026년 7월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-07-08",
+      "startDate": "2026-07-08",
+      "endDate": "2026-07-08",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.7.8(수)",
+      "target": "고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_06",
+      "title": "2027학년도 수능 응시원서 접수(토·공휴일 제외)",
+      "category": "csat",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-08-24/2026-09-04",
+      "startDate": "2026-08-24",
+      "endDate": "2026-09-04",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.8.24(월) ~ 9.4(금)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_07",
+      "title": "2026년 9월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-09-02",
+      "startDate": "2026-09-02",
+      "endDate": "2026-09-02",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.9.2(수)",
+      "target": "고1·고2",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_08",
+      "title": "2027학년도 수능 9월 모의평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-09-02",
+      "startDate": "2026-09-02",
+      "endDate": "2026-09-02",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.9.2(수)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260617101642336&q_bbsSn=1069",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_09",
+      "title": "2027학년도 대입 수시 원서접수(기간 중 대학별 3일 이상)",
+      "category": "susi",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-09-07/2026-09-11",
+      "startDate": "2026-09-07",
+      "endDate": "2026-09-11",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.9.7(월) ~ 9.11(금)",
+      "target": "고3·졸업생·전형별 지원자격 충족자",
+      "sourceUrl": "https://www.moe.go.kr/boardCnts/fileDown.do?fileSeq=372b41b980d65217ab932234c3f239b6&m=0303&s=moe",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_10",
+      "title": "2026년 10월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-10-20",
+      "startDate": "2026-10-20",
+      "endDate": "2026-10-20",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.10.20(화)",
+      "target": "고1·고2·고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20251204140127350&q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_11",
+      "title": "2027학년도 수능",
+      "category": "csat",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-11-19",
+      "startDate": "2026-11-19",
+      "endDate": "2026-11-19",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.11.19(목)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_12",
+      "title": "2027학년도 수능 성적 통지",
+      "category": "csat",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2026-12-11",
+      "startDate": "2026-12-11",
+      "endDate": "2026-12-11",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2026.12.11(금)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260713170829470&q_bbsSn=1069",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_13",
+      "title": "2027학년도 대입 정시 원서접수(기간 중 대학별 3일 이상)",
+      "category": "jeongsi",
+      "cycle": "2026년 · 2027학년도",
+      "rawDate": "2027-01-04/2027-01-07",
+      "startDate": "2027-01-04",
+      "endDate": "2027-01-07",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.1.4(월) ~ 1.7(목)",
+      "target": "고3·졸업생·전형별 지원자격 충족자",
+      "sourceUrl": "https://www.moe.go.kr/boardCnts/fileDown.do?fileSeq=372b41b980d65217ab932234c3f239b6&m=0303&s=moe",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_14",
+      "title": "2027년 3월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-03-24",
+      "startDate": "2027-03-24",
+      "endDate": "2027-03-24",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.3.24(수)",
+      "target": "고1·고2·고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_15",
+      "title": "2027년 5월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-05-11",
+      "startDate": "2027-05-11",
+      "endDate": "2027-05-11",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.5.11(화)",
+      "target": "고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_16",
+      "title": "2027년 7월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-07-08",
+      "startDate": "2027-07-08",
+      "endDate": "2027-07-08",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.7.8(목)",
+      "target": "고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_17",
+      "title": "2028학년도 대입 수시 원서접수(기간 중 대학별 3일 이상)",
+      "category": "susi",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-09-20/2027-09-23",
+      "startDate": "2027-09-20",
+      "endDate": "2027-09-23",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.9.20(월) ~ 9.23(목)",
+      "target": "고3·졸업생·전형별 지원자격 충족자",
+      "sourceUrl": "https://www.kcue.or.kr/_upload/news/2026/10/20/application_ab1942705812e69b5fd5bd8277987ab3.pdf",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_18",
+      "title": "2027년 10월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-10-19",
+      "startDate": "2027-10-19",
+      "endDate": "2027-10-19",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.10.19(화)",
+      "target": "고1·고2·고3",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_19",
+      "title": "2028학년도 수능",
+      "category": "csat",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2027-11-18",
+      "startDate": "2027-11-18",
+      "endDate": "2027-11-18",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2027.11.18(목)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=103512&lev=0",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_20",
+      "title": "2028학년도 대입 정시 원서접수(기간 중 대학별 3일 이상)",
+      "category": "jeongsi",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "2028-01-03/2028-01-06",
+      "startDate": "2028-01-03",
+      "endDate": "2028-01-06",
+      "status": "confirmed",
+      "statusLabel": "확정",
+      "dateDisplay": "2028.1.3(월) ~ 1.6(목)",
+      "target": "고3·졸업생·전형별 지원자격 충족자",
+      "sourceUrl": "https://www.kcue.or.kr/_upload/news/2026/10/20/application_ab1942705812e69b5fd5bd8277987ab3.pdf",
+      "tentativeNote": ""
+    },
+    {
+      "id": "off_21",
+      "title": "2027년 6월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "",
+      "startDate": null,
+      "endDate": null,
+      "status": "tentative",
+      "statusLabel": "예정(미확정)",
+      "dateDisplay": "날짜 미확정 (예정 · 추후 공고)",
+      "target": "고1·고2",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요."
+    },
+    {
+      "id": "off_22",
+      "title": "2027년 8월 전국연합학력평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "",
+      "startDate": null,
+      "endDate": null,
+      "status": "tentative",
+      "statusLabel": "예정(미확정)",
+      "dateDisplay": "날짜 미확정 (예정 · 추후 공고)",
+      "target": "고1·고2",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요."
+    },
+    {
+      "id": "off_23",
+      "title": "2028학년도 수능 6월 모의평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "",
+      "startDate": null,
+      "endDate": null,
+      "status": "tentative",
+      "statusLabel": "예정(미확정)",
+      "dateDisplay": "날짜 미확정 (예정 · 추후 공고)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요. 모의평가는 한국교육과정평가원 후속 시행계획이 기준이에요."
+    },
+    {
+      "id": "off_24",
+      "title": "2028학년도 수능 8월 모의평가",
+      "category": "mock",
+      "cycle": "2027년 · 2028학년도",
+      "rawDate": "",
+      "startDate": null,
+      "endDate": null,
+      "status": "tentative",
+      "statusLabel": "예정(미확정)",
+      "dateDisplay": "날짜 미확정 (예정 · 추후 공고)",
+      "target": "고3·졸업생·기타 응시자격 충족자",
+      "sourceUrl": "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036",
+      "tentativeNote": "서울교육청 연간표에 예정으로만 표기되어 확정 날짜가 비어 있어요. 모의평가는 한국교육과정평가원 후속 시행계획이 기준이에요."
+    }
+  ]
 }

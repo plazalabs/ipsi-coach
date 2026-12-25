@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>입시코치 — 전국 대학 수시·정시 합격선 예측</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>입시코치 — 전국 대학 공식 입결 탐색 · 과거 지표 참고</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -23,27 +24,27 @@
           </span>
           <span class="brand-text">
             <strong class="brand-title">입시코치</strong>
-            <span class="brand-sub">전국 대학 합격선 예측</span>
+            <span class="brand-sub">공식 입결 탐색 · 과거 지표 참고</span>
           </span>
         </button>
 
-        <nav class="desktop-nav" aria-label="가상 탐색 주요 메뉴">
+        <nav class="desktop-nav" aria-label="자유 탐색 주요 메뉴">
           <button type="button" class="nav-tab" data-nav="home">메인</button>
           <button type="button" class="nav-tab" data-nav="bottomup">목표 역산</button>
           <button type="button" class="nav-tab" data-nav="techtree">테크트리</button>
           <button type="button" class="nav-tab" data-nav="calendar">학생부 달력</button>
-          <button type="button" class="nav-tab" data-nav="susi">수시 대학</button>
-          <button type="button" class="nav-tab" data-nav="jeongsi">정시 대학</button>
-          <button type="button" class="nav-tab" data-nav="converter">5↔9 환산</button>
-          <button type="button" class="nav-tab" data-nav="strategy">전략 진단</button>
+          <button type="button" class="nav-tab" data-nav="susi">수시 입결</button>
+          <button type="button" class="nav-tab" data-nav="jeongsi">정시 입결</button>
+          <button type="button" class="nav-tab" data-nav="converter">석차·환산</button>
+          <button type="button" class="nav-tab" data-nav="strategy">전략 참고</button>
           <button type="button" class="nav-tab nav-tab-summary" data-nav="summary">
-            요약 카드 <span class="saved-count-pill" id="nav-saved-count">0</span>
+            요약·비교 <span class="saved-count-pill" id="nav-saved-count">0</span>
           </button>
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="mode-switch-btn" id="header-mode-btn" data-action="enter-virtual-mode" aria-label="자유 가상 탐색 모드로 전환">
-            <span>가상 탐색</span>
+          <button type="button" class="mode-switch-btn" id="header-mode-btn" data-action="enter-virtual-mode" aria-label="자유 탐색 모드로 전환">
+            <span>자유 탐색</span>
           </button>
           <button type="button" class="help-btn" id="open-glossary-btn" aria-label="쉬운 입시 용어 풀이 열기" aria-haspopup="dialog" aria-controls="glossary-modal">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -60,12 +61,12 @@
     <!-- 메인 화면 콘텐츠 컨테이너 (한 화면 한 질문) -->
     <main id="app-main" class="app-main" role="main" tabindex="-1">
       <div class="loading-box">
-        <p class="loading-title">입시 데이터를 불러오고 있어요...</p>
+        <p class="loading-title">공식 입결 데이터를 불러오고 있어요...</p>
         <p class="loading-sub">잠시만 기다려 주세요.</p>
       </div>
     </main>
 
-    <!-- 모바일 하단 고정 탭바 (가상 탐색 모드에서 표시) -->
+    <!-- 모바일 하단 고정 탭바 (자유 탐색 모드에서 표시) -->
     <nav class="mobile-tabbar no-print" aria-label="모바일 하단 메뉴">
       <button type="button" class="tabbar-item" data-nav="home">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -103,7 +104,7 @@
       </div>
       <div class="modal-search-bar">
         <label class="sr-only" for="glossary-search">입시 용어 검색</label>
-        <input type="search" id="glossary-search" class="modal-search-input" placeholder="궁금한 입시 용어 검색 (예: 70%컷, 학종, 모집군, 세특)" />
+        <input type="search" id="glossary-search" class="modal-search-input" placeholder="궁금한 입시 용어 검색 (예: 70%컷, 학종, 모집군, 중간석차)" />
       </div>
       <div id="glossary-list" class="modal-body"></div>
     </div>

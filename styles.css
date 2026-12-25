@@ -4753,6 +4753,1017 @@ button.tier-tile:hover {
 }
 
 /* ==========================================================================
+   학년도 구분 배지 · 5등급 경계 안내 · 2027 학종 서류평가 · 공식 달력 24건
+   ========================================================================== */
+
+.year-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+}
+
+.year-summary-label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+.year-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.year-badge-y2026 {
+  background: #e6f0ff;
+  color: #0b3d91;
+  border: 1px solid #b8d1ff;
+}
+
+.year-badge-y2025 {
+  background: #fff3e0;
+  color: #8a4300;
+  border: 1px solid #f5c98a;
+}
+
+.year-badge-yolder {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.boundary-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  background: #e8f1ff;
+  color: #0b3d91;
+  border: 1px solid #9ec2ff;
+  white-space: nowrap;
+}
+
+/* 2027 학종 서류평가 요소·비율 공용 섹션 */
+.holistic-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.holistic-cycle-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  background: #e6f0ff;
+  color: var(--primary);
+}
+
+.holistic-univ-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.holistic-univ-card {
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.holistic-univ-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.holistic-univ-title {
+  margin: 0 0 2px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.holistic-ratio-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.holistic-ratio-badge.is-numeric {
+  background: #e6f4ea;
+  color: #13572a;
+}
+
+.holistic-ratio-badge.is-blank-only {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.holistic-univ-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-low);
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+
+.holistic-table th.holistic-track-cell {
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--surface-low);
+  vertical-align: top;
+  min-width: 150px;
+}
+
+.holistic-ratio-col,
+.holistic-ratio-cell {
+  text-align: right;
+  font-weight: 800;
+  white-space: nowrap;
+  width: 100px;
+}
+
+.holistic-ratio-cell.is-blank {
+  background: #f8fafc;
+}
+
+/* 목표 학과 학종 카드 내 축약 서류평가 박스 */
+.bu-holistic-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+}
+
+.bu-holistic-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--primary);
+  font-size: var(--text-base);
+}
+
+.bu-holistic-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bu-holistic-track {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+}
+
+.bu-holistic-track-name {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.bu-holistic-el-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.bu-holistic-el-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bu-holistic-ratio {
+  font-weight: 800;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.bu-holistic-ratio.is-blank {
+  min-width: 24px;
+}
+
+/* 달력 공식 일정 24건 (다가오는 확정 + 예정/미확정 구분) */
+.cal-official-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-official-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-official-row {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-official-row.is-tentative {
+  background: #fffbeb;
+  border-color: #f5c98a;
+}
+
+.cal-official-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-official-row-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-official-date {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: var(--text-sm);
+}
+
+.cal-tentative-box {
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #fff7ed;
+  border: 1.5px solid #f5c98a;
+}
+
+.cal-tentative-title {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #8a4300;
+}
+
+.cal-chip-tag.is-tentative {
+  background: #fef3c7;
+  color: #8a4300;
+  border: 1px solid #f5c98a;
+}
+
+.cal-next2028-item.is-tentative {
+  background: #fffbeb;
+  border-color: #f5c98a;
+}
+
+
+/* ==========================================================================
+   Audit Fixes (P0-01 ~ P2-08): Neutral Tiers, CSP Utility Classes, Compare,
+   Privacy Share, 320px Responsive Summary, KST Calendar Archive
+   ========================================================================== */
+
+/* Utility classes replacing inline styles for strict CSP style-src 'self' */
+.no-margin { margin: 0; }
+.mt-4 { margin-top: 4px; }
+.mt-6 { margin-top: 6px; }
+.mt-8 { margin-top: 8px; }
+.mt-10 { margin-top: 10px; }
+.mt-12 { margin-top: 12px; }
+.mt-14 { margin-top: 14px; }
+.mt-16 { margin-top: 16px; }
+.mb-4 { margin-bottom: 4px; }
+.mb-6 { margin-bottom: 6px; }
+.mb-10 { margin-bottom: 10px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-14 { margin-bottom: 14px; }
+.my-12 { margin: 12px 0; }
+.my-4-8 { margin: 4px 0 8px; }
+.pt-12 { padding-top: 12px; }
+.full-width { width: 100%; }
+.select-tall { min-height: 56px; font-size: 1.05rem; }
+.select-compact { max-width: 140px; }
+.input-lg-num { min-height: 54px; font-size: 1.2rem; font-weight: 800; }
+
+.section-head-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inline-actions-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.card-footer-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.notice-on-dark {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(217, 226, 255, 0.28);
+  color: #ffffff;
+}
+.notice-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.empty-state-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--primary);
+}
+.empty-subtle-box {
+  margin: 0;
+  padding: 12px;
+  background: var(--surface-low);
+  border-radius: 8px;
+}
+.pending-univ-name { font-weight: 800; color: var(--primary); }
+.pending-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.sub-block-title { margin: 0 0 6px; font-size: 1.05rem; color: var(--primary); font-weight: 800; }
+.holistic-main-title { margin: 6px 0 4px; }
+.strength-headline { font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+.strength-advice { margin: 6px 0 0; font-size: var(--text-sm); }
+.glossary-empty { text-align: center; padding: 24px 0; }
+.input-reenter-hint {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  color: #ffe4b5;
+  font-weight: 700;
+}
+
+/* Neutral tier tokens (P0-01: above / near / below_near / below / boundary_hold / hakjong_ref / uncomparable / pending) */
+.tier-tile-above { background-color: var(--safe-bg); color: var(--safe-ink); }
+.tier-tile-near { background-color: var(--appropriate-bg); color: var(--appropriate-ink); }
+.tier-tile-below_near { background-color: var(--bold-bg); color: var(--bold-ink); }
+.tier-tile-below { background-color: var(--reach-bg); color: var(--reach-ink); }
+.tier-tile-uncomparable { background-color: #eef2f6; color: #334155; }
+.tier-tile-pending { background-color: #f1f5f9; color: #475569; }
+
+.badge-above { background-color: var(--safe); color: #ffffff; }
+.badge-near { background-color: var(--appropriate); color: #ffffff; }
+.badge-below_near { background-color: var(--bold); color: #ffffff; }
+.badge-below { background-color: var(--reach); color: #ffffff; }
+.badge-boundary_hold { background-color: #3730a3; color: #ffffff; }
+.badge-hakjong_ref { background-color: #0f766e; color: #ffffff; }
+.badge-uncomparable { background-color: #475569; color: #ffffff; }
+
+.result-card-above, .bu-track-above { border-left: 6px solid var(--safe); }
+.result-card-near, .bu-track-near { border-left: 6px solid var(--appropriate); }
+.result-card-below_near, .bu-track-below_near { border-left: 6px solid var(--bold); }
+.result-card-below, .bu-track-below { border-left: 6px solid var(--reach); }
+.result-card-boundary_hold, .bu-track-boundary_hold { border-left: 6px solid #3730a3; }
+.result-card-hakjong_ref, .bu-track-hakjong_ref { border-left: 6px solid #0f766e; }
+.result-card-uncomparable, .bu-track-uncomparable { border-left: 6px solid #64748b; }
+
+.verdict-above { background-color: var(--safe-bg); color: var(--safe-ink); }
+.verdict-near { background-color: var(--appropriate-bg); color: var(--appropriate-ink); }
+.verdict-below_near { background-color: var(--bold-bg); color: var(--bold-ink); }
+.verdict-below { background-color: var(--reach-bg); color: var(--reach-ink); }
+.verdict-boundary_hold { background-color: #eef2ff; color: #312e81; }
+.verdict-hakjong_ref { background-color: #f0fdfa; color: #115e59; }
+.verdict-uncomparable { background-color: #f1f5f9; color: #334155; }
+.verdict-pending { background-color: #f8fafc; color: #475569; }
+
+.verdict-extra-note { font-weight: 500; margin-top: 4px; }
+.verdict-eng-warn { font-weight: 700; margin-top: 6px; color: var(--reach-ink); }
+
+.pin-above { background-color: var(--safe); }
+.pin-near { background-color: var(--appropriate); }
+.pin-below_near { background-color: var(--bold); }
+.pin-below { background-color: var(--reach); }
+
+.decision-above { border-left-color: var(--safe); }
+.decision-near { border-left-color: var(--appropriate); }
+.decision-below_near { border-left-color: var(--bold); }
+.decision-below { border-left-color: var(--reach); }
+.decision-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.decision-title-text { color: var(--primary); font-size: 1.05rem; }
+.decision-headline-text { font-size: 1.1rem; font-weight: 800; color: var(--on-surface); }
+.decision-body-text { margin: 0; font-size: var(--text-sm); color: var(--on-surface); }
+
+/* Structured metrics grid, pills & search highlight */
+.metrics-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.metric-scale-tag {
+  display: inline-block;
+  font-size: var(--text-sm);
+  color: var(--primary);
+  font-weight: 700;
+}
+.metric-def-sub {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  margin-top: 2px;
+}
+.result-meta-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-low);
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+}
+.elig-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+.inversion-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.inversion-confirmed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.inversion-unverified { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.source-untrusted {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.search-hit {
+  background: #fef08a;
+  color: #1e293b;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.status-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compare-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.compare-btn.is-compared {
+  background: #eef2ff;
+  border-color: #4f46e5;
+  color: #312e81;
+}
+.advanced-filters-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--outline);
+}
+.caveat-footer-card {
+  background: var(--surface-low);
+}
+.partial-error-card {
+  border-left: 6px solid var(--reach);
+  background: #fff5f5;
+}
+.official-plan-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Converter official vs estimate UI */
+.conv-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.conv-rule-detail {
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 6px;
+}
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+.is-highlighted-row {
+  background: #e8f1ff;
+}
+
+/* Ruler band colors (CSP-safe classes) */
+.ruler-5-0 { background: #e6f9ec; }
+.ruler-5-1 { background: #dce9ff; }
+.ruler-5-2 { background: #fff1e0; }
+.ruler-5-3 { background: #ffe8e8; }
+.ruler-5-4 { background: #f1f2f7; }
+.ruler-9-0 { background: #d4f5df; }
+.ruler-9-1 { background: #e6f9ec; }
+.ruler-9-2 { background: #dce9ff; }
+.ruler-9-3 { background: #e8efff; }
+.ruler-9-4 { background: #f2f5ff; }
+.ruler-9-5 { background: #fff1e0; }
+.ruler-9-6 { background: #ffe4c7; }
+.ruler-9-7 { background: #ffe8e8; }
+.ruler-9-8 { background: #ffd5d5; }
+
+/* Bottomup multi-track selector & 2028 subject taxonomy badges */
+.bu-track-selector {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+}
+.match-tax-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  margin-right: 6px;
+}
+.match-tax-exact { background: #e6f4ea; color: #13572a; border: 1px solid #9be0b0; }
+.match-tax-dept_similar { background: #e8f1ff; color: #0b3d91; border: 1px solid #9ec2ff; }
+.match-tax-college { background: #fff3e0; color: #8a4300; border: 1px solid #f5c98a; }
+.match-tax-univ_general { background: #f3e8ff; color: #5b21b6; border: 1px solid #d8b4fe; }
+.match-tax-unverified { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.bu-subj-req-strip {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--outline);
+  font-size: var(--text-sm);
+  margin-bottom: 10px;
+}
+
+/* Summary privacy share, cleanup, compare, and 320px responsive cards */
+.share-privacy-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.share-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.clipboard-fallback-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: #fffbeb;
+  border: 1.5px solid #f5c98a;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.clipboard-fallback-textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--outline);
+  font-size: var(--text-sm);
+  font-family: monospace;
+}
+.privacy-cleanup-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--outline);
+}
+.privacy-cleanup-copy {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  flex: 1 1 260px;
+}
+.btn-danger-outline {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--reach);
+  background: #ffffff;
+  color: var(--reach-ink);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.summary-sheet-title {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--primary);
+  font-weight: 800;
+}
+.summary-sub-title {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--primary);
+  font-weight: 800;
+}
+.summary-metric-line {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.summary-strategy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.summary-strategy-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-low);
+  border-left: 4px solid var(--appropriate);
+}
+.summary-strategy-above { border-left-color: var(--safe); }
+.summary-strategy-near { border-left-color: var(--appropriate); }
+.summary-strategy-below_near { border-left-color: var(--bold); }
+.summary-strategy-below { border-left-color: var(--reach); }
+.summary-strategy-title { font-weight: 800; color: var(--primary); font-size: 0.9375rem; }
+.summary-strategy-badge { font-weight: 600; color: var(--on-surface-muted); }
+.summary-strategy-headline { font-size: 0.9375rem; margin-top: 2px; }
+.summary-sheet-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--outline);
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.55;
+}
+
+/* 320px/390px zero-overflow vertical summary & compare cards (<640px) */
+.summary-mobile-cards,
+.compare-mobile-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.summary-desktop-table,
+.compare-desktop-table {
+  display: none;
+}
+@media (min-width: 640px) {
+  .summary-mobile-cards,
+  .compare-mobile-cards {
+    display: none;
+  }
+  .summary-desktop-table,
+  .compare-desktop-table {
+    display: block;
+  }
+}
+.summary-mobile-card,
+.compare-mobile-card,
+.compare-sep-card {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.summary-mobile-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.summary-mobile-univ,
+.compare-mobile-title {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 1rem;
+}
+.summary-mobile-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compare-group-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline);
+}
+.compare-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.compare-separate-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .compare-separate-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Calendar KST validity & archive banner */
+.cal-year-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.cal-archived-banner {
+  background: #fff7ed;
+  border: 1.5px solid #f5c98a;
+}
+.cal-archived-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Quantized percentage positioning classes (CSP-safe) */
+.w-pct-0 { width: 0%; }
+.left-pct-0 { left: 0%; }
+.w-pct-1 { width: 1%; }
+.left-pct-1 { left: 1%; }
+.w-pct-2 { width: 2%; }
+.left-pct-2 { left: 2%; }
+.w-pct-3 { width: 3%; }
+.left-pct-3 { left: 3%; }
+.w-pct-4 { width: 4%; }
+.left-pct-4 { left: 4%; }
+.w-pct-5 { width: 5%; }
+.left-pct-5 { left: 5%; }
+.w-pct-6 { width: 6%; }
+.left-pct-6 { left: 6%; }
+.w-pct-7 { width: 7%; }
+.left-pct-7 { left: 7%; }
+.w-pct-8 { width: 8%; }
+.left-pct-8 { left: 8%; }
+.w-pct-9 { width: 9%; }
+.left-pct-9 { left: 9%; }
+.w-pct-10 { width: 10%; }
+.left-pct-10 { left: 10%; }
+.w-pct-11 { width: 11%; }
+.left-pct-11 { left: 11%; }
+.w-pct-12 { width: 12%; }
+.left-pct-12 { left: 12%; }
+.w-pct-13 { width: 13%; }
+.left-pct-13 { left: 13%; }
+.w-pct-14 { width: 14%; }
+.left-pct-14 { left: 14%; }
+.w-pct-15 { width: 15%; }
+.left-pct-15 { left: 15%; }
+.w-pct-16 { width: 16%; }
+.left-pct-16 { left: 16%; }
+.w-pct-17 { width: 17%; }
+.left-pct-17 { left: 17%; }
+.w-pct-18 { width: 18%; }
+.left-pct-18 { left: 18%; }
+.w-pct-19 { width: 19%; }
+.left-pct-19 { left: 19%; }
+.w-pct-20 { width: 20%; }
+.left-pct-20 { left: 20%; }
+.w-pct-21 { width: 21%; }
+.left-pct-21 { left: 21%; }
+.w-pct-22 { width: 22%; }
+.left-pct-22 { left: 22%; }
+.w-pct-23 { width: 23%; }
+.left-pct-23 { left: 23%; }
+.w-pct-24 { width: 24%; }
+.left-pct-24 { left: 24%; }
+.w-pct-25 { width: 25%; }
+.left-pct-25 { left: 25%; }
+.w-pct-26 { width: 26%; }
+.left-pct-26 { left: 26%; }
+.w-pct-27 { width: 27%; }
+.left-pct-27 { left: 27%; }
+.w-pct-28 { width: 28%; }
+.left-pct-28 { left: 28%; }
+.w-pct-29 { width: 29%; }
+.left-pct-29 { left: 29%; }
+.w-pct-30 { width: 30%; }
+.left-pct-30 { left: 30%; }
+.w-pct-31 { width: 31%; }
+.left-pct-31 { left: 31%; }
+.w-pct-32 { width: 32%; }
+.left-pct-32 { left: 32%; }
+.w-pct-33 { width: 33%; }
+.left-pct-33 { left: 33%; }
+.w-pct-34 { width: 34%; }
+.left-pct-34 { left: 34%; }
+.w-pct-35 { width: 35%; }
+.left-pct-35 { left: 35%; }
+.w-pct-36 { width: 36%; }
+.left-pct-36 { left: 36%; }
+.w-pct-37 { width: 37%; }
+.left-pct-37 { left: 37%; }
+.w-pct-38 { width: 38%; }
+.left-pct-38 { left: 38%; }
+.w-pct-39 { width: 39%; }
+.left-pct-39 { left: 39%; }
+.w-pct-40 { width: 40%; }
+.left-pct-40 { left: 40%; }
+.w-pct-41 { width: 41%; }
+.left-pct-41 { left: 41%; }
+.w-pct-42 { width: 42%; }
+.left-pct-42 { left: 42%; }
+.w-pct-43 { width: 43%; }
+.left-pct-43 { left: 43%; }
+.w-pct-44 { width: 44%; }
+.left-pct-44 { left: 44%; }
+.w-pct-45 { width: 45%; }
+.left-pct-45 { left: 45%; }
+.w-pct-46 { width: 46%; }
+.left-pct-46 { left: 46%; }
+.w-pct-47 { width: 47%; }
+.left-pct-47 { left: 47%; }
+.w-pct-48 { width: 48%; }
+.left-pct-48 { left: 48%; }
+.w-pct-49 { width: 49%; }
+.left-pct-49 { left: 49%; }
+.w-pct-50 { width: 50%; }
+.left-pct-50 { left: 50%; }
+.w-pct-51 { width: 51%; }
+.left-pct-51 { left: 51%; }
+.w-pct-52 { width: 52%; }
+.left-pct-52 { left: 52%; }
+.w-pct-53 { width: 53%; }
+.left-pct-53 { left: 53%; }
+.w-pct-54 { width: 54%; }
+.left-pct-54 { left: 54%; }
+.w-pct-55 { width: 55%; }
+.left-pct-55 { left: 55%; }
+.w-pct-56 { width: 56%; }
+.left-pct-56 { left: 56%; }
+.w-pct-57 { width: 57%; }
+.left-pct-57 { left: 57%; }
+.w-pct-58 { width: 58%; }
+.left-pct-58 { left: 58%; }
+.w-pct-59 { width: 59%; }
+.left-pct-59 { left: 59%; }
+.w-pct-60 { width: 60%; }
+.left-pct-60 { left: 60%; }
+.w-pct-61 { width: 61%; }
+.left-pct-61 { left: 61%; }
+.w-pct-62 { width: 62%; }
+.left-pct-62 { left: 62%; }
+.w-pct-63 { width: 63%; }
+.left-pct-63 { left: 63%; }
+.w-pct-64 { width: 64%; }
+.left-pct-64 { left: 64%; }
+.w-pct-65 { width: 65%; }
+.left-pct-65 { left: 65%; }
+.w-pct-66 { width: 66%; }
+.left-pct-66 { left: 66%; }
+.w-pct-67 { width: 67%; }
+.left-pct-67 { left: 67%; }
+.w-pct-68 { width: 68%; }
+.left-pct-68 { left: 68%; }
+.w-pct-69 { width: 69%; }
+.left-pct-69 { left: 69%; }
+.w-pct-70 { width: 70%; }
+.left-pct-70 { left: 70%; }
+.w-pct-71 { width: 71%; }
+.left-pct-71 { left: 71%; }
+.w-pct-72 { width: 72%; }
+.left-pct-72 { left: 72%; }
+.w-pct-73 { width: 73%; }
+.left-pct-73 { left: 73%; }
+.w-pct-74 { width: 74%; }
+.left-pct-74 { left: 74%; }
+.w-pct-75 { width: 75%; }
+.left-pct-75 { left: 75%; }
+.w-pct-76 { width: 76%; }
+.left-pct-76 { left: 76%; }
+.w-pct-77 { width: 77%; }
+.left-pct-77 { left: 77%; }
+.w-pct-78 { width: 78%; }
+.left-pct-78 { left: 78%; }
+.w-pct-79 { width: 79%; }
+.left-pct-79 { left: 79%; }
+.w-pct-80 { width: 80%; }
+.left-pct-80 { left: 80%; }
+.w-pct-81 { width: 81%; }
+.left-pct-81 { left: 81%; }
+.w-pct-82 { width: 82%; }
+.left-pct-82 { left: 82%; }
+.w-pct-83 { width: 83%; }
+.left-pct-83 { left: 83%; }
+.w-pct-84 { width: 84%; }
+.left-pct-84 { left: 84%; }
+.w-pct-85 { width: 85%; }
+.left-pct-85 { left: 85%; }
+.w-pct-86 { width: 86%; }
+.left-pct-86 { left: 86%; }
+.w-pct-87 { width: 87%; }
+.left-pct-87 { left: 87%; }
+.w-pct-88 { width: 88%; }
+.left-pct-88 { left: 88%; }
+.w-pct-89 { width: 89%; }
+.left-pct-89 { left: 89%; }
+.w-pct-90 { width: 90%; }
+.left-pct-90 { left: 90%; }
+.w-pct-91 { width: 91%; }
+.left-pct-91 { left: 91%; }
+.w-pct-92 { width: 92%; }
+.left-pct-92 { left: 92%; }
+.w-pct-93 { width: 93%; }
+.left-pct-93 { left: 93%; }
+.w-pct-94 { width: 94%; }
+.left-pct-94 { left: 94%; }
+.w-pct-95 { width: 95%; }
+.left-pct-95 { left: 95%; }
+.w-pct-96 { width: 96%; }
+.left-pct-96 { left: 96%; }
+.w-pct-97 { width: 97%; }
+.left-pct-97 { left: 97%; }
+.w-pct-98 { width: 98%; }
+.left-pct-98 { left: 98%; }
+.w-pct-99 { width: 99%; }
+.left-pct-99 { left: 99%; }
+.w-pct-100 { width: 100%; }
+.left-pct-100 { left: 100%; }
+
+/* ==========================================================================
    Reduced Motion & A4 Print Styles
    ========================================================================== */
 
@@ -4802,6 +5813,17 @@ button.tier-tile:hover {
   .data-table-wrap {
     overflow: visible;
   }
+  .summary-mobile-cards,
+  .compare-mobile-cards {
+    display: none !important;
+  }
+  .summary-desktop-table,
+  .compare-desktop-table {
+    display: block !important;
+  }
+  .data-table thead {
+    display: table-header-group;
+  }
   .tier-badge,
   .verdict-box,
   .summary-kpi,
@@ -4811,6 +5833,10 @@ button.tier-tile:hover {
   .decision-card,
   .ruler-seg,
   .hakjong-pill,
+  .year-badge,
+  .boundary-pill,
+  .holistic-ratio-badge,
+  .cal-chip-tag,
   .cal-grade-badge,
   .cal-cell-pill,
   .cal-common-band,

@@ -1,27 +1,84 @@
 /**
- * 학생부 달력 순수 로직 모듈 (DOM 의존성 없음)
+ * 학생부 달력 순수 로직 모듈 (DOM 의존성 없음 · KST 기준 날짜 & 유효기간 관리 — P2-08)
+ * - 서울(KST, UTC+9) 기준 날짜/월 산출 (호스트 타임존 무관 결정적 동작)
+ * - 달력 유효기간(validFrom ~ validUntil, 2026-03-01 ~ 2027-02-28) 만료 시 '보관 자료' 상태 전환
+ *   -> 기간이 지난 보관 자료를 '지금 달'로 잘못 강조하지 않음!
  * - 학사력 순서(3월~2월, 12개월) 정렬 및 학기 분할(1학기 3~8월 / 2학기·겨울 9~2월)
- * - 학년 필터(all / g1 / g2 / g3) 전환
- * - 지금 달(1~12) 판별 및 이전/다음 달 이동
- * - 데이터 무결성(지어낸 날짜 금지·출처 필수) 검증 유틸리티
  */
 
 export const ACADEMIC_MONTH_ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
 export const GRADE_IDS = ["g1", "g2", "g3"];
 export const VALID_GRADE_FILTERS = ["all", ...GRADE_IDS];
 
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
 /**
- * 현재 달(1~12)을 반환한다. 테스트를 위해 Date 주입을 허용한다.
+ * Date 객체를 KST(Asia/Seoul, UTC+9) 연·월·일·ISO 문자열로 정확 변환
+ * (자정 경계: 2027-02-28T15:00:00Z === 2027-03-01 00:00:00 KST)
+ */
+export function getKstDateParts(nowDate = new Date()) {
+  const d = nowDate instanceof Date && !Number.isNaN(nowDate.getTime()) ? nowDate : new Date();
+  const kst = new Date(d.getTime() + KST_OFFSET_MS);
+  const year = kst.getUTCFullYear();
+  const month = kst.getUTCMonth() + 1;
+  const day = kst.getUTCDate();
+  const isoDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return { year, month, day, isoDate };
+}
+
+/**
+ * 서울(KST) 기준 현재 달(1~12)을 반환한다. 테스트를 위해 Date 주입을 허용한다.
  */
 export function getCurrentMonth(nowDate = new Date()) {
   if (nowDate instanceof Date && !Number.isNaN(nowDate.getTime())) {
-    return nowDate.getMonth() + 1;
+    return getKstDateParts(nowDate).month;
   }
   const parsed = Number(nowDate);
   if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 12) {
     return parsed;
   }
-  return new Date().getMonth() + 1;
+  return getKstDateParts(new Date()).month;
+}
+
+/**
+ * 달력 유효기간 상태 판별 (서울 KST 날짜 기준 — P2-08)
+ * - validFrom ~ validUntil 이내: status = "active", activeCurrentYear/Month 제공
+ * - validUntil 초과(예: 2027-03-01 00:00 KST 이후): status = "expired" (보관 자료), activeCurrentMonth = null
+ * - validFrom 이전: status = "upcoming", activeCurrentMonth = null
+ */
+export function getCalendarValidityStatus(calendarData, nowDate = new Date()) {
+  const kst = getKstDateParts(nowDate);
+  const validFrom = calendarData?.meta?.validFrom || "2026-03-01";
+  const validUntil = calendarData?.meta?.validUntil || "2027-02-28";
+
+  let status = "active";
+  if (kst.isoDate > validUntil) {
+    status = "expired";
+  } else if (kst.isoDate < validFrom) {
+    status = "upcoming";
+  }
+
+  return {
+    status,
+    isActive: status === "active",
+    isExpired: status === "expired",
+    isUpcoming: status === "upcoming",
+    kstIsoDate: kst.isoDate,
+    kstYear: kst.year,
+    kstMonth: kst.month,
+    kstDay: kst.day,
+    validFrom,
+    validUntil,
+    activeCurrentYear: status === "active" ? kst.year : null,
+    activeCurrentMonth: status === "active" ? kst.month : null,
+    academicYearLabel: calendarData?.meta?.academicYearLabel || "2026학년도 고교 학사력 (2026.03~2027.02)",
+    admissionYearLabel: calendarData?.meta?.admissionYearLabel || "2027·2028학년도 대입 공식 일정",
+    officialCurrentYearLinks: calendarData?.meta?.officialCurrentYearLinks || [
+      { label: "대입정보포털 어디가 공식 대입일정", url: "https://www.adiga.kr/uct/cas/scheduleView.do?menuId=PCUCTCAS1000" },
+      { label: "서울시교육청 학력평가 공고", url: "https://www.sen.go.kr/user/bbs/BD_selectBbsList.do?q_bbsSn=1036" },
+      { label: "서울진로진학정보센터", url: "https://www.jinhak.or.kr" },
+    ],
+  };
 }
 
 /**
@@ -51,11 +108,6 @@ export function stepAcademicMonth(month, delta) {
   return ACADEMIC_MONTH_ORDER[nextIdx];
 }
 
-/**
- * 현재 학년 필터에 따라 달력에 보여줄 학년 목록 반환
- * - "all": [g1, g2, g3] (한 달력에 3학년 모두 겹쳐 보기)
- * - "g1" | "g2" | "g3": 해당 학년 1개만 보기
- */
 export function getVisibleGrades(calendarData, gradeFilter = "all") {
   const grades = calendarData?.grades || {};
   const filter = normalizeGradeFilter(gradeFilter);
@@ -65,9 +117,6 @@ export function getVisibleGrades(calendarData, gradeFilter = "all") {
   return grades[filter] ? [grades[filter]] : [];
 }
 
-/**
- * 학사력 순서(3~8월 1학기 / 9~2월 2학기·겨울)로 2개 반기 블록 반환
- */
 export function getCalendarSemesters(calendarData) {
   const months = Array.isArray(calendarData?.months) ? calendarData.months : [];
   const byMonth = new Map(months.map((m) => [m.month, m]));
@@ -89,18 +138,12 @@ export function getCalendarSemesters(calendarData) {
   ];
 }
 
-/**
- * 특정 월(1~12) 데이터 조회
- */
 export function getMonthEntry(calendarData, monthNum) {
   const months = Array.isArray(calendarData?.months) ? calendarData.months : [];
   const target = normalizeMonth(monthNum);
   return months.find((m) => m.month === target) || months[0] || null;
 }
 
-/**
- * 맨 아래 공통 일정 요약 5대 영역 추출 (전국 모의고사 / 중간·기말 시즌 / 수시 원서 / 수능 / 정시 원서)
- */
 export function summarizeCommonMilestones(calendarData) {
   const months = Array.isArray(calendarData?.months) ? calendarData.months : [];
   const allEvents = months.flatMap((m) =>
@@ -124,12 +167,33 @@ export function summarizeCommonMilestones(calendarData) {
 }
 
 /**
- * 달력 JSON 정합성 검증 (테스트 및 품질 감사 공용)
- * - 12개월 완비(3~2월)
- * - 모든 달에 고1/고2/고3 할 일 완비
- * - 모든 confirmed 일정은 공식 출처와 연·월·일 형식 포함
- * - 모든 season 일정은 '시즌' 또는 '상이' 표기 포함(지어낸 특정 날짜 없음)
+ * 서울(KST) 기준 YYYY-MM-DD 반환
  */
+export function formatLocalIsoDate(nowDate = new Date()) {
+  return getKstDateParts(nowDate).isoDate;
+}
+
+export function partitionOfficialSchedule(calendarData, nowDate = new Date()) {
+  const all = Array.isArray(calendarData?.officialSchedule) ? calendarData.officialSchedule : [];
+  const todayIso = formatLocalIsoDate(nowDate);
+
+  const upcoming = [];
+  const tentative = [];
+  const past = [];
+
+  for (const item of all) {
+    if (item.status === "tentative" || !item.endDate) {
+      tentative.push(item);
+    } else if (item.endDate >= todayIso) {
+      upcoming.push(item);
+    } else {
+      past.push(item);
+    }
+  }
+
+  return { todayIso, upcoming, tentative, past, all };
+}
+
 export function validateCalendarSchedule(calendarData) {
   const errors = [];
   if (!calendarData || !Array.isArray(calendarData.months)) {
@@ -170,6 +234,40 @@ export function validateCalendarSchedule(calendarData) {
         errors.push(`알 수 없는 dateType(${ev.dateType}): ${ev.title}`);
       }
     }
+  }
+
+  if (Array.isArray(calendarData.officialSchedule)) {
+    const list = calendarData.officialSchedule;
+    if (list.length !== 24) {
+      errors.push(`공식 일정 행 수가 24가 아닙니다: ${list.length}`);
+    }
+    let confirmed = 0;
+    let tentative = 0;
+    for (const row of list) {
+      if (!/^https?:\/\//.test(row.sourceUrl || "")) {
+        errors.push(`공식 일정 출처 URL 누락: ${row.title}`);
+      }
+      if (row.status === "confirmed") {
+        confirmed += 1;
+        if (!/^\d{4}-\d{2}-\d{2}(\/\d{4}-\d{2}-\d{2})?$/.test(row.rawDate || "")) {
+          errors.push(`확정 공식 일정 날짜 형식 오류: ${row.title} (${row.rawDate})`);
+        }
+      } else if (row.status === "tentative") {
+        tentative += 1;
+        if (row.rawDate !== "" || row.startDate !== null || row.endDate !== null) {
+          errors.push(`예정(미확정) 공식 일정에 날짜가 채워져 있음: ${row.title} (${row.rawDate})`);
+        }
+        if (!String(row.statusLabel || "").includes("예정")) {
+          errors.push(`예정(미확정) 표기 누락: ${row.title}`);
+        }
+      } else {
+        errors.push(`알 수 없는 공식 일정 status(${row.status}): ${row.title}`);
+      }
+    }
+    if (confirmed !== 20) errors.push(`확정 공식 일정 수가 20이 아닙니다: ${confirmed}`);
+    if (tentative !== 4) errors.push(`예정(미확정) 공식 일정 수가 4가 아닙니다: ${tentative}`);
+  } else {
+    errors.push("officialSchedule(24행 공식 일정) 배열이 없습니다.");
   }
 
   return { valid: errors.length === 0, errors };

@@ -1,0 +1,3483 @@
+{
+  "meta": {
+    "title": "2027학년도 수시 학종 대학별 서류평가 요소·비율",
+    "cycle": "2027학년도 수시 기준",
+    "scope": "서류평가 내부 비율 (서류+면접 등 단계별 선발 산식 아님)",
+    "univCount": 9,
+    "campusCount": 10,
+    "trackCount": 56,
+    "totalRows": 173,
+    "ratioFilledRows": 134,
+    "ratioBlankRows": 39,
+    "notice": "2027학년도 수시 기준 대학별 서류평가 내부 비율이에요(서류+면접 단계 비율 아님). 수치가 공개되지 않은 서울대·한양대(서울)는 0%나 동일 배점을 가정하지 않고 공란으로 유지해요. 주요 대학 중심이며 대학별 모든 특별전형을 포함하지 않아요.",
+    "rawFile": "raw/학종평가_인스팅트.xlsx",
+    "verifiedAt": "2026-12-26"
+  },
+  "universities": [
+    {
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "hasNumericRatio": true,
+      "note": "",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "trackCount": 5,
+      "rowCount": 15,
+      "tracks": [
+        {
+          "trackName": "탐구형인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 10,
+              "ratioText": "10%"
+            }
+          ]
+        },
+        {
+          "trackName": "융합형인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "성장형인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "어울림",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": true,
+      "note": "자유전공학부(성장역량 50%) 예외 트랙을 별도 구분했어요.",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "trackCount": 3,
+      "rowCount": 9,
+      "tracks": [
+        {
+          "trackName": "KU자기추천(학과·학부별 모집)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "KU자기추천(KU자유전공학부)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            },
+            {
+              "element": "성장역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "hasNumericRatio": true,
+      "note": "자율·자유전공학부는 진로역량 대신 자기주도역량 40%를 적용해요.",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "trackCount": 6,
+      "rowCount": 18,
+      "tracks": [
+        {
+          "trackName": "네오르네상스전형(자율·자유전공학부 제외)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형전형Ⅰ(자율·자유전공학부 제외)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형전형Ⅱ(자율·자유전공학부 제외)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "네오르네상스전형(자율·자유전공학부)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "자기주도역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형전형Ⅰ(자율전공학부)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "자기주도역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형전형Ⅱ(자율전공학부)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "자기주도역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": true,
+      "note": "학업역량·진로역량은 종합평가Ⅰ(70%)로 묶어 제시되어 있어 개별 비율을 임의로 쪼개지 않았어요.",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "trackCount": 6,
+      "rowCount": 12,
+      "tracks": [
+        {
+          "trackName": "활동우수형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "국제형(국내고)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "국제형(해외고·검정고시)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "국제인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "특수교육대상자전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+          "elements": [
+            {
+              "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": true,
+      "note": "계열적합전형은 학업 40%·자기계발 40%, 그 외 학종은 학업 50%·자기계발 30%예요.",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "trackCount": 6,
+      "rowCount": 18,
+      "tracks": [
+        {
+          "trackName": "학업우수전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "고른기회전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "다문화전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "재직자전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "사이버국방전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "계열적합전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "자기계발역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "hasNumericRatio": true,
+      "note": "세부항목 1,000점 배점을 3개 상위 역량 비율(40/40/20%)로 정리한 기준이에요.",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "trackCount": 7,
+      "rowCount": 21,
+      "tracks": [
+        {
+          "trackName": "융합인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "탐구인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "성균인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "성균인재-지역인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "과학인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "특성화고졸재직자",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "탐구역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "잠재역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": false,
+      "note": "확인한 모집요강에 서류평가 요소별 수치가 공개되지 않아 비율을 공란으로 유지해요(0%·동일 배점 가정 안 함).",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "trackCount": 3,
+      "rowCount": 15,
+      "tracks": [
+        {
+          "trackName": "지역균형전형",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "자기주도적 학업태도",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "전공분야에 대한 관심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "지적 호기심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "일반전형",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "자기주도적 학업태도",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "전공분야에 대한 관심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "지적 호기심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "기회균형특별전형(사회통합)",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "자기주도적 학업태도",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "전공분야에 대한 관심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "지적 호기심",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": false,
+      "note": "확인한 모집요강에 서류평가 요소별 수치가 공개되지 않아 비율을 공란으로 유지해요. ERICA 캠퍼스와 평가체계가 달라 별도 구분했어요.",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "trackCount": 6,
+      "rowCount": 24,
+      "tracks": [
+        {
+          "trackName": "추천형",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "서류형",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "면접형",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "고른기회",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "사회통합",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        },
+        {
+          "trackName": "특성화고졸재직자",
+          "hasNumericRatio": false,
+          "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+          "elements": [
+            {
+              "element": "기초학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "심층학업역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "진로탐구역량",
+              "ratio": null,
+              "ratioText": ""
+            },
+            {
+              "element": "공동체역량",
+              "ratio": null,
+              "ratioText": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "hasNumericRatio": true,
+      "note": "한양대 서울과 평가체계가 달라 별도 구분했어요. 면접형은 학업 70%·공동체 30%예요.",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "trackCount": 8,
+      "rowCount": 23,
+      "tracks": [
+        {
+          "trackName": "서류형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "고른기회",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "체육인재",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "국방전략기술공학",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "특성화고졸재직자",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "조기취업형 계약학과",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "서해 5도",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "진로역량",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "면접형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 70,
+              "ratioText": "70%"
+            },
+            {
+              "element": "공동체역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "hasNumericRatio": true,
+      "note": "공식 안내서 8쪽 서류평가 내부 비율 기준이며(9쪽 면접 비율과 별개), 서류형·면접형·예체능서류전형을 구분했어요.",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "trackCount": 6,
+      "rowCount": 18,
+      "tracks": [
+        {
+          "trackName": "미래인재전형-서류형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "학교활동의 우수성",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "발전가능성",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "고른기회전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "학교활동의 우수성",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "발전가능성",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "사회기여자전형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "학교활동의 우수성",
+              "ratio": 40,
+              "ratioText": "40%"
+            },
+            {
+              "element": "발전가능성",
+              "ratio": 30,
+              "ratioText": "30%"
+            }
+          ]
+        },
+        {
+          "trackName": "미래인재전형-면접형",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 20,
+              "ratioText": "20%"
+            },
+            {
+              "element": "학교활동의 우수성",
+              "ratio": 60,
+              "ratioText": "60%"
+            },
+            {
+              "element": "발전가능성",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "예체능서류전형(조형)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "교내 조형예술 활동의 우수성",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "조형예술 관련 기초소양 및 발전가능성",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        },
+        {
+          "trackName": "예체능서류전형(체육)",
+          "hasNumericRatio": true,
+          "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+          "elements": [
+            {
+              "element": "학업역량",
+              "ratio": 30,
+              "ratioText": "30%"
+            },
+            {
+              "element": "학교 체육 및 스포츠클럽 활동의 우수성",
+              "ratio": 50,
+              "ratioText": "50%"
+            },
+            {
+              "element": "체육 인재 기초소양 및 발전가능성",
+              "ratio": 20,
+              "ratioText": "20%"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "hr_001",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "탐구형인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_002",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "탐구형인재",
+      "element": "진로역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_003",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "탐구형인재",
+      "element": "공동체역량",
+      "ratio": 10,
+      "ratioText": "10%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_004",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "융합형인재",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_005",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "융합형인재",
+      "element": "진로역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_006",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "융합형인재",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_007",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "성장형인재",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_008",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "성장형인재",
+      "element": "진로역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_009",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "성장형인재",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_010",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "어울림",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_011",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "어울림",
+      "element": "진로역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_012",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "어울림",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_013",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "기회균형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_014",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "기회균형",
+      "element": "진로역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_015",
+      "univId": "u_198",
+      "univLabel": "중앙대학교",
+      "univName": "중앙대학교",
+      "campusLabel": "서울·다빈치",
+      "trackName": "기회균형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+    },
+    {
+      "id": "hr_016",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(학과·학부별 모집)",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_017",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(학과·학부별 모집)",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_018",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(학과·학부별 모집)",
+      "element": "공동체역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_019",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_020",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_021",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형",
+      "element": "공동체역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_022",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(KU자유전공학부)",
+      "element": "학업역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_023",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(KU자유전공학부)",
+      "element": "성장역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_024",
+      "univId": "u_013",
+      "univLabel": "건국대학교(서울)",
+      "univName": "건국대학교",
+      "campusLabel": "서울",
+      "trackName": "KU자기추천(KU자유전공학부)",
+      "element": "공동체역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+    },
+    {
+      "id": "hr_025",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부 제외)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_026",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부 제외)",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_027",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부 제외)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_028",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율·자유전공학부 제외)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_029",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율·자유전공학부 제외)",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_030",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율·자유전공학부 제외)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_031",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율·자유전공학부 제외)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_032",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율·자유전공학부 제외)",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_033",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율·자유전공학부 제외)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_034",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_035",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부)",
+      "element": "자기주도역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_036",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "네오르네상스전형(자율·자유전공학부)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_037",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율전공학부)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_038",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율전공학부)",
+      "element": "자기주도역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_039",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅰ(자율전공학부)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_040",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율전공학부)",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_041",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율전공학부)",
+      "element": "자기주도역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_042",
+      "univId": "u_046",
+      "univLabel": "경희대학교",
+      "univName": "경희대학교",
+      "campusLabel": "서울·국제",
+      "trackName": "기회균형전형Ⅱ(자율전공학부)",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+    },
+    {
+      "id": "hr_043",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "활동우수형",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_044",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "활동우수형",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_045",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제형(국내고)",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_046",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제형(국내고)",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_047",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제형(해외고·검정고시)",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_048",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제형(해외고·검정고시)",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_049",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제인재",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_050",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "국제인재",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_051",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_052",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_053",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "특수교육대상자전형",
+      "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_054",
+      "univId": "u_135",
+      "univLabel": "연세대학교(서울)",
+      "univName": "연세대학교",
+      "campusLabel": "서울",
+      "trackName": "특수교육대상자전형",
+      "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+    },
+    {
+      "id": "hr_055",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "학업우수전형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_056",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "학업우수전형",
+      "element": "자기계발역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_057",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "학업우수전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_058",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_059",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "자기계발역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_060",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_061",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "다문화전형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_062",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "다문화전형",
+      "element": "자기계발역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_063",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "다문화전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_064",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "재직자전형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_065",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "재직자전형",
+      "element": "자기계발역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_066",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "재직자전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_067",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "사이버국방전형",
+      "element": "학업역량",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_068",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "사이버국방전형",
+      "element": "자기계발역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_069",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "사이버국방전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_070",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "계열적합전형",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_071",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "계열적합전형",
+      "element": "자기계발역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_072",
+      "univId": "u_044",
+      "univLabel": "고려대학교(서울)",
+      "univName": "고려대학교",
+      "campusLabel": "서울",
+      "trackName": "계열적합전형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+    },
+    {
+      "id": "hr_073",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "융합인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_074",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "융합인재",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_075",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "융합인재",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_076",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "탐구인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_077",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "탐구인재",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_078",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "탐구인재",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_079",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_080",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_081",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_082",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재-지역인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_083",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재-지역인재",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_084",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "성균인재-지역인재",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_085",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "과학인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_086",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "과학인재",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_087",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "과학인재",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_088",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "기회균형",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_089",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "기회균형",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_090",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "기회균형",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_091",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "특성화고졸재직자",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_092",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "특성화고졸재직자",
+      "element": "탐구역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_093",
+      "univId": "u_106",
+      "univLabel": "성균관대학교",
+      "univName": "성균관대학교",
+      "campusLabel": "서울·자연과학",
+      "trackName": "특성화고졸재직자",
+      "element": "잠재역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+    },
+    {
+      "id": "hr_094",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "지역균형전형",
+      "element": "학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_095",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "지역균형전형",
+      "element": "자기주도적 학업태도",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_096",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "지역균형전형",
+      "element": "전공분야에 대한 관심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_097",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "지역균형전형",
+      "element": "지적 호기심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_098",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "지역균형전형",
+      "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_099",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "일반전형",
+      "element": "학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_100",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "일반전형",
+      "element": "자기주도적 학업태도",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_101",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "일반전형",
+      "element": "전공분야에 대한 관심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_102",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "일반전형",
+      "element": "지적 호기심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_103",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "일반전형",
+      "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_104",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형특별전형(사회통합)",
+      "element": "학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_105",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형특별전형(사회통합)",
+      "element": "자기주도적 학업태도",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_106",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형특별전형(사회통합)",
+      "element": "전공분야에 대한 관심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_107",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형특별전형(사회통합)",
+      "element": "지적 호기심",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_108",
+      "univId": "u_116",
+      "univLabel": "서울대학교",
+      "univName": "서울대학교",
+      "campusLabel": "서울",
+      "trackName": "기회균형특별전형(사회통합)",
+      "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+    },
+    {
+      "id": "hr_109",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "추천형",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_110",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "추천형",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_111",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "추천형",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_112",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "추천형",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_113",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "서류형",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_114",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "서류형",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_115",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "서류형",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_116",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "서류형",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_117",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "면접형",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_118",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "면접형",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_119",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "면접형",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_120",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "면접형",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_121",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_122",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_123",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_124",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_125",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "사회통합",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_126",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "사회통합",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_127",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "사회통합",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_128",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "사회통합",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_129",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "특성화고졸재직자",
+      "element": "기초학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_130",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "특성화고졸재직자",
+      "element": "심층학업역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_131",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "특성화고졸재직자",
+      "element": "진로탐구역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_132",
+      "univId": "u_205",
+      "univLabel": "한양대학교(서울)",
+      "univName": "한양대학교",
+      "campusLabel": "서울",
+      "trackName": "특성화고졸재직자",
+      "element": "공동체역량",
+      "ratio": null,
+      "ratioText": "",
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+    },
+    {
+      "id": "hr_133",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서류형",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_134",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서류형",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_135",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서류형",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_136",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "고른기회",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_137",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "고른기회",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_138",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "고른기회",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_139",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "체육인재",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_140",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "체육인재",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_141",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "체육인재",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_142",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "국방전략기술공학",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_143",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "국방전략기술공학",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_144",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "국방전략기술공학",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_145",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "특성화고졸재직자",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_146",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "특성화고졸재직자",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_147",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "특성화고졸재직자",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_148",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "조기취업형 계약학과",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_149",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "조기취업형 계약학과",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_150",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "조기취업형 계약학과",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_151",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서해 5도",
+      "element": "학업역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_152",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서해 5도",
+      "element": "진로역량",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_153",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "서해 5도",
+      "element": "공동체역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_154",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "면접형",
+      "element": "학업역량",
+      "ratio": 70,
+      "ratioText": "70%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_155",
+      "univId": "u_204",
+      "univLabel": "한양대학교(ERICA)",
+      "univName": "한양대학교(ERICA)",
+      "campusLabel": "안산(ERICA)",
+      "trackName": "면접형",
+      "element": "공동체역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+    },
+    {
+      "id": "hr_156",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-서류형",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_157",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-서류형",
+      "element": "학교활동의 우수성",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_158",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-서류형",
+      "element": "발전가능성",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_159",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_160",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "학교활동의 우수성",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_161",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "고른기회전형",
+      "element": "발전가능성",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_162",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "사회기여자전형",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_163",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "사회기여자전형",
+      "element": "학교활동의 우수성",
+      "ratio": 40,
+      "ratioText": "40%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_164",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "사회기여자전형",
+      "element": "발전가능성",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_165",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-면접형",
+      "element": "학업역량",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_166",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-면접형",
+      "element": "학교활동의 우수성",
+      "ratio": 60,
+      "ratioText": "60%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_167",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "미래인재전형-면접형",
+      "element": "발전가능성",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_168",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(조형)",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_169",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(조형)",
+      "element": "교내 조형예술 활동의 우수성",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_170",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(조형)",
+      "element": "조형예술 관련 기초소양 및 발전가능성",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_171",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(체육)",
+      "element": "학업역량",
+      "ratio": 30,
+      "ratioText": "30%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_172",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(체육)",
+      "element": "학교 체육 및 스포츠클럽 활동의 우수성",
+      "ratio": 50,
+      "ratioText": "50%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    },
+    {
+      "id": "hr_173",
+      "univId": "u_164",
+      "univLabel": "이화여자대학교",
+      "univName": "이화여자대학교",
+      "campusLabel": "서울",
+      "trackName": "예체능서류전형(체육)",
+      "element": "체육 인재 기초소양 및 발전가능성",
+      "ratio": 20,
+      "ratioText": "20%",
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+    }
+  ]
+}

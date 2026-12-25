@@ -1,21 +1,26 @@
 /**
- * 테크트리 (Tech-Tree) 성적 상향 시뮬레이션 + 생기부 전형별 가이드 뷰
- * - 한 화면 한 질문: "성적을 올리면 어디까지 갈 수 있을까요?"
- * - 탭 1 (수시): 지금 내신에서 국어·수학·영어 등급을 올리면 어느 라인 대학까지 열리는지 단계 노드
- * - 탭 2 (정시): 국어 몇 문제, 수학 몇 문제 더 맞히면 어디까지 열리는지 단계 노드 (추정 명시)
- * - 탭 3 (생기부): 전형별(교과·학종·논술·정시) 뭘 해야 하는지 쉬운 말 가이드
+ * 테크트리 (Tech-Tree) 가상 성적 시나리오 참고 + 전형별 생기부 가이드 뷰 (P0-01 / P1-04 / P1-06)
+ * - 인라인 style 속성 0건 (엄격 CSP)
+ * - 대학별 환산기준 미확인 행은 직접 비교 가능 집계에서 제외함을 명시
+ * - 문항 수 시나리오는 미검증 가정 모델(국·수 각 최대 +6문항)이며 지원 적격·합격 예측 아님을 명시
  */
 
 import {
   SAENGGIBU_GUIDES,
+  QUESTION_SCENARIO_MODEL,
   buildSusiTechTree,
   buildJeongsiTechTree,
 } from "../core/techtree.js";
+import { renderHolisticReviewSection } from "./holisticReviewSection.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
-function renderUnlockedLinesBadges(lines) {
+function renderUnlockedLinesBadges(lines, excludedUncomparableCount) {
   if (!lines || lines.length === 0) {
-    return `<p class="source-caption" style="margin:6px 0 0;">현재 기준선(안정·적정)에 들어온 학과가 아직 없어요. 다음 단계로 올리거나 소신·상향 구간을 살펴보세요.</p>`;
+    return `<p class="source-caption mt-6 no-margin">${
+      excludedUncomparableCount > 0
+        ? `현재 데이터에서 대학별 환산기준이 확인되지 않은 ${excludedUncomparableCount.toLocaleString()}건은 직접 비교 집계에서 제외되었어요. 원문 입결은 수시·정시 공식 입결 탐색 화면에서 확인하세요.`
+        : "공식 확인 기준 과거 기준 이상 구간에 해당하는 학과가 없어요."
+    }</p>`;
   }
 
   return `
@@ -27,13 +32,11 @@ function renderUnlockedLinesBadges(lines) {
           <div class="tt-line-head">
             <strong class="tt-line-name">${escapeHtml(ln.label)}</strong>
             <span class="tt-line-count tabular">
-              ${ln.count}개 학과${ln.newCount > 0 ? ` <em class="tt-new-pill">+${ln.newCount} 새로 열림</em>` : ""}
+              ${ln.count}건${ln.newCount > 0 ? ` <em class="tt-new-pill">+${ln.newCount} 추가</em>` : ""}
             </span>
           </div>
           <div class="tt-line-univs">
-            ${ln.topUnivs
-              .map((u) => `${escapeHtml(u.univName)} (${u.count})`)
-              .join(" · ")}
+            ${ln.topUnivs.map((u) => `${escapeHtml(u.univName)} (${u.count})`).join(" · ")}
           </div>
         </div>
       `
@@ -47,14 +50,14 @@ function renderNewHighlightsButtons(highlights, kind) {
   if (!highlights || highlights.length === 0) return "";
   return `
     <div class="tt-highlights">
-      <div class="tt-highlights-label">이 단계에서 새로 열리는 대표 학과 (누르면 목표 역산)</div>
+      <div class="tt-highlights-label">이 단계에서 추가되는 공식 확인 대표 학과 (누르면 목표 탐색)</div>
       <div class="tt-highlights-grid">
         ${highlights
           .map(
             (h) => `
           <button type="button" class="tt-highlight-btn" data-action="bu-jump-target" data-univ-id="${escapeHtml(h.univId)}" data-dept="${escapeHtml(h.dept)}">
             <strong>${escapeHtml(h.univName)} ${escapeHtml(h.dept)}</strong>
-            <span class="tabular">${escapeHtml(h.admissionType)} · 기준 ${kind === "susi" ? `${h.cut70.toFixed(2)}등급` : `${h.cut70.toFixed(1)}%`}</span>
+            <span class="tabular">${escapeHtml(h.admissionType)} · 과거 기준 ${kind === "susi" ? `${h.cut70.toFixed(2)}등급` : `${h.cut70.toFixed(1)}%`}</span>
           </button>
         `
           )
@@ -64,14 +67,11 @@ function renderNewHighlightsButtons(highlights, kind) {
   `;
 }
 
-/**
- * 탭 1: 수시 내신 상향 테크트리 (국·수·영 등급 상향 + 5단계 노드)
- */
 function renderSusiTechTreeSection(state, data) {
   const { scale, gpa, track } = state;
   const upgrades = state.techtree?.susiUpgrades || { kor: 0, math: 0, eng: 0 };
   const maxGpa = scale === "5" ? 5.0 : 9.0;
-  const result = buildSusiTechTree(state, data.susi);
+  const hasGpa = typeof gpa === "number" && Number.isFinite(gpa);
 
   const subjects = [
     { key: "kor", label: "국어" },
@@ -80,8 +80,7 @@ function renderSusiTechTreeSection(state, data) {
   ];
 
   return `
-    <!-- 현재 내신 + 국·수·영 상향 시뮬레이터 -->
-    <section class="tree-input-card" aria-label="수시 내신 상향 설정">
+    <section class="tree-input-card" aria-label="수시 내신 가상 시나리오 설정">
       <div class="input-grid-2">
         <div>
           <span class="tree-field-label">내신 체제</span>
@@ -100,11 +99,11 @@ function renderSusiTechTreeSection(state, data) {
       </div>
 
       <div>
-        <label class="tree-field-label" for="tt-gpa-input">지금 내 평균 내신 (${scale}등급제, 1.00~${maxGpa.toFixed(2)})</label>
+        <label class="tree-field-label" for="tt-gpa-input">현재 참고 내신 (${scale}등급제, 1.00~${maxGpa.toFixed(2)})</label>
         <div class="big-number-row">
           <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
           <div class="big-input-wrap big-input-wrap-bordered tree-big-input">
-            <input id="tt-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${gpa.toFixed(2)}" inputmode="decimal" data-action="input-gpa" />
+            <input id="tt-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="${scale}등급 입력" inputmode="decimal" data-action="input-gpa" />
             <span class="big-input-unit">등급</span>
           </div>
           <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-gpa" data-delta="0.1" aria-label="내신 0.1등급 내리기">+</button>
@@ -112,7 +111,7 @@ function renderSusiTechTreeSection(state, data) {
       </div>
 
       <div class="tt-subject-controls">
-        <span class="tree-field-label">국어·수학·영어 등급을 얼마나 올려볼까요?</span>
+        <span class="tree-field-label">국어·수학·영어 가상 상향 시나리오 (지원 적격·합격 예측 아님)</span>
         <div class="tt-subject-grid">
           ${subjects
             .map((s) => {
@@ -120,7 +119,7 @@ function renderSusiTechTreeSection(state, data) {
               return `
                 <div class="tt-subj-box">
                   <div class="tt-subj-name">${s.label}</div>
-                  <div class="segmented segmented-light segmented-3" role="group" aria-label="${s.label} 등급 상향 선택">
+                  <div class="segmented segmented-light segmented-3" role="group" aria-label="${s.label} 가상 상향 선택">
                     ${[0, 1, 2]
                       .map(
                         (lvl) => `
@@ -150,24 +149,21 @@ export function renderSusiTechTreeResultsOnly(state, data) {
   const result = buildSusiTechTree(state, data.susi);
 
   return `
-      <!-- 실시간 시뮬레이션 요약 배너 -->
       <div class="tt-sim-summary">
         <div class="tt-sim-metric">
-          <span>예상 내신 (${scale}등급제)</span>
+          <span>시나리오 추정 내신 (${scale}등급제 · 미검증)</span>
+          <strong class="tabular">${result.customEst.currentGpa.toFixed(2)} → ${result.customEst.upgradedGpa.toFixed(2)}등급</strong>
+        </div>
+        <div class="tt-sim-metric">
+          <span>공식 확인 비교권 (과거 기준 위·근처)</span>
           <strong class="tabular">
-            ${result.customEst.currentGpa.toFixed(2)} → ${result.customEst.upgradedGpa.toFixed(2)}등급
+            ${result.customSummary.totalReachable}건
+            ${result.customSummary.newlyUnlockedCount > 0 ? `<em class="tt-new-pill-light">+${result.customSummary.newlyUnlockedCount}</em>` : ""}
           </strong>
         </div>
         <div class="tt-sim-metric">
-          <span>지원 가능권 (안정·적정)</span>
-          <strong class="tabular">
-            ${result.customSummary.totalReachable}개 학과
-            ${result.customSummary.newlyUnlockedCount > 0 ? `<em class="tt-new-pill-light">+${result.customSummary.newlyUnlockedCount} 새로 열림</em>` : ""}
-          </strong>
-        </div>
-        <div class="tt-sim-metric">
-          <span>열리는 최고 대학 라인</span>
-          <strong>${escapeHtml(result.customSummary.highestLineLabel)}</strong>
+          <span>환산기준 미확인 (직접 비교 제외)</span>
+          <strong class="tabular">${result.uncomparableExcludedCount.toLocaleString()}건</strong>
         </div>
       </div>
 
@@ -175,14 +171,13 @@ export function renderSusiTechTreeResultsOnly(state, data) {
 
       <div class="notice-bar notice-info">
         <span>${ICONS.alert}</span>
-        <span><strong>추정치 안내:</strong> ${escapeHtml(result.disclaimer)}</span>
+        <span><strong>미검증 시나리오 안내:</strong> ${escapeHtml(result.disclaimer)}</span>
       </div>
 
-      <!-- 수시 단계별 테크트리 노드 사다리 -->
-      <div style="margin-top:8px;" aria-label="수시 등급 상향 단계별 테크트리">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <h2 class="section-title" style="margin:0;">수시 등급 상향 테크트리 (단계별 열리는 대학 라인)</h2>
-          <span class="source-caption tabular">${escapeHtml(track)} 공식 수시 입결 ${result.totalTrackDepts.toLocaleString()}개 학과 실계산</span>
+      <div class="mt-8" aria-label="수시 가상 시나리오 단계">
+        <div class="section-head-between mb-12">
+          <h2 class="section-title no-margin">수시 가상 시나리오 단계 (공식 확인 행만 비교 집계)</h2>
+          <span class="source-caption tabular">${escapeHtml(track)} 수록 ${result.totalTrackDepts.toLocaleString()}건 중 미확인 ${result.uncomparableExcludedCount.toLocaleString()}건 비교 제외</span>
         </div>
 
         <ol class="tt-node-ladder">
@@ -194,10 +189,10 @@ export function renderSusiTechTreeResultsOnly(state, data) {
                   ? "is-reached"
                   : "is-next";
               const statusText = node.isCurrent
-                ? "현재 내 위치"
+                ? "현재 입력"
                 : node.isReachedByCustom
-                  ? "선택 조건으로 도달"
-                  : "다음 도전 단계";
+                  ? "시나리오 선택 범위"
+                  : "다음 시나리오";
               return `
                 <li class="tt-node ${stateClass}">
                   <div class="tt-node-rail" aria-hidden="true">
@@ -213,10 +208,10 @@ export function renderSusiTechTreeResultsOnly(state, data) {
                       </div>
                       <div class="tt-node-score tabular">
                         <strong>${node.est.upgradedGpa.toFixed(2)}등급</strong>
-                        <span>가능권 ${node.summary.totalReachable}개${node.summary.newlyUnlockedCount > 0 ? ` (+${node.summary.newlyUnlockedCount})` : ""}</span>
+                        <span>공식 비교권 ${node.summary.totalReachable}건</span>
                       </div>
                     </div>
-                    ${renderUnlockedLinesBadges(node.summary.lines)}
+                    ${renderUnlockedLinesBadges(node.summary.lines, node.summary.excludedUncomparableCount)}
                     ${renderNewHighlightsButtons(node.summary.newHighlights, "susi")}
                   </div>
                 </li>
@@ -228,44 +223,38 @@ export function renderSusiTechTreeResultsOnly(state, data) {
   `;
 }
 
-/**
- * 탭 2: 정시 수능 문제 수 테크트리 (국어·수학 몇 문제 더 맞히면 어디까지?)
- */
 function renderJeongsiTechTreeSection(state, data) {
   const { pct, engGrade, track } = state;
   const extraKor = state.techtree?.extraKor || 0;
   const extraMath = state.techtree?.extraMath || 0;
-  const result = buildJeongsiTechTree(state, data.jeongsi);
 
   return `
-    <!-- 추정치 명시 배너 (회장님 확정 지시 필수) -->
     <div class="notice-bar notice-warn">
       <span>${ICONS.alert}</span>
       <div>
-        <strong>문제당 백분위 환산은 추정치예요.</strong><br />
-        ${escapeHtml(result.disclaimer)}
+        <strong>문제당 백분위 환산은 미검증 참고 시나리오예요 (지원 적격·합격 예측 아님).</strong><br />
+        ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)} (모델 ${escapeHtml(QUESTION_SCENARIO_MODEL.version)} · 국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)
       </div>
     </div>
 
-    <!-- 현재 수능 백분위 + 국어/수학 추가 정답 문항 수 조절 -->
-    <section class="tree-input-card" aria-label="정시 수능 문제 수 상향 설정">
+    <section class="tree-input-card" aria-label="정시 문항 시나리오 설정">
       <div class="input-grid-2">
         <div>
-          <label class="tree-field-label" for="tt-pct-input">지금 내 수능 백분위 (국·수·탐 평균)</label>
+          <label class="tree-field-label" for="tt-pct-input">현재 참고 백분위 (국·수·탐 평균)</label>
           <div class="big-number-row">
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="-1" aria-label="백분위 1점 내리기">−</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="-1" aria-label="백분위 1% 내리기">−</button>
             <div class="big-input-wrap big-input-wrap-bordered tree-big-input">
               <input id="tt-pct-input" class="big-number-input" type="number" step="0.5" min="0" max="100" value="${pct.toFixed(1)}" inputmode="decimal" data-action="input-pct" />
               <span class="big-input-unit">%</span>
             </div>
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="1" aria-label="백분위 1점 올리기">+</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="1" aria-label="백분위 1% 올리기">+</button>
           </div>
         </div>
 
         <div class="input-grid-2">
           <div>
             <label class="tree-field-label" for="tt-eng-select">영어 등급</label>
-            <select id="tt-eng-select" class="select-light" style="min-height:58px;" data-action="set-eng">
+            <select id="tt-eng-select" class="select-light select-tall" data-action="set-eng">
               ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
                 .map((g) => `<option value="${g}" ${engGrade === g ? "selected" : ""}>영어 ${g}등급</option>`)
                 .join("")}
@@ -281,29 +270,28 @@ function renderJeongsiTechTreeSection(state, data) {
         </div>
       </div>
 
-      <!-- 국어 몇 문제, 수학 몇 문제 더 맞히기 큰 버튼 -->
       <div class="input-grid-2">
         <div class="tt-q-box">
-          <span class="tree-field-label">국어 몇 문제 더 맞힐까요?</span>
+          <span class="tree-field-label">국어 추가 정답 시나리오 (최대 +6문항)</span>
           <div class="big-number-row">
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="kor" data-delta="-1" aria-label="국어 추가 정답 1문제 줄이기">−</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="kor" data-delta="-1" aria-label="국어 추가 정답 1문항 줄이기">−</button>
             <div class="tt-q-display tabular">
-              <strong>+${extraKor}문제</strong>
-              <span>국어 추가 정답</span>
+              <strong>+${extraKor}문항</strong>
+              <span>국어 시나리오</span>
             </div>
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="kor" data-delta="1" aria-label="국어 추가 정답 1문제 늘리기">+</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="kor" data-delta="1" aria-label="국어 추가 정답 1문항 늘리기">+</button>
           </div>
         </div>
 
         <div class="tt-q-box">
-          <span class="tree-field-label">수학 몇 문제 더 맞힐까요?</span>
+          <span class="tree-field-label">수학 추가 정답 시나리오 (최대 +6문항)</span>
           <div class="big-number-row">
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="math" data-delta="-1" aria-label="수학 추가 정답 1문제 줄이기">−</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="math" data-delta="-1" aria-label="수학 추가 정답 1문항 줄이기">−</button>
             <div class="tt-q-display tabular">
-              <strong>+${extraMath}문제</strong>
-              <span>수학 추가 정답</span>
+              <strong>+${extraMath}문항</strong>
+              <span>수학 시나리오</span>
             </div>
-            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="math" data-delta="1" aria-label="수학 추가 정답 1문제 늘리기">+</button>
+            <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="tt-jeongsi-q" data-subj="math" data-delta="1" aria-label="수학 추가 정답 1문항 늘리기">+</button>
           </div>
         </div>
       </div>
@@ -320,35 +308,33 @@ export function renderJeongsiTechTreeResultsOnly(state, data) {
   const result = buildJeongsiTechTree(state, data.jeongsi);
 
   return `
-      <!-- 실시간 시뮬레이션 요약 배너 -->
       <div class="tt-sim-summary">
         <div class="tt-sim-metric">
-          <span>예상 백분위 (추정)</span>
+          <span>시나리오 추정 백분위 (미검증)</span>
           <strong class="tabular">
             ${result.customEst.currentPct.toFixed(1)}% → ${result.customEst.upgradedPct.toFixed(1)}%
             ${result.customEst.gainPct > 0 ? `<em class="tt-new-pill-light">+${result.customEst.gainPct.toFixed(1)}%p</em>` : ""}
           </strong>
         </div>
         <div class="tt-sim-metric">
-          <span>지원 가능권 (안정·적정)</span>
+          <span>공식 확인 비교권 (과거 기준 위·근처)</span>
           <strong class="tabular">
-            ${result.customSummary.totalReachable}개 학과
-            ${result.customSummary.newlyUnlockedCount > 0 ? `<em class="tt-new-pill-light">+${result.customSummary.newlyUnlockedCount} 새로 열림</em>` : ""}
+            ${result.customSummary.totalReachable}건
+            ${result.customSummary.newlyUnlockedCount > 0 ? `<em class="tt-new-pill-light">+${result.customSummary.newlyUnlockedCount}</em>` : ""}
           </strong>
         </div>
         <div class="tt-sim-metric">
-          <span>열리는 최고 대학 라인</span>
-          <strong>${escapeHtml(result.customSummary.highestLineLabel)}</strong>
+          <span>환산기준·영어 미확인 (비교 제외)</span>
+          <strong class="tabular">${result.uncomparableExcludedCount.toLocaleString()}건</strong>
         </div>
       </div>
 
       ${renderNewHighlightsButtons(result.customSummary.newHighlights, "jeongsi")}
 
-      <!-- 정시 단계별 테크트리 노드 사다리 -->
-      <div style="margin-top:8px;" aria-label="정시 추가 정답 단계별 테크트리">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <h2 class="section-title" style="margin:0;">정시 문제 수 테크트리 (단계별 열리는 대학 라인)</h2>
-          <span class="source-caption tabular">${escapeHtml(track)} 공식 정시 입결 ${result.totalTrackDepts.toLocaleString()}개 학과 실계산</span>
+      <div class="mt-8" aria-label="정시 문항 시나리오 단계">
+        <div class="section-head-between mb-12">
+          <h2 class="section-title no-margin">정시 문항 시나리오 단계 (공식 확인 행만 비교 집계)</h2>
+          <span class="source-caption tabular">${escapeHtml(track)} 수록 ${result.totalTrackDepts.toLocaleString()}건 중 미확인 ${result.uncomparableExcludedCount.toLocaleString()}건 비교 제외</span>
         </div>
 
         <ol class="tt-node-ladder">
@@ -360,10 +346,10 @@ export function renderJeongsiTechTreeResultsOnly(state, data) {
                   ? "is-reached"
                   : "is-next";
               const statusText = node.isCurrent
-                ? "현재 내 위치"
+                ? "현재 입력"
                 : node.isReachedByCustom
-                  ? "선택 조건으로 도달"
-                  : "다음 도전 단계";
+                  ? "시나리오 선택 범위"
+                  : "다음 시나리오";
               return `
                 <li class="tt-node ${stateClass}">
                   <div class="tt-node-rail" aria-hidden="true">
@@ -379,10 +365,10 @@ export function renderJeongsiTechTreeResultsOnly(state, data) {
                       </div>
                       <div class="tt-node-score tabular">
                         <strong>${node.est.upgradedPct.toFixed(1)}%</strong>
-                        <span>가능권 ${node.summary.totalReachable}개${node.summary.newlyUnlockedCount > 0 ? ` (+${node.summary.newlyUnlockedCount})` : ""}</span>
+                        <span>공식 비교권 ${node.summary.totalReachable}건</span>
                       </div>
                     </div>
-                    ${renderUnlockedLinesBadges(node.summary.lines)}
+                    ${renderUnlockedLinesBadges(node.summary.lines, node.summary.excludedUncomparableCount)}
                     ${renderNewHighlightsButtons(node.summary.newHighlights, "jeongsi")}
                   </div>
                 </li>
@@ -394,15 +380,12 @@ export function renderJeongsiTechTreeResultsOnly(state, data) {
   `;
 }
 
-/**
- * 탭 3: 생기부 전형별 쉬운 말 가이드
- */
-function renderSaenggibuGuideSection() {
+function renderSaenggibuGuideSection(state, data) {
   const order = ["교과", "학종", "논술", "정시"];
   return `
     <section aria-label="전형별 생기부 쉬운 말 가이드" class="stack">
       <div class="concept-box">
-        <strong>생기부(학교생활기록부)란?</strong> 고등학교 3년 동안 어떤 과목을 들었고, 수업과 동아리에서 무엇을 탐구했는지 선생님이 적어 주는 기록이에요. <strong>전형마다 중요도가 완전히 달라요!</strong>
+        <strong>생기부(학교생활기록부)란?</strong> 고등학교 3년 동안 이수한 과목과 수업·탐구 기록이에요. 전형마다 반영 방식이 다르므로 목표 대학의 공식 모집요강과 아래 2027 학종 서류평가 요소(원문 근거 A)를 확인하세요.
       </div>
 
       <div class="tt-guide-grid">
@@ -417,36 +400,32 @@ function renderSaenggibuGuideSection() {
                 </div>
                 <p class="tt-guide-oneliner">${escapeHtml(g.oneLiner)}</p>
                 <div class="tt-guide-body">
-                  <strong>이렇게 준비하면 돼요</strong>
+                  <strong>확인할 사항</strong>
                   <ul class="tt-guide-list">
                     ${g.mustDo.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
                   </ul>
                 </div>
                 <div class="tt-guide-tip">
-                  <strong>시간 아끼는 핵심 팁:</strong> ${escapeHtml(g.efficiencyTip)}
+                  <strong>참고 팁:</strong> ${escapeHtml(g.efficiencyTip)}
                 </div>
               </article>
             `;
           })
           .join("")}
       </div>
+
+      ${renderHolisticReviewSection(data?.holisticReview, state?.holisticUnivFilter || "전체")}
     </section>
   `;
 }
 
-/**
- * 테크트리 동적 본문 영역 (내신/백분위 입력 시 부분 갱신)
- */
 export function renderTechtreeDynamicArea(state, data) {
   const mode = state.techtree?.mode || "susi";
   if (mode === "jeongsi") return renderJeongsiTechTreeSection(state, data);
-  if (mode === "saenggibu") return renderSaenggibuGuideSection();
+  if (mode === "saenggibu") return renderSaenggibuGuideSection(state, data);
   return renderSusiTechTreeSection(state, data);
 }
 
-/**
- * 테크트리 메인 렌더러
- */
 export function renderTechtreeView(state, data) {
   const mode = state.techtree?.mode || "susi";
 
@@ -458,24 +437,23 @@ export function renderTechtreeView(state, data) {
             ${ICONS.arrowLeft}
             <span>입시 트리 처음</span>
           </button>
-          <button type="button" class="tree-reset-link" data-nav="bottomup">목표 대학·학과 역산 →</button>
+          <button type="button" class="tree-reset-link" data-nav="bottomup">목표 대학·학과 탐색 →</button>
         </div>
       </div>
 
       <div class="tree-question-head">
-        <h1 class="tree-question-title">성적을 올리면 어디까지 갈 수 있을까요?</h1>
+        <h1 class="tree-question-title" tabindex="-1">성적 시나리오 &amp; 생기부 가이드</h1>
         <p class="tree-question-sub">
-          수시 내신·정시 문제 수별 열리는 대학 라인과 전형별 생기부 할 일을 단계별로 보여드려요.
+          미검증 가상 성적 시나리오(합격 예측 아님)와 전형별 생기부·2027 학종 서류평가 요소(원문 근거 A)를 확인해요.
         </p>
       </div>
 
-      <!-- 3단 연결 세그먼트 전환 (수시 테크트리 / 정시 테크트리 / 생기부 가이드) -->
       <div class="segmented segmented-light segmented-3 tt-mode-tabs no-print" role="tablist" aria-label="테크트리 유형 선택">
         <button type="button" role="tab" class="seg-btn ${mode === "susi" ? "is-active" : ""}" data-action="tt-mode" data-val="susi" aria-selected="${mode === "susi"}">
-          수시 등급 상향
+          수시 시나리오
         </button>
         <button type="button" role="tab" class="seg-btn ${mode === "jeongsi" ? "is-active" : ""}" data-action="tt-mode" data-val="jeongsi" aria-selected="${mode === "jeongsi"}">
-          정시 문제 수
+          정시 문항 시나리오
         </button>
         <button type="button" role="tab" class="seg-btn ${mode === "saenggibu" ? "is-active" : ""}" data-action="tt-mode" data-val="saenggibu" aria-selected="${mode === "saenggibu"}">
           생기부 가이드
@@ -489,11 +467,10 @@ export function renderTechtreeView(state, data) {
       ${
         mode !== "saenggibu"
           ? `
-        <!-- 하단 생기부 가이드 바로가기 배너 -->
         <section class="card tt-saenggibu-callout no-print" aria-label="생기부 가이드 바로가기">
           <div>
-            <strong>생기부는 전형별로 뭘 해야 할까요?</strong>
-            <p class="source-caption" style="margin:4px 0 0;">교과·학종·논술·정시마다 생기부 비중이 완전히 달라요. 쉬운 말 가이드를 확인해 보세요.</p>
+            <strong>전형별 생기부·2027 학종 서류평가 요소는 어떻게 다를까요?</strong>
+            <p class="source-caption mt-4 no-margin">서울대·연세대·고려대 등 9개 대학(10캠퍼스) 2027 공식 서류평가 요소·비율을 확인해 보세요.</p>
           </div>
           <button type="button" class="btn-secondary" data-action="tt-mode" data-val="saenggibu">생기부 가이드 보기</button>
         </section>
@@ -504,10 +481,10 @@ export function renderTechtreeView(state, data) {
       <div class="tree-result-footer-actions no-print">
         <button type="button" class="btn-primary" data-nav="bottomup">
           ${ICONS.target}
-          <span>가고 싶은 대학·학과 목표 역산하기</span>
+          <span>목표 대학·학과 공식 입결 탐색하기</span>
         </button>
         <button type="button" class="btn-secondary" data-action="enter-virtual-mode">
-          <span>가상 탐색 모드에서 전체 대학 보기</span>
+          <span>자유 탐색 모드에서 전체 입결 보기</span>
         </button>
       </div>
     </div>
