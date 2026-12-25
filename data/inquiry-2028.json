@@ -1,0 +1,101 @@
+{
+  "cycle": 2028,
+  "confidenceGrade": "B",
+  "verified": false,
+  "provenance": "책자 전사 · 미검증",
+  "source": "윤도영 설명회 소개책자 128-129p (2026-10-30 설명회, 회장님 사진 전사)",
+  "caveat": "2028학년도 최종 모집요강(2027년 5월·9월 발표 예정) 교차검증 전 미검증 자료입니다. 대학별 통사/통과 반영 비율은 포함되지 않았습니다.",
+  "universities": [
+    {
+      "name": "서울대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "none"
+    },
+    {
+      "name": "연세대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "both_possible"
+    },
+    {
+      "name": "고려대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "서강대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "성균관대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": "다군 제외",
+      "susi_min_inquiry": "both_possible"
+    },
+    {
+      "name": "한양대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "중앙대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "both_possible"
+    },
+    {
+      "name": "서울시립대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "이화여대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": "다군 제외",
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "경희대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": "문과 제외",
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "건국대",
+      "jeongsi_inquiry": "one",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "동국대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "both_possible"
+    },
+    {
+      "name": "한국외국어대",
+      "jeongsi_inquiry": "one",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    },
+    {
+      "name": "홍익대",
+      "jeongsi_inquiry": "both",
+      "jeongsi_note": null,
+      "susi_min_inquiry": "one_only"
+    }
+  ],
+  "counts_check": {
+    "jeongsi_both": 12,
+    "jeongsi_one": 2,
+    "susi_both_possible": 4,
+    "susi_one_only": 9,
+    "susi_none": 1
+  }
+}
