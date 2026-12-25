@@ -148,6 +148,11 @@ export function renderHomeView(state, data) {
 
   return `
     <div class="stack">
+      <div class="virtual-mode-bar no-print">
+        <span><strong>가상 탐색 모드</strong> — 수시·정시·환산기·전략 진단을 자유롭게 둘러보는 화면이에요.</span>
+        <button type="button" class="link-btn" data-action="tree-reset">입시 트리로 돌아가기</button>
+      </div>
+
       <div class="page-header">
         <h1 class="page-title">내 성적으로 갈 수 있는 전국 대학, 색깔로 바로 확인해요</h1>
         <p class="page-subtitle">지방대·거점국립대 포함 전국 ${data.universities.length}개 대학 캠퍼스의 공식 입시결과를 쉬운 말로 보여드려요.</p>

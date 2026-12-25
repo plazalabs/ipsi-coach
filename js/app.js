@@ -3,6 +3,8 @@ import { matchKoreanSearch } from "./core/evaluator.js";
 import { encodeShareState, decodeShareState, buildSummaryMarkdown } from "./core/summary.js";
 import { evaluateStrategy } from "./core/strategy.js";
 import { renderHomeView, renderHomeLiveSection } from "./views/homeView.js";
+import { renderTreeView, renderTreeInputHint, renderTreeResultDynamicArea } from "./views/treeView.js";
+import { hasTreeDataForSusiType } from "./core/tree.js";
 import { renderSusiView, renderSusiResultsSection } from "./views/susiView.js";
 import { renderJeongsiView, renderJeongsiResultsSection } from "./views/jeongsiView.js";
 import { renderConverterView, renderConverterResultSection } from "./views/converterView.js";
@@ -10,11 +12,29 @@ import { renderStrategyView } from "./views/strategyView.js";
 import { renderSummaryView, getSavedEvaluatedItems } from "./views/summaryView.js";
 import { escapeHtml } from "./icons.js";
 
-const STORAGE_KEY = "ipsi_coach_state_v1";
-const VALID_VIEWS = ["home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const STORAGE_KEY = "ipsi_coach_state_v2";
+const LEGACY_STORAGE_KEY = "ipsi_coach_state_v1";
+const VALID_VIEWS = ["tree", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+
+const DEFAULT_TREE_STATE = {
+  step: "root", // "root" | "susi-type" | "input" | "result"
+  path: null, // "susi" | "jeongsi"
+  susiType: null, // "교과" | "학종" | "논술" | "실기·특기자"
+  hakjongStrengths: [],
+  region: "전체",
+  tier: "전체",
+  group: "전체",
+  onlyMyTrack: true,
+  query: "",
+  limit: 30,
+  prepRegion: "전체",
+  prepQuery: "",
+  prepLimit: 16,
+};
 
 const DEFAULT_STATE = {
-  view: "home",
+  view: "tree",
+  tree: structuredClone(DEFAULT_TREE_STATE),
   scale: "5",
   gradeYear: "고2-2",
   track: "이과",
@@ -75,12 +95,15 @@ let lastModalTrigger = null;
 function loadInitialState() {
   let merged = structuredClone(DEFAULT_STATE);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
       merged = {
         ...merged,
         ...saved,
+        // 첫 화면은 항상 입시 트리에서 시작 (URL 해시나 공유 링크로 진입한 경우 아래에서 우선 적용)
+        view: "tree",
+        tree: { ...structuredClone(DEFAULT_TREE_STATE), ...(saved.tree || {}), step: "root" },
         susiFilter: { ...merged.susiFilter, ...(saved.susiFilter || {}) },
         jeongsiFilter: { ...merged.jeongsiFilter, ...(saved.jeongsiFilter || {}) },
         conv: { ...merged.conv, ...(saved.conv || {}) },
@@ -137,6 +160,26 @@ function showToast(msg) {
 }
 
 function updateNavIndicators() {
+  const isTreeMode = state.view === "tree";
+  const shell = document.getElementById("app-shell");
+  if (shell) {
+    shell.classList.toggle("mode-tree", isTreeMode);
+    shell.classList.toggle("mode-virtual", !isTreeMode);
+  }
+
+  const modeBtn = document.getElementById("header-mode-btn");
+  if (modeBtn) {
+    if (isTreeMode) {
+      modeBtn.setAttribute("data-action", "enter-virtual-mode");
+      modeBtn.setAttribute("aria-label", "자유 가상 탐색 모드로 전환");
+      modeBtn.innerHTML = `<span>가상 탐색</span>`;
+    } else {
+      modeBtn.setAttribute("data-action", "tree-reset");
+      modeBtn.setAttribute("aria-label", "입시 트리 첫 화면으로 이동");
+      modeBtn.innerHTML = `<span>입시 트리</span>`;
+    }
+  }
+
   const navCount = document.getElementById("nav-saved-count");
   const mobileCount = document.getElementById("mobile-saved-count");
   if (navCount) navCount.textContent = String(state.savedIds.length);
@@ -159,6 +202,9 @@ function render() {
 
   let html = "";
   switch (state.view) {
+    case "home":
+      html = renderHomeView(state, data);
+      break;
     case "susi":
       html = renderSusiView(state, data);
       break;
@@ -174,9 +220,9 @@ function render() {
     case "summary":
       html = renderSummaryView(state, data);
       break;
-    case "home":
+    case "tree":
     default:
-      html = renderHomeView(state, data);
+      html = renderTreeView(state, data);
       break;
   }
 
@@ -190,7 +236,21 @@ function render() {
  * 한글 IME 조합과 소수점 타이핑이 절대 끊기지 않게 유지한다.
  */
 function updateDynamicArea() {
-  if (state.view === "susi") {
+  if (state.view === "tree") {
+    if (state.tree.step === "input") {
+      const hint = document.getElementById("tree-input-hint");
+      if (hint) hint.innerHTML = renderTreeInputHint(state);
+    } else if (state.tree.step === "result") {
+      const area = document.getElementById("tree-result-dynamic");
+      if (area) area.innerHTML = renderTreeResultDynamicArea(state, data);
+      const clearBtn = document.getElementById("tree-result-search-clear");
+      if (clearBtn) clearBtn.hidden = !state.tree.query;
+      const prepClearBtn = document.getElementById("tree-prep-search-clear");
+      if (prepClearBtn) prepClearBtn.hidden = !state.tree.prepQuery;
+      const summaryBtn = document.querySelector(".tree-result-footer-actions [data-nav='summary'] span");
+      if (summaryBtn) summaryBtn.textContent = `상담 요약 카드 보기 (담아둔 대학 ${state.savedIds.length}개)`;
+    }
+  } else if (state.view === "susi") {
     const area = document.getElementById("susi-dynamic-area");
     if (area) area.innerHTML = renderSusiResultsSection(state, data);
     const clearBtn = document.getElementById("susi-search-clear");
@@ -221,7 +281,7 @@ function clampPct(val) {
 }
 
 function setView(viewName, syncHash = true) {
-  const next = VALID_VIEWS.includes(viewName) ? viewName : "home";
+  const next = VALID_VIEWS.includes(viewName) ? viewName : "tree";
   state.view = next;
   if (syncHash && window.location.hash !== `#${next}`) {
     history.pushState(null, "", `#${next}`);
@@ -230,11 +290,204 @@ function setView(viewName, syncHash = true) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function resetTreeFilters() {
+  state.tree.region = "전체";
+  state.tree.tier = "전체";
+  state.tree.group = "전체";
+  state.tree.onlyMyTrack = true;
+  state.tree.query = "";
+  state.tree.limit = 30;
+  state.tree.prepRegion = "전체";
+  state.tree.prepQuery = "";
+  state.tree.prepLimit = 16;
+}
+
 function handleAction(target, eventType) {
   const action = target.getAttribute("data-action");
   if (!action) return;
 
   switch (action) {
+    case "tree-reset": {
+      state.tree = structuredClone(DEFAULT_TREE_STATE);
+      setView("tree");
+      break;
+    }
+    case "enter-virtual-mode": {
+      setView("home");
+      break;
+    }
+    case "tree-choose-path": {
+      const chosen = target.getAttribute("data-val");
+      state.tree.path = chosen;
+      state.tree.susiType = null;
+      resetTreeFilters();
+      state.tree.step = chosen === "susi" ? "susi-type" : "input";
+      state.view = "tree";
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tree-choose-susi-type": {
+      const sub = target.getAttribute("data-val");
+      state.tree.path = "susi";
+      state.tree.susiType = sub;
+      resetTreeFilters();
+      state.tree.step = hasTreeDataForSusiType(data.susi, sub) ? "input" : "result";
+      state.view = "tree";
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tree-toggle-strength": {
+      const id = target.getAttribute("data-val");
+      const idx = state.tree.hakjongStrengths.indexOf(id);
+      if (idx >= 0) state.tree.hakjongStrengths.splice(idx, 1);
+      else state.tree.hakjongStrengths.push(id);
+      render();
+      break;
+    }
+    case "tree-show-result": {
+      state.tree.step = "result";
+      state.tree.limit = 30;
+      state.tree.tier = "전체";
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tree-edit-input": {
+      state.tree.step = "input";
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tree-back": {
+      if (state.tree.step === "susi-type") {
+        state.tree.step = "root";
+        state.tree.path = null;
+      } else if (state.tree.step === "input") {
+        if (state.tree.path === "susi") {
+          state.tree.step = "susi-type";
+        } else {
+          state.tree.step = "root";
+          state.tree.path = null;
+        }
+      } else if (state.tree.step === "result") {
+        if (state.tree.path === "susi" && !hasTreeDataForSusiType(data.susi, state.tree.susiType)) {
+          state.tree.step = "susi-type";
+        } else {
+          state.tree.step = "input";
+        }
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "tree-tier": {
+      state.tree.tier = target.getAttribute("data-val");
+      state.tree.limit = 30;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-region": {
+      state.tree.region = target.getAttribute("data-val");
+      state.tree.limit = 30;
+      render();
+      break;
+    }
+    case "tree-group": {
+      state.tree.group = target.value;
+      state.tree.limit = 30;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-track-toggle": {
+      state.tree.onlyMyTrack = target.value === "mine";
+      state.tree.limit = 30;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-search": {
+      state.tree.query = target.value;
+      state.tree.limit = 30;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-clear-search": {
+      state.tree.query = "";
+      state.tree.limit = 30;
+      const input = document.getElementById("tree-result-search");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "tree-reset-filters": {
+      resetTreeFilters();
+      render();
+      showToast("필터를 초기화했어요.");
+      break;
+    }
+    case "tree-load-more": {
+      state.tree.limit = (state.tree.limit || 30) + 30;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-prep-region": {
+      state.tree.prepRegion = target.getAttribute("data-val");
+      state.tree.prepLimit = 16;
+      render();
+      break;
+    }
+    case "tree-prep-search": {
+      state.tree.prepQuery = target.value;
+      state.tree.prepLimit = 16;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-prep-clear-search": {
+      state.tree.prepQuery = "";
+      state.tree.prepLimit = 16;
+      const input = document.getElementById("tree-prep-search");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "tree-prep-reset": {
+      state.tree.prepRegion = "전체";
+      state.tree.prepQuery = "";
+      state.tree.prepLimit = 16;
+      render();
+      break;
+    }
+    case "tree-prep-more": {
+      state.tree.prepLimit = (state.tree.prepLimit || 16) + 24;
+      updateDynamicArea();
+      break;
+    }
+    case "tree-open-virtual-detail": {
+      if (state.tree.path === "jeongsi") {
+        state.jeongsiFilter.region = state.tree.region;
+        state.jeongsiFilter.group = state.tree.group;
+        state.jeongsiFilter.tier = state.tree.tier;
+        state.jeongsiFilter.onlyMyTrack = state.tree.onlyMyTrack;
+        state.jeongsiFilter.query = state.tree.query;
+        setView("jeongsi");
+      } else {
+        state.susiFilter.admType =
+          state.tree.susiType === "교과" || state.tree.susiType === "학종" ? state.tree.susiType : "전체";
+        state.susiFilter.region = state.tree.region;
+        state.susiFilter.tier = state.tree.tier;
+        state.susiFilter.onlyMyTrack = state.tree.onlyMyTrack;
+        state.susiFilter.query = state.tree.query;
+        setView("susi");
+      }
+      break;
+    }
     case "set-scale": {
       const nextScale = target.getAttribute("data-val");
       state.scale = nextScale;
@@ -400,7 +653,7 @@ function handleAction(target, eventType) {
       if (Number.isFinite(v) && v >= 0 && v <= 100) {
         state.subjPct[subj] = v;
         state.pct = clampPct((state.subjPct.kor + state.subjPct.math + state.subjPct.inq) / 3);
-        const pctInput = document.getElementById("jeongsi-pct-input");
+        const pctInput = document.getElementById("jeongsi-pct-input") || document.getElementById("tree-pct-input");
         if (pctInput) pctInput.value = state.pct.toFixed(1);
         updateDynamicArea();
       } else if (eventType === "change") {
@@ -578,7 +831,7 @@ function handleAction(target, eventType) {
         state.savedIds.push(id);
         showToast(`요약 카드에 담았어요 (${state.savedIds.length}/8)`);
       }
-      if (state.view === "susi" || state.view === "jeongsi") {
+      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree") {
         updateDynamicArea();
       } else {
         render();
@@ -742,7 +995,7 @@ function setupGlossaryModal() {
 
 function setupEvents() {
   window.addEventListener("hashchange", () => {
-    const hashView = window.location.hash.replace(/^#/, "");
+    const hashView = window.location.hash.replace(/^#/, "") || "tree";
     if (VALID_VIEWS.includes(hashView) && hashView !== state.view) {
       setView(hashView, false);
     }
