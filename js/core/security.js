@@ -1,8 +1,8 @@
 /**
- * 기본 보안 · 출력 문맥 검증 · 외부 URL 허용 정책 · 저장 상태 스키마 검증 모듈 (P1-05 / P1-06)
- * - 데이터 필드의 ID·숫자·URL 타입을 출력 전에 이중 검증
+ * 기본 보안 · 출력 문맥 검증 · 외부 URL 허용 정책 · 전 행 스키마 검증 · 저장 상태 회복 모듈 (P1-05 / P1-06)
+ * - 데이터 필드의 ID·숫자·URL·지표 단위/범위를 전 행 대상으로 엄격 검증
  * - 외부 링크는 URL 파싱 후 HTTPS + 신뢰 가능한 공식/진학 원문 도메인 허용 정책 적용
- * - 출처 URL에 문제가 있으면 링크 생성 대신 안전 안내 텍스트로 대체
+ * - 출처 URL에 문제가 있으면 링크 생성 대신 안전 안내 텍스트로 대체 (정책 우회 금지)
  * - 민간 사설 사이트(jinhak.com) 혼동 링크 차단
  */
 
@@ -35,6 +35,10 @@ const BLOCKED_HOSTS = new Set([
   "jinhak.com",
   "www.jinhak.com",
 ]);
+
+const VALID_METRIC_UNITS = new Set(["등급", "%", "점", "%p", "명"]);
+const VALID_SUSI_TYPES = new Set(["교과", "학종", "논술", "실기", "실기·특기자"]);
+const VALID_JEONGSI_GROUPS = new Set(["가", "나", "다", "군외", "미표기"]);
 
 export function isTrustedAdmissionsHost(hostname) {
   const h = String(hostname || "").trim().toLowerCase().replace(/\.$/, "");
@@ -132,6 +136,7 @@ export function sanitizeUnivId(id) {
 
 export function sanitizeFiniteNumber(val, min, max, fallback = null) {
   if (val === null || val === undefined || val === "") return fallback;
+  if (typeof val === "string" && val.trim() === "") return fallback;
   const n = Number(val);
   if (!Number.isFinite(n)) return fallback;
   if (typeof min === "number" && n < min) return min;
@@ -157,34 +162,57 @@ export function sanitizeStoredState(raw, defaultState) {
     recovered = true;
   }
 
-  const validGradeYears = ["중3", "고1", "고2-1", "고2-여름", "고2-2", "고3"];
+  const validGradeYears = ["", "중3", "고1", "고2-1", "고2-여름", "고2-2", "고3"];
   if (typeof raw.gradeYear === "string" && validGradeYears.includes(raw.gradeYear)) {
     out.gradeYear = raw.gradeYear;
+  } else if (raw.gradeYear !== undefined) {
+    recovered = true;
   }
 
   if (raw.track === "문과" || raw.track === "이과") {
     out.track = raw.track;
+  } else if (raw.track !== undefined) {
+    recovered = true;
   }
 
-  // 체제별 별도 입력 내신 복원 (조용한 교차 재사용 방지)
-  const g5 = sanitizeFiniteNumber(raw.gpaByScale?.["5"] ?? (out.scale === "5" ? raw.gpa : null), 1.0, 5.0, null);
-  const g9 = sanitizeFiniteNumber(raw.gpaByScale?.["9"] ?? (out.scale === "9" ? raw.gpa : null), 1.0, 9.0, null);
+  // 체제별 별도 입력 내신 복원 (범위 밖 값은 미입력으로 처리, 조용한 교차 재사용 방지)
+  const rawG5 = raw.gpaByScale?.["5"] ?? (out.scale === "5" ? raw.gpa : null);
+  const rawG9 = raw.gpaByScale?.["9"] ?? (out.scale === "9" ? raw.gpa : null);
+  const g5Num = rawG5 === null || rawG5 === undefined || rawG5 === "" ? null : Number(rawG5);
+  const g9Num = rawG9 === null || rawG9 === undefined || rawG9 === "" ? null : Number(rawG9);
+  const g5 = g5Num !== null && Number.isFinite(g5Num) && g5Num >= 1.0 && g5Num <= 5.0 ? Math.round(g5Num * 100) / 100 : null;
+  const g9 = g9Num !== null && Number.isFinite(g9Num) && g9Num >= 1.0 && g9Num <= 9.0 ? Math.round(g9Num * 100) / 100 : null;
+  if ((rawG5 != null && rawG5 !== "" && g5 === null) || (rawG9 != null && rawG9 !== "" && g9 === null)) {
+    recovered = true;
+  }
   out.gpaByScale = { "5": g5, "9": g9 };
   out.gpa = out.scale === "5" ? g5 : g9;
 
-  const pctVal = sanitizeFiniteNumber(raw.pct, 0, 100, defaultState.pct);
-  out.pct = pctVal;
+  if (raw.pct !== undefined && raw.pct !== null && raw.pct !== "") {
+    const pctVal = sanitizeFiniteNumber(raw.pct, 0, 100, null);
+    if (pctVal === null) recovered = true;
+    out.pct = pctVal;
+  } else {
+    out.pct = defaultState.pct;
+  }
 
-  const engVal = sanitizeFiniteNumber(raw.engGrade, 1, 9, defaultState.engGrade);
-  out.engGrade = engVal !== null ? Math.round(engVal) : defaultState.engGrade;
+  if (raw.engGrade !== undefined && raw.engGrade !== null && raw.engGrade !== "") {
+    const engVal = sanitizeFiniteNumber(raw.engGrade, 1, 9, null);
+    if (engVal === null) recovered = true;
+    out.engGrade = engVal !== null ? Math.round(engVal) : defaultState.engGrade;
+  } else {
+    out.engGrade = defaultState.engGrade;
+  }
 
   if (raw.subjPct && typeof raw.subjPct === "object") {
     out.subjPct = {
-      kor: sanitizeFiniteNumber(raw.subjPct.kor, 0, 100, defaultState.subjPct.kor),
-      math: sanitizeFiniteNumber(raw.subjPct.math, 0, 100, defaultState.subjPct.math),
-      inq: sanitizeFiniteNumber(raw.subjPct.inq, 0, 100, defaultState.subjPct.inq),
+      kor: sanitizeFiniteNumber(raw.subjPct.kor, 0, 100, defaultState.subjPct?.kor ?? null),
+      math: sanitizeFiniteNumber(raw.subjPct.math, 0, 100, defaultState.subjPct?.math ?? null),
+      inq: sanitizeFiniteNumber(raw.subjPct.inq, 0, 100, defaultState.subjPct?.inq ?? null),
     };
   }
+
+  out.isExampleScoreMode = false;
 
   // savedIds 엄격 검증 (배열 아닌 타입·이상 ID 회복)
   if (Array.isArray(raw.savedIds)) {
@@ -216,9 +244,14 @@ export function sanitizeStoredState(raw, defaultState) {
         seen.add(clean);
         cleanCompare.push(clean);
         if (cleanCompare.length >= 4) break;
+      } else {
+        recovered = true;
       }
     }
     out.compareIds = cleanCompare;
+  } else if (raw.compareIds !== undefined) {
+    recovered = true;
+    out.compareIds = [];
   }
 
   if (typeof raw.persistSensitiveScores === "boolean") {
@@ -232,7 +265,7 @@ export function sanitizeStoredState(raw, defaultState) {
       admType: typeof raw.susiFilter.admType === "string" ? raw.susiFilter.admType : "전체",
       year: typeof raw.susiFilter.year === "string" ? raw.susiFilter.year : "전체",
       tier: typeof raw.susiFilter.tier === "string" ? raw.susiFilter.tier : "전체",
-      onlyMyTrack: typeof raw.susiFilter.onlyMyTrack === "boolean" ? raw.susiFilter.onlyMyTrack : true,
+      onlyMyTrack: typeof raw.susiFilter.onlyMyTrack === "boolean" ? raw.susiFilter.onlyMyTrack : out.susiFilter.onlyMyTrack,
       query: typeof raw.susiFilter.query === "string" ? raw.susiFilter.query.slice(0, 80) : "",
     };
   }
@@ -244,19 +277,30 @@ export function sanitizeStoredState(raw, defaultState) {
       group: typeof raw.jeongsiFilter.group === "string" ? raw.jeongsiFilter.group : "전체",
       year: typeof raw.jeongsiFilter.year === "string" ? raw.jeongsiFilter.year : "전체",
       tier: typeof raw.jeongsiFilter.tier === "string" ? raw.jeongsiFilter.tier : "전체",
-      onlyMyTrack: typeof raw.jeongsiFilter.onlyMyTrack === "boolean" ? raw.jeongsiFilter.onlyMyTrack : true,
+      onlyMyTrack: typeof raw.jeongsiFilter.onlyMyTrack === "boolean" ? raw.jeongsiFilter.onlyMyTrack : out.jeongsiFilter.onlyMyTrack,
       query: typeof raw.jeongsiFilter.query === "string" ? raw.jeongsiFilter.query.slice(0, 80) : "",
     };
   }
 
   if (raw.conv && typeof raw.conv === "object") {
+    const rank = Math.round(sanitizeFiniteNumber(raw.conv.rank, 1, 50000, out.conv.rank));
+    const total = Math.round(sanitizeFiniteNumber(raw.conv.total, 1, 50000, out.conv.total));
+    const tieCount = Math.round(sanitizeFiniteNumber(raw.conv.tieCount, 1, 50000, out.conv.tieCount || 1));
+    const val5 = sanitizeFiniteNumber(raw.conv.val5, 1, 5, out.conv.val5);
+    const val9 = sanitizeFiniteNumber(raw.conv.val9, 1, 9, out.conv.val9);
     out.conv = {
       mode: ["rank", "5to9", "9to5"].includes(raw.conv.mode) ? raw.conv.mode : out.conv.mode,
-      val5: sanitizeFiniteNumber(raw.conv.val5, 1, 5, out.conv.val5),
-      val9: sanitizeFiniteNumber(raw.conv.val9, 1, 9, out.conv.val9),
-      rank: Math.round(sanitizeFiniteNumber(raw.conv.rank, 1, 5000, out.conv.rank)),
-      total: Math.round(sanitizeFiniteNumber(raw.conv.total, 1, 5000, out.conv.total)),
-      tieCount: Math.round(sanitizeFiniteNumber(raw.conv.tieCount, 1, 5000, out.conv.tieCount || 1)),
+      rankSystem: raw.conv.rankSystem === "5" ? "5" : "9",
+      val5,
+      val9,
+      val5Input: val5 != null ? val5.toFixed(2) : "",
+      val9Input: val9 != null ? val9.toFixed(2) : "",
+      rank,
+      total,
+      tieCount,
+      rankInput: String(rank),
+      tieInput: String(tieCount),
+      totalInput: String(total),
       unrecorded: Boolean(raw.conv.unrecorded),
     };
   }
@@ -291,69 +335,255 @@ export function sanitizeStoredState(raw, defaultState) {
   return { state: out, recovered };
 }
 
+function validateMetricsArray(metrics, kind, rowId) {
+  if (!Array.isArray(metrics)) {
+    return `${rowId}: metrics가 배열이 아닙니다.`;
+  }
+  for (let j = 0; j < metrics.length; j++) {
+    const m = metrics[j];
+    if (!m || typeof m !== "object") {
+      return `${rowId}: metrics[${j}]가 객체가 아닙니다.`;
+    }
+    if (typeof m.statKind !== "string" || m.statKind.trim() === "") {
+      return `${rowId}: metrics[${j}].statKind가 비어 있습니다.`;
+    }
+    if (typeof m.value !== "number" || !Number.isFinite(m.value)) {
+      return `${rowId}: metrics[${j}].value가 유효한 숫자가 아닙니다.`;
+    }
+    if (typeof m.unit !== "string" || !VALID_METRIC_UNITS.has(m.unit)) {
+      return `${rowId}: metrics[${j}].unit(${String(m.unit)})이 허용 단위가 아닙니다.`;
+    }
+    if (m.unit === "등급" && (m.value < 1 || m.value > 9)) {
+      return `${rowId}: metrics[${j}] 등급 범위(1~9) 이탈 (${m.value})`;
+    }
+    if (m.unit === "%" && (m.value < 0 || m.value > 100)) {
+      return `${rowId}: metrics[${j}] 백분위 범위(0~100) 이탈 (${m.value})`;
+    }
+    if (m.unit === "점") {
+      if (m.value < 0) return `${rowId}: metrics[${j}] 점수 음수 (${m.value})`;
+      if (typeof m.scaleMax === "number" && Number.isFinite(m.scaleMax) && m.value > m.scaleMax + 1e-6) {
+        return `${rowId}: metrics[${j}] 점수 만점(${m.scaleMax}) 초과 (${m.value})`;
+      }
+    }
+    if (kind === "susi" && m.unit === "%") {
+      return `${rowId}: 수시 행에 부적절한 백분위(%) 지표가 포함되었습니다.`;
+    }
+  }
+  return null;
+}
+
+function validateChunkMetaArray(chunks, label) {
+  if (!Array.isArray(chunks)) return `${label}: 청크 배열이 아닙니다.`;
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (!c || typeof c !== "object") return `${label}[${i}]: 객체가 아닙니다.`;
+    if (typeof c.file !== "string" || !c.file.startsWith("./data/")) {
+      return `${label}[${i}]: 유효하지 않은 file 경로`;
+    }
+    if (typeof c.rows !== "number" || !Number.isInteger(c.rows) || c.rows <= 0) {
+      return `${label}[${i}]: rows가 양의 정수가 아닙니다.`;
+    }
+    if (typeof c.bytes !== "number" || !Number.isInteger(c.bytes) || c.bytes <= 0) {
+      return `${label}[${i}]: bytes가 양의 정수가 아닙니다.`;
+    }
+    if (c.sha256 !== undefined && (typeof c.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(c.sha256))) {
+      return `${label}[${i}]: sha256 형식이 올바르지 않습니다.`;
+    }
+  }
+  return null;
+}
+
 /**
- * 데이터셋 JSON 로드 후 런타임 스키마 검증 (P1-05 / P1-06)
+ * 데이터셋 JSON 로드 후 전 행 엄격 런타임 스키마 검증 (P1-05 / P1-06)
+ * - 첫 행만 검사하지 않고 뒤쪽 행의 필수 타입·지표 단위·범위·ID 의존성까지 전수 검사한다.
  */
-export function validateDatasetSchema(datasetKey, payload) {
+export function validateDatasetSchema(datasetKey, payload, options = {}) {
   if (payload == null || typeof payload !== "object") {
     return { valid: false, error: `${datasetKey}: JSON 객체/배열이 아닙니다.` };
   }
 
   switch (datasetKey) {
-    case "universities":
+    case "universities": {
       if (!Array.isArray(payload) || payload.length === 0) {
         return { valid: false, error: "universities: 비어 있거나 배열이 아닙니다." };
       }
-      if (!payload[0].id || !payload[0].name || !payload[0].region) {
-        return { valid: false, error: "universities: 필수 필드(id, name, region)가 누락되었습니다." };
+      const seen = new Set();
+      for (let i = 0; i < payload.length; i++) {
+        const u = payload[i];
+        if (!u || typeof u !== "object") {
+          return { valid: false, error: `universities[${i}]: 객체가 아닙니다.` };
+        }
+        const uid = sanitizeUnivId(u.id);
+        if (!uid) {
+          return { valid: false, error: `universities[${i}]: 잘못된 대학 ID(${String(u.id)})` };
+        }
+        if (seen.has(uid)) {
+          return { valid: false, error: `universities[${i}]: 중복 대학 ID(${uid})` };
+        }
+        seen.add(uid);
+        if (typeof u.name !== "string" || !u.name.trim() || typeof u.region !== "string" || !u.region.trim()) {
+          return { valid: false, error: `universities[${i}](${uid}): 필수 필드(name, region) 누락` };
+        }
       }
       return { valid: true };
+    }
 
-    case "cutoffsMeta":
+    case "cutoffsMeta": {
       if (Array.isArray(payload) || typeof payload.susiTotal !== "number" || typeof payload.jeongsiTotal !== "number") {
         return { valid: false, error: "cutoffsMeta: 메타 통계 구조가 올바르지 않습니다." };
       }
+      if (payload.susiChunks !== undefined) {
+        const err = validateChunkMetaArray(payload.susiChunks, "cutoffsMeta.susiChunks");
+        if (err) return { valid: false, error: err };
+      }
+      if (payload.jeongsiChunks !== undefined) {
+        const err = validateChunkMetaArray(payload.jeongsiChunks, "cutoffsMeta.jeongsiChunks");
+        if (err) return { valid: false, error: err };
+      }
       return { valid: true };
+    }
 
     case "susi":
-    case "jeongsi":
+    case "jeongsi": {
       if (!Array.isArray(payload)) {
         return { valid: false, error: `${datasetKey}: 배열 형식이 아닙니다.` };
       }
-      if (payload.length > 0 && (!payload[0].id || !payload[0].univId || !payload[0].dept)) {
-        return { valid: false, error: `${datasetKey}: 필수 필드(id, univId, dept)가 누락되었습니다.` };
+      const expectedPrefix = `${datasetKey}_`;
+      const validUnivIds = options.validUnivIds instanceof Set && options.validUnivIds.size > 0 ? options.validUnivIds : null;
+      const seenIds = new Set();
+
+      for (let i = 0; i < payload.length; i++) {
+        const row = payload[i];
+        if (!row || typeof row !== "object") {
+          return { valid: false, error: `${datasetKey}[${i}]: 행이 객체가 아닙니다.` };
+        }
+        const rid = sanitizeRowId(row.id);
+        if (!rid || !rid.startsWith(expectedPrefix)) {
+          return { valid: false, error: `${datasetKey}[${i}]: 유효하지 않은 id(${String(row.id)})` };
+        }
+        if (seenIds.has(rid)) {
+          return { valid: false, error: `${datasetKey}[${i}]: 중복 id(${rid})` };
+        }
+        seenIds.add(rid);
+
+        const uid = sanitizeUnivId(row.univId);
+        if (!uid) {
+          return { valid: false, error: `${datasetKey}[${i}](${rid}): 유효하지 않은 univId(${String(row.univId)})` };
+        }
+        if (validUnivIds && !validUnivIds.has(uid)) {
+          return { valid: false, error: `${datasetKey}[${i}](${rid}): 알 수 없는 univId 참조(${uid})` };
+        }
+        if (typeof row.dept !== "string" || !row.dept.trim()) {
+          return { valid: false, error: `${datasetKey}[${i}](${rid}): dept 누락` };
+        }
+        if (typeof row.univName !== "string" || !row.univName.trim()) {
+          return { valid: false, error: `${datasetKey}[${i}](${rid}): univName 누락` };
+        }
+        if (typeof row.year !== "number" || !Number.isInteger(row.year) || row.year < 2020 || row.year > 2030) {
+          return { valid: false, error: `${datasetKey}[${i}](${rid}): 유효하지 않은 year(${String(row.year)})` };
+        }
+
+        if (datasetKey === "susi") {
+          if (typeof row.admissionType !== "string" || !VALID_SUSI_TYPES.has(row.admissionType)) {
+            return { valid: false, error: `susi[${i}](${rid}): 유효하지 않은 admissionType(${String(row.admissionType)})` };
+          }
+          if (row.cut50 !== null && row.cut50 !== undefined && (typeof row.cut50 !== "number" || !Number.isFinite(row.cut50) || row.cut50 < 1 || row.cut50 > 9)) {
+            return { valid: false, error: `susi[${i}](${rid}): cut50 범위 오류(${String(row.cut50)})` };
+          }
+          if (row.cut70 !== null && row.cut70 !== undefined && (typeof row.cut70 !== "number" || !Number.isFinite(row.cut70) || row.cut70 < 1 || row.cut70 > 9)) {
+            return { valid: false, error: `susi[${i}](${rid}): cut70 범위 오류(${String(row.cut70)})` };
+          }
+        } else {
+          if (typeof row.group !== "string" || !VALID_JEONGSI_GROUPS.has(row.group)) {
+            return { valid: false, error: `jeongsi[${i}](${rid}): 유효하지 않은 group(${String(row.group)})` };
+          }
+          if (row.cut50 !== null && row.cut50 !== undefined && (typeof row.cut50 !== "number" || !Number.isFinite(row.cut50) || row.cut50 < 0 || row.cut50 > 100)) {
+            return { valid: false, error: `jeongsi[${i}](${rid}): cut50 범위 오류(${String(row.cut50)})` };
+          }
+          if (row.cut70 !== null && row.cut70 !== undefined && (typeof row.cut70 !== "number" || !Number.isFinite(row.cut70) || row.cut70 < 0 || row.cut70 > 100)) {
+            return { valid: false, error: `jeongsi[${i}](${rid}): cut70 범위 오류(${String(row.cut70)})` };
+          }
+        }
+
+        if (row.metrics !== undefined) {
+          const mErr = validateMetricsArray(row.metrics, datasetKey, rid);
+          if (mErr) return { valid: false, error: mErr };
+        }
       }
       return { valid: true };
+    }
 
-    case "inquiry2028":
+    case "inquiry2028": {
       if (!Array.isArray(payload.universities)) {
         return { valid: false, error: "inquiry2028: universities 배열이 없습니다." };
       }
+      for (let i = 0; i < payload.universities.length; i++) {
+        const u = payload.universities[i];
+        const nm = u?.name || u?.univName;
+        if (!u || typeof u !== "object" || typeof nm !== "string" || !nm.trim()) {
+          return { valid: false, error: `inquiry2028.universities[${i}]: 필수 대학명(name) 누락` };
+        }
+      }
       return { valid: true };
+    }
 
-    case "strategyRules":
+    case "strategyRules": {
       if (!Array.isArray(payload.decisions)) {
         return { valid: false, error: "strategyRules: decisions 배열이 없습니다." };
       }
+      for (let i = 0; i < payload.decisions.length; i++) {
+        const d = payload.decisions[i];
+        if (!d || typeof d !== "object" || typeof d.id !== "string") {
+          return { valid: false, error: `strategyRules.decisions[${i}]: 필수 id 누락` };
+        }
+      }
       return { valid: true };
+    }
 
-    case "recommendedSubjects":
+    case "recommendedSubjects": {
       if (!Array.isArray(payload.entries)) {
         return { valid: false, error: "recommendedSubjects: entries 배열이 없습니다." };
       }
+      for (let i = 0; i < payload.entries.length; i++) {
+        const e = payload.entries[i];
+        if (!e || typeof e !== "object" || typeof e.univName !== "string" || typeof e.dept !== "string") {
+          return { valid: false, error: `recommendedSubjects.entries[${i}]: 필수 univName/dept 누락` };
+        }
+      }
       return { valid: true };
+    }
 
-    case "holisticReview":
+    case "holisticReview": {
       if (!Array.isArray(payload.universities) || !Array.isArray(payload.rows)) {
         return { valid: false, error: "holisticReview: universities/rows 배열이 없습니다." };
       }
+      for (let i = 0; i < payload.universities.length; i++) {
+        const u = payload.universities[i];
+        if (!u || typeof u !== "object" || typeof u.univLabel !== "string") {
+          return { valid: false, error: `holisticReview.universities[${i}]: univLabel 누락` };
+        }
+      }
+      for (let i = 0; i < payload.rows.length; i++) {
+        const r = payload.rows[i];
+        if (!r || typeof r !== "object" || typeof r.element !== "string") {
+          return { valid: false, error: `holisticReview.rows[${i}]: element 누락` };
+        }
+      }
       return { valid: true };
+    }
 
-    case "calendarSchedule":
+    case "calendarSchedule": {
       if (!Array.isArray(payload.months) || payload.months.length !== 12) {
         return { valid: false, error: "calendarSchedule: 12개월 months 배열이 누락되었습니다." };
       }
+      for (let i = 0; i < payload.months.length; i++) {
+        const m = payload.months[i];
+        if (!m || typeof m !== "object" || typeof m.month !== "number" || !m.tasks || !Array.isArray(m.commonEvents)) {
+          return { valid: false, error: `calendarSchedule.months[${i}]: 월별 필수 구조 누락` };
+        }
+      }
       return { valid: true };
+    }
 
     default:
       return { valid: true };

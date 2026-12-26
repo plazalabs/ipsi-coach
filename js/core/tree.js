@@ -1,19 +1,18 @@
 /**
- * 입시 트리(Admissions Tree) 순수 로직 모듈 (P0-01 / P0-02 / P2-07)
- * - 통합 검색 모듈(search.js)을 사용해 복합 검색·별칭·초성·캠퍼스·고급 필터 지원
+ * 입시 트리(Admissions Tree) 순수 로직 모듈 (P0-01 / P0-02 / P2-07 고속 최적화)
+ * - 통합 검색 모듈(search.js) + WeakMap 대학 사전 캐시 + getFastRowTier 지연 평가로 고속 필터링
  * - 대학별 환산기준 미확인 행은 '직접 비교 불가 · 단순 참고'로 표시하고 색 집계에서 제외
  */
 
 import {
   evaluateSusi,
   evaluateJeongsi,
-  summarizeTiers,
-  summarizeDataYears,
-  countUnjudgable,
+  getPreSortedRowPlan,
   TIER_META,
 } from "./evaluator.js";
 import {
   getOrBuildRowSearchIndex,
+  getOrBuildUnivMap,
   tokenizeQuery,
   matchIndexedBlob,
   matchUnifiedSearch,
@@ -186,16 +185,64 @@ export function summarizeHakjongStrengths(selectedIds = []) {
   };
 }
 
+function makeLazyEvalEntry(row, tier, precomputedEval, evalFn) {
+  let cached = precomputedEval;
+  return {
+    row,
+    tier,
+    get eval() {
+      if (!cached) cached = evalFn(row);
+      return cached;
+    },
+  };
+}
+
+function compareLazyEntries(a, b) {
+  const oDiff = TIER_META[a.tier].order - TIER_META[b.tier].order;
+  if (oDiff !== 0) return oDiff;
+  if (a.tier !== "uncomparable" && a.tier !== "pending") {
+    const ea = a.eval;
+    const eb = b.eval;
+    if (ea?.comparable && eb?.comparable && ea.diffFromCut70 != null && eb.diffFromCut70 != null) {
+      return Math.abs(ea.diffFromCut70) - Math.abs(eb.diffFromCut70);
+    }
+  }
+  if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
+  if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
+  if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
+  return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
+}
+
 export function evaluateTreeSusi(state, data) {
   const { scale, gpa, track, tree } = state;
   const allRows = data.susi || [];
   const tokens = tokenizeQuery(tree.query);
   const index = tokens.length > 0 ? getOrBuildRowSearchIndex(allRows) : null;
-  const univMap = new Map((data.universities || []).map((u) => [u.id, u]));
+  const univMap = getOrBuildUnivMap(data.universities);
 
   let totalForType = 0;
-  const baseRows = [];
-  for (let i = 0; i < allRows.length; i++) {
+  let pendingCount = 0;
+  const tierCounts = {
+    above: 0,
+    near: 0,
+    below_near: 0,
+    below: 0,
+    boundary_hold: 0,
+    hakjong_ref: 0,
+    uncomparable: 0,
+    pending: 0,
+    comparableTotal: 0,
+    total: 0,
+  };
+  const yearCounts = {};
+  const campusSet = new Set();
+  const plan = getPreSortedRowPlan(allRows, "susi");
+  const filtered = [];
+  const wantTier = tree.tier || "전체";
+  const evalFn = (r) => evaluateSusi(gpa, scale, r);
+
+  for (let k = 0; k < plan.indices.length; k++) {
+    const i = plan.indices[k];
     const row = allRows[i];
     if (!matchesTreeSusiType(row, tree.susiType)) continue;
     totalForType += 1;
@@ -204,36 +251,42 @@ export function evaluateTreeSusi(state, data) {
     if (tree.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, tree, univMap)) continue;
-    baseRows.push(row);
+
+    if (row.year) yearCounts[row.year] = (yearCounts[row.year] || 0) + 1;
+    campusSet.add(row.univId);
+
+    const fastTier = plan.tiers[i];
+    let tier = fastTier;
+    let ev = null;
+    if (fastTier === null) {
+      ev = evalFn(row);
+      tier = ev.tier;
+    }
+
+    tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+    tierCounts.total += 1;
+    if (tier === "above" || tier === "near" || tier === "below_near" || tier === "below") {
+      tierCounts.comparableTotal += 1;
+    }
+    if (tier === "pending" || tier === "uncomparable") pendingCount += 1;
+
+    if (wantTier === "전체" || tier === wantTier) {
+      filtered.push(makeLazyEvalEntry(row, tier, ev, evalFn));
+    }
   }
 
-  const evaluatedAll = baseRows.map((row) => ({
-    row,
-    eval: evaluateSusi(gpa, scale, row),
-  }));
+  if (plan.hasFormulaVerified) {
+    filtered.sort(compareLazyEntries);
+  }
 
-  const tierCounts = summarizeTiers(evaluatedAll);
-  const yearSummary = summarizeDataYears(baseRows);
-  const pendingCount = countUnjudgable(evaluatedAll);
-  const campusCount = new Set(baseRows.map((r) => r.univId)).size;
-
-  const filtered = evaluatedAll
-    .filter((item) => tree.tier === "전체" || item.eval.tier === tree.tier)
-    .sort((a, b) => {
-      const oDiff = TIER_META[a.eval.tier].order - TIER_META[b.eval.tier].order;
-      if (oDiff !== 0) return oDiff;
-      if (a.eval.comparable && b.eval.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
-        return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
-      }
-      if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
-      if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
-      if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
-      return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
-    });
+  const yearSummary = {
+    counts: yearCounts,
+    years: Object.keys(yearCounts).map(Number).sort((a, b) => b - a),
+  };
 
   return {
     totalForType,
-    campusCount,
+    campusCount: campusSet.size,
     tierCounts,
     yearSummary,
     pendingCount,
@@ -246,10 +299,30 @@ export function evaluateTreeJeongsi(state, data) {
   const allRows = data.jeongsi || [];
   const tokens = tokenizeQuery(tree.query);
   const index = tokens.length > 0 ? getOrBuildRowSearchIndex(allRows) : null;
-  const univMap = new Map((data.universities || []).map((u) => [u.id, u]));
+  const univMap = getOrBuildUnivMap(data.universities);
 
-  const baseRows = [];
-  for (let i = 0; i < allRows.length; i++) {
+  let pendingCount = 0;
+  const tierCounts = {
+    above: 0,
+    near: 0,
+    below_near: 0,
+    below: 0,
+    boundary_hold: 0,
+    hakjong_ref: 0,
+    uncomparable: 0,
+    pending: 0,
+    comparableTotal: 0,
+    total: 0,
+  };
+  const yearCounts = {};
+  const campusSet = new Set();
+  const plan = getPreSortedRowPlan(allRows, "jeongsi");
+  const filtered = [];
+  const wantTier = tree.tier || "전체";
+  const evalFn = (r) => evaluateJeongsi(pct, engGrade, r);
+
+  for (let k = 0; k < plan.indices.length; k++) {
+    const i = plan.indices[k];
     const row = allRows[i];
     if (tree.region !== "전체" && row.region !== tree.region) continue;
     if (tree.year && tree.year !== "전체" && String(row.year) !== String(tree.year)) continue;
@@ -257,36 +330,42 @@ export function evaluateTreeJeongsi(state, data) {
     if (tree.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, tree, univMap)) continue;
-    baseRows.push(row);
+
+    if (row.year) yearCounts[row.year] = (yearCounts[row.year] || 0) + 1;
+    campusSet.add(row.univId);
+
+    const fastTier = plan.tiers[i];
+    let tier = fastTier;
+    let ev = null;
+    if (fastTier === null) {
+      ev = evalFn(row);
+      tier = ev.tier;
+    }
+
+    tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+    tierCounts.total += 1;
+    if (tier === "above" || tier === "near" || tier === "below_near" || tier === "below") {
+      tierCounts.comparableTotal += 1;
+    }
+    if (tier === "pending" || tier === "uncomparable") pendingCount += 1;
+
+    if (wantTier === "전체" || tier === wantTier) {
+      filtered.push(makeLazyEvalEntry(row, tier, ev, evalFn));
+    }
   }
 
-  const evaluatedAll = baseRows.map((row) => ({
-    row,
-    eval: evaluateJeongsi(pct, engGrade, row),
-  }));
+  if (plan.hasFormulaVerified) {
+    filtered.sort(compareLazyEntries);
+  }
 
-  const tierCounts = summarizeTiers(evaluatedAll);
-  const yearSummary = summarizeDataYears(baseRows);
-  const pendingCount = countUnjudgable(evaluatedAll);
-  const campusCount = new Set(baseRows.map((r) => r.univId)).size;
-
-  const filtered = evaluatedAll
-    .filter((item) => tree.tier === "전체" || item.eval.tier === tree.tier)
-    .sort((a, b) => {
-      const oDiff = TIER_META[a.eval.tier].order - TIER_META[b.eval.tier].order;
-      if (oDiff !== 0) return oDiff;
-      if (a.eval.comparable && b.eval.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
-        return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
-      }
-      if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
-      if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
-      if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
-      return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
-    });
+  const yearSummary = {
+    counts: yearCounts,
+    years: Object.keys(yearCounts).map(Number).sort((a, b) => b - a),
+  };
 
   return {
     totalForType: allRows.length,
-    campusCount,
+    campusCount: campusSet.size,
     tierCounts,
     yearSummary,
     pendingCount,

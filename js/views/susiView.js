@@ -1,14 +1,19 @@
+/**
+ * 수시 입결 자료 탐색 뷰 (P0-01 / P0-02 / P1-05 / P2-07 고속 검색 최적화)
+ * - 2차 집계(B등급)가 함께 보이는 목록 상단은 '입결 자료'로 표기하고, 대학 원문 확인 숫자에만 개별 지표 라벨 부여
+ * - getFastRowTier + 지연 평가(가시 40행만 full evaluateSusi)로 25,253행 모바일 검색 지연 대폭 단축
+ */
+
 import {
   evaluateSusi,
-  summarizeTiers,
-  summarizeDataYears,
-  countUnjudgable,
+  getPreSortedRowPlan,
   TIER_META,
   getDataYearMeta,
 } from "../core/evaluator.js";
 import { COHORT_SCALE_GUIDE } from "../core/converter.js";
 import {
   getOrBuildRowSearchIndex,
+  getOrBuildUnivMap,
   tokenizeQuery,
   matchIndexedBlob,
   matchUnifiedSearch,
@@ -42,10 +47,22 @@ function formatPendingName(u) {
   return u.campus && u.campus !== "본교" ? `${u.name} (${u.campus})` : u.name;
 }
 
+function compareFastEntries(a, b) {
+  const oDiff = TIER_META[a.tier].order - TIER_META[b.tier].order;
+  if (oDiff !== 0) return oDiff;
+  if (a.eval?.comparable && b.eval?.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
+    return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
+  }
+  if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
+  if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
+  if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
+  return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
+}
+
 export function renderSusiResultsSection(state, data) {
   const loadStatus = data?._loadStatus || {};
-  if (loadStatus.susi?.status === "error" && (!data.susi || data.susi.length === 0)) {
-    return renderPartialErrorCard("susi", "수시 공식 입결", loadStatus.susi.error);
+  if (loadStatus.susi?.status === "error") {
+    return renderPartialErrorCard("susi", "수시 입결 자료", loadStatus.susi.error);
   }
 
   const { scale, gpa, track, susiFilter } = state;
@@ -53,10 +70,31 @@ export function renderSusiResultsSection(state, data) {
   const allRows = data.susi || [];
   const tokens = tokenizeQuery(susiFilter.query);
   const index = tokens.length > 0 ? getOrBuildRowSearchIndex(allRows) : null;
-  const univMap = new Map((data.universities || []).map((u) => [u.id, u]));
+  const univMap = getOrBuildUnivMap(data.universities);
 
-  const baseRows = [];
-  for (let i = 0; i < allRows.length; i++) {
+  const tierCounts = {
+    above: 0,
+    near: 0,
+    below_near: 0,
+    below: 0,
+    boundary_hold: 0,
+    hakjong_ref: 0,
+    uncomparable: 0,
+    pending: 0,
+    comparableTotal: 0,
+    total: 0,
+  };
+  const yearCounts = {};
+  const campusSet = new Set();
+  const plan = getPreSortedRowPlan(allRows, "susi");
+  const displayLimit = susiFilter.limit || 40;
+  const wantTier = susiFilter.tier || "전체";
+  const fastMode = !plan.hasFormulaVerified;
+  const filteredEntries = [];
+  let filteredTotal = 0;
+
+  for (let k = 0; k < plan.indices.length; k++) {
+    const i = plan.indices[k];
     const row = allRows[i];
     if (susiFilter.region !== "전체" && row.region !== susiFilter.region) continue;
     if (susiFilter.admType !== "전체" && row.admissionType !== susiFilter.admType) continue;
@@ -64,35 +102,47 @@ export function renderSusiResultsSection(state, data) {
     if (susiFilter.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, susiFilter, univMap)) continue;
-    baseRows.push(row);
+
+    if (row.year) yearCounts[row.year] = (yearCounts[row.year] || 0) + 1;
+    campusSet.add(row.univId);
+
+    const fastTier = plan.tiers[i];
+    let tier = fastTier;
+    let ev = null;
+    if (fastTier === null) {
+      ev = evaluateSusi(gpa, scale, row);
+      tier = ev.tier;
+    }
+
+    tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+    tierCounts.total += 1;
+    if (tier === "above" || tier === "near" || tier === "below_near" || tier === "below") {
+      tierCounts.comparableTotal += 1;
+    }
+
+    if (wantTier === "전체" || tier === wantTier) {
+      filteredTotal += 1;
+      if (!fastMode || filteredEntries.length < displayLimit) {
+        filteredEntries.push({ row, tier, eval: ev });
+      }
+    }
   }
 
-  const evaluatedAll = baseRows.map((row) => ({
-    row,
-    eval: evaluateSusi(gpa, scale, row),
+  if (!fastMode) {
+    filteredEntries.sort(compareFastEntries);
+  }
+
+  const visibleSlice = fastMode ? filteredEntries : filteredEntries.slice(0, displayLimit);
+  const visibleRows = visibleSlice.map((entry) => ({
+    row: entry.row,
+    eval: entry.eval || evaluateSusi(gpa, scale, entry.row),
   }));
 
-  const tierCounts = summarizeTiers(evaluatedAll);
-  const yearSummary = summarizeDataYears(baseRows);
-  const pendingCount = countUnjudgable(evaluatedAll);
-  const matchedCampuses = new Set(baseRows.map((r) => r.univId)).size;
-
-  const filtered = evaluatedAll
-    .filter((item) => susiFilter.tier === "전체" || item.eval.tier === susiFilter.tier)
-    .sort((a, b) => {
-      const oDiff = TIER_META[a.eval.tier].order - TIER_META[b.eval.tier].order;
-      if (oDiff !== 0) return oDiff;
-      if (a.eval.comparable && b.eval.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
-        return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
-      }
-      if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
-      if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
-      if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
-      return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
-    });
-
-  const displayLimit = susiFilter.limit || 40;
-  const visibleRows = filtered.slice(0, displayLimit);
+  const yearSummary = {
+    counts: yearCounts,
+    years: Object.keys(yearCounts).map(Number).sort((a, b) => b - a),
+  };
+  const matchedCampuses = campusSet.size;
 
   const pendingUnivs = (data.universities || []).filter((u) => {
     if (u.hasSusiData) return false;
@@ -138,7 +188,6 @@ export function renderSusiResultsSection(state, data) {
   ];
 
   return `
-    <!-- 동일 척도·공식 확인 행 색 집계 (미확인 행 제외) -->
     <div class="tier-summary-grid no-print" role="group" aria-label="동일 공식 확인 행 구간별 필터">
       ${tileSpecs
         .map(([k, label, cnt]) => {
@@ -186,9 +235,9 @@ export function renderSusiResultsSection(state, data) {
         : ""
     }
 
-    <section aria-label="수시 공식 입결 목록">
+    <section aria-label="수시 입결 자료 목록">
       <div class="section-head-between mb-12">
-        <h2 class="section-title no-margin">수시 공식 입결 (${filtered.length.toLocaleString()}건 · 수록 캠퍼스 ${matchedCampuses}곳)</h2>
+        <h2 class="section-title no-margin">수시 입결 자료 (${filteredTotal.toLocaleString()}건 · 수록 캠퍼스 ${matchedCampuses}곳)</h2>
         <div class="inline-actions-wrap no-print">
           ${
             susiFilter.tier !== "전체"
@@ -206,7 +255,7 @@ export function renderSusiResultsSection(state, data) {
       ${
         visibleRows.length === 0
           ? `<div class="card empty-state-card">
-              <p class="empty-state-title">조건에 맞는 공식 입결 행이 없어요.</p>
+              <p class="empty-state-title">조건에 맞는 수시 입결 자료가 없어요.</p>
               <p class="source-caption no-margin">검색어 공백·계열 제한(내 계열만)·지역·고급 필터를 완화하거나 초기화해 보세요.</p>
               ${
                 hasActiveFilter
@@ -223,10 +272,10 @@ export function renderSusiResultsSection(state, data) {
       }
 
       ${
-        filtered.length > displayLimit
+        filteredTotal > displayLimit
           ? `<div class="mt-16 no-print">
               <button type="button" class="btn-secondary full-width" data-action="susi-load-more">
-                더 보기 (${(filtered.length - displayLimit).toLocaleString()}건 남음)
+                더 보기 (${(filteredTotal - displayLimit).toLocaleString()}건 남음)
               </button>
             </div>`
           : ""
@@ -235,7 +284,6 @@ export function renderSusiResultsSection(state, data) {
 
     ${renderResultCaveatFooter()}
 
-    <!-- 입결 미수록 대학 정보 안내 (입결 수록 캠퍼스와 명확히 분리) -->
     <section class="card" aria-label="수시 입결 미수록 대학 정보">
       <h2 class="section-title">수시 입결 미수록 대학 정보 (${pendingUnivs.length}개 캠퍼스)</h2>
       <p class="source-caption mb-14">
@@ -286,49 +334,34 @@ export function renderSusiView(state, data) {
   const maxGpa = scale === "5" ? 5.0 : 9.0;
   const hasGpa = typeof gpa === "number" && Number.isFinite(gpa);
   const isHakjongOnly = susiFilter.admType === "학종";
-  const susiTotal = data.cutoffsMeta?.susiTotal || (data.susi || []).length;
-  const susiCampuses = data.cutoffsMeta?.susiCampusCount || new Set((data.susi || []).map((r) => r.univId)).size;
+  const meta = data.cutoffsMeta || {};
+  const susiTotal = meta.susiTotal || (data.susi || []).length;
+  const susiCampuses = meta.susiCampusCount || new Set((data.susi || []).map((r) => r.univId)).size;
+  const withMetrics = meta.susiWithMetrics ?? null;
+  const legacyCut70 = meta.susiJudgable ?? null;
+  const formulaVerified = meta.susiFormulaVerified ?? 0;
 
   return `
     <div class="stack">
       <div class="page-header">
-        <h1 class="page-title" tabindex="-1">수시 공식 입결 탐색 · 과거 지표 참고</h1>
-        <p class="page-subtitle">수시 입결 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스와 구분 표기)</p>
+        <h1 class="page-title" tabindex="-1">수시 입결 자료 탐색 · 과거 지표 참고</h1>
+        <p class="page-subtitle">
+          수시 입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스 구분) · 대학 문서 원본 대조 숫자에만 '대학 원문 확인' 라벨을 표시해요.
+        </p>
+        ${
+          withMetrics !== null
+            ? `<p class="source-caption no-margin tabular">
+                지표 보유 ${withMetrics.toLocaleString()}건 (레거시 cut70 필드 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
+              </p>`
+            : ""
+        }
       </div>
 
-      <section class="card no-print" aria-label="참고용 내신 입력">
-        <div class="input-grid-2">
-          <div>
-            <span class="field-label-dark">내신 체제 (${escapeHtml(COHORT_SCALE_GUIDE)})</span>
-            <div class="segmented segmented-light" role="group" aria-label="내신 체제">
-              <button type="button" class="seg-btn ${scale === "5" ? "is-active" : ""}" data-action="set-scale" data-val="5" aria-pressed="${scale === "5"}">5등급제</button>
-              <button type="button" class="seg-btn ${scale === "9" ? "is-active" : ""}" data-action="set-scale" data-val="9" aria-pressed="${scale === "9"}">9등급제</button>
-            </div>
-          </div>
-          <div>
-            <label class="field-label-dark" for="susi-gpa-input">내 평균 내신 (${scale}등급제 · 참고 입력)</label>
-            <div class="big-number-row">
-              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
-              <div class="big-input-wrap big-input-wrap-bordered">
-                <input id="susi-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="${scale}등급 입력" inputmode="decimal" data-action="input-gpa" />
-                <span class="big-input-unit">등급</span>
-              </div>
-              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-gpa" data-delta="0.1" aria-label="내신 0.1등급 내리기">+</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div class="concept-box">
-        <strong>비교 차단 원칙</strong> — ${escapeHtml(GLOSSARY.comparisonPolicy.plain)}<br />
-        <strong>70%컷 정의</strong> — ${escapeHtml(GLOSSARY.cut70.plain)}
-      </div>
-
-      <section class="filter-panel no-print" aria-label="지역 및 전형 필터">
+      <section class="filter-panel no-print" aria-label="수시 검색 및 지역·전형 필터">
         <div class="search-input-wrap">
           ${ICONS.search}
           <label class="sr-only" for="susi-search">수시 대학명, 학과명, 초성 복합 검색</label>
-          <input type="search" id="susi-search" class="search-input" value="${escapeHtml(susiFilter.query)}" placeholder="복합·초성 검색 (예: 평택대 글로벌자율전공, 아주대 기계, ㄱㅂㄷ 간호)" data-action="susi-search" />
+          <input type="search" id="susi-search" class="search-input" value="${escapeHtml(susiFilter.query)}" placeholder="복합·초성 검색 (예: 평택대 글로벌자율전공, 광운대 논술, 연세대 물리학과)" data-action="susi-search" />
           <button type="button" id="susi-search-clear" class="search-clear-btn" data-action="susi-clear-search" aria-label="검색어 지우기" ${susiFilter.query ? "" : "hidden"}>×</button>
         </div>
 
@@ -387,6 +420,37 @@ export function renderSusiView(state, data) {
 
         ${renderAdvancedFilterPanel("susi", susiFilter, "susi")}
       </section>
+
+      <details class="card no-print">
+        <summary class="details-summary-btn">
+          내 참고 내신 입력 (선택 사항 · ${hasGpa ? `${state.isExampleScoreMode ? "[예시] " : ""}${scale}등급제 ${gpa.toFixed(2)}등급` : "미입력"})
+        </summary>
+        <div class="input-grid-2 mt-12">
+          <div>
+            <span class="field-label-dark">내신 체제 (${escapeHtml(COHORT_SCALE_GUIDE)})</span>
+            <div class="segmented segmented-light" role="group" aria-label="내신 체제">
+              <button type="button" class="seg-btn ${scale === "5" ? "is-active" : ""}" data-action="set-scale" data-val="5" aria-pressed="${scale === "5"}">5등급제</button>
+              <button type="button" class="seg-btn ${scale === "9" ? "is-active" : ""}" data-action="set-scale" data-val="9" aria-pressed="${scale === "9"}">9등급제</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label-dark" for="susi-gpa-input">내 평균 내신 (${scale}등급제 · 선택 입력)</label>
+            <div class="big-number-row">
+              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
+              <div class="big-input-wrap big-input-wrap-bordered">
+                <input id="susi-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="미입력" inputmode="decimal" data-action="input-gpa" />
+                <span class="big-input-unit">등급</span>
+              </div>
+              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-gpa" data-delta="0.1" aria-label="내신 0.1등급 내리기">+</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="concept-box">
+        <strong>비교 차단 원칙</strong> — ${escapeHtml(GLOSSARY.comparisonPolicy.plain)}<br />
+        <strong>70%컷 정의</strong> — ${escapeHtml(GLOSSARY.cut70.plain)}
+      </div>
 
       <div id="susi-dynamic-area" class="stack">
         ${renderSusiResultsSection(state, data)}

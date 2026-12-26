@@ -1,7 +1,12 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "verifiedAt": "2026-12-26",
-  "generatedFrom": "2026 입결 보완본 + 기존 입학처 공식 A등급 우선 병합 + 1차 감사 스키마(metrics[]·원척도 복원·역전 감사)",
+  "generatedFrom": "2026 입결 보완본 + 기존 입학처 공식 A등급 우선 병합 + 2차 감사 수정(지표별 출처·광운대 논술 PDF 6쪽 대조·광주교대 평균/80/70 분리·역전 검수표·캠퍼스 백필·연세대 추천형 공식 자격)",
+  "metricCountDefinitions": {
+    "withMetrics": "공개된 성적 지표(50/70/75/80%컷·평균·최저 등)가 1개 이상 있는 행 수 (수시 17,617 / 정시 4,984)",
+    "judgableLegacyCut70": "레거시 cut70 수치 필드가 채워진 행 수 (수시 17,599 / 정시 4,838 — 단독 평균·원척도 전용 행 제외, 공식 비교 가능 행 수가 아님)",
+    "formulaVerified": "대학별 공식 환산식·반영교과·가중치·영어·수능최저 등 필수 조건이 모두 검증되어 내 성적과 직접 비교 가능한 행 수 (현재 수시 0 / 정시 0)"
+  },
   "susiTotal": 25253,
   "susiCampusCount": 220,
   "susiWithMetrics": 17617,
@@ -35,7 +40,7 @@
     "confirmed": 78,
     "unverified": 477
   },
-  "susiSha256": "caa87592e54f88f78acd19ac9ecfa07c2209bb2099aed4b68b3157eb4c0ef037",
+  "susiSha256": "d4e3e3f0a2d25620cd94170cfddadefa2498cd82168b04258203fbc29f08b0fd",
   "jeongsiTotal": 7559,
   "jeongsiCampusCount": 215,
   "jeongsiWithMetrics": 4984,
@@ -51,139 +56,345 @@
     "confirmed": 101,
     "unverified": 68
   },
-  "jeongsiSha256": "d02dcdd40a6b1387d22f6055df4b4fe913208ed69fd900b19c450d6f7b95d7cf",
+  "jeongsiSha256": "e211996d59bff2ebe5f5f847dc4f73397b9085ed35875d8c581cebe5e66f0b43",
+  "inversionAuditLedger": {
+    "susi_hanbat_a": {
+      "univName": "국립한밭대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/hanbat_2026.xlsx",
+      "locator": "hanbat_2026.xlsx · 수시 전형별 시트",
+      "rankingBasis": "전형총점(교과+비교과) 순 상위 50%·70% (1명 비공개, 2~3명 평균만 공개)",
+      "status": "confirmed",
+      "susiCount": 24,
+      "jeongsiCount": 0
+    },
+    "susi_konkuk_a": {
+      "univName": "건국대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/konkuk_2026.pdf",
+      "locator": "konkuk_2026.pdf · p.1 교과 / p.3 학종",
+      "rankingBasis": "최종등록자 학생부 환산점수 순 50%·70% (3명 이하 비공개)",
+      "status": "confirmed",
+      "susiCount": 3,
+      "jeongsiCount": 0
+    },
+    "susi_jbnu_a": {
+      "univName": "전북대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/jbnu_2025.xlsx",
+      "locator": "jbnu_2025.xlsx · 시트 '교과' / '종합'",
+      "rankingBasis": "전형 총점 순 상위 50%·70%",
+      "status": "confirmed",
+      "susiCount": 2,
+      "jeongsiCount": 0
+    },
+    "susi_pusan_a": {
+      "univName": "부산대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/pusan_2026_susi_full.pdf",
+      "locator": "pusan_2026_susi_full.pdf · 수시 입시결과 표",
+      "rankingBasis": "최종등록자 교과종합등급 평균 vs 70%컷 (분포 치우침으로 평균과 70%컷 순서 상이 가능)",
+      "status": "confirmed",
+      "susiCount": 20,
+      "jeongsiCount": 0
+    },
+    "susi_ssu_a": {
+      "univName": "숭실대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/ssu_2026_stat.pdf",
+      "locator": "ssu_2026_stat.pdf · 수시 입시결과 통계",
+      "rankingBasis": "최종등록자 주요교과 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 10,
+      "jeongsiCount": 0
+    },
+    "susi_sejong_a": {
+      "univName": "세종대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/sejong_2025_susi.pdf",
+      "locator": "sejong_2025_susi.pdf · 수시 입시결과",
+      "rankingBasis": "최종등록자 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 5,
+      "jeongsiCount": 0
+    },
+    "susi_erica_a": {
+      "univName": "한양대학교(ERICA)",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/erica_2026_susi.pdf",
+      "locator": "erica_2026_susi.pdf · 수시 입시결과",
+      "rankingBasis": "최종등록자 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 4,
+      "jeongsiCount": 0
+    },
+    "susi_cnu_a": {
+      "univName": "충남대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/cnu_2026_susi.pdf",
+      "locator": "cnu_2026_susi.pdf · 수시 입시결과",
+      "rankingBasis": "최종등록자 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 3,
+      "jeongsiCount": 0
+    },
+    "susi_mju_a": {
+      "univName": "명지대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/ext/mju_2026_susi.xlsx",
+      "locator": "mju_2026_susi.xlsx · 수시 입시결과 시트",
+      "rankingBasis": "최종등록자 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 3,
+      "jeongsiCount": 0
+    },
+    "susi_gnu_a": {
+      "univName": "경상국립대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/gnu_2026_susi.pdf",
+      "locator": "gnu_2026_susi.pdf · 수시 평균·80%컷 표",
+      "rankingBasis": "최종등록자 평균 vs 80%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 2,
+      "jeongsiCount": 0
+    },
+    "susi_donga_a": {
+      "univName": "동아대학교",
+      "kind": "susi",
+      "file": "work/official_pdfs/donga_2025_susi.pdf",
+      "locator": "donga_2025_susi.pdf · 수시 입시결과",
+      "rankingBasis": "최종등록자 12과목 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 2,
+      "jeongsiCount": 0
+    },
+    "jeongsi_knu_a": {
+      "univName": "경북대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/knu_2026.xlsx",
+      "locator": "knu_2026.xlsx · 정시 입시결과 시트",
+      "rankingBasis": "최종등록자 백분위 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 33
+    },
+    "jeongsi_sejong_a": {
+      "univName": "세종대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/ext/sejong_2025_jeongsi.pdf",
+      "locator": "sejong_2025_jeongsi.pdf · 정시 입시결과",
+      "rankingBasis": "최종등록자 백분위 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 24
+    },
+    "jeongsi_kyonggi_a": {
+      "univName": "경기대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/ext/kyonggi_susi.pdf",
+      "locator": "kyonggi_susi.pdf · p.2, 정시모집 표",
+      "rankingBasis": "최종등록자 수능 대학별 환산점수 순 재산정 50%·70%컷",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 12
+    },
+    "jeongsi_jbnu_a": {
+      "univName": "전북대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/jbnu_2025.xlsx",
+      "locator": "jbnu_2025.xlsx · 시트 '정시'",
+      "rankingBasis": "전형 총점 순 상위 50%·70% (1명 비공개, 2~3명 평균)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 10
+    },
+    "jeongsi_konkuk_a": {
+      "univName": "건국대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/konkuk_2026.pdf",
+      "locator": "konkuk_2026.pdf · 정시모집 수능위주 표",
+      "rankingBasis": "최종등록자 수능 환산점수 순 50%·70% (3명 이하 비공개)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 10
+    },
+    "jeongsi_pusan_a": {
+      "univName": "부산대학교",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/ext/pusan_2026_jeongsi_full.pdf",
+      "locator": "pusan_2026_jeongsi_full.pdf · 정시 입시결과",
+      "rankingBasis": "최종등록자 백분위 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 10
+    },
+    "jeongsi_erica_a": {
+      "univName": "한양대학교(ERICA)",
+      "kind": "jeongsi",
+      "file": "work/official_pdfs/ext/erica_2026_jeongsi.pdf",
+      "locator": "erica_2026_jeongsi.pdf · 정시 입시결과",
+      "rankingBasis": "최종등록자 백분위 평균 vs 70%컷 (분포 치우침 가능)",
+      "status": "confirmed",
+      "susiCount": 0,
+      "jeongsiCount": 2
+    },
+    "unverified_secondary": {
+      "univName": "2차 집계(B등급) 개별 원문 미대조",
+      "kind": "both",
+      "file": "2차 집계표(raw/입결_보완_A.xlsx, raw/입결_보완_B.xlsx)",
+      "locator": "개별 대학 원문 탭·페이지·셀 대조 미완료",
+      "rankingBasis": "원문 정렬 기준 확인 필요 (숫자 강제 교환 금지)",
+      "status": "unverified",
+      "susiCount": 477,
+      "jeongsiCount": 68
+    }
+  },
   "susiChunks": [
     {
       "file": "./data/susi-chunks/gyogwa-1.json",
-      "rows": 1438,
-      "bytes": 1917623,
-      "sha256": "55a0ad060d73df72093b8b245decfc898406e09c6efa61044d3e275d8d78d718",
+      "rows": 1307,
+      "bytes": 1951126,
+      "sha256": "29d88252b468e314e699d5ea497c624b1e4f110c3dc92f14fc0b76ad747f5832",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-2.json",
-      "rows": 1438,
-      "bytes": 1650477,
-      "sha256": "804d918217321fbb2b651eb9b4c8c6ab2a87039f3cd95505277f3358a825a99c",
+      "rows": 1307,
+      "bytes": 1601351,
+      "sha256": "602788c1a440a937f74822a988aeedb38806d7aa951d2cc61717057a66698db1",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-3.json",
-      "rows": 1438,
-      "bytes": 1701326,
-      "sha256": "d7e4eb4e8575b28aeb8a0adb4116015e0e526ab3bf3ae718f0e2908d3a260e37",
+      "rows": 1307,
+      "bytes": 1678500,
+      "sha256": "3f14fc24b3bad40aa0a10c5b4dcd12bd4ccb637c42cc0195d0f5b4d326bb7b25",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-4.json",
-      "rows": 1438,
-      "bytes": 1682066,
-      "sha256": "3a1819195d7649d2bc441bc4fbec4a51a774ccc17f22454fbd76cbef4a4d5952",
+      "rows": 1307,
+      "bytes": 1618470,
+      "sha256": "17b35e8ad496cb1df5dda6fd1413956651c8bf453902803af30d078da2dad10c",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-5.json",
-      "rows": 1438,
-      "bytes": 1759530,
-      "sha256": "192e9028e562e20840dd632f6cdce754cc1ee68db0331dc09791e8428e54bb32",
+      "rows": 1307,
+      "bytes": 1742989,
+      "sha256": "bb14b6ad8d5d2f651547c981805de0219b341a601e7d2f06972f36775e82692e",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-6.json",
-      "rows": 1438,
-      "bytes": 1730004,
-      "sha256": "a65df42dd0dc4131fab1a21ff2740042b79adadef00d7b959d9dbd7017229db8",
+      "rows": 1307,
+      "bytes": 1711660,
+      "sha256": "0f1b92f914f8f97676e2cc2eb06bee3417db00e8a32685ba639858ff6b137e19",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-7.json",
-      "rows": 1438,
-      "bytes": 1760299,
-      "sha256": "1f9726d11e49a03bf14e61b42914e86423ae74191cf8f3cb9cd1e8369129e836",
+      "rows": 1307,
+      "bytes": 1788689,
+      "sha256": "e610673ac50a6d1260b31d7ff09852506e265ddf5a5d0e6a3f568b0a839c3ff4",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-8.json",
-      "rows": 1438,
-      "bytes": 1673091,
-      "sha256": "807297c8143464e825e66357f0a3610de259b30a11de89b434722ee890c977a2",
+      "rows": 1307,
+      "bytes": 1742252,
+      "sha256": "05515656dad789de56dba5b5c04556a9cf04ab7b542621ea29751767b82a9fd5",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-9.json",
-      "rows": 1438,
-      "bytes": 1685651,
-      "sha256": "b272993c5a29dd3836576d65ded2c64e782ee4630961ea95e89bf33bd31b75c6",
+      "rows": 1307,
+      "bytes": 1633529,
+      "sha256": "2b0210482a0d8ce4b15a171dca5edbbb973d1022bb6afaf94d1322bdcc5aaa13",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/gyogwa-10.json",
-      "rows": 1435,
-      "bytes": 1704196,
-      "sha256": "b5db634ce49d719f14dfc5bc8b160528dfe0ab2d1b2d8c75277c5a1a452623c0",
+      "rows": 1307,
+      "bytes": 1655095,
+      "sha256": "5f4979a6168cbf43bc382caa63d3c6d0318207745c2983b20c51cf169bbf17de",
+      "admissionType": "교과"
+    },
+    {
+      "file": "./data/susi-chunks/gyogwa-11.json",
+      "rows": 1307,
+      "bytes": 1700265,
+      "sha256": "7a96871819eb5365a0d7dd8cbb537c208df4e98e1f54eef0643f4ae35035cca7",
       "admissionType": "교과"
     },
     {
       "file": "./data/susi-chunks/hakjong-1.json",
-      "rows": 1420,
-      "bytes": 1836286,
-      "sha256": "df8b6cebe9402d2263d41aa2dc9814a6b20139199b97ee8465040726cda7cb88",
+      "rows": 1243,
+      "bytes": 1753184,
+      "sha256": "4eba86040d9067830154fc818640008237746804cd5d694775067b2b9dfa29f0",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-2.json",
-      "rows": 1420,
-      "bytes": 1670215,
-      "sha256": "80cf7bd518f51774aba6a0dc689b5a378237a90a50f716276be85dd8fc7fabfe",
+      "rows": 1243,
+      "bytes": 1579762,
+      "sha256": "216b2165776acfe5f141a6e2b9ebb56eb7ab50403fd0dc6f63576bf28e5f604c",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-3.json",
-      "rows": 1420,
-      "bytes": 1624625,
-      "sha256": "57ea2110424708d06c65d063501ce4ab6e88f3ad4946e680900cf85362882c9b",
+      "rows": 1243,
+      "bytes": 1528089,
+      "sha256": "90cfe632f31488d5b23c670341e332bd5a739a4efea099722b25e1ba3aa0b73e",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-4.json",
-      "rows": 1420,
-      "bytes": 1652048,
-      "sha256": "fafad9e6afa53f8bb1673408b144d434ae24f9b977034ab71e7031dc74d40e74",
+      "rows": 1243,
+      "bytes": 1586722,
+      "sha256": "2daf95d3976fa219be8ecd778042841c2cf29e625ad30957bf07ec0f1e3a31ac",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-5.json",
-      "rows": 1420,
-      "bytes": 1688468,
-      "sha256": "2c5aef01a55034980455821fe7634f584bee9b2b7a06202433ae53535b0a2a38",
+      "rows": 1243,
+      "bytes": 1583132,
+      "sha256": "c7adda9078df92973965e4671e8187ff9cdbd7db6f171f56c0ce6563d3941c75",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-6.json",
-      "rows": 1420,
-      "bytes": 1619196,
-      "sha256": "5fc39d2539d619a4e08e6d8a7613b957d6fe8b28f95a7ece72bd43a6684a13b8",
+      "rows": 1243,
+      "bytes": 1575572,
+      "sha256": "07b62a767d2a573bb2ed50e69f533b4b0f473ee7d9d06e43b77e674e8c460a9f",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/hakjong-7.json",
-      "rows": 1419,
-      "bytes": 1660281,
-      "sha256": "cd22b3cee0096317adb2ac9d62c6e595b1060b0ef2537041eb5ede7c6d06f205",
+      "rows": 1243,
+      "bytes": 1508817,
+      "sha256": "f12c01d09de30c4e1af971aa7ee12c68a36f2c9efb5294873fb3fed2539bc977",
+      "admissionType": "학종"
+    },
+    {
+      "file": "./data/susi-chunks/hakjong-8.json",
+      "rows": 1238,
+      "bytes": 1573743,
+      "sha256": "c5c38fe84019caec4192812e65ebaaf02dfe97abbb3e5e8e9be6c6922885ac3b",
       "admissionType": "학종"
     },
     {
       "file": "./data/susi-chunks/nonsul.json",
       "rows": 658,
-      "bytes": 794867,
-      "sha256": "21bfe2eb4d9ffd0870179eb82ce73e552a7d73910851a74c85f86ea32e5001ce",
+      "bytes": 844669,
+      "sha256": "c4c1b2869e0872e1719d586d4a93758818d9268c57b3a564916ffc1683b49c5f",
       "admissionType": "논술"
     },
     {
       "file": "./data/susi-chunks/silgi.json",
       "rows": 279,
-      "bytes": 325920,
-      "sha256": "1051c25d0b1162f986ef9942576d452c46bf8078b81dc1f80677e34f2c63eca2",
+      "bytes": 337194,
+      "sha256": "bcb42e8216f576863e64679e60f93d8fa1bac793d603c1d0b2aa2c7f88dd0fee",
       "admissionType": "실기"
     }
   ],
@@ -191,38 +402,38 @@
     {
       "file": "./data/jeongsi-chunks/jeongsi-1.json",
       "rows": 1260,
-      "bytes": 1640848,
-      "sha256": "aa570489ff7b020212fa2429616960eb31bf9e28a1ebacd62be1657c4fdbedcb"
+      "bytes": 1762667,
+      "sha256": "6240bd48d0ad2151a371fd2b171d153816859b6507816a9610ec96bae1a15721"
     },
     {
       "file": "./data/jeongsi-chunks/jeongsi-2.json",
       "rows": 1260,
-      "bytes": 1384169,
-      "sha256": "4a3258984ec6b88ed427d932402f93025e946dd0439b491b4c3a65f88dfcd2cb"
+      "bytes": 1447468,
+      "sha256": "84d25f6b2971ea598c345f7de57c9f7fd328fa45a655ebdc87e76a486ffee097"
     },
     {
       "file": "./data/jeongsi-chunks/jeongsi-3.json",
       "rows": 1260,
-      "bytes": 1418473,
-      "sha256": "5d3dfde294c9de64d7171fa8357f25488af1237a945ba7c9109bc3424ba3665d"
+      "bytes": 1487326,
+      "sha256": "21eb2845c1801a0dbf38612f546e048733176204ab422a72cb7f16574e14a886"
     },
     {
       "file": "./data/jeongsi-chunks/jeongsi-4.json",
       "rows": 1260,
-      "bytes": 1461323,
-      "sha256": "f4d68bd9b19b0b69de351520f606328c061c545f0f42a0058acf20151f4c2747"
+      "bytes": 1569237,
+      "sha256": "bdf3f13dfe94090e71cb5118f6f62ed530d6919b6e3cc7f982fff08dade376b8"
     },
     {
       "file": "./data/jeongsi-chunks/jeongsi-5.json",
       "rows": 1260,
-      "bytes": 1470280,
-      "sha256": "2edc39bc9e6b3ff4a9713051cbeb2a74c527cf249030838254e496585bacb58a"
+      "bytes": 1598997,
+      "sha256": "87e60c65dcf9db0002bc9cdf36853804397f9c5f160ea3b7fb288a9b0b5804ae"
     },
     {
       "file": "./data/jeongsi-chunks/jeongsi-6.json",
       "rows": 1259,
-      "bytes": 1410501,
-      "sha256": "ccb56e2d08cb2fe105027c711d666dd457e678bdae8d021e9b8ae70223995baf"
+      "bytes": 1468965,
+      "sha256": "76ed5835c5176de08efffb7866f7782b3bba05573de2e43742851554ec8e2134"
     }
   ]
 }

@@ -1,16 +1,22 @@
 import { GLOSSARY } from "./core/glossary.js";
-import { switchGradeScale } from "./core/converter.js";
-import { matchUnifiedSearch } from "./core/search.js";
+import { switchGradeScale, validateRankInputs, validateAverageGradeInput } from "./core/converter.js";
+import { matchUnifiedSearch, getOrBuildUnivMap } from "./core/search.js";
 import {
   buildShareUrl,
   decodeShareState,
   buildSummaryMarkdown,
+  buildConsultationCopyText,
 } from "./core/summary.js";
-import { buildComparisonCsv } from "./core/compare.js";
+import { buildComparisonCsv, getComparisonCsvFilename } from "./core/compare.js";
 import { evaluateStrategy } from "./core/strategy.js";
 import { sanitizeStoredState, sanitizeRowId } from "./core/security.js";
 import { renderHomeView, renderHomeLiveSection } from "./views/homeView.js";
-import { renderTreeView, renderTreeInputHint, renderTreeResultDynamicArea } from "./views/treeView.js";
+import {
+  renderTreeView,
+  renderTreeInputHint,
+  renderTreeResultDynamicArea,
+  renderRootQuickSearchResults,
+} from "./views/treeView.js";
 import { hasTreeDataForSusiType } from "./core/tree.js";
 import {
   createChunkLoader,
@@ -50,12 +56,23 @@ import {
 const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
 const VALID_VIEWS = ["tree", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const SEARCH_INPUT_ACTIONS = new Set([
+  "bu-search",
+  "root-quick-search",
+  "susi-search",
+  "jeongsi-search",
+  "tree-search",
+  "tree-prep-search",
+]);
 
 const DEFAULT_TREE_STATE = {
   step: "root",
   path: null,
   susiType: null,
   hakjongStrengths: [],
+  quickQuery: "",
+  beginnerIntent: "",
+  beginnerInterest: "stem",
   region: "전체",
   year: "전체",
   tier: "전체",
@@ -79,7 +96,10 @@ const DEFAULT_STATE = {
   bottomup: {
     query: "",
     selectedTarget: null,
-    selectedRowIds: { gyogwa: null, hakjong: null, jeongsi: null },
+    entryOrigin: "direct", // "direct" | "beginner"
+    lastChangeNotice: "",
+    recommendationClauseChoice: null,
+    selectedRowIds: { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null },
   },
   techtree: {
     mode: "susi",
@@ -92,14 +112,16 @@ const DEFAULT_STATE = {
     selectedMonth: getCurrentMonth(),
   },
   holisticUnivFilter: "전체",
+  // P1-05 & 벤치마크24: 초기 예시 성적을 사용자 실제 성적처럼 기본 채우지 않음 (공란 기본, 명시적 예시 토글 분리)
   scale: "5",
-  gradeYear: "고2-2",
+  gradeYear: "",
   track: "이과",
-  gpa: 2.1,
-  gpaByScale: { "5": 2.1, "9": null },
-  pct: 78.0,
-  engGrade: 2,
-  subjPct: { kor: 78, math: 79, inq: 77 },
+  gpa: null,
+  gpaByScale: { "5": null, "9": null },
+  pct: null,
+  engGrade: null,
+  subjPct: { kor: null, math: null, inq: null },
+  isExampleScoreMode: false,
   savedIds: [],
   compareIds: [],
   persistSensitiveScores: false,
@@ -108,6 +130,8 @@ const DEFAULT_STATE = {
   shareOptions: {
     includeSavedIds: true,
     includeSensitiveProfile: false,
+    includeSensitiveInText: false,
+    includeSensitiveInPrint: false,
   },
   clipboardFallbackText: "",
   storageBlocked: false,
@@ -143,11 +167,17 @@ const DEFAULT_STATE = {
   },
   conv: {
     mode: "rank",
+    rankSystem: "9",
     val5: 2.1,
     val9: 3.1,
+    val5Input: "2.10",
+    val9Input: "3.10",
     rank: 20,
     total: 178,
     tieCount: 1,
+    rankInput: "20",
+    tieInput: "1",
+    totalInput: "178",
     unrecorded: false,
   },
   strategy: {
@@ -224,8 +254,8 @@ function loadInitialState() {
     }
   }
 
-  // 공유 링크 감지 (새 #share=... 포맷 우선, 구형 ?... 호환 열람)
-  // 중요(P1-05): 공유 열람이 사용자의 localStorage 저장 상태를 자동 덮어쓰지 않도록 분리
+  // 공유 링크 감지 (#share=... 우선, 구형 ?... 호환 열람)
+  // P1-05: 공유 열람 시 기본값 예시 성적이 섞이지 않도록 민감 필드는 링크에 있는 값만 반영, 없으면 null 유지
   const rawHash = window.location.hash || "";
   const rawSearch = window.location.search || "";
   let shareSource = "";
@@ -241,6 +271,13 @@ function loadInitialState() {
       localBackupState = structuredClone(merged);
       merged.isSharedPreview = true;
       merged.sharedLinkMeta = decoded._meta;
+      merged.isExampleScoreMode = false;
+      // 성적 제외 링크를 빈 브라우저에서 열었을 때 기본 예시 값이 화면에 들어가지 않도록 초기화
+      merged.gpa = null;
+      merged.gpaByScale = { "5": null, "9": null };
+      merged.pct = null;
+      merged.engGrade = null;
+      merged.gradeYear = "";
       if (decoded.scale) merged.scale = decoded.scale;
       if (decoded.gradeYear) merged.gradeYear = decoded.gradeYear;
       if (decoded.track) merged.track = decoded.track;
@@ -253,6 +290,8 @@ function loadInitialState() {
       if (decoded.region) merged.susiFilter.region = decoded.region;
       if (decoded.savedIds) {
         merged.savedIds = decoded.savedIds;
+      } else {
+        merged.savedIds = [];
       }
       merged.view = "summary";
     }
@@ -268,9 +307,6 @@ function loadInitialState() {
 
 /**
  * 저장소 영속화 (P1-05 / P1-06)
- * - 공유 열람 모드에서는 사용자의 localStorage를 덮어쓰지 않음
- * - 기본 설정(persistSensitiveScores === false)에서는 관심 목록(savedIds)·비교 목록·필터만 저장하고
- *   민감 성적(gpa/pct/engGrade)은 같은 오리진 공유 저장소에 영구 저장하지 않음
  */
 function persistState() {
   if (state.isSharedPreview) return;
@@ -283,7 +319,7 @@ function persistState() {
       susiFilter: { region: state.susiFilter.region, admType: state.susiFilter.admType, year: state.susiFilter.year },
       jeongsiFilter: { region: state.jeongsiFilter.region, group: state.jeongsiFilter.group, year: state.jeongsiFilter.year },
     };
-    if (state.persistSensitiveScores) {
+    if (state.persistSensitiveScores && !state.isExampleScoreMode) {
       payload.scale = state.scale;
       payload.gradeYear = state.gradeYear;
       payload.track = state.track;
@@ -302,7 +338,7 @@ function persistState() {
 
 function announceSr(msg) {
   const sr = document.getElementById("sr-status");
-  if (!sr) return;
+  if (!sr || !msg) return;
   sr.textContent = "";
   window.requestAnimationFrame(() => {
     sr.textContent = msg;
@@ -330,12 +366,13 @@ function focusViewHeading() {
   }
 }
 
+function closeNavMoreMenu() {
+  const more = document.getElementById("nav-more-menu");
+  if (more && more.open) more.open = false;
+}
+
 function updateNavIndicators() {
-  const isTreeMode =
-    state.view === "tree" ||
-    state.view === "bottomup" ||
-    state.view === "techtree" ||
-    state.view === "calendar";
+  const isTreeMode = state.view === "tree" && state.tree?.step === "root";
   const shell = document.getElementById("app-shell");
   if (shell) {
     shell.classList.toggle("mode-tree", isTreeMode);
@@ -344,9 +381,9 @@ function updateNavIndicators() {
 
   const modeBtn = document.getElementById("header-mode-btn");
   if (modeBtn) {
-    modeBtn.textContent = isTreeMode ? "자유 탐색" : "입시 트리";
+    modeBtn.textContent = isTreeMode ? "자유 탐색" : "처음 화면";
     modeBtn.setAttribute("data-action", isTreeMode ? "enter-virtual-mode" : "tree-reset");
-    modeBtn.setAttribute("aria-label", isTreeMode ? "자유 탐색 모드로 전환" : "입시 트리 첫 화면으로 이동");
+    modeBtn.setAttribute("aria-label", isTreeMode ? "자유 탐색 모드로 전환" : "첫 화면(두 입구)으로 이동");
   }
 
   const navCount = document.getElementById("nav-saved-count");
@@ -357,7 +394,7 @@ function updateNavIndicators() {
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     const target = btn.getAttribute("data-nav");
     const isActive = target === state.view;
-    if (btn.classList.contains("nav-tab") || btn.classList.contains("tabbar-item")) {
+    if (btn.classList.contains("nav-tab") || btn.classList.contains("tabbar-item") || btn.classList.contains("nav-more-item")) {
       btn.classList.toggle("is-active", isActive);
       if (isActive) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
@@ -375,10 +412,10 @@ function render(options = {}) {
     box.className = "card loading-box";
     const h = document.createElement("h2");
     h.className = "section-title no-margin";
-    h.textContent = "공식 입결 데이터를 불러오고 있어요…";
+    h.textContent = "입결 자료를 검증하며 불러오고 있어요…";
     const p = document.createElement("p");
     p.className = "source-caption mt-8";
-    p.textContent = "전국 대학 분할 데이터를 검증하며 가져오는 중이에요.";
+    p.textContent = "전국 대학 분할 데이터를 스키마·행수 검증 후 표시합니다.";
     box.append(h, p);
     main.append(box);
     updateNavIndicators();
@@ -424,16 +461,31 @@ function render(options = {}) {
   updateNavIndicators();
   persistState();
 
-  if (options.focusHeading) {
+  // P2-08: 달력·환산 모드 전환·선택기 등 인터랙션 후 포커스가 BODY로 빠지지 않도록 복원
+  if (options.restoreFocusSelector) {
+    const el = document.querySelector(options.restoreFocusSelector);
+    if (el && typeof el.focus === "function") {
+      el.focus({ preventScroll: true });
+    }
+  } else if (options.focusHeading) {
     focusViewHeading();
+  }
+
+  if (options.srMessage) {
+    announceSr(options.srMessage);
   }
 }
 
 function updateDynamicArea(options = {}) {
-  const { restoreFocusSelector } = options;
+  const { restoreFocusSelector, srMessage } = options;
 
   if (state.view === "tree") {
-    if (state.tree.step === "input") {
+    if (state.tree.step === "root") {
+      const quickArea = document.getElementById("root-quick-results");
+      if (quickArea) quickArea.innerHTML = renderRootQuickSearchResults(state, data);
+      const qClear = document.getElementById("root-quick-clear");
+      if (qClear) qClear.hidden = !state.tree.quickQuery;
+    } else if (state.tree.step === "input") {
       const hint = document.getElementById("tree-input-hint");
       if (hint) hint.innerHTML = renderTreeInputHint(state);
     } else if (state.tree.step === "result") {
@@ -497,17 +549,43 @@ function updateDynamicArea(options = {}) {
   } else if (state.view === "converter") {
     const area = document.getElementById("converter-dynamic-area");
     if (area) area.innerHTML = renderConverterResultSection(state);
+    // 입력 오류 시 aria-invalid 동기화 (P0-03)
+    syncConverterInvalidAttributes();
   }
 
   updateNavIndicators();
   persistState();
 
-  // 같은 화면 내 저장/비교 버튼 클릭 시 포커스가 BODY로 이동하지 않도록 동일 버튼 복귀 (P2-08)
   if (restoreFocusSelector) {
     const el = document.querySelector(restoreFocusSelector);
     if (el && typeof el.focus === "function") {
       el.focus({ preventScroll: true });
     }
+  }
+  if (srMessage) {
+    announceSr(srMessage);
+  }
+}
+
+function syncConverterInvalidAttributes() {
+  if (state.conv.mode === "rank") {
+    const check = state.conv.unrecorded
+      ? { errors: {} }
+      : validateRankInputs(state.conv.rankInput, state.conv.totalInput, state.conv.tieInput);
+    const elR = document.getElementById("conv-rank");
+    const elT = document.getElementById("conv-tie");
+    const elN = document.getElementById("conv-total");
+    if (elR) elR.setAttribute("aria-invalid", String(Boolean(check.errors?.rank)));
+    if (elT) elT.setAttribute("aria-invalid", String(Boolean(check.errors?.tieCount)));
+    if (elN) elN.setAttribute("aria-invalid", String(Boolean(check.errors?.total)));
+  } else if (state.conv.mode === "5to9") {
+    const check = validateAverageGradeInput(state.conv.val5Input, "5");
+    const el = document.getElementById("conv-val5");
+    if (el) el.setAttribute("aria-invalid", String(!check.valid));
+  } else if (state.conv.mode === "9to5") {
+    const check = validateAverageGradeInput(state.conv.val9Input, "9");
+    const el = document.getElementById("conv-val9");
+    if (el) el.setAttribute("aria-invalid", String(!check.valid));
   }
 }
 
@@ -523,6 +601,13 @@ function clampPct(val) {
 function needsChunksForView() {
   if (!chunkLoader) return false;
   if (state.view === "tree") {
+    if (state.tree.step === "root") {
+      // 첫 화면 '바로 검색'이 즉시 동작하려면 검색어 입력 시 또는 백그라운드에서 청크 로드
+      if (state.tree.quickQuery && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        return loadStatus.susi?.status !== "error" && loadStatus.jeongsi?.status !== "error";
+      }
+      return false;
+    }
     if (state.tree.step === "result") {
       if (state.tree.path === "jeongsi") return !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
       if (state.tree.path === "susi") return !chunkLoader.isSusiTypeReady(state.tree.susiType) && loadStatus.susi?.status !== "error";
@@ -568,10 +653,11 @@ async function ensureDataForCurrentView() {
 }
 
 function setView(viewName, syncHash = true) {
+  closeNavMoreMenu();
   const next = VALID_VIEWS.includes(viewName) ? viewName : "tree";
   state.view = next;
   if (syncHash && window.location.hash !== `#${next}`) {
-    history.pushState(null, "", `#${next}`);
+    history.pushState(null, "", `${window.location.pathname}#${next}`);
   }
   render({ focusHeading: true });
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -598,12 +684,12 @@ function resetTreeFilters() {
 
 async function handleRetryLoad(datasetKey) {
   if (datasetKey === "susi") {
-    loadStatus.susi = { status: "loading", error: null };
+    loadStatus.susi = { status: "loading", error: null, loadedChunks: 0, totalChunks: 0, failedFiles: [] };
     isLoadingChunks = true;
     render();
     try {
       await chunkLoader.ensureAllSusi();
-      showToast("수시 공식 입결 데이터를 다시 불러왔어요.");
+      showToast("수시 입결 자료를 전체 행수 검증 후 다시 불러왔어요.");
     } catch {
       showToast("수시 데이터 재시도에 실패했어요.");
     } finally {
@@ -613,12 +699,12 @@ async function handleRetryLoad(datasetKey) {
     return;
   }
   if (datasetKey === "jeongsi") {
-    loadStatus.jeongsi = { status: "loading", error: null };
+    loadStatus.jeongsi = { status: "loading", error: null, loadedChunks: 0, totalChunks: 0, failedFiles: [] };
     isLoadingChunks = true;
     render();
     try {
       await chunkLoader.ensureJeongsi();
-      showToast("정시 공식 입결 데이터를 다시 불러왔어요.");
+      showToast("정시 입결 자료를 전체 행수 검증 후 다시 불러왔어요.");
     } catch {
       showToast("정시 데이터 재시도에 실패했어요.");
     } finally {
@@ -634,6 +720,15 @@ async function handleRetryLoad(datasetKey) {
     showToast("다시 불러오기에 실패했어요.");
   }
   render({ focusHeading: true });
+}
+
+function openTargetDetail(univId, dept, origin = "direct") {
+  state.bottomup.selectedTarget = { univId, dept };
+  state.bottomup.entryOrigin = origin === "beginner" ? "beginner" : "direct";
+  state.bottomup.lastChangeNotice = "";
+  state.bottomup.recommendationClauseChoice = null;
+  state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+  setView("bottomup");
 }
 
 function handleAction(target, eventType) {
@@ -655,8 +750,58 @@ function handleAction(target, eventType) {
       setView("home");
       break;
     }
+    case "root-quick-search": {
+      // 첫 클릭 버그 방지: change 이벤트에서 동일 값이면 DOM 재생성 금지!
+      if (eventType === "change") return;
+      const nextQ = target.value;
+      if (state.tree.quickQuery === nextQ) return;
+      state.tree.quickQuery = nextQ;
+      if (chunkLoader && nextQ.trim() && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        chunkLoader.ensureAll().then(() => {
+          if (state.view === "tree" && state.tree.step === "root") {
+            updateDynamicArea();
+          }
+        }).catch(() => {});
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "root-quick-clear": {
+      state.tree.quickQuery = "";
+      const input = document.getElementById("root-quick-search");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "beginner-intent": {
+      const val = target.getAttribute("data-val") || "";
+      state.tree.beginnerIntent = val;
+      render({
+        restoreFocusSelector: val
+          ? `[data-beginner-step="${val}"] button`
+          : `[data-action="beginner-intent"]`,
+        srMessage: val ? "초심자 다음 질문을 열었어요." : "처음이라면 시작 질문으로 돌아왔어요.",
+      });
+      break;
+    }
+    case "beginner-interest": {
+      const val = target.getAttribute("data-val") || "stem";
+      state.tree.beginnerInterest = val;
+      render({
+        restoreFocusSelector: `[data-action="beginner-interest"][data-val="${val}"]`,
+        srMessage: "관심 계열 예시 학과를 바꿨어요.",
+      });
+      break;
+    }
     case "bu-search": {
-      state.bottomup.query = target.value;
+      // P1-04 & 벤치마크24 첫 클릭 버그 수정: blur 시 발생하는 change 이벤트로 결과 리스트를 파괴하지 않음!
+      if (eventType === "change") return;
+      const nextQ = target.value;
+      if (state.bottomup.query === nextQ) return;
+      state.bottomup.query = nextQ;
       updateDynamicArea();
       break;
     }
@@ -673,9 +818,13 @@ function handleAction(target, eventType) {
     case "bu-select-target": {
       const univId = target.getAttribute("data-univ-id");
       const dept = target.getAttribute("data-dept");
+      const origin = target.getAttribute("data-origin") || "direct";
       if (univId && dept) {
         state.bottomup.selectedTarget = { univId, dept };
-        state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
+        state.bottomup.entryOrigin = origin === "beginner" ? "beginner" : "direct";
+        state.bottomup.lastChangeNotice = "";
+        state.bottomup.recommendationClauseChoice = null;
+        state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
         render({ focusHeading: true });
         window.scrollTo({ top: 0, behavior: "instant" });
       }
@@ -685,35 +834,91 @@ function handleAction(target, eventType) {
       const kind = target.getAttribute("data-track-kind");
       const rowId = sanitizeRowId(target.value);
       if (kind && rowId) {
-        if (!state.bottomup.selectedRowIds) state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
+        if (!state.bottomup.selectedRowIds) {
+          state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+        }
         state.bottomup.selectedRowIds[kind] = rowId;
-        updateDynamicArea({ restoreFocusSelector: `#bu-track-select-${kind}` });
+        const selectedText = target.options?.[target.selectedIndex]?.textContent || rowId;
+        state.bottomup.lastChangeNotice = `전형 선택이 변경되었어요: ${selectedText}`;
+        render({
+          restoreFocusSelector: `#bu-track-select-${kind}`,
+          srMessage: state.bottomup.lastChangeNotice,
+        });
+      }
+      break;
+    }
+    case "bu-rec-clause": {
+      const val = target.getAttribute("data-val");
+      if (["yes", "no", "unknown"].includes(val)) {
+        state.bottomup.recommendationClauseChoice = val;
+        updateDynamicArea({
+          restoreFocusSelector: `[data-action="bu-rec-clause"][data-val="${val}"]`,
+          srMessage: "고교장 추천 조항 확인 결과를 갱신했어요.",
+        });
+      }
+      break;
+    }
+    case "bu-copy-consult": {
+      const profile = state.bottomup.selectedTarget
+        ? buildTargetReverseProfile(state.bottomup.selectedTarget, state, data)
+        : null;
+      if (profile) {
+        const text = buildConsultationCopyText({ targetProfile: profile });
+        copyToClipboard(text, "상담용 질문·원문 정리를 복사했어요 (성적 제외).");
       }
       break;
     }
     case "bu-jump-target": {
       const univId = target.getAttribute("data-univ-id");
       const dept = target.getAttribute("data-dept");
+      const origin = target.getAttribute("data-origin") || "direct";
       if (univId && dept) {
-        state.bottomup.selectedTarget = { univId, dept };
-        state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
-        setView("bottomup");
+        openTargetDetail(univId, dept, origin);
       }
       break;
     }
     case "bu-clear-target": {
       state.bottomup.selectedTarget = null;
-      state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, jeongsi: null };
-      render({ focusHeading: true });
+      state.bottomup.lastChangeNotice = "";
+      state.bottomup.recommendationClauseChoice = null;
+      state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+      render({ restoreFocusSelector: "#bu-search-input" });
       window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "load-example-scores": {
+      state.isExampleScoreMode = true;
+      state.scale = "5";
+      state.gpa = 2.1;
+      state.gpaByScale = { "5": 2.1, "9": null };
+      state.pct = 78.0;
+      state.engGrade = 2;
+      state.subjPct = { kor: 78, math: 79, inq: 77 };
+      state.gradeYear = "고2-2";
+      showToast("예시 성적(5등급 2.10 · 백분위 78.0%)을 불러왔어요. 실제 성적이 아니며 공유·인쇄에서 기본 제외돼요.");
+      render();
+      break;
+    }
+    case "clear-example-scores": {
+      state.isExampleScoreMode = false;
+      state.gpa = null;
+      state.gpaByScale = { "5": null, "9": null };
+      state.pct = null;
+      state.engGrade = null;
+      state.subjPct = { kor: null, math: null, inq: null };
+      state.gradeYear = "";
+      showToast("예시 성적을 지웠어요.");
+      render();
       break;
     }
     case "tt-mode": {
       const mode = target.getAttribute("data-val");
       if (["susi", "jeongsi", "saenggibu"].includes(mode)) {
         state.techtree.mode = mode;
-        render({ focusHeading: true });
-        window.scrollTo({ top: 0, behavior: "instant" });
+        render({
+          restoreFocusSelector: `[data-action="tt-mode"][data-val="${mode}"]`,
+          srMessage: `${target.textContent?.trim() || mode} 탭으로 전환했어요.`,
+        });
       }
       break;
     }
@@ -722,7 +927,7 @@ function handleAction(target, eventType) {
       const val = Number(target.getAttribute("data-val") || 0);
       if (subj in state.techtree.susiUpgrades) {
         state.techtree.susiUpgrades[subj] = Math.max(0, Math.min(2, val));
-        render();
+        render({ restoreFocusSelector: `[data-action="tt-susi-subj"][data-subj="${subj}"][data-val="${val}"]` });
       }
       break;
     }
@@ -731,37 +936,54 @@ function handleAction(target, eventType) {
       const delta = Number(target.getAttribute("data-delta") || 0);
       if (subj === "kor") {
         state.techtree.extraKor = Math.max(0, Math.min(6, (state.techtree.extraKor || 0) + delta));
-        render();
+        render({ restoreFocusSelector: `[data-action="tt-jeongsi-q"][data-subj="kor"][data-delta="${delta}"]` });
       } else if (subj === "math") {
         state.techtree.extraMath = Math.max(0, Math.min(6, (state.techtree.extraMath || 0) + delta));
-        render();
+        render({ restoreFocusSelector: `[data-action="tt-jeongsi-q"][data-subj="math"][data-delta="${delta}"]` });
       }
       break;
     }
     case "cal-grade": {
-      state.calendar.gradeFilter = normalizeGradeFilter(target.getAttribute("data-val"));
-      render();
+      const nextGrade = normalizeGradeFilter(target.getAttribute("data-val"));
+      state.calendar.gradeFilter = nextGrade;
+      render({
+        restoreFocusSelector: `[data-action="cal-grade"][data-val="${nextGrade}"]`,
+        srMessage: `${target.textContent?.trim() || nextGrade} 보기로 바꿨어요.`,
+      });
       break;
     }
     case "cal-month": {
-      state.calendar.selectedMonth = normalizeMonth(target.getAttribute("data-month"), getCurrentMonth());
-      render();
+      const nextMonth = normalizeMonth(target.getAttribute("data-month"), getCurrentMonth());
+      state.calendar.selectedMonth = nextMonth;
+      render({
+        restoreFocusSelector: `.cal-month-head[data-month="${nextMonth}"]`,
+        srMessage: `${nextMonth}월 상세 일정을 열었어요.`,
+      });
       break;
     }
     case "cal-step-month": {
       const delta = Number(target.getAttribute("data-delta") || 0);
-      state.calendar.selectedMonth = stepAcademicMonth(state.calendar.selectedMonth, delta);
-      render();
+      const nextMonth = stepAcademicMonth(state.calendar.selectedMonth, delta);
+      state.calendar.selectedMonth = nextMonth;
+      render({
+        restoreFocusSelector: `[data-action="cal-step-month"][data-delta="${delta}"]`,
+        srMessage: `${nextMonth}월 일정으로 이동했어요.`,
+      });
       break;
     }
     case "cal-jump-now": {
-      state.calendar.selectedMonth = getCurrentMonth();
-      render();
+      const nowMonth = getCurrentMonth();
+      state.calendar.selectedMonth = nowMonth;
+      render({
+        restoreFocusSelector: ".cal-detail-title",
+        srMessage: `지금 달(${nowMonth}월) 일정으로 이동했어요.`,
+      });
       break;
     }
     case "holistic-univ": {
-      state.holisticUnivFilter = target.getAttribute("data-val") || "전체";
-      render();
+      const val = target.getAttribute("data-val") || "전체";
+      state.holisticUnivFilter = val;
+      render({ restoreFocusSelector: `[data-action="holistic-univ"][data-val="${val}"]` });
       break;
     }
     case "tree-choose-path": {
@@ -797,7 +1019,7 @@ function handleAction(target, eventType) {
       const idx = state.tree.hakjongStrengths.indexOf(id);
       if (idx >= 0) state.tree.hakjongStrengths.splice(idx, 1);
       else state.tree.hakjongStrengths.push(id);
-      render();
+      render({ restoreFocusSelector: `[data-action="tree-toggle-strength"][data-val="${id}"]` });
       break;
     }
     case "tree-show-result": {
@@ -882,6 +1104,8 @@ function handleAction(target, eventType) {
       break;
     }
     case "tree-search": {
+      if (eventType === "change") return;
+      if (state.tree.query === target.value) return;
       state.tree.query = target.value;
       state.tree.limit = 30;
       updateDynamicArea();
@@ -916,6 +1140,8 @@ function handleAction(target, eventType) {
       break;
     }
     case "tree-prep-search": {
+      if (eventType === "change") return;
+      if (state.tree.prepQuery === target.value) return;
       state.tree.prepQuery = target.value;
       state.tree.prepLimit = 16;
       updateDynamicArea();
@@ -971,7 +1197,6 @@ function handleAction(target, eventType) {
       break;
     }
     case "set-scale": {
-      // P0-03: 등급제 전환 시 기존 숫자의 조용한 재사용 금지! 체제별 별도 보존/재입력 요청
       const nextScale = target.getAttribute("data-val");
       const switched = switchGradeScale(state, nextScale);
       state.scale = switched.scale;
@@ -980,32 +1205,41 @@ function handleAction(target, eventType) {
       if (switched.needsReinput) {
         showToast(`${state.scale}등급제로 바꿨어요. ${state.scale}등급제 내신을 새로 입력해 주세요.`);
       }
-      render();
+      render({ restoreFocusSelector: `[data-action="set-scale"][data-val="${state.scale}"]` });
       break;
     }
     case "set-track": {
-      state.track = target.getAttribute("data-val");
-      render();
+      const nextTrack = target.getAttribute("data-val");
+      state.track = nextTrack;
+      render({ restoreFocusSelector: `[data-action="set-track"][data-val="${nextTrack}"]` });
       break;
     }
     case "set-grade-year": {
       state.gradeYear = target.value;
+      state.isExampleScoreMode = false;
       render();
       break;
     }
     case "step-gpa": {
       const delta = Number(target.getAttribute("data-delta") || 0);
       const base = typeof state.gpa === "number" && Number.isFinite(state.gpa) ? state.gpa : state.scale === "5" ? 2.0 : 3.0;
+      state.isExampleScoreMode = false;
       state.gpa = clampGpa(base + delta, state.scale);
       state.gpaByScale[state.scale] = state.gpa;
-      if (state.scale === "5") state.conv.val5 = state.gpa;
-      else state.conv.val9 = state.gpa;
+      if (state.scale === "5") {
+        state.conv.val5 = state.gpa;
+        state.conv.val5Input = state.gpa.toFixed(2);
+      } else {
+        state.conv.val9 = state.gpa;
+        state.conv.val9Input = state.gpa.toFixed(2);
+      }
       render();
       break;
     }
     case "input-gpa": {
       const maxGpa = state.scale === "5" ? 5.0 : 9.0;
       const v = parseFloat(target.value);
+      state.isExampleScoreMode = false;
       if (eventType === "input") {
         if (target.value === "") {
           state.gpa = null;
@@ -1014,8 +1248,6 @@ function handleAction(target, eventType) {
         } else if (Number.isFinite(v) && v >= 1.0 && v <= maxGpa) {
           state.gpa = Math.round(v * 100) / 100;
           state.gpaByScale[state.scale] = state.gpa;
-          if (state.scale === "5") state.conv.val5 = state.gpa;
-          else state.conv.val9 = state.gpa;
           updateDynamicArea();
         }
       } else if (eventType === "change") {
@@ -1032,8 +1264,6 @@ function handleAction(target, eventType) {
           }
           state.gpa = clamped;
           state.gpaByScale[state.scale] = state.gpa;
-          if (state.scale === "5") state.conv.val5 = state.gpa;
-          else state.conv.val9 = state.gpa;
           target.value = state.gpa.toFixed(2);
           updateDynamicArea();
         }
@@ -1098,6 +1328,8 @@ function handleAction(target, eventType) {
       break;
     }
     case "susi-search": {
+      if (eventType === "change") return;
+      if (state.susiFilter.query === target.value) return;
       state.susiFilter.query = target.value;
       state.susiFilter.limit = 40;
       updateDynamicArea();
@@ -1132,20 +1364,30 @@ function handleAction(target, eventType) {
     }
     case "step-pct": {
       const delta = Number(target.getAttribute("data-delta") || 0);
-      state.pct = clampPct(state.pct + delta);
+      const base = typeof state.pct === "number" && Number.isFinite(state.pct) ? state.pct : 75.0;
+      state.isExampleScoreMode = false;
+      state.pct = clampPct(base + delta);
       render();
       break;
     }
     case "input-pct": {
-      const v = parseFloat(target.value);
+      state.isExampleScoreMode = false;
+      const rawStr = target.value.trim();
+      const v = parseFloat(rawStr);
       if (eventType === "input") {
-        if (Number.isFinite(v) && v >= 0 && v <= 100) {
+        if (rawStr === "") {
+          state.pct = null;
+          updateDynamicArea();
+        } else if (Number.isFinite(v) && v >= 0 && v <= 100) {
           state.pct = clampPct(v);
           updateDynamicArea();
         }
       } else if (eventType === "change") {
-        if (!Number.isFinite(v)) {
-          target.value = state.pct.toFixed(1);
+        if (rawStr === "") {
+          state.pct = null;
+          updateDynamicArea();
+        } else if (!Number.isFinite(v)) {
+          target.value = typeof state.pct === "number" ? state.pct.toFixed(1) : "";
         } else {
           const clamped = clampPct(v);
           if (Math.abs(clamped - v) > 0.05) {
@@ -1159,21 +1401,30 @@ function handleAction(target, eventType) {
       break;
     }
     case "set-eng": {
-      state.engGrade = Number(target.value);
+      state.isExampleScoreMode = false;
+      state.engGrade = target.value === "" ? null : Number(target.value);
       updateDynamicArea();
       break;
     }
     case "subj-pct": {
       const subj = target.getAttribute("data-subj");
-      const v = parseFloat(target.value);
+      const rawStr = target.value.trim();
+      if (rawStr === "") {
+        state.subjPct[subj] = null;
+        return;
+      }
+      const v = parseFloat(rawStr);
       if (Number.isFinite(v) && v >= 0 && v <= 100) {
+        state.isExampleScoreMode = false;
         state.subjPct[subj] = v;
-        state.pct = clampPct((state.subjPct.kor + state.subjPct.math + state.subjPct.inq) / 3);
-        const pctInput = document.getElementById("jeongsi-pct-input") || document.getElementById("tree-pct-input");
-        if (pctInput) pctInput.value = state.pct.toFixed(1);
+        if (state.subjPct.kor != null && state.subjPct.math != null && state.subjPct.inq != null) {
+          state.pct = clampPct((state.subjPct.kor + state.subjPct.math + state.subjPct.inq) / 3);
+          const pctInput = document.getElementById("jeongsi-pct-input") || document.getElementById("tree-pct-input");
+          if (pctInput) pctInput.value = state.pct.toFixed(1);
+        }
         updateDynamicArea();
       } else if (eventType === "change") {
-        target.value = String(state.subjPct[subj]);
+        target.value = state.subjPct[subj] != null ? String(state.subjPct[subj]) : "";
       }
       break;
     }
@@ -1229,6 +1480,8 @@ function handleAction(target, eventType) {
       break;
     }
     case "jeongsi-search": {
+      if (eventType === "change") return;
+      if (state.jeongsiFilter.query === target.value) return;
       state.jeongsiFilter.query = target.value;
       state.jeongsiFilter.limit = 40;
       updateDynamicArea();
@@ -1261,87 +1514,84 @@ function handleAction(target, eventType) {
       updateDynamicArea();
       break;
     }
+    // P0-03 & P2-08: 환산 모드 탭 / 9·5등급 공식 체제 전환 시 포커스 유지 + SR 낭독
     case "conv-mode": {
-      state.conv.mode = target.getAttribute("data-val");
-      render();
+      const mode = target.getAttribute("data-val");
+      if (["rank", "5to9", "9to5"].includes(mode)) {
+        state.conv.mode = mode;
+        render({
+          restoreFocusSelector: `[data-action="conv-mode"][data-val="${mode}"]`,
+          srMessage: `${target.textContent?.trim() || mode} 모드로 전환했어요.`,
+        });
+      }
+      break;
+    }
+    case "conv-rank-system": {
+      const sys = target.getAttribute("data-val") === "5" ? "5" : "9";
+      state.conv.rankSystem = sys;
+      render({
+        restoreFocusSelector: `[data-action="conv-rank-system"][data-val="${sys}"]`,
+        srMessage: `${sys}등급제 공식 석차등급 기준으로 전환했어요.`,
+      });
       break;
     }
     case "conv-step": {
       const delta = Number(target.getAttribute("data-delta") || 0);
       if (state.conv.mode === "5to9") {
-        state.conv.val5 = clampGpa(state.conv.val5 + delta, "5");
+        const cur = typeof state.conv.val5 === "number" ? state.conv.val5 : 2.0;
+        state.conv.val5 = clampGpa(cur + delta, "5");
+        state.conv.val5Input = state.conv.val5.toFixed(2);
       } else {
-        state.conv.val9 = clampGpa(state.conv.val9 + delta, "9");
+        const cur = typeof state.conv.val9 === "number" ? state.conv.val9 : 3.0;
+        state.conv.val9 = clampGpa(cur + delta, "9");
+        state.conv.val9Input = state.conv.val9.toFixed(2);
       }
       render();
       break;
     }
+    // P0-03 엄격 입력 계약: 소수("1.5")·공란·0·음수·범위 초과 시 절대 parseInt 절삭이나 지난 정상값 재사용 금지!
     case "conv-input-5": {
-      const v = parseFloat(target.value);
-      if (eventType === "input") {
-        if (Number.isFinite(v) && v >= 1 && v <= 5) {
-          state.conv.val5 = Math.round(v * 100) / 100;
-          updateDynamicArea();
-        }
-      } else if (eventType === "change") {
-        const clamped = Number.isFinite(v) ? clampGpa(v, "5") : state.conv.val5;
-        state.conv.val5 = clamped;
-        target.value = clamped.toFixed(2);
-        updateDynamicArea();
-      }
+      state.conv.val5Input = target.value;
+      const check = validateAverageGradeInput(target.value, "5");
+      state.conv.val5 = check.valid ? check.value : null;
+      updateDynamicArea();
       break;
     }
     case "conv-input-9": {
-      const v = parseFloat(target.value);
-      if (eventType === "input") {
-        if (Number.isFinite(v) && v >= 1 && v <= 9) {
-          state.conv.val9 = Math.round(v * 100) / 100;
-          updateDynamicArea();
-        }
-      } else if (eventType === "change") {
-        const clamped = Number.isFinite(v) ? clampGpa(v, "9") : state.conv.val9;
-        state.conv.val9 = clamped;
-        target.value = clamped.toFixed(2);
-        updateDynamicArea();
-      }
+      state.conv.val9Input = target.value;
+      const check = validateAverageGradeInput(target.value, "9");
+      state.conv.val9 = check.valid ? check.value : null;
+      updateDynamicArea();
       break;
     }
     case "conv-rank": {
-      const v = parseInt(target.value, 10);
-      if (Number.isFinite(v) && v >= 1) {
-        state.conv.rank = v;
-        updateDynamicArea();
-      } else if (eventType === "change") {
-        target.value = String(state.conv.rank);
-      }
+      state.conv.rankInput = target.value;
+      const check = validateRankInputs(state.conv.rankInput, state.conv.totalInput, state.conv.tieInput);
+      if (check.valid) state.conv.rank = check.rank;
+      updateDynamicArea();
       break;
     }
     case "conv-tie": {
-      const v = parseInt(target.value, 10);
-      if (Number.isFinite(v) && v >= 1) {
-        state.conv.tieCount = v;
-        updateDynamicArea();
-      } else if (eventType === "change") {
-        target.value = String(state.conv.tieCount || 1);
-      }
+      state.conv.tieInput = target.value;
+      const check = validateRankInputs(state.conv.rankInput, state.conv.totalInput, state.conv.tieInput);
+      if (check.valid) state.conv.tieCount = check.tieCount;
+      updateDynamicArea();
       break;
     }
     case "conv-total": {
-      const v = parseInt(target.value, 10);
-      if (Number.isFinite(v) && v >= 1) {
-        state.conv.total = v;
-        updateDynamicArea();
-      } else if (eventType === "change") {
-        target.value = String(state.conv.total);
-      }
+      state.conv.totalInput = target.value;
+      const check = validateRankInputs(state.conv.rankInput, state.conv.totalInput, state.conv.tieInput);
+      if (check.valid) state.conv.total = check.total;
+      updateDynamicArea();
       break;
     }
     case "conv-unrecorded": {
       state.conv.unrecorded = Boolean(target.checked);
-      render();
+      render({ restoreFocusSelector: '[data-action="conv-unrecorded"]' });
       break;
     }
     case "apply-conv-to-susi": {
+      state.isExampleScoreMode = false;
       state.scale = target.getAttribute("data-scale") === "9" ? "9" : "5";
       state.gpa = Number(target.getAttribute("data-gpa"));
       state.gpaByScale[state.scale] = state.gpa;
@@ -1353,18 +1603,18 @@ function handleAction(target, eventType) {
       const key = target.getAttribute("data-key");
       const val = target.getAttribute("data-val");
       state.strategy[key] = val;
-      render();
+      render({ restoreFocusSelector: `[data-action="strat-set"][data-key="${key}"][data-val="${val}"]` });
       break;
     }
     case "strat-toggle": {
       const key = target.getAttribute("data-key");
       state.strategy[key] = !state.strategy[key];
-      render();
+      render({ restoreFocusSelector: `[data-action="strat-toggle"][data-key="${key}"]` });
       break;
     }
     case "strat-career-count": {
       state.strategy.careerElectivesCount = Number(target.value);
-      render();
+      render({ restoreFocusSelector: "#strat-career-select" });
       break;
     }
     case "toggle-save": {
@@ -1386,7 +1636,7 @@ function handleAction(target, eventType) {
       if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree" || state.view === "bottomup") {
         updateDynamicArea({ restoreFocusSelector: focusSel });
       } else {
-        render();
+        render({ restoreFocusSelector: focusSel });
       }
       break;
     }
@@ -1406,10 +1656,10 @@ function handleAction(target, eventType) {
         showToast(`비교 목록에 담았어요 (${state.compareIds.length}/4 · 요약·비교 탭에서 확인)`);
       }
       const focusSel = `[data-action="toggle-compare"][data-id="${id}"]`;
-      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree") {
+      if (state.view === "susi" || state.view === "jeongsi" || state.view === "tree" || state.view === "bottomup") {
         updateDynamicArea({ restoreFocusSelector: focusSel });
       } else {
-        render();
+        render({ restoreFocusSelector: focusSel });
       }
       break;
     }
@@ -1421,35 +1671,53 @@ function handleAction(target, eventType) {
     }
     case "toggle-share-saved-ids": {
       state.shareOptions.includeSavedIds = Boolean(target.checked);
-      render();
+      render({ restoreFocusSelector: '[data-action="toggle-share-saved-ids"]' });
       break;
     }
     case "toggle-share-sensitive": {
       state.shareOptions.includeSensitiveProfile = Boolean(target.checked);
-      render();
+      render({ restoreFocusSelector: '[data-action="toggle-share-sensitive"]' });
+      break;
+    }
+    case "toggle-text-sensitive": {
+      state.shareOptions.includeSensitiveInText = Boolean(target.checked);
+      render({ restoreFocusSelector: '[data-action="toggle-text-sensitive"]' });
+      break;
+    }
+    case "toggle-print-sensitive": {
+      state.shareOptions.includeSensitiveInPrint = Boolean(target.checked);
+      render({ restoreFocusSelector: '[data-action="toggle-print-sensitive"]' });
       break;
     }
     case "toggle-persist-scores": {
       state.persistSensitiveScores = Boolean(target.checked);
       persistState();
-      showToast(state.persistSensitiveScores ? "이 기기에 성적 입력을 기억해요." : "성적 영구 저장을 껐어요.");
-      render();
+      showToast(state.persistSensitiveScores ? "이 기기에 내 성적 입력을 기억해요." : "성적 영구 저장을 껐어요.");
+      render({ restoreFocusSelector: '[data-action="toggle-persist-scores"]' });
       break;
     }
+    // P1-05: 화면 초기화와 영구 저장소 삭제를 분리 검증 (저장소 실패 시 '모두 지웠어요' 오표시 금지!)
     case "clear-all-data": {
+      let storageCleared = false;
       try {
         localStorage.removeItem(STORAGE_KEY);
         for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
+        const remaining = localStorage.getItem(STORAGE_KEY);
+        storageCleared = remaining === null;
       } catch {
-        // ignore
+        storageCleared = false;
       }
       state = structuredClone(DEFAULT_STATE);
-      state.gpa = null;
-      state.gpaByScale = { "5": null, "9": null };
-      state.savedIds = [];
-      state.compareIds = [];
+      state.storageBlocked = !storageCleared;
+      if (window.location.search) {
+        history.replaceState(null, "", `${window.location.pathname}#tree`);
+      }
       render({ focusHeading: true });
-      showToast("내 성적과 저장 기록을 모두 지웠어요.");
+      if (storageCleared) {
+        showToast("화면의 입력과 브라우저 저장 기록을 모두 지웠어요.");
+      } else {
+        showToast("화면의 입력은 지웠지만 브라우저 저장소 접근이 제한되어 영구 저장소 삭제를 확인하지 못했어요.");
+      }
       break;
     }
     case "apply-shared-to-local": {
@@ -1457,9 +1725,10 @@ function handleAction(target, eventType) {
       state.sharedLinkMeta = null;
       localBackupState = null;
       persistState();
-      history.replaceState(null, "", "#summary");
+      // P1-05: 구형 쿼리 공유(?...) URL 쿼리 파라미터 완전 제거!
+      history.replaceState(null, "", `${window.location.pathname}#summary`);
       render();
-      showToast("공유 목록을 내 저장소에 반영했어요.");
+      showToast("공유 목록을 내 저장소에 반영하고 URL 쿼리를 정리했어요.");
       break;
     }
     case "exit-shared-preview": {
@@ -1470,9 +1739,10 @@ function handleAction(target, eventType) {
         state.isSharedPreview = false;
       }
       state.view = "summary";
-      history.replaceState(null, "", "#summary");
+      // P1-05: 미리보기 종료 시 구형 쿼리(?gpa=...)를 URL에서 제거!
+      history.replaceState(null, "", `${window.location.pathname}#summary`);
       render({ focusHeading: true });
-      showToast("내 기존 저장 상태로 돌아왔어요.");
+      showToast("내 기존 저장 상태로 돌아왔고 URL 쿼리를 정리했어요.");
       break;
     }
     case "dismiss-clipboard-fallback": {
@@ -1485,7 +1755,6 @@ function handleAction(target, eventType) {
       break;
     }
     case "copy-share-url": {
-      // 기본 공유: 성적·학년·영어·계열 제외 (P1-05)
       const url = buildShareUrl(`${window.location.origin}${window.location.pathname}`, state, {
         includeSavedIds: state.shareOptions?.includeSavedIds !== false,
         includeSensitiveProfile: false,
@@ -1494,7 +1763,6 @@ function handleAction(target, eventType) {
       break;
     }
     case "confirm-copy-sensitive-share": {
-      // 민감 성적 포함: 사용자가 체크박스로 포함 항목 및 위험 확인 후 별도 버튼 클릭 시에만 발행
       const url = buildShareUrl(`${window.location.origin}${window.location.pathname}`, state, {
         includeSavedIds: state.shareOptions?.includeSavedIds !== false,
         includeSensitiveProfile: true,
@@ -1508,8 +1776,8 @@ function handleAction(target, eventType) {
         {
           scale: state.scale,
           gpa: state.gpa,
-          gradeYear: state.gradeYear,
-          track: state.track,
+          gradeYear: state.gradeYear || "고2-2",
+          track: state.track || "이과",
           ...state.strategy,
         },
         data.inquiry2028
@@ -1518,26 +1786,31 @@ function handleAction(target, eventType) {
         profile: state,
         savedItems,
         strategyResult,
-        includeProfile: state.shareOptions?.includeSensitiveProfile === true,
+        includeProfile: state.shareOptions?.includeSensitiveInText === true,
       });
-      copyToClipboard(text, "요약 텍스트를 복사했어요!");
+      copyToClipboard(
+        text,
+        state.shareOptions?.includeSensitiveInText === true
+          ? "성적이 포함된 요약 텍스트를 복사했어요."
+          : "성적이 제외된 요약·상담 텍스트를 복사했어요!"
+      );
       break;
     }
     case "copy-compare-csv": {
       const items = getCompareEvaluatedItems(state, data);
-      const csv = buildComparisonCsv(items);
+      const csv = buildComparisonCsv(items, getOrBuildUnivMap(data.universities));
       copyToClipboard(csv, "비교 결과 CSV를 복사했어요!");
       break;
     }
     case "download-compare-csv": {
       const items = getCompareEvaluatedItems(state, data);
-      const csv = buildComparisonCsv(items);
+      const csv = buildComparisonCsv(items, getOrBuildUnivMap(data.universities));
       try {
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `ipsi-coach-compare-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = getComparisonCsvFilename();
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1565,12 +1838,11 @@ async function copyToClipboard(text, successMsg) {
     state.clipboardFallbackText = "";
     showToast(successMsg);
   } catch {
-    // 클립보드 차단 환경에서도 앱이 살아 있고 수동 복사 UI 제공 (P1-05)
     state.clipboardFallbackText = text;
     if (state.view === "summary") {
       render();
     }
-    showToast("클립보드 자동 복사가 차단되었어요. 화면의 복사 영역에서 직접 복사해 주세요.");
+    showToast("클립보드 자동 복사가 차단되었어요. 요약 화면의 복사 영역에서 직접 복사해 주세요.");
   }
 }
 
@@ -1699,6 +1971,10 @@ function setupEvents() {
   });
 
   document.addEventListener("click", (e) => {
+    const moreMenu = document.getElementById("nav-more-menu");
+    if (moreMenu && moreMenu.open && !moreMenu.contains(e.target)) {
+      moreMenu.open = false;
+    }
     const navEl = e.target.closest("[data-nav]");
     if (navEl) {
       setView(navEl.getAttribute("data-nav"));
@@ -1712,7 +1988,11 @@ function setupEvents() {
 
   document.addEventListener("change", (e) => {
     const actionEl = e.target.closest("[data-action]");
-    if (actionEl && (actionEl.tagName === "SELECT" || actionEl.tagName === "INPUT")) {
+    if (!actionEl) return;
+    // P1-04 첫 클릭 버그 방지: 검색 입력창 blur 시 발생하는 change 이벤트로 결과 리스트 DOM을 재생성하지 않음!
+    const act = actionEl.getAttribute("data-action");
+    if (SEARCH_INPUT_ACTIONS.has(act)) return;
+    if (actionEl.tagName === "SELECT" || actionEl.tagName === "INPUT") {
       handleAction(actionEl, "change");
     }
   });
@@ -1730,12 +2010,20 @@ async function init() {
   setupGlossaryModal();
   setupEvents();
 
-  // P1-05: 개별 데이터셋 독립 로드(Promise.allSettled) -> 달력 단독 404 등이 전체 앱을 막지 않음!
   await loadCoreDatasets(data, loadStatus, defaultFetchJson);
   chunkLoader = createChunkLoader(data, defaultFetchJson, loadStatus);
 
   render();
   await ensureDataForCurrentView();
+
+  // 첫 화면 바로 검색이 즉시 응답하도록 백그라운드에서 분할 입결 데이터 선적재
+  if (state.view === "tree" && state.tree?.step === "root" && chunkLoader) {
+    chunkLoader.ensureAll().then(() => {
+      if (state.view === "tree" && state.tree?.step === "root" && state.tree.quickQuery) {
+        updateDynamicArea();
+      }
+    }).catch(() => {});
+  }
 }
 
 init();

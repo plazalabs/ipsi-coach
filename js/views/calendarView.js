@@ -159,7 +159,7 @@ export function renderCalendarDetailCard(calendarData, selectedMonth, validity, 
             ${isNow ? '<span class="cal-now-pill cal-now-pill-lg">★ 지금 달이에요</span>' : ""}
             ${validity.isExpired ? '<span class="tier-badge badge-pending">보관 자료</span>' : ""}
           </div>
-          <h2 class="cal-detail-title">${escapeHtml(entry.label)}에 챙길 일 (${entry.year}년 기준)</h2>
+          <h2 class="cal-detail-title" tabindex="-1">${escapeHtml(entry.label)}에 챙길 일 (${entry.year}년 기준)</h2>
         </div>
 
         <div class="cal-month-nav no-print" role="group" aria-label="이전 달 다음 달 이동">
@@ -261,8 +261,9 @@ function renderOfficialScheduleSection(calendarData, nowDate) {
                   </div>
                   <div class="cal-official-row-main">
                     <strong>${escapeHtml(item.title)}</strong>
-                    ${renderSafeExternalLink(item.sourceUrl, "공식 원문 ↗", { className: "link-btn" })}
+                    ${renderSafeExternalLink(item.sourceUrl, item.sourceOrg ? `${item.sourceOrg} 원문 ↗` : "공식 원문 ↗", { className: "link-btn" })}
                   </div>
+                  ${item.sourceTitle ? `<div class="cal-common-item-src">출처: ${escapeHtml(item.sourceOrg || "")}${item.sourceOrg ? " — " : ""}${escapeHtml(item.sourceTitle)}</div>` : ""}
                 </div>
               `
                 )
@@ -291,6 +292,8 @@ function renderOfficialScheduleSection(calendarData, nowDate) {
                       <strong>${escapeHtml(item.title)}</strong>
                       ${renderSafeExternalLink(item.sourceUrl, "교육청 안내 ↗", { className: "link-btn" })}
                     </div>
+                    ${item.dateStatusDetail ? `<div class="cal-common-item-src">상태: ${escapeHtml(item.dateStatusDetail)}</div>` : ""}
+                    ${item.sourceTitle ? `<div class="cal-common-item-src">출처: ${escapeHtml(item.sourceOrg || "")} — ${escapeHtml(item.sourceTitle)}</div>` : ""}
                     ${item.tentativeNote ? `<div class="cal-common-item-src">${escapeHtml(item.tentativeNote)}</div>` : ""}
                   </div>
                 `
@@ -324,7 +327,10 @@ function renderOfficialScheduleSection(calendarData, nowDate) {
                       <td><strong>${escapeHtml(item.title)}</strong></td>
                       <td class="tabular">${isTentative ? "예정 (날짜 미확정)" : escapeHtml(item.rawDate)}</td>
                       <td>${escapeHtml(item.target)}</td>
-                      <td>${renderSafeExternalLink(item.sourceUrl, "원문 ↗", { className: "link-btn" })}</td>
+                      <td>
+                        ${item.sourceTitle ? `<div class="source-caption">${escapeHtml(item.sourceOrg || "")}${item.sourceOrg ? " · " : ""}${escapeHtml(item.sourceTitle)}</div>` : ""}
+                        ${renderSafeExternalLink(item.sourceUrl, "원문 ↗", { className: "link-btn" })}
+                      </td>
                     </tr>
                   `;
                 })
@@ -426,6 +432,7 @@ function renderSourcesAndAnnualStrip(calendarData, nowDate) {
                         ${item.target ? `<span class="cal-common-item-target">${escapeHtml(item.target)}</span>` : ""}
                       </div>
                       <div class="cal-next2028-val tabular">${escapeHtml(item.value)}</div>
+                      ${item.dateStatusDetail ? `<div class="cal-common-item-src">상태: ${escapeHtml(item.dateStatusDetail)}</div>` : ""}
                       <div class="cal-common-item-src">
                         출처: ${escapeHtml(item.source)}
                         ${

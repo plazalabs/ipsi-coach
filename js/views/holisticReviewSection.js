@@ -1,5 +1,6 @@
 /**
- * 2027학년도 수시 학종 대학별 서류평가 요소·비율 공용 뷰 컴포넌트 (P1-06 인라인 스타일 제거 + 안전 링크)
+ * 2027학년도 수시 학종 대학별 서류평가 요소·비율 공용 뷰 컴포넌트
+ * (P1-06 인라인 스타일 제거 + P2-08 연세대 404/건국대 접근제한/성균관대 열람실패 원문 재확인 표기)
  * - 비율 공란(서울대 15행 · 한양대 서울 24행)은 공란("") 그대로 유지 (0%·동일 배점 가정 금지)
  */
 
@@ -9,6 +10,26 @@ import {
 } from "../core/holisticReview.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import { ICONS, escapeHtml } from "../icons.js";
+
+function renderHolisticSourceAction(u) {
+  if (u.sourceLinkStatus === "reverify_needed") {
+    const portalHtml = u.admissionPortalUrl
+      ? renderSafeExternalLink(u.admissionPortalUrl, "입학처 포털 재확인 ↗", {
+          className: "link-btn",
+          ariaLabel: `${u.univLabel} 입학처 포털에서 2027 학종 원문 재확인`,
+        })
+      : "";
+    return `
+      <span class="verify-pill verify-secondary" data-source-reverify="true">원문 재확인 필요</span>
+      ${portalHtml}
+    `;
+  }
+  if (!u.sourceUrl) return "";
+  return renderSafeExternalLink(u.sourceUrl, "공식 원문 ↗", {
+    className: "link-btn",
+    ariaLabel: `${u.univLabel} 2027 학종 서류평가 원문 보기`,
+  });
+}
 
 export function renderHolisticReviewSection(holisticData, selectedUnivLabel = "전체") {
   if (!holisticData || !Array.isArray(holisticData.universities) || holisticData.universities.length === 0) {
@@ -61,17 +82,11 @@ export function renderHolisticReviewSection(holisticData, selectedUnivLabel = "�
                 <span class="holistic-ratio-badge ${u.hasNumericRatio ? "is-numeric" : "is-blank-only"}">
                   ${u.hasNumericRatio ? "서류 내 비율 공개" : "비율 미공개 (공란 유지)"}
                 </span>
-                ${
-                  u.sourceUrl
-                    ? renderSafeExternalLink(u.sourceUrl, "공식 원문 ↗", {
-                        className: "link-btn",
-                        ariaLabel: `${u.univLabel} 2027 학종 서류평가 원문 보기`,
-                      })
-                    : ""
-                }
+                ${renderHolisticSourceAction(u)}
               </div>
             </div>
 
+            ${u.sourceLinkStatus === "reverify_needed" && u.sourceLinkNote ? `<div class="notice-bar notice-warn mb-10"><span>${escapeHtml(u.sourceLinkNote)}</span></div>` : ""}
             ${u.note ? `<p class="holistic-univ-note">${escapeHtml(u.note)}</p>` : ""}
 
             <div class="data-table-wrap">
@@ -123,12 +138,15 @@ export function renderCompactUniversityHolisticBox(univObj) {
     <div class="bu-holistic-box" aria-label="${escapeHtml(univObj.univLabel)} 2027 서류평가 요소 및 비율">
       <div class="bu-holistic-head">
         <strong>${escapeHtml(univObj.univLabel)} 2027 서류평가 요소·비율 (원문 근거 A)</strong>
-        ${
-          univObj.sourceUrl
-            ? renderSafeExternalLink(univObj.sourceUrl, "원문 ↗", { className: "link-btn" })
-            : ""
-        }
+        <div class="inline-actions-wrap">
+          ${renderHolisticSourceAction(univObj)}
+        </div>
       </div>
+      ${
+        univObj.sourceLinkStatus === "reverify_needed" && univObj.sourceLinkNote
+          ? `<p class="source-caption my-4-8">${escapeHtml(univObj.sourceLinkNote)}</p>`
+          : ""
+      }
       ${
         !univObj.hasNumericRatio
           ? `<p class="source-caption my-4-8">원문 모집요강에 요소별 수치가 공개되지 않아 비율 칸을 공란으로 유지해요.</p>`

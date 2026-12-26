@@ -1,23 +1,47 @@
 /**
- * 공식 입결 요약 카드 · 개인정보 보호 공유 URL · 마크다운 요약 생성 순수 모듈 (P0-01 / P1-05)
+ * 입결 자료 요약 카드 · 개인정보 보호 공유 URL · 상담용 복사 · KST 작성일 순수 모듈 (P0-01 / P1-05 / P2-08 / 벤치마크24)
  *
- * [공유 URL 개인정보 보호 원칙 — P1-05]
- * - 새 기본 공유 포맷(v2): 성적(내신·백분위·영어)·학년·등급제·계열을 기본 제외한다.
- * - 관심 대학 목록(ids) 포함도 사용자가 선택할 수 있다.
- * - 민감 성적 포함 옵션(includeSensitiveProfile: true)을 명시적으로 켠 경우에만,
- *   사전 포함 필드 요약과 '수신자 복제·메신저/클립보드 잔존 위험' 별도 확인 후 URL 조각(#share=...)에 담는다.
- * - 구형 쿼리 링크(?gpa=... 등)는 호환 열람만 허용하며 경고 안내와 함께 사용자 저장 상태를 덮어쓰지 않는다.
+ * [개인정보 보호 원칙 — P1-05 & 벤치마크24]
+ * - 기본 공유 링크(#share=v=2...), 기본 요약·상담 텍스트 복사, 기본 A4 인쇄 모두에서
+ *   내신·백분위·영어·학년·계열 등 민감 정보를 제외한다.
+ * - 공유·텍스트·인쇄 각각 어떤 항목이 나가는지 별도 미리보기를 제공한다.
+ * - 구형 쿼리 링크(?gpa=... 등)에서 범위 밖 수치(예: 5체제 gpa=8.00)나 빈 값(pct=)은 0.0이나 8.00으로
+ *   변환하지 않고 미입력(undefined)으로 처리하며, 미리보기 종료 시 URL 쿼리 파라미터를 제거한다.
+ * - 모든 작성일 표기는 브라우저 UTC가 아닌 서울(Asia/Seoul, KST) 기준이다.
  */
 
 import { convert5To9Range, convert9To5Range } from "./converter.js";
-import { formatMetricValue, formatMetricDefinitionTitle, getRowMetrics } from "./evaluator.js";
+import { formatMetricValue, formatMetricDefinitionTitle, getRowMetrics, STAT_KIND_LABELS } from "./evaluator.js";
+import { getKstDateParts } from "./calendar.js";
+import { getEligibilityInfo } from "./search.js";
 import { sanitizeRowId } from "./security.js";
 
 export const STANDARD_DISCLAIMER =
-  "※ 안내: 본 자료는 대학 입학처 및 공개 자료에 수록된 과거(2026·2025·2024학년도 등 연도별 표기) 입시결과를 원문 기준으로 열람하기 위한 공식 입결 탐색·과거 지표 참고 도구입니다. 실제 합격 확률을 제시하지 않으며, 대학별 환산기준·반영교과·수능최저·영어 감점·모집요강 변경에 따라 실제 결과는 달라집니다. 지원 전 반드시 해당 대학 입학처 최신 모집요강을 확인하세요.";
+  "※ 안내: 본 자료는 대학 입학처 및 공개 자료에 수록된 과거(2026·2025·2024학년도 등 연도별 표기) 입시결과를 원문 기준으로 열람하기 위한 입결 자료 탐색·과거 지표 참고 도구입니다. 실제 합격 확률을 제시하지 않으며, 대학별 환산기준·지원자격·수능최저·영어 감점·모집요강 변경에 따라 실제 결과는 달라집니다. 지원 전 반드시 해당 대학 입학처 최신 모집요강을 확인하세요.";
 
 export const SHARE_PRIVACY_WARNING =
   "공유 링크는 조각 식별자(#share=...)를 사용해 서버 요청 쿼리 노출을 줄이지만, 링크를 전달받은 사람이 복제·재공유하거나 메신저·브라우저 기록·클립보드에 남을 수 있어요.";
+
+export function getKstTodayIso(nowDate = new Date()) {
+  return getKstDateParts(nowDate).isoDate;
+}
+
+function listSensitiveFields(state) {
+  const fields = [];
+  const prefix = state.isExampleScoreMode ? "[예시] " : "";
+  if (state.gradeYear) fields.push(`${prefix}학년(${state.gradeYear})`);
+  if (state.track) fields.push(`${prefix}계열(${state.track})`);
+  if (typeof state.gpa === "number" && Number.isFinite(state.gpa)) {
+    fields.push(`${prefix}입력 내신(${state.scale}등급제 ${state.gpa.toFixed(2)}등급)`);
+  }
+  if (typeof state.pct === "number" && Number.isFinite(state.pct)) {
+    fields.push(`${prefix}수능·모고 백분위(${state.pct.toFixed(1)}%)`);
+  }
+  if (typeof state.engGrade === "number" && Number.isFinite(state.engGrade)) {
+    fields.push(`${prefix}영어(${state.engGrade}등급)`);
+  }
+  return fields;
+}
 
 /**
  * 공유 페이로드 사전 요약 생성 (민감 항목 포함 시 사용자 별도 확인용)
@@ -34,18 +58,7 @@ export function describeSharePayload(state, options = {}) {
     includedFields.push(`담아둔 관심 대학·학과 ${state.savedIds.slice(0, 8).length}개 ID`);
   }
   if (includeSensitiveProfile) {
-    if (state.gradeYear) includedFields.push(`학년(${state.gradeYear})`);
-    if (state.track) includedFields.push(`계열(${state.track})`);
-    if (state.scale) includedFields.push(`내신 체제(${state.scale}등급제)`);
-    if (typeof state.gpa === "number" && Number.isFinite(state.gpa)) {
-      includedFields.push(`입력 내신(${state.gpa.toFixed(2)}등급)`);
-    }
-    if (typeof state.pct === "number" && Number.isFinite(state.pct)) {
-      includedFields.push(`수능·모고 백분위(${state.pct.toFixed(1)}%)`);
-    }
-    if (typeof state.engGrade === "number" && Number.isFinite(state.engGrade)) {
-      includedFields.push(`영어 등급(${state.engGrade}등급)`);
-    }
+    includedFields.push(...listSensitiveFields(state));
   }
 
   return {
@@ -58,11 +71,59 @@ export function describeSharePayload(state, options = {}) {
 }
 
 /**
+ * 공유 링크 · 텍스트 복사 · A4 인쇄 3개 출력 채널별 포함 항목 분리 미리보기 (P1-05)
+ */
+export function describeExportPayloads(state, options = {}) {
+  const includeSavedIds = options.includeSavedIds !== false;
+  const includeSensitiveInShare = options.includeSensitiveInShare === true || options.includeSensitiveProfile === true;
+  const includeSensitiveInText = options.includeSensitiveInText === true;
+  const includeSensitiveInPrint = options.includeSensitiveInPrint === true;
+  const savedCount = Array.isArray(state.savedIds) ? Math.min(8, state.savedIds.length) : 0;
+  const compareCount = Array.isArray(state.compareIds) ? Math.min(4, state.compareIds.length) : 0;
+  const sensitiveFields = listSensitiveFields(state);
+
+  const shareFields = describeSharePayload(state, {
+    includeSavedIds,
+    includeSensitiveProfile: includeSensitiveInShare,
+  }).includedFields;
+
+  const textFields = [
+    `관심 대학·학과 입결 원문(${savedCount}개)`,
+    "지원자격 확인 상태·출처·상담 질문",
+    ...(includeSensitiveInText ? sensitiveFields : []),
+  ];
+
+  const printFields = [
+    `관심 대학·학과 정리(${savedCount}개)`,
+    ...(compareCount >= 2 ? [`비교표(${compareCount}개)`] : []),
+    "전략 참고 요약 및 출처 안내",
+    ...(includeSensitiveInPrint ? sensitiveFields : []),
+  ];
+
+  return {
+    share: {
+      channel: "공유 링크",
+      includeSensitive: includeSensitiveInShare,
+      includedFields: shareFields,
+      excludedNotice: includeSensitiveInShare ? "" : "내신·백분위·영어·학년·계열 제외",
+    },
+    text: {
+      channel: "요약·상담 텍스트 복사",
+      includeSensitive: includeSensitiveInText,
+      includedFields: textFields,
+      excludedNotice: includeSensitiveInText ? "" : "내신·백분위·영어·학년·계열 제외",
+    },
+    print: {
+      channel: "A4 인쇄 / PDF 저장",
+      includeSensitive: includeSensitiveInPrint,
+      includedFields: printFields,
+      excludedNotice: includeSensitiveInPrint ? "" : "내신·백분위·영어·학년·계열 제외 (관심 대학·원문만 출력)",
+    },
+  };
+}
+
+/**
  * 공유 문자열 직렬화 (v2 기본: 성적·학년·영어·계열 제외!)
- * @param {object} state
- * @param {object} [options]
- * @param {boolean} [options.includeSavedIds=true]
- * @param {boolean} [options.includeSensitiveProfile=false]
  */
 export function encodeShareState(state, options = {}) {
   const includeSavedIds = options.includeSavedIds !== false;
@@ -105,18 +166,31 @@ export function buildShareUrl(baseOriginPath, state, options = {}) {
   return `${cleanBase}#share=${encoded}`;
 }
 
+function parseStrictShareNumber(rawVal) {
+  if (rawVal === null || rawVal === undefined) return null;
+  const trimmed = String(rawVal).trim();
+  if (trimmed === "") return null;
+  if (!/^[+-]?\d+(?:\.\d+)?$/.test(trimmed)) return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : null;
+}
+
 /**
- * 공유 상태 디코딩 (v2 fragment #share=... 및 구형 query ?... 모두 안전 복원)
+ * 공유 상태 디코딩 (v2 fragment #share=... 및 구형 query ?... 모두 안전 복원 — P1-05)
+ * - 빈 수치(pct="")는 0.0이 아닌 미입력(undefined)으로 처리
+ * - 5등급 체제 범위 밖 gpa(예: sc=5&gpa=8.00)는 8.00이 아닌 미입력(undefined)으로 처리
  */
 export function decodeShareState(inputString) {
   const raw = String(inputString || "").trim();
   let format = "v2";
   let qs = raw;
+  let fromQueryString = false;
 
   if (raw.startsWith("#share=")) {
     format = "v2";
     qs = raw.slice("#share=".length);
   } else if (raw.startsWith("?")) {
+    fromQueryString = true;
     qs = raw.slice(1);
     format = qs.includes("v=2") ? "v2" : "legacy";
   } else if (raw.startsWith("#")) {
@@ -129,6 +203,7 @@ export function decodeShareState(inputString) {
 
   const params = new URLSearchParams(qs);
   const out = {};
+  const rejectedFields = [];
   let containsSensitive = false;
   let hasShareData = false;
 
@@ -149,32 +224,45 @@ export function decodeShareState(inputString) {
     hasShareData = true;
   }
   if (params.has("gpa")) {
-    const n = Number(params.get("gpa"));
-    if (Number.isFinite(n) && n >= 1 && n <= 9) {
-      out.gpa = n;
+    const rawGpa = params.get("gpa");
+    const n = parseStrictShareNumber(rawGpa);
+    const maxGpa = out.scale === "5" ? 5 : 9;
+    if (n !== null && n >= 1 && n <= maxGpa) {
+      out.gpa = Math.round(n * 100) / 100;
       containsSensitive = true;
       hasShareData = true;
+    } else if (rawGpa !== "") {
+      rejectedFields.push(`gpa(${rawGpa} — ${out.scale || "9"}등급제 범위 1~${maxGpa} 이탈로 미입력 처리)`);
     }
   }
   if (params.has("pct")) {
-    const n = Number(params.get("pct"));
-    if (Number.isFinite(n) && n >= 0 && n <= 100) {
-      out.pct = n;
+    const rawPct = params.get("pct");
+    const n = parseStrictShareNumber(rawPct);
+    if (n !== null && n >= 0 && n <= 100) {
+      out.pct = Math.round(n * 10) / 10;
       containsSensitive = true;
       hasShareData = true;
+    } else if (rawPct !== "") {
+      rejectedFields.push(`pct(${rawPct} — 0~100 범위 이탈로 미입력 처리)`);
     }
   }
   if (params.has("eng")) {
-    const n = Number(params.get("eng"));
-    if (Number.isFinite(n) && n >= 1 && n <= 9) {
-      out.engGrade = Math.round(n);
+    const rawEng = params.get("eng");
+    const n = parseStrictShareNumber(rawEng);
+    if (n !== null && Number.isInteger(n) && n >= 1 && n <= 9) {
+      out.engGrade = n;
       containsSensitive = true;
       hasShareData = true;
+    } else if (rawEng !== "") {
+      rejectedFields.push(`eng(${rawEng} — 1~9 정수 범위 이탈로 미입력 처리)`);
     }
   }
   if (params.has("rg")) {
-    out.region = params.get("rg").slice(0, 30);
-    hasShareData = true;
+    const rg = params.get("rg").trim();
+    if (rg) {
+      out.region = rg.slice(0, 30);
+      hasShareData = true;
+    }
   }
   if (params.has("ids")) {
     const cleanIds = params
@@ -194,78 +282,146 @@ export function decodeShareState(inputString) {
 
   out._meta = {
     format,
+    fromQueryString,
     containsSensitive,
     hasShareData,
+    rejectedFields,
+    legacyExposureNotice:
+      fromQueryString && containsSensitive
+        ? "구형 쿼리 공유 링크는 최초 접속 시 브라우저 기록·서버 접근 로그에 남을 수 있어요. 미리보기를 종료하면 현재 화면의 URL 쿼리 파라미터를 지웁니다."
+        : "",
   };
   return out;
 }
 
 /**
- * 상담·참고 요약 마크다운 텍스트 생성
- * - '안정', '상향', '합격선', '합격 가능성이 높아요' 직결 표현 제거 (P0-01)
- * - 5등급 환산 경계 보류, 직접 비교 불가, 학종 참고, 학년도·원문 지표 단위 명시
+ * 상담·참고 요약 마크다운 텍스트 생성 (KST 작성일, 기본 민감 정보 제외 — P1-05 / P2-08)
  */
-export function buildSummaryMarkdown({ profile, savedItems, strategyResult, dateStr, includeProfile = true }) {
-  const today = dateStr || new Date().toISOString().slice(0, 10);
+export function buildSummaryMarkdown({ profile, savedItems, strategyResult, dateStr, nowDate, includeProfile = false }) {
+  const today = dateStr || getKstTodayIso(nowDate || new Date());
   const scale = String(profile?.scale || "5");
   const gpa = typeof profile?.gpa === "number" && Number.isFinite(profile.gpa) ? profile.gpa : null;
+  const pct = typeof profile?.pct === "number" && Number.isFinite(profile.pct) ? profile.pct : null;
+  const eng = typeof profile?.engGrade === "number" && Number.isFinite(profile.engGrade) ? profile.engGrade : null;
+  const exampleTag = profile?.isExampleScoreMode ? " [예시 값]" : "";
 
   let convText = "미입력";
   if (gpa !== null) {
     if (scale === "5") {
       const c = convert5To9Range(gpa);
-      convText = `5등급제 ${gpa.toFixed(2)} → 9등급 추정 범위 ${c.low.toFixed(2)}~${c.high.toFixed(2)} (공식 환산 아님 · ${c.modelVersion})`;
+      convText = `5등급제 ${gpa.toFixed(2)} → 9등급 추정 범위 ${c.low.toFixed(2)}~${c.high.toFixed(2)} (공식 환산 아님 · ${c.modelVersion})${exampleTag}`;
     } else {
       const c = convert9To5Range(gpa);
-      convText = `9등급제 ${gpa.toFixed(2)} → 5등급 추정 범위 ${c.low.toFixed(2)}~${c.high.toFixed(2)} (공식 환산 아님 · ${c.modelVersion})`;
+      convText = `9등급제 ${gpa.toFixed(2)} → 5등급 추정 범위 ${c.low.toFixed(2)}~${c.high.toFixed(2)} (공식 환산 아님 · ${c.modelVersion})${exampleTag}`;
     }
   }
 
   const lines = [
-    `# 입시코치 공식 입결 탐색 · 참고 요약 (${today})`,
+    `# 입시코치 입결 자료 탐색 · 참고 요약 (${today} KST)`,
     "",
   ];
 
   if (includeProfile) {
     lines.push(
-      "## 1. 참고 입력 정보 (익명)",
-      `- 학년·계열: ${profile?.gradeYear || "미선택"} / ${profile?.track || "이과"}`,
+      "## 1. 참고 입력 정보 (선택 포함)",
+      `- 학년·계열: ${profile?.gradeYear || "미입력"} / ${profile?.track || "미선택"}${exampleTag}`,
       `- 입력 내신: ${convText}`,
-      `- 수능·모고 백분위: 평균 ${Number(profile?.pct ?? 75).toFixed(1)}% (영어 ${profile?.engGrade ?? 3}등급)`,
+      `- 수능·모고 백분위: ${pct !== null ? `평균 ${pct.toFixed(1)}%` : "미입력"} (영어 ${eng !== null ? `${eng}등급` : "미입력"})${exampleTag}`,
       ""
     );
   }
 
-  lines.push("## 2. 담아둔 관심 대학·학과 공식 입결 정리");
+  lines.push("## 담아둔 관심 대학·학과 입결 자료 정리");
 
   if (!savedItems || savedItems.length === 0) {
-    lines.push("- 아직 담아둔 대학·학과가 없습니다. 수시·정시 화면에서 [요약에 담기] 버튼을 눌러 추가해 주세요.");
+    lines.push("- 아직 담아둔 대학·학과가 없습니다. 탐색 화면에서 [요약에 담기] 버튼을 눌러 추가해 주세요.");
   } else {
     for (const item of savedItems) {
       const tag = `[${item.eval.tierMeta.label}]`;
+      const elig = getEligibilityInfo(item.row);
       const metrics = getRowMetrics(item.row, item.kind);
       const metricSummary =
         metrics.length === 0
           ? `${item.row.year}학년도 컷 미공개`
           : metrics
-              .map((m) => `${formatMetricDefinitionTitle(item.row, m)} ${formatMetricValue(m)}`)
+              .map(
+                (m) =>
+                  `${formatMetricDefinitionTitle(item.row, m)} ${formatMetricValue(m)} (${m.verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"})`
+              )
               .join(" / ");
       const hakjongCaveat = item.eval.isComprehensive ? " ※학종: 서류·세특 별도 확인 필수(교과 성적 참고)" : "";
       const boundaryCaveat = item.eval.boundaryHold ? " ※5등급 환산 경계: 단일 판정 보류" : "";
       const uncompCaveat = !item.eval.comparable ? " ※직접 비교 불가(대학별 환산기준·조건 미확인)" : "";
       lines.push(
-        `- ${tag} ${item.row.univName} ${item.row.dept} (${item.row.region} · ${item.row.admissionName}) — ${metricSummary} | ${item.eval.diffText}${hakjongCaveat}${boundaryCaveat}${uncompCaveat} [출처: ${item.row.source}, 등급 ${item.row.confidenceGrade}]`
+        `- ${tag} ${item.row.univName}${item.row.campus && item.row.campus !== "본교" ? `(${item.row.campus})` : ""} ${item.row.dept} (${item.row.region} · ${item.row.admissionName} · 자격: ${elig.label}) — ${metricSummary} | ${item.eval.diffText}${hakjongCaveat}${boundaryCaveat}${uncompCaveat} [출처: ${item.row.source}, 등급 ${item.row.confidenceGrade}]`
       );
     }
   }
 
   if (strategyResult && Array.isArray(strategyResult.decisions)) {
-    lines.push("", "## 3. 전략 참고 진단 (B/C 미검증 기준선 포함)");
+    lines.push("", "## 전략 참고 진단 (B/C 미검증 기준선 포함)");
     for (const d of strategyResult.decisions) {
       lines.push(`- ${d.title}: ${d.headline} (${d.badgeText})`);
     }
   }
 
   lines.push("", "---", STANDARD_DISCLAIMER);
+  return lines.join("\n");
+}
+
+/**
+ * 상담용 복사 텍스트 생성 (벤치마크24 P1: 기본은 학과·전형·지원자격·질문·원문만, 성적/학년/영어 제외)
+ */
+export function buildConsultationCopyText({ targetProfile, dateStr, nowDate }) {
+  const today = dateStr || getKstTodayIso(nowDate || new Date());
+  if (!targetProfile) return "";
+
+  const lines = [
+    `[상담용 질문·원문 정리] ${targetProfile.displayUniv} ${targetProfile.dept} (${today} KST)`,
+    "※ 성적·학년·영어·계열 등 개인 점수는 기본 제외되어 있습니다.",
+    "",
+    "1. 확인한 전형·올해 요건(2027) 및 과거 입결 자료",
+  ];
+
+  const trackEntries = [
+    ["수시 교과", targetProfile.cards?.gyogwa],
+    ["수시 학종", targetProfile.cards?.hakjong],
+    ["수시 논술", targetProfile.cards?.nonsul],
+    ["수시 실기·특기자", targetProfile.cards?.silgi],
+    ["정시 수능", targetProfile.cards?.jeongsi],
+  ];
+
+  for (const [label, card] of trackEntries) {
+    if (!card || !card.available || !card.row) continue;
+    const r = card.row;
+    const req = card.currentYearRequirement;
+    const metrics = getRowMetrics(r, label.startsWith("정시") ? "jeongsi" : "susi");
+    const metricStr =
+      metrics.length === 0
+        ? `${r.year}학년도 컷 미공개`
+        : metrics
+            .map(
+              (m) =>
+                `${r.year}학년도 ${m.cohort} ${STAT_KIND_LABELS[m.statKind] || m.label}: ${formatMetricValue(m)} [${m.verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"}]`
+            )
+            .join(" / ");
+    lines.push(`- ${label} · ${r.admissionName}`);
+    lines.push(`  · 2027 지원 요건: ${req ? req.headline : "지원자격 미확인 · 대학 2027 모집요강 확인 필요"}`);
+    if (req?.sourceUrl) lines.push(`  · 2027 요강 원문: ${req.sourceUrl} (${req.sourceLocator || req.source})`);
+    lines.push(`  · 과거 입결(${r.year}학년도): ${metricStr}`);
+    if (r.sourceUrl) lines.push(`  · 입결 출처: ${r.sourceUrl} (${r.sourceLocator || r.source})`);
+  }
+
+  if (targetProfile.beginnerActions?.schoolQuestions?.length > 0) {
+    lines.push("", "2. 학교(담임·진학부)·상담 시 물어볼 질문");
+    for (const q of targetProfile.beginnerActions.schoolQuestions) {
+      lines.push(`- ${q}`);
+    }
+  }
+
+  if (targetProfile.univ?.admissionUrl) {
+    lines.push("", `3. 대학 입학처 공식 주소: ${targetProfile.univ.admissionUrl}`);
+  }
+
   return lines.join("\n");
 }

@@ -1,8 +1,13 @@
 /**
- * 목표 역산 (바텀업, Bottom-Up) 순수 로직 모듈 (P0-01 / P1-04 / P2-07 / P2-08)
- * - 캠퍼스 → 모집단위 → 학년도 → 전형·모집군·지원자격 계층 선택 지원 (일반/지역인재/복수 군/복수 학년도 누락 금지)
- * - 대학별 환산기준 미확인 행은 직접 비교 불가(단순 참고)로 처리해 수치 격차·안정/상향 판정 미생성
- * - 대교협 2028 권장과목은 5단계 매칭 분류(정확/유사/계열/학교 공통/미확인)를 고정 노출하며 권장·반영·필수를 구분
+ * 통합 전형 상세 · 목표 역산 (바텀업) 순수 로직 모듈 (P0-01 / P1-04 / P2-07 / P2-08 / 벤치마크24 P0·P1)
+ *
+ * [핵심 데이터 구조 원칙 — 벤치마크24 P0]
+ * - '올해 지원 요건(2027)'과 '과거 입결 결과(2026 등)'를 반드시 별도 객체로 분리한다.
+ *   2027 모집요강 PDF로 2026 입결 수치를 증명하지 않으며, 과거 입결로 올해 지원 가능을 단정하지 않는다.
+ * - 기본키: { campusId, admissionYear, admissionType, cycle, majorId, trackId }
+ * - 지원자격(eligibility): required / unknown / notApplicable을 구분하고 근거를 보존한다('일반' 자동 할당 금지).
+ * - 논술·실기 전형까지 포함해 카탈로그와 상세 프로필의 범위를 일치시킨다.
+ * - 대교협·대학 2028 권장과목은 권장/반영/지원 필수/학과 탐색 가이드 4개 필드를 분리하고 2027 자격과 합치지 않는다.
  */
 
 import { convert5To9Range, convert9To5Range } from "./converter.js";
@@ -19,12 +24,19 @@ import {
   tokenizeQuery,
   expandTargetSearchBlob,
   matchIndexedBlob,
-  inferEligibilityType,
+  getEligibilityInfo,
 } from "./search.js";
 import { estimateQuestionsNeededForPctGap, SAENGGIBU_GUIDES } from "./techtree.js";
 import { findHolisticReviewByUnivId } from "./holisticReview.js";
 
 export const POPULAR_TARGETS = [
+  {
+    univId: "u_135",
+    dept: "물리학과",
+    label: "연세대(서울) 물리학과",
+    tag: "2027 추천형 요건 · 2026 입결 분리",
+    sub: "학교장 추천 필수 확인 + 교과·학종·논술·정시 + 2028 권장과목",
+  },
   {
     univId: "u_116",
     dept: "의예과",
@@ -33,41 +45,63 @@ export const POPULAR_TARGETS = [
     sub: "2028 대교협 핵심·권장과목 수록 · 공식 입학처 연결",
   },
   {
-    univId: "u_078",
-    dept: "의예과",
-    label: "부산대 의예과",
-    tag: "교과·정시 공식 입결",
-    sub: "거점국립 의예 · 교과·정시 원문 지표 + 2028 권장과목",
+    univId: "u_039",
+    dept: "전자공학과",
+    label: "광운대 전자공학과",
+    tag: "논술 PDF 6쪽 대조 · 정시 70%컷",
+    sub: "환산점수 70% 위치 학생부 등급 영수증 + 정시 원문",
   },
   {
     univId: "u_002",
     dept: "컴퓨터학부(심화컴퓨팅전공)",
     label: "경북대 컴퓨터학부",
     tag: "교과·학종·정시 3전형",
-    sub: "거점국립 IT · 3전형 공식 입결 + 2028 권장과목",
+    sub: "거점국립 IT · 전형별 입결 영수증 + 2028 권장과목",
   },
   {
     univId: "u_013",
     dept: "컴퓨터공학부",
     label: "건국대 컴퓨터공학부",
-    tag: "수도권 공학 · 3전형",
-    sub: "교과·학종·정시 공식 입결 + 2028 권장과목",
-  },
-  {
-    univId: "u_013",
-    dept: "경영학과",
-    label: "건국대 경영학과",
-    tag: "인문 인기 · 3전형",
-    sub: "교과·학종·정시 공식 입결 + 2028 권장과목",
+    tag: "수도권 공학 · 전형별 원문",
+    sub: "교과·학종·논술·정시 입결 + 2028 권장과목",
   },
   {
     univId: "u_123",
     dept: "간호학과 (천안)",
     label: "상명대(천안) 간호학과",
-    tag: "충청·천안캠 예시",
-    sub: "상명대 천안캠 공식 정시 입결 · 전형별 원문 지표 열람",
+    tag: "캠퍼스 구분 · 충청 예시",
+    sub: "상명대 천안캠 정시 입결 · 캠퍼스 분리 확인",
   },
 ];
+
+/**
+ * 2027학년도 공식 지원 요건 확인 테이블 (원문 모집요강 직접 대조 완료 건만 등재)
+ * - 2027 요강 자료는 2027 지원 요건 카드에만 사용하며, 2026 과거 입결 수치의 근거로 혼용하지 않는다.
+ */
+export const OFFICIAL_REQUIREMENTS_2027 = Object.freeze([
+  Object.freeze({
+    id: "req_2027_yonsei_seoul_susi_rec",
+    campusId: "u_135",
+    admissionYear: 2027,
+    admissionType: "교과",
+    matchAdmissionNameRe: /추천형/,
+    eligibilityStatus: "required",
+    requiresRecommendation: true,
+    headline: "학교장 추천 필요 · 국내 고교 3학년 재학생(2027년 2월 졸업 예정)",
+    category: "고교장 추천 필수",
+    summary:
+      "국내 고등학교 3학년 재학생(2027년 2월 졸업 예정자) 중 소속 고등학교장의 추천을 받은 자(세부 추가 조건 및 추천 인원 제한은 요강 본문 확인). 지원자격 미충족 시 불합격 처리됩니다.",
+    disqualificationNotice: "지원자격(고교장 추천 등) 미충족 시 불합격 처리",
+    source: "연세대학교 2027학년도 수시모집요강 PDF",
+    sourceUrl: "https://admission.yonsei.ac.kr/seoul/upload/guide/20260529204109T8NZNJ.PDF",
+    sourceLocator: "PDF 25쪽 (인쇄 19쪽) · 학생부교과전형[추천형] 지원자격",
+    verifiedAt: "2026-12-26",
+    clauseQuestions: [
+      "우리 고등학교에서 연세대 추천형 추천 대상자 선발 시기와 추천 인원 기준이 어떻게 되나요?",
+      "2027학년도 연세대 추천형의 추가 자격 조건(고교 유형·이수 단위·수능최저 등)에 내가 해당하나요?",
+    ],
+  }),
+]);
 
 // 2028 권장과목 매칭 5단계 고정 라벨 (P2-08)
 export const SUBJECT_MATCH_TAXONOMY = Object.freeze({
@@ -93,10 +127,20 @@ function normalizeUnivShort(name) {
 
 export function formatUnivCampusLabel(univ) {
   if (!univ) return "";
+  if (univ.id === "u_135") return "연세대학교 (서울)";
+  if (univ.id === "u_134") return "연세대학교 (미래)";
+  if (univ.id === "u_044") return "고려대학교 (서울)";
+  if (univ.id === "u_043") return "고려대학교 (세종)";
+  if (univ.id === "u_205") return "한양대학교 (서울)";
+  if (univ.id === "u_204") return "한양대학교 (ERICA)";
   if (univ.id === "u_123") return "상명대학교 (천안)";
+  if (univ.id === "u_124") return "상명대학교 (서울)";
   if (univ.id === "u_058") return "단국대학교 (천안)";
+  if (univ.id === "u_059") return "단국대학교 (죽전)";
   if (univ.id === "u_014") return "강원대학교 (삼척·도계)";
+  if (univ.id === "u_015") return "강원대학교 (춘천)";
   if (univ.id === "u_155") return "전남대학교 (여수)";
+  if (univ.id === "u_156") return "전남대학교 (광주)";
   if (univ.campus && univ.campus !== "본교") {
     return `${univ.name} (${univ.campus})`;
   }
@@ -123,6 +167,113 @@ function inferTrackFromDept(dept, college = "") {
 }
 
 /**
+ * 추천형 조항 단독 체크 (벤치마크24 P0)
+ * - 추천을 예/아니오/모름으로 받는 경우만 '학교장 추천 조항'의 충족 여부를 답하며,
+ *   전체 지원 적격이나 합격을 절대 단정하지 않는다.
+ */
+export function evaluateRecommendationClause(choice) {
+  if (choice === "yes") {
+    return {
+      choice: "yes",
+      clauseStatus: "clause_met",
+      badge: "추천 조항: 충족 예정 (전체 적격 아님)",
+      message:
+        "소속 고교장 추천 조항은 충족 방향이에요. 다만 졸업예정 연도·고교 유형·수능최저·추천 인원 제한 등 나머지 요강 조건은 별도 확인해야 하며, 전체 지원 적격이나 합격을 의미하지 않습니다.",
+    };
+  }
+  if (choice === "no") {
+    return {
+      choice: "no",
+      clauseStatus: "clause_not_met",
+      badge: "추천 조항: 미충족 (요강상 지원 불가)",
+      message:
+        "연세대학교 수시 학생부교과(추천형)는 소속 고교장 추천이 필수이며 미충족 시 불합격 처리됩니다. 추천을 받을 수 없다면 학생부종합(활동우수형 등)·논술·정시 등 다른 전형 요강을 확인해 보세요.",
+    };
+  }
+  if (choice === "unknown") {
+    return {
+      choice: "unknown",
+      clauseStatus: "clause_unknown",
+      badge: "추천 조항: 확인 필요",
+      message:
+        "학교 진학부 또는 담임 선생님께 '연세대 추천형 교내 추천 선발 시기·기준·인원'을 먼저 문의해 보세요. 추천 여부를 확인하기 전에는 지원 가능 여부를 판단할 수 없어요.",
+    };
+  }
+  return {
+    choice: null,
+    clauseStatus: "unanswered",
+    badge: "추천 여부 미선택",
+    message: "소속 고교장 추천을 받을 수 있는지 아래에서 선택하면 해당 조항의 안내만 따로 확인할 수 있어요(전체 적격·합격 판정 아님).",
+  };
+}
+
+/**
+ * 특정 전형 행에 대한 '2027 지원 요건(올해 조건)' 별도 객체 생성 (벤치마크24 P0)
+ * - 과거 입결 행(row)과 별개 객체로 구성되며, 근거 없는 '일반' 자동 할당을 금지한다.
+ */
+export function buildCurrentYearRequirement(row, univ, kind = "susi") {
+  if (!row) return null;
+  const admType = kind === "jeongsi" ? "정시" : row.admissionType || "수시";
+
+  const matched2027 = OFFICIAL_REQUIREMENTS_2027.find(
+    (spec) =>
+      spec.campusId === row.univId &&
+      spec.admissionType === admType &&
+      spec.matchAdmissionNameRe.test(String(row.admissionName || ""))
+  );
+
+  if (matched2027) {
+    return {
+      admissionYear: 2027,
+      campusId: row.univId,
+      admissionType: admType,
+      trackName: row.admissionName,
+      eligibilityStatus: matched2027.eligibilityStatus, // "required"
+      requiresRecommendation: matched2027.requiresRecommendation,
+      headline: matched2027.headline,
+      category: matched2027.category,
+      summary: matched2027.summary,
+      disqualificationNotice: matched2027.disqualificationNotice,
+      source: matched2027.source,
+      sourceUrl: matched2027.sourceUrl,
+      sourceLocator: matched2027.sourceLocator,
+      verified: true,
+      clauseQuestions: matched2027.clauseQuestions,
+      separationNote: "이 카드는 2027학년도 모집요강 기준 지원 요건이며, 아래 2026학년도 과거 입결 수치를 증명하거나 합격을 보장하지 않습니다.",
+    };
+  }
+
+  // 공식 2027 요강이 아직 연결되지 않은 경우: 2026 요강 연결 여부도 별도로 보존하고 2027은 '미확인' 유지
+  const rowElig = getEligibilityInfo(row);
+  return {
+    admissionYear: 2027,
+    campusId: row.univId,
+    admissionType: admType,
+    trackName: row.admissionName,
+    eligibilityStatus: "unknown", // "required" | "unknown" | "notApplicable"
+    requiresRecommendation: rowElig.requiresRecommendation,
+    headline:
+      rowElig.filterKey === "recommendation_unverified"
+        ? "지원자격 미확인 · 2027 요강에서 학교장 추천 여부 확인 필요"
+        : rowElig.label,
+    category: rowElig.category,
+    summary:
+      "2027학년도 공식 지원자격(졸업연도·고교유형·추천·수능최저·반영교과/영역·응시필수과목)은 아직 앱에 정형 연결되지 않았습니다. 임의로 '일반 지원 가능'으로 가정하지 말고 대학 입학처 2027 모집요강을 직접 확인하세요.",
+    disqualificationNotice: "",
+    source: univ?.name ? `${univ.name} 입학처 2027 모집요강 확인 필요` : "대학 입학처 2027 모집요강 확인 필요",
+    sourceUrl: univ?.admissionUrl || "",
+    sourceLocator: "2027학년도 모집요강 지원자격·전형방법 조항 확인 필요",
+    verified: false,
+    priorYearEligibility: rowElig.verified ? rowElig : null,
+    clauseQuestions: [
+      `${univ?.name || row.univName} 2027학년도 ${row.admissionName}의 정확한 지원자격(졸업연도·고교유형·추천 여부)이 어떻게 되나요?`,
+      `${row.admissionName}의 2027학년도 수능최저학력기준 및 반영과목이 전년도와 달라진 점이 있나요?`,
+    ],
+    separationNote: "올해(2027) 지원 요건이 미확인 상태이므로 아래 과거 입결 수치는 단순 참고 자료일 뿐 올해 지원 가능·합격을 뜻하지 않습니다.",
+  };
+}
+
+/**
  * 수시·정시 입결 + 2028 대교협 권장과목 데이터를 하나의 대학·학과 카탈로그로 통합한다.
  */
 export function buildTargetCatalog(data) {
@@ -143,7 +294,7 @@ export function buildTargetCatalog(data) {
         univId,
         univName: univ ? univ.name : univName,
         displayUniv,
-        campus: univ ? univ.campus : "본교",
+        campus: univ ? univ.campus : "미표기",
         region: univ ? univ.region : patch.region || "",
         sido: univ ? univ.sido : "",
         college: patch.college || "",
@@ -210,7 +361,7 @@ export function buildTargetCatalog(data) {
 }
 
 /**
- * 대학·학과 다중 토큰 통합 검색 (예: "상명대 천안 간호", "서울대 의대", "광운대 전자공학", "평택대 글로벌자율전공", "ㅂㅅㄷ 의예")
+ * 대학·학과 다중 토큰 통합 검색 (예: "연세대 물리학과", "상명대 천안 간호", "서울대 의대", "광운대 전자공학", "ㅂㅅㄷ 의예")
  */
 export function searchTargetCatalog(catalog, query, limit = 24) {
   const tokens = tokenizeQuery(query);
@@ -227,6 +378,7 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
     if (item.hasGyogwa) score += 3;
     if (item.hasHakjong) score += 3;
     if (item.hasJeongsi) score += 3;
+    if (item.hasNonsul) score += 1;
     if (item.hasSubjects2028) score += 1;
 
     const normDept = normalizeKey(item.dept);
@@ -251,7 +403,8 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
 }
 
 /**
- * 대학·학과에 해당하는 대교협 2028 핵심·권장과목 찾기 (P2-08: 정확/유사/계열/학교 공통/미확인 고정 노출)
+ * 대학·학과에 해당하는 대교협·대학 2028 권장과목 찾기
+ * (P2-08: 정확/유사/계열/학교 공통/미확인 + 권장·반영·지원 필수·학과 탐색 가이드 4개 필드 분리)
  */
 export function findRecommendedSubjectsForTarget(target, recData) {
   const meta = recData?.meta || {};
@@ -259,7 +412,7 @@ export function findRecommendedSubjectsForTarget(target, recData) {
   const sourceUrl = meta.sourceUrl || "";
   const notice =
     meta.notice ||
-    "본 권장과목은 '필수 이수 기준'(지원 자격)이 아닌 진로·전공 탐색을 돕기 위한 권장 참고 자료예요. 반드시 목표 대학의 최종 모집요강을 확인하세요.";
+    "본 자료는 2028학년도 진로·전공 탐색을 돕기 위한 참고 자료이며, 2027 지원자격과 별개이고 학교 개설 여부에 따라 선택 가능 과목이 다를 수 있어요. 반드시 목표 대학의 최종 모집요강을 확인하세요.";
 
   if (!recData || !Array.isArray(recData.entries)) {
     return {
@@ -267,7 +420,9 @@ export function findRecommendedSubjectsForTarget(target, recData) {
       matchLevel: "unverified",
       matchBadge: SUBJECT_MATCH_TAXONOMY.unverified.badge,
       matchLabel: SUBJECT_MATCH_TAXONOMY.unverified.desc,
+      guidanceType: "unverified",
       requirementKind: "미확인 (대학 입학처 최종 요강 확인 필요)",
+      fields: { recommended: "", reflected: "", requiredEligibility: "", explorationGuide: "" },
       entry: null,
       source,
       sourceUrl,
@@ -285,7 +440,9 @@ export function findRecommendedSubjectsForTarget(target, recData) {
       matchLevel: "unverified",
       matchBadge: SUBJECT_MATCH_TAXONOMY.unverified.badge,
       matchLabel: "미지정 대학 (2028 대교협 자료집 기준)",
+      guidanceType: "unspecified",
       requirementKind: "별도 권장·필수 지정 없음 (최종 요강 확인 필요)",
+      fields: { recommended: "", reflected: "", requiredEligibility: "", explorationGuide: "" },
       entry: null,
       source,
       sourceUrl,
@@ -305,7 +462,9 @@ export function findRecommendedSubjectsForTarget(target, recData) {
       matchLevel: "unverified",
       matchBadge: SUBJECT_MATCH_TAXONOMY.unverified.badge,
       matchLabel: "수록 자료 미확인 (영구 미지정 아님)",
+      guidanceType: "unverified",
       requirementKind: "미확인 (대학 입학처 최신 모집요강 확인 필요)",
+      fields: { recommended: "", reflected: "", requiredEligibility: "", explorationGuide: "" },
       entry: null,
       source,
       sourceUrl,
@@ -320,15 +479,36 @@ export function findRecommendedSubjectsForTarget(target, recData) {
 
   function resolveEntryResult(entry, matchLevel, matchLabel) {
     const tax = SUBJECT_MATCH_TAXONOMY[matchLevel] || SUBJECT_MATCH_TAXONOMY.unverified;
-    const requirementKind = entry.isUnified
-      ? "반영·권장 참고 (지원 필수 자격 여부는 대학 최종 요강 확인)"
-      : "권장 (지원 필수 자격 아님 · 전공 연계 참고)";
+    const guidanceType =
+      entry.guidanceType ||
+      (entry.univName === "숙명여자대학교"
+        ? "department_exploration_guide"
+        : entry.isUnified
+          ? "reflected_and_recommended"
+          : "recommended");
+    const requirementKind =
+      entry.guidanceTypeLabel ||
+      (guidanceType === "department_exploration_guide"
+        ? "학과 탐색 가이드 (미이수 불이익 없음 · 전형 가산점 아님)"
+        : guidanceType === "reflected_and_recommended"
+          ? "반영·권장 통합 안내 (지원 필수 여부는 최종 모집요강 확인)"
+          : "전공 연계 권장과목 (지원 필수 자격 아님 · 전공 연계 참고)");
+
+    const fields = {
+      recommended: entry.recommendedField || (!entry.isUnified && guidanceType === "recommended" ? [entry.core ? `[핵심 권장] ${entry.core}` : "", entry.recommended ? `[일반 권장] ${entry.recommended}` : ""].filter(Boolean).join(" / ") : ""),
+      reflected: entry.reflectedField || (guidanceType === "reflected_and_recommended" ? entry.recommended || "" : ""),
+      requiredEligibility: entry.requiredEligibilityField || "",
+      explorationGuide: entry.explorationGuideField || (guidanceType === "department_exploration_guide" ? entry.recommended || "" : ""),
+    };
+
     return {
       status: "found",
       matchLevel: tax.code,
       matchBadge: tax.badge,
       matchLabel,
+      guidanceType,
       requirementKind,
+      fields,
       entry,
       source: entry.source || source,
       sourceUrl: entry.sourceUrl || sourceUrl,
@@ -426,7 +606,9 @@ export function findRecommendedSubjectsForTarget(target, recData) {
     matchLevel: "unverified",
     matchBadge: SUBJECT_MATCH_TAXONOMY.unverified.badge,
     matchLabel: "해당 모집단위 별도 지정 미확인",
+    guidanceType: "unverified",
     requirementKind: "별도 지정 없음 (최종 모집요강 확인 필요)",
+    fields: { recommended: "", reflected: "", requiredEligibility: "", explorationGuide: "" },
     entry: null,
     univEntriesCount: univEntries.length,
     source: univEntrySource,
@@ -436,17 +618,19 @@ export function findRecommendedSubjectsForTarget(target, recData) {
   };
 }
 
-function eligibilityOrder(row) {
-  const el = inferEligibilityType(row.admissionName);
-  if (el === "일반") return 0;
-  if (el === "지역인재") return 1;
+function eligibilitySortOrder(row) {
+  const el = getEligibilityInfo(row);
+  if (el.filterKey === "unverified" || el.filterKey === "recommended_required" || el.filterKey === "recommendation_unverified") {
+    return 0;
+  }
+  if (el.filterKey === "regional") return 1;
   return 2;
 }
 
 /**
  * 복수 전형·군·지원자격·학년도 중 정렬 및 대표 행 선정 (P1-04)
  * - 모든 선택 가능 행을 누락 없이 정렬해 options로 반환
- * - 자동 대표 선정 시 공식 분류 근거(최신 학년도 → 일반 지원자격 우선 → 신뢰등급 A → 지표 보유)를 명시
+ * - 공식 지원자격 필드가 없는 행에 '일반'을 자동 부여하지 않음!
  */
 export function sortAndSelectTrackRow(rows, selectedRowId = null, kind = "susi") {
   if (!Array.isArray(rows) || rows.length === 0) {
@@ -454,20 +638,15 @@ export function sortAndSelectTrackRow(rows, selectedRowId = null, kind = "susi")
   }
 
   const sorted = rows.slice().sort((a, b) => {
-    // 1. 최신 학년도 우선
     if ((b.year || 0) !== (a.year || 0)) return (b.year || 0) - (a.year || 0);
-    // 2. 일반 지원자격 우선 (지역인재·기회균형·농어촌은 별도 선택 가능하게 유지)
-    const eDiff = eligibilityOrder(a) - eligibilityOrder(b);
+    const eDiff = eligibilitySortOrder(a) - eligibilitySortOrder(b);
     if (eDiff !== 0) return eDiff;
-    // 3. 신뢰등급 A 우선
     const gA = a.confidenceGrade === "A" ? 0 : 1;
     const gB = b.confidenceGrade === "A" ? 0 : 1;
     if (gA !== gB) return gA - gB;
-    // 4. 지표가 공개된 행 우선
     const mA = getRowMetrics(a, kind).length > 0 ? 1 : 0;
     const mB = getRowMetrics(b, kind).length > 0 ? 1 : 0;
     if (mB !== mA) return mB - mA;
-    // 5. 정시 모집군 순서(가 -> 나 -> 다 -> 군외 -> 미표기)
     if (kind === "jeongsi") {
       const grpOrd = { 가: 1, 나: 2, 다: 3, 군외: 4, 미표기: 5 };
       const gd = (grpOrd[a.group] || 9) - (grpOrd[b.group] || 9);
@@ -477,23 +656,27 @@ export function sortAndSelectTrackRow(rows, selectedRowId = null, kind = "susi")
   });
 
   const options = sorted.map((r) => {
-    const eligibility = inferEligibilityType(r.admissionName);
+    const elInfo = getEligibilityInfo(r);
     const metrics = getRowMetrics(r, kind);
     const metricBrief =
       metrics.length > 0
         ? metrics.map((m) => `${m.label} ${formatMetricValue(m)}`).join(" / ")
         : "컷 미공개";
-    const groupPart = kind === "jeongsi" && r.group ? ` · ${r.group === "미표기" ? "군 요강확인" : r.group === "군외" ? "군외" : `${r.group}군`}` : "";
+    const groupPart =
+      kind === "jeongsi" && r.group
+        ? ` · ${r.group === "미표기" ? "군 요강확인" : r.group === "군외" ? "군외" : `${r.group}군`}`
+        : "";
     return {
       id: r.id,
       year: r.year,
       admissionName: r.admissionName,
       group: r.group || null,
-      eligibility,
+      eligibility: elInfo.shortBadge,
+      eligibilityInfo: elInfo,
       scoreScale: r.scoreScale || "",
       confidenceGrade: r.confidenceGrade || "B",
       hasMetrics: metrics.length > 0,
-      label: `${r.year}학년도${groupPart} · ${r.admissionName} [${eligibility}]`,
+      label: `${r.year}학년도${groupPart} · ${r.admissionName} [${elInfo.shortBadge}]`,
       metricBrief,
       row: r,
     };
@@ -501,19 +684,74 @@ export function sortAndSelectTrackRow(rows, selectedRowId = null, kind = "susi")
 
   const manual = selectedRowId ? sorted.find((r) => r.id === selectedRowId) : null;
   const selectedRow = manual || sorted[0];
-  const selEl = inferEligibilityType(selectedRow.admissionName);
+  const selEl = getEligibilityInfo(selectedRow);
 
   const representativeReason = manual
-    ? `사용자 선택 행 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl})`
+    ? `사용자 선택 행 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl.label})`
     : sorted.length === 1
-      ? `단일 수록 전형 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl})`
-      : `총 ${sorted.length}개 전형·학년도·군 중 최신 학년도(${selectedRow.year}학년도)·${selEl} 지원자격·신뢰등급 ${selectedRow.confidenceGrade} 기준으로 우선 표시했어요. 아래 선택기에서 다른 전형·군·학년도를 모두 확인할 수 있어요.`;
+      ? `단일 수록 전형 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl.label})`
+      : `총 ${sorted.length}개 전형·학년도·군 중 최신 학년도(${selectedRow.year}학년도)·신뢰등급 ${selectedRow.confidenceGrade} 기준으로 우선 표시했어요(지원자격: ${selEl.label}). 아래 선택기에서 다른 전형·군·학년도를 확인할 수 있어요.`;
 
   return { selectedRow, options, representativeReason };
 }
 
+function buildPrimaryKey(row, kind) {
+  if (!row) return null;
+  return {
+    campusId: row.univId,
+    admissionYear: row.year,
+    admissionType: kind === "jeongsi" ? "정시" : row.admissionType,
+    cycle: kind === "jeongsi" ? row.group || "미표기" : "수시",
+    majorId: `${row.univId}||${row.dept}`,
+    trackId: row.id,
+  };
+}
+
+function buildBeginnerNextActions(univ, displayUniv, dept, cards, subjects2028) {
+  const thisSemester = [];
+  const schoolQuestions = [];
+  const beforeApply = [];
+
+  if (cards.gyogwa?.currentYearRequirement?.requiresRecommendation) {
+    schoolQuestions.push(
+      `[추천형 확인] ${displayUniv} ${dept} 학생부교과(추천형)는 학교장 추천이 필요합니다. 우리 학교의 추천 대상자 선발 시기·기준·인원 제한을 진학부/담임 선생님께 문의하세요.`
+    );
+  } else {
+    schoolQuestions.push(
+      `[지원자격 확인] ${displayUniv} ${dept} 희망 전형(교과·학종·논술·정시)에 내 졸업연도·고교유형·이수과목이 해당하는지 진학 상담에서 확인하세요.`
+    );
+  }
+
+  if (subjects2028?.status === "found" && subjects2028.entry) {
+    thisSemester.push(
+      `2028 참고 과목(${subjects2028.requirementKind})이 우리 학교에 개설되어 있는지 교육과정 편제표에서 먼저 확인하세요(학교 미개설 시 공동교육과정·온라인학교 여부 문의).`
+    );
+    schoolQuestions.push(
+      `[선택과목 개설] 2028 참고 자료에 나온 과목들이 다음 학기 우리 학교에 개설되는지 교무실/진학부에 확인해 보세요.`
+    );
+  } else {
+    thisSemester.push(
+      `${displayUniv} 입학처에서 ${dept}의 최신 교육과정·선택과목 권장 안내가 있는지 확인하고, 현재 학기 내신과 수업 탐구(세특) 기록을 정리하세요.`
+    );
+  }
+
+  thisSemester.push("과거 입결 숫자는 '어느 해 · 어떤 집단(최종등록자 등) · 몇 % 위치'인지 입결 영수증에서 확인하고, 올해 합격 기준으로 단정하지 마세요.");
+
+  beforeApply.push(`${displayUniv} 입학처 2027학년도 최종 모집요강에서 지원자격·수능최저·반영교과·영어 감점 변경 사항을 직접 확인하세요.`);
+  beforeApply.push("비교함에 관심 전형 2~4개를 담아 출처·전형 조건을 나란히 정리하고, 실제 원서접수는 공식 원서접수 사이트(진학어플라이·유웨이어플라이)에서 진행하세요.");
+
+  return {
+    thisSemester,
+    schoolQuestions,
+    beforeApply,
+    admissionUrl: univ?.admissionUrl || "",
+  };
+}
+
 /**
- * 선택된 목표 대학·학과의 전형별 원문 입결·비교 가능성 카드 + 2028 권장과목 프로필 생성
+ * 선택된 목표 대학·학과의 통합 전형 상세 프로필 생성
+ * - 바로 검색(아는 학생)과 처음이라면(처음인 학생) 두 입구가 동일한 이 함수로 수렴한다!
+ * - 교과·학종·논술·실기·정시 5개 전형 범위를 모두 포함하고, 전형별 '2027 지원 요건'과 '과거 입결 결과'를 별도 객체로 반환한다.
  */
 export function buildTargetReverseProfile(targetInput, state, data) {
   if (!targetInput || !targetInput.univId || !targetInput.dept) return null;
@@ -521,7 +759,7 @@ export function buildTargetReverseProfile(targetInput, state, data) {
   const univ = (data.universities || []).find((u) => u.id === targetInput.univId) || {
     id: targetInput.univId,
     name: targetInput.univName || "",
-    campus: "본교",
+    campus: "미표기",
     region: targetInput.region || "",
     sido: "",
     admissionUrl: "",
@@ -534,122 +772,161 @@ export function buildTargetReverseProfile(targetInput, state, data) {
   const susiMatches = (data.susi || []).filter((r) => r.univId === univ.id && r.dept === targetDept);
   const gyogwaRows = susiMatches.filter((r) => r.admissionType === "교과");
   const hakjongRows = susiMatches.filter((r) => r.admissionType === "학종");
+  const nonsulRows = susiMatches.filter((r) => r.admissionType === "논술");
+  const silgiRows = susiMatches.filter((r) => r.admissionType === "실기" || r.admissionType === "실기·특기자");
   const jeongsiRows = (data.jeongsi || []).filter((r) => r.univId === univ.id && r.dept === targetDept);
 
   const gyogwaSel = sortAndSelectTrackRow(gyogwaRows, selectedRowIds.gyogwa, "susi");
   const hakjongSel = sortAndSelectTrackRow(hakjongRows, selectedRowIds.hakjong, "susi");
+  const nonsulSel = sortAndSelectTrackRow(nonsulRows, selectedRowIds.nonsul, "susi");
+  const silgiSel = sortAndSelectTrackRow(silgiRows, selectedRowIds.silgi, "susi");
   const jeongsiSel = sortAndSelectTrackRow(jeongsiRows, selectedRowIds.jeongsi, "jeongsi");
 
   const gyogwaRow = gyogwaSel.selectedRow;
   const hakjongRow = hakjongSel.selectedRow;
+  const nonsulRow = nonsulSel.selectedRow;
+  const silgiRow = silgiSel.selectedRow;
   const jeongsiRow = jeongsiSel.selectedRow;
 
   const college =
     targetInput.college ||
     gyogwaRow?.college ||
     hakjongRow?.college ||
+    nonsulRow?.college ||
+    silgiRow?.college ||
     jeongsiRow?.college ||
     "";
   const track =
     targetInput.track ||
     gyogwaRow?.track ||
     hakjongRow?.track ||
+    nonsulRow?.track ||
+    silgiRow?.track ||
     jeongsiRow?.track ||
     inferTrackFromDept(targetDept, college);
 
-  // 1) 수시 교과 카드
-  let gyogwaCard;
-  if (gyogwaRow) {
-    const ev = evaluateSusi(state.gpa, state.scale, gyogwaRow);
-    const metrics = getRowMetrics(gyogwaRow, "susi");
-    const hasMetrics = metrics.length > 0;
-    const labels = getCutMetricLabels(gyogwaRow, "susi");
+  function buildSusiCard(row, sel, trackKind, emptyReason, extras = {}) {
+    if (!row) {
+      return {
+        available: false,
+        trackKind,
+        allRowsCount: 0,
+        options: [],
+        reason: emptyReason,
+        admissionUrl: univ.admissionUrl,
+        ...extras,
+      };
+    }
+    const ev = evaluateSusi(state.gpa, state.scale, row);
+    const metrics = getRowMetrics(row, "susi");
+    const labels = getCutMetricLabels(row, "susi");
     const cut70In5 =
-      ev.comparable && typeof gyogwaRow.cut70 === "number" ? convert9To5Range(gyogwaRow.cut70) : null;
+      ev.comparable && typeof row.cut70 === "number" ? convert9To5Range(row.cut70) : null;
+    const currentYearRequirement = buildCurrentYearRequirement(row, univ, "susi");
+    const pastResult = {
+      admissionYear: row.year,
+      rowId: row.id,
+      admissionName: row.admissionName,
+      metrics,
+      cohort: row.cohort,
+      scoreScale: row.scoreScale,
+      rankingBasis: row.rankingBasis,
+      subjectRule: row.subjectRule,
+      source: row.source,
+      sourceUrl: row.sourceUrl,
+      sourceLocator: row.sourceLocator,
+      confidenceGrade: row.confidenceGrade,
+      eligibility: getEligibilityInfo(row),
+    };
 
     let gapSentence = ev.diffText;
-    if (ev.comparable && !ev.boundaryHold && typeof ev.diffFromCut70 === "number") {
+    if (trackKind === "gyogwa" && ev.comparable && !ev.boundaryHold && typeof ev.diffFromCut70 === "number") {
       gapSentence =
         ev.diffFromCut70 >= -0.01
-          ? `동일 척도·환산공식 확인 기준 ${gyogwaRow.year}학년도 공개 기준(${gyogwaRow.cut70.toFixed(2)}등급) 이상 구간이에요(합격 확률 아님).`
-          : `동일 척도·환산공식 확인 기준 ${gyogwaRow.year}학년도 공개 기준(${gyogwaRow.cut70.toFixed(2)}등급)까지 약 ${Math.abs(ev.diffFromCut70).toFixed(2)}등급 차이가 있어요.`;
+          ? `동일 척도·환산공식 확인 기준 ${row.year}학년도 공개 기준(${row.cut70.toFixed(2)}등급) 이상 구간이에요(합격 확률 아님).`
+          : `동일 척도·환산공식 확인 기준 ${row.year}학년도 공개 기준(${row.cut70.toFixed(2)}등급)까지 약 ${Math.abs(ev.diffFromCut70).toFixed(2)}등급 차이가 있어요.`;
     }
 
-    gyogwaCard = {
+    return {
       available: true,
-      hasMetrics,
-      hasCut70: typeof gyogwaRow.cut70 === "number",
-      row: gyogwaRow,
+      trackKind,
+      primaryKey: buildPrimaryKey(row, "susi"),
+      hasMetrics: metrics.length > 0,
+      hasCut70: typeof row.cut70 === "number",
+      row,
       metrics,
-      allRowsCount: gyogwaRows.length,
-      options: gyogwaSel.options,
-      representativeReason: gyogwaSel.representativeReason,
+      allRowsCount: sel.options.length,
+      options: sel.options,
+      representativeReason: sel.representativeReason,
+      currentYearRequirement,
+      pastResult,
       eval: ev,
       cut70In5,
       labels,
       gapSentence,
-    };
-  } else {
-    gyogwaCard = {
-      available: false,
-      allRowsCount: 0,
-      options: [],
-      reason: "이 학과의 학생부교과 입결은 현재 데이터에 수록되지 않았어요. 대학 입학처 원문을 직접 확인해 주세요.",
-      admissionUrl: univ.admissionUrl,
+      ...extras,
     };
   }
 
-  // 2) 수시 학종 카드 (교과 성적 참고 전용)
   const holisticReviewUniv = findHolisticReviewByUnivId(data.holisticReview, univ.id);
-  let hakjongCard;
-  if (hakjongRow) {
-    const ev = evaluateSusi(state.gpa, state.scale, hakjongRow);
-    const metrics = getRowMetrics(hakjongRow, "susi");
-    const hasMetrics = metrics.length > 0;
-    const labels = getCutMetricLabels(hakjongRow, "susi");
-    const cut70In5 =
-      ev.comparable && typeof hakjongRow.cut70 === "number" ? convert9To5Range(hakjongRow.cut70) : null;
 
-    hakjongCard = {
-      available: true,
-      hasMetrics,
-      hasCut70: typeof hakjongRow.cut70 === "number",
-      row: hakjongRow,
-      metrics,
-      allRowsCount: hakjongRows.length,
-      options: hakjongSel.options,
-      representativeReason: hakjongSel.representativeReason,
-      eval: ev,
-      cut70In5,
-      labels,
-      gapSentence: ev.diffText,
-      saenggibuChecklist: SAENGGIBU_GUIDES.학종.mustDo,
-      holisticReviewUniv,
-    };
-  } else {
-    hakjongCard = {
-      available: false,
-      allRowsCount: 0,
-      options: [],
-      reason: "이 학과의 학생부종합(학종) 입결은 현재 데이터에 수록되지 않았어요. 아래 권장과목과 서류평가 안내를 참고해 주세요.",
-      admissionUrl: univ.admissionUrl,
-      saenggibuChecklist: SAENGGIBU_GUIDES.학종.mustDo,
-      holisticReviewUniv,
-    };
-  }
+  const gyogwaCard = buildSusiCard(
+    gyogwaRow,
+    gyogwaSel,
+    "gyogwa",
+    "이 학과의 학생부교과 입결은 현재 데이터에 수록되지 않았어요. 대학 입학처 원문을 직접 확인해 주세요."
+  );
 
-  // 3) 정시 수능 카드
+  const hakjongCard = buildSusiCard(
+    hakjongRow,
+    hakjongSel,
+    "hakjong",
+    "이 학과의 학생부종합(학종) 입결은 현재 데이터에 수록되지 않았어요. 아래 권장과목과 서류평가 안내를 참고해 주세요.",
+    { saenggibuChecklist: SAENGGIBU_GUIDES.학종.mustDo, holisticReviewUniv }
+  );
+
+  const nonsulCard = buildSusiCard(
+    nonsulRow,
+    nonsulSel,
+    "nonsul",
+    "이 학과의 수시 논술 입결은 현재 데이터에 수록되지 않았어요."
+  );
+
+  const silgiCard = buildSusiCard(
+    silgiRow,
+    silgiSel,
+    "silgi",
+    "이 학과의 수시 실기·특기자 입결은 현재 데이터에 수록되지 않았어요."
+  );
+
+  // 정시 수능 카드
   let jeongsiCard;
   if (jeongsiRow) {
     const ev = evaluateJeongsi(state.pct, state.engGrade, jeongsiRow);
     const metrics = getRowMetrics(jeongsiRow, "jeongsi");
-    const hasMetrics = metrics.length > 0;
     const labels = getCutMetricLabels(jeongsiRow, "jeongsi");
+    const currentYearRequirement = buildCurrentYearRequirement(jeongsiRow, univ, "jeongsi");
+    const pastResult = {
+      admissionYear: jeongsiRow.year,
+      rowId: jeongsiRow.id,
+      admissionName: jeongsiRow.admissionName,
+      group: jeongsiRow.group,
+      metrics,
+      cohort: jeongsiRow.cohort,
+      scoreScale: jeongsiRow.scoreScale,
+      rankingBasis: jeongsiRow.rankingBasis,
+      subjectRule: jeongsiRow.subjectRule,
+      source: jeongsiRow.source,
+      sourceUrl: jeongsiRow.sourceUrl,
+      sourceLocator: jeongsiRow.sourceLocator,
+      confidenceGrade: jeongsiRow.confidenceGrade,
+      eligibility: getEligibilityInfo(jeongsiRow),
+    };
 
     let needPctGap = null;
     let qEst = null;
     let gapSentence = ev.diffText;
-    if (ev.comparable && typeof ev.diffFromCut70 === "number") {
+    if (ev.comparable && typeof ev.diffFromCut70 === "number" && typeof state.pct === "number") {
       needPctGap = Math.round((jeongsiRow.cut70 - state.pct) * 10) / 10;
       if (needPctGap > 0.05) {
         qEst = estimateQuestionsNeededForPctGap(state.pct, jeongsiRow.cut70);
@@ -663,13 +940,17 @@ export function buildTargetReverseProfile(targetInput, state, data) {
 
     jeongsiCard = {
       available: true,
-      hasMetrics,
+      trackKind: "jeongsi",
+      primaryKey: buildPrimaryKey(jeongsiRow, "jeongsi"),
+      hasMetrics: metrics.length > 0,
       hasCut70: typeof jeongsiRow.cut70 === "number",
       row: jeongsiRow,
       metrics,
       allRowsCount: jeongsiRows.length,
       options: jeongsiSel.options,
       representativeReason: jeongsiSel.representativeReason,
+      currentYearRequirement,
+      pastResult,
       eval: ev,
       labels,
       needPctGap,
@@ -679,6 +960,7 @@ export function buildTargetReverseProfile(targetInput, state, data) {
   } else {
     jeongsiCard = {
       available: false,
+      trackKind: "jeongsi",
       allRowsCount: 0,
       options: [],
       reason: "이 학과의 정시(수능) 입결은 현재 데이터에 수록되지 않았어요. 대학 입학처 원문을 직접 확인해 주세요.",
@@ -686,7 +968,7 @@ export function buildTargetReverseProfile(targetInput, state, data) {
     };
   }
 
-  // 4) 대교협 2028 권장과목 매칭 (5단계 고정 분류)
+  // 2028 권장과목 매칭 (2027 지원 요건과 분리 유지)
   const subjects2028 = findRecommendedSubjectsForTarget(
     {
       univId: univ.id,
@@ -706,8 +988,49 @@ export function buildTargetReverseProfile(targetInput, state, data) {
         : state.gpa
       : null;
 
+  const cards = {
+    gyogwa: gyogwaCard,
+    hakjong: hakjongCard,
+    nonsul: nonsulCard,
+    silgi: silgiCard,
+    jeongsi: jeongsiCard,
+  };
+
+  const beginnerActions = buildBeginnerNextActions(univ, displayUniv, targetDept, cards, subjects2028);
+
+  // 대표 우선 표시 카드 (추천형 등 올해 요건이 확인된 전형이 있으면 최우선 강조)
+  const highlightedTrack =
+    gyogwaCard.available && gyogwaCard.currentYearRequirement?.verified
+      ? gyogwaCard
+      : gyogwaCard.available
+        ? gyogwaCard
+        : hakjongCard.available
+          ? hakjongCard
+          : jeongsiCard.available
+            ? jeongsiCard
+            : nonsulCard.available
+              ? nonsulCard
+              : silgiCard.available
+                ? silgiCard
+                : null;
+
+  const coveredTrackLabels = [];
+  if (gyogwaCard.available) coveredTrackLabels.push(`학생부교과(${gyogwaRows.length})`);
+  if (hakjongCard.available) coveredTrackLabels.push(`학생부종합(${hakjongRows.length})`);
+  if (nonsulCard.available) coveredTrackLabels.push(`논술(${nonsulRows.length})`);
+  if (silgiCard.available) coveredTrackLabels.push(`실기·특기자(${silgiRows.length})`);
+  if (jeongsiCard.available) coveredTrackLabels.push(`정시(${jeongsiRows.length})`);
+
   return {
     key: `${univ.id}||${targetDept}`,
+    primaryKey: highlightedTrack?.primaryKey || {
+      campusId: univ.id,
+      admissionYear: null,
+      admissionType: null,
+      cycle: null,
+      majorId: `${univ.id}||${targetDept}`,
+      trackId: null,
+    },
     univ,
     displayUniv,
     dept: targetDept,
@@ -715,14 +1038,13 @@ export function buildTargetReverseProfile(targetInput, state, data) {
     track,
     studentCompare9,
     availableYears: Array.from(
-      new Set([...gyogwaRows, ...hakjongRows, ...jeongsiRows].map((r) => r.year).filter(Boolean))
+      new Set([...susiMatches, ...jeongsiRows].map((r) => r.year).filter(Boolean))
     ).sort((a, b) => b - a),
     availableJeongsiGroups: Array.from(new Set(jeongsiRows.map((r) => r.group).filter(Boolean))),
-    cards: {
-      gyogwa: gyogwaCard,
-      hakjong: hakjongCard,
-      jeongsi: jeongsiCard,
-    },
+    coveredTrackLabels,
+    highlightedTrack,
+    cards,
     subjects2028,
+    beginnerActions,
   };
 }

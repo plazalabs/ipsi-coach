@@ -225,6 +225,8 @@ export function renderSusiTechTreeResultsOnly(state, data) {
 
 function renderJeongsiTechTreeSection(state, data) {
   const { pct, engGrade, track } = state;
+  const hasPct = typeof pct === "number" && Number.isFinite(pct);
+  const hasEng = typeof engGrade === "number" && Number.isFinite(engGrade);
   const extraKor = state.techtree?.extraKor || 0;
   const extraMath = state.techtree?.extraMath || 0;
 
@@ -244,7 +246,7 @@ function renderJeongsiTechTreeSection(state, data) {
           <div class="big-number-row">
             <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="-1" aria-label="백분위 1% 내리기">−</button>
             <div class="big-input-wrap big-input-wrap-bordered tree-big-input">
-              <input id="tt-pct-input" class="big-number-input" type="number" step="0.5" min="0" max="100" value="${pct.toFixed(1)}" inputmode="decimal" data-action="input-pct" />
+              <input id="tt-pct-input" class="big-number-input" type="number" step="0.5" min="0" max="100" value="${hasPct ? pct.toFixed(1) : ""}" placeholder="미입력" inputmode="decimal" data-action="input-pct" />
               <span class="big-input-unit">%</span>
             </div>
             <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-pct" data-delta="1" aria-label="백분위 1% 올리기">+</button>
@@ -255,6 +257,7 @@ function renderJeongsiTechTreeSection(state, data) {
           <div>
             <label class="tree-field-label" for="tt-eng-select">영어 등급</label>
             <select id="tt-eng-select" class="select-light select-tall" data-action="set-eng">
+              <option value="" ${!hasEng ? "selected" : ""}>미입력</option>
               ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
                 .map((g) => `<option value="${g}" ${engGrade === g ? "selected" : ""}>영어 ${g}등급</option>`)
                 .join("")}

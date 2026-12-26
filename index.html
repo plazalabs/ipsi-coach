@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <title>입시코치 — 전국 대학 공식 입결 탐색 · 과거 지표 참고</title>
+  <title>입시코치 — 전국 대학 입결 자료 탐색 · 2027 지원 요건 · 입결 영수증</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <a href="#app-main" class="skip-link no-print">본문으로 바로가기</a>
 
   <div id="app-shell" class="app-shell mode-tree">
-    <!-- 상단 네비게이션 바 -->
+    <!-- 상단 네비게이션 바 (PC 단일 행 · 글자 세로 쌓임 방지 · 보조 도구 접힘 구조) -->
     <header class="top-nav no-print" role="banner">
       <div class="top-nav-inner">
-        <button type="button" class="brand-btn" data-action="tree-reset" aria-label="입시코치 입시 트리 처음으로 이동">
+        <button type="button" class="brand-btn" data-action="tree-reset" aria-label="입시코치 첫 화면으로 이동">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
@@ -24,22 +24,29 @@
           </span>
           <span class="brand-text">
             <strong class="brand-title">입시코치</strong>
-            <span class="brand-sub">공식 입결 탐색 · 과거 지표 참고</span>
+            <span class="brand-sub">입결 자료 · 요건 · 영수증</span>
           </span>
         </button>
 
-        <nav class="desktop-nav" aria-label="자유 탐색 주요 메뉴">
-          <button type="button" class="nav-tab" data-nav="home">메인</button>
-          <button type="button" class="nav-tab" data-nav="bottomup">목표 역산</button>
-          <button type="button" class="nav-tab" data-nav="techtree">테크트리</button>
-          <button type="button" class="nav-tab" data-nav="calendar">학생부 달력</button>
+        <nav class="desktop-nav" aria-label="주요 메뉴">
+          <button type="button" class="nav-tab" data-nav="tree">처음</button>
+          <button type="button" class="nav-tab" data-nav="bottomup">전형 상세</button>
           <button type="button" class="nav-tab" data-nav="susi">수시 입결</button>
           <button type="button" class="nav-tab" data-nav="jeongsi">정시 입결</button>
-          <button type="button" class="nav-tab" data-nav="converter">석차·환산</button>
-          <button type="button" class="nav-tab" data-nav="strategy">전략 참고</button>
           <button type="button" class="nav-tab nav-tab-summary" data-nav="summary">
             요약·비교 <span class="saved-count-pill" id="nav-saved-count">0</span>
           </button>
+
+          <details class="nav-more-menu" id="nav-more-menu">
+            <summary class="nav-tab nav-more-trigger">보조 도구 ▾</summary>
+            <div class="nav-more-popover" role="group" aria-label="보조 입시 도구">
+              <button type="button" class="nav-more-item" data-nav="converter">공식 석차 · 5↔9 추정</button>
+              <button type="button" class="nav-more-item" data-nav="techtree">테크트리 · 생기부</button>
+              <button type="button" class="nav-more-item" data-nav="calendar">학생부 달력</button>
+              <button type="button" class="nav-more-item" data-nav="strategy">전략 참고</button>
+              <button type="button" class="nav-more-item" data-nav="home">자유 탐색 메인</button>
+            </div>
+          </details>
         </nav>
 
         <div class="header-actions">
@@ -58,38 +65,34 @@
       </div>
     </header>
 
-    <!-- 메인 화면 콘텐츠 컨테이너 (한 화면 한 질문) -->
+    <!-- 메인 화면 콘텐츠 컨테이너 -->
     <main id="app-main" class="app-main" role="main" tabindex="-1">
       <div class="loading-box">
-        <p class="loading-title">공식 입결 데이터를 불러오고 있어요...</p>
+        <p class="loading-title">입결 자료를 불러오고 있어요...</p>
         <p class="loading-sub">잠시만 기다려 주세요.</p>
       </div>
     </main>
 
-    <!-- 모바일 하단 고정 탭바 (자유 탐색 모드에서 표시) -->
+    <!-- 모바일 하단 고정 탭바 (5개 균등 배치 · 320px 가로 넘침 0) -->
     <nav class="mobile-tabbar no-print" aria-label="모바일 하단 메뉴">
-      <button type="button" class="tabbar-item" data-nav="home">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span>메인</span>
+      <button type="button" class="tabbar-item" data-nav="tree">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>처음</span>
+      </button>
+      <button type="button" class="tabbar-item" data-nav="bottomup">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>검색</span>
       </button>
       <button type="button" class="tabbar-item" data-nav="susi">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6"/></svg>
         <span>수시</span>
       </button>
       <button type="button" class="tabbar-item" data-nav="jeongsi">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
         <span>정시</span>
       </button>
-      <button type="button" class="tabbar-item" data-nav="converter">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 16l-4-4 4-4M3 12h18M17 8l4 4-4 4"/></svg>
-        <span>환산</span>
-      </button>
-      <button type="button" class="tabbar-item" data-nav="strategy">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>전략</span>
-      </button>
       <button type="button" class="tabbar-item" data-nav="summary">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>요약 <em id="mobile-saved-count" class="mobile-count">0</em></span>
       </button>
     </nav>

@@ -192,7 +192,27 @@ export function summarizeDataYears(rows = []) {
 export function getRowMetrics(row, kind = "susi") {
   if (!row) return [];
   if (Array.isArray(row.metrics)) {
-    return row.metrics.filter((m) => m && typeof m.value === "number" && Number.isFinite(m.value));
+    const out = [];
+    for (let i = 0; i < row.metrics.length; i++) {
+      const m = row.metrics[i];
+      if (!m || typeof m.value !== "number" || !Number.isFinite(m.value)) continue;
+      const verifiedPrimary =
+        m.verifiedPrimary === true ||
+        (m.verifiedPrimary !== false && m.sourceType === "official_primary");
+      out.push({
+        ...m,
+        cohort: m.cohort || row.cohort || "공개 기준",
+        rankingBasis: m.rankingBasis || row.rankingBasis || "원문 확인 필요",
+        subjectRule: m.subjectRule || row.subjectRule || "대학 모집요강 확인 필요",
+        source: m.source || row.source || row.univName || "",
+        sourceUrl: m.sourceUrl !== undefined ? m.sourceUrl : (row.sourceUrl || ""),
+        sourceLocator: m.sourceLocator || row.sourceLocator || "",
+        sourceType: m.sourceType || (row.confidenceGrade === "A" ? "official_primary" : "secondary_aggregate"),
+        verifiedPrimary,
+        role: m.role || (verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"),
+      });
+    }
+    return out;
   }
 
   // 레거시/단위 테스트 픽스처 폴백 (cutLabel 정규식 미사용, 명시된 statKind 또는 기본값만 사용)
@@ -274,16 +294,128 @@ function pickPrimaryMetric(metrics, kind = "susi") {
   const priority = kind === "jeongsi"
     ? ["p70", "p75", "p80", "min", "p50", "mean"]
     : ["p70", "p75", "p80", "min", "p50", "mean"];
+  const primaryVerified = metrics.filter((m) => m.verifiedPrimary === true);
+  const pool = primaryVerified.length > 0 ? primaryVerified : metrics;
   for (const sk of priority) {
-    const found = metrics.find((m) => m.statKind === sk);
+    const found = pool.find((m) => m.statKind === sk);
     if (found) return found;
   }
-  return metrics[0];
+  return pool[0];
 }
 
 /**
- * 수시 비교 가능성 검증 (P0-01)
- * 대학별 환산기준(반영교과·진로선택·수능최저)이 확인된 경우에만 true 반환
+ * 실제 공개된 지표 쌍·단위·정렬 기준 기반 역전 요약 라벨 생성 (P0-02: '50·70 역전' 통칭 하드코딩 금지)
+ */
+export function formatInversionSummary(row) {
+  const inv = row?.inversionAudit;
+  if (!inv) return null;
+  const metrics = Array.isArray(row?.metrics) ? row.metrics : [];
+  const pairKinds = Array.isArray(inv.pair) && inv.pair.length === 2
+    ? inv.pair
+    : metrics.length >= 2
+      ? [metrics[0].statKind, metrics[1].statKind]
+      : null;
+  const pairLabel = inv.pairLabel || (pairKinds
+    ? pairKinds.map((k) => STAT_KIND_LABELS[k] || k).join("·")
+    : "지표 쌍");
+  const unit = inv.unit || metrics[0]?.unit || "";
+  const unitSuffix = unit ? ` (${unit})` : "";
+  const statusText = inv.status === "confirmed" ? "원문 대조 확인됨" : "원문 미확인";
+  const badgeLabel = `${pairLabel} 순서 역전${unitSuffix} · ${statusText}`;
+  const detailNote = inv.note || `${pairLabel} 순서가 일반 기대와 반대입니다(정렬 기준: ${inv.rankingBasis || row.rankingBasis || "원문 확인 필요"}).`;
+  return {
+    status: inv.status,
+    pairLabel,
+    unit,
+    badgeLabel,
+    detailNote,
+    rankingBasis: inv.rankingBasis || row.rankingBasis || "",
+    sourceLocator: inv.sourceLocator || row.sourceLocator || "",
+    auditRef: inv.auditRef || "",
+  };
+}
+
+/**
+ * 고속 사전 필터링용 O(1) 비교 상태 판별 (P2-07 성능 최적화)
+ * - formulaVerified !== true 인 행(현재 실데이터 전수)은 evaluateSusi/evaluateJeongsi의
+ *   무거운 문자열 포맷 없이 즉시 "pending" 또는 "uncomparable"을 반환한다.
+ * - formulaVerified === true 인 행은 null을 반환해 정밀 평가로 넘긴다.
+ */
+export function getFastRowTier(row, kind = "susi") {
+  if (!row) return "pending";
+  if (row.formulaVerified === true || row.comparability?.formulaVerified === true) {
+    return null;
+  }
+  const metrics = Array.isArray(row.metrics) ? row.metrics : getRowMetrics(row, kind);
+  let hasValidMetric = false;
+  for (let i = 0; i < metrics.length; i++) {
+    const m = metrics[i];
+    if (m && typeof m.value === "number" && Number.isFinite(m.value)) {
+      hasValidMetric = true;
+      break;
+    }
+  }
+  return hasValidMetric ? "uncomparable" : "pending";
+}
+
+const PRE_SORTED_SUSI_CACHE = new WeakMap();
+const PRE_SORTED_JEONGSI_CACHE = new WeakMap();
+
+/**
+ * 32,812행 고속 탐색용 사전 정렬 인덱스 캐시 (P2-07)
+ * - formulaVerified가 모두 false인 상태에서는 기본 정렬 순서(tier, year desc, A등급 우선, univName, dept)가
+ *   검색어·성적 입력과 무관하게 불변이므로, 1회만 정렬해 WeakMap에 캐시하고 매 입력마다 O(N log N) 재정렬을 생략한다.
+ */
+export function getPreSortedRowPlan(rows, kind = "susi") {
+  if (!Array.isArray(rows)) {
+    return { indices: [], tiers: [], hasFormulaVerified: false, length: 0 };
+  }
+  const cache = kind === "jeongsi" ? PRE_SORTED_JEONGSI_CACHE : PRE_SORTED_SUSI_CACHE;
+  const cached = cache.get(rows);
+  if (cached && cached.length === rows.length) {
+    return cached;
+  }
+
+  const n = rows.length;
+  const tiers = new Array(n);
+  const indices = new Array(n);
+  let hasFormulaVerified = false;
+
+  for (let i = 0; i < n; i++) {
+    const t = getFastRowTier(rows[i], kind);
+    tiers[i] = t;
+    indices[i] = i;
+    if (t === null) hasFormulaVerified = true;
+  }
+
+  if (!hasFormulaVerified && n > 1) {
+    indices.sort((ia, ib) => {
+      const oa = TIER_META[tiers[ia]].order;
+      const ob = TIER_META[tiers[ib]].order;
+      if (oa !== ob) return oa - ob;
+      const ra = rows[ia];
+      const rb = rows[ib];
+      const yDiff = (rb.year || 0) - (ra.year || 0);
+      if (yDiff !== 0) return yDiff;
+      if (ra.confidenceGrade !== rb.confidenceGrade) {
+        return ra.confidenceGrade === "A" ? -1 : 1;
+      }
+      if (ra.univName !== rb.univName) {
+        return ra.univName < rb.univName ? -1 : 1;
+      }
+      return ra.dept < rb.dept ? -1 : ra.dept > rb.dept ? 1 : 0;
+    });
+  }
+
+  const plan = { indices, tiers, hasFormulaVerified, length: n };
+  cache.set(rows, plan);
+  return plan;
+}
+
+/**
+ * 수시 비교 가능성 검증 (P0-01 실데이터 공식 활성화 게이트)
+ * - false뿐 아니라 값 부재(undefined/null)도 모두 차단한다.
+ * - 대학별 환산식·반영교과·진로선택·수능최저 개별 조건이 모두 명시적으로 true인 경우에만 비교 허용.
  */
 export function checkSusiComparability(row, metrics) {
   const reasons = [];
@@ -302,16 +434,24 @@ export function checkSusiComparability(row, metrics) {
     reasons.push("대학 지정교과 기준과 전과목 평균이 별개 지표로 분리됨");
   }
 
-  const formulaOk = row.formulaVerified === true || row.comparability?.formulaVerified === true;
+  const comp = row.comparability && typeof row.comparability === "object" ? row.comparability : null;
+  const formulaOk = row.formulaVerified === true && comp?.formulaVerified === true;
   if (!formulaOk) {
-    reasons.push("대학별 교과 반영방법·진로선택 반영·수능최저 조건 미확인");
+    reasons.push("대학별 공식 환산식 검증 미완료(formulaVerified 및 comparability.formulaVerified 모두 필요)");
+  } else {
+    if (comp.subjectRuleVerified !== true) {
+      reasons.push("대학별 반영교과 기준 확인 값 누락 또는 미확인(subjectRuleVerified !== true)");
+    }
+    if (comp.careerSubjectVerified !== true) {
+      reasons.push("진로선택과목 반영 기준 확인 값 누락 또는 미확인(careerSubjectVerified !== true)");
+    }
+    if (comp.suneungMinVerified !== true) {
+      reasons.push("수능최저학력기준 확인 값 누락 또는 미확인(suneungMinVerified !== true)");
+    }
   }
 
-  if (row.comparability && row.comparability.suneungMinVerified === false) {
-    reasons.push("수능최저학력기준 충족 여부 미확인");
-  }
-  if (row.comparability && row.comparability.comparable === false) {
-    reasons.push(row.comparability.reason || "대학별 환산 동등성 미확인");
+  if (comp && comp.comparable === false) {
+    reasons.push(comp.reason || "대학별 환산 동등성 미확인");
   }
 
   if (row.admissionType === "논술") {
@@ -328,8 +468,10 @@ export function checkSusiComparability(row, metrics) {
 }
 
 /**
- * 정시 비교 가능성 검증 (P0-01)
- * 대학별 국·수·탐 가중치, 탐구 반영 과목 수, 영어 환산, 가산점, 필수 응시 조건 및 원척도 동등성이 확인된 경우에만 true
+ * 정시 비교 가능성 검증 (P0-01 실데이터 공식 활성화 게이트)
+ * - false뿐 아니라 값 부재(undefined/null)도 모두 차단한다.
+ * - formulaVerified=true만 있고 weightsVerified / englishRuleVerified / bonusAndRequirementVerified가
+ *   비어 있으면 반드시 차단해 격차·색 판정을 생성하지 않는다.
  */
 export function checkJeongsiComparability(row, metrics, studentEngGrade) {
   const reasons = [];
@@ -352,17 +494,18 @@ export function checkJeongsiComparability(row, metrics, studentEngGrade) {
     reasons.push("70%컷이 아닌 단독 평균 지표로 직접 비교 불가");
   }
 
-  const formulaOk = row.formulaVerified === true || row.comparability?.formulaVerified === true;
-  const weightsOk = row.comparability?.weightsVerified === true || (formulaOk && row.comparability?.weightsVerified !== false);
-  const engRuleOk = row.comparability?.englishRuleVerified === true || (formulaOk && row.comparability?.englishRuleVerified !== false);
-  const bonusOk = row.comparability?.bonusAndRequirementVerified !== false;
+  const comp = row.comparability && typeof row.comparability === "object" ? row.comparability : null;
+  const formulaOk = row.formulaVerified === true && comp?.formulaVerified === true;
+  const weightsOk = comp?.weightsVerified === true;
+  const engRuleOk = comp?.englishRuleVerified === true;
+  const bonusOk = comp?.bonusAndRequirementVerified === true;
 
   if (!formulaOk) {
     reasons.push("대학별 국·수·탐 가중치, 탐구 반영 과목 수, 영어 환산·가산점, 필수 응시 조건 미확인");
   } else {
-    if (!weightsOk) reasons.push("모집연도별 국·수·탐 가중치·탐구 반영 과목 수 미확인");
-    if (!engRuleOk) reasons.push("대학별 영어 환산·감점 기준 미확인");
-    if (!bonusOk) reasons.push("가산점 및 필수 응시 과목 조건 미확인");
+    if (!weightsOk) reasons.push("모집연도별 국·수·탐 가중치·탐구 반영 과목 수 확인 값 누락 또는 미확인(weightsVerified !== true)");
+    if (!engRuleOk) reasons.push("대학별 영어 환산·감점 기준 확인 값 누락 또는 미확인(englishRuleVerified !== true)");
+    if (!bonusOk) reasons.push("가산점 및 필수 응시 과목 조건 확인 값 누락 또는 미확인(bonusAndRequirementVerified !== true)");
   }
 
   if (formulaOk && engRuleOk) {
@@ -372,8 +515,8 @@ export function checkJeongsiComparability(row, metrics, studentEngGrade) {
     }
   }
 
-  if (row.comparability && row.comparability.comparable === false) {
-    reasons.push(row.comparability.reason || "공식 동등성 미확인");
+  if (comp && comp.comparable === false) {
+    reasons.push(comp.reason || "공식 동등성 미확인");
   }
 
   return {

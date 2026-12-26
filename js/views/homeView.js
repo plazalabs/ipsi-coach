@@ -1,68 +1,84 @@
+/**
+ * 자유 탐색 메인 화면 (P0-01 / P0-02 / P1-05 예시 성적 분리 / 벤치마크24 검색 우선 배치)
+ */
+
 import { convert5To9Range, convert9To5Range, COHORT_SCALE_GUIDE } from "../core/converter.js";
-import { evaluateSusi, evaluateJeongsi, summarizeTiers } from "../core/evaluator.js";
+import { getFastRowTier, evaluateSusi, evaluateJeongsi } from "../core/evaluator.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
+function fastSummarize(rows, kind, state) {
+  const counts = { above: 0, near: 0, below_near: 0, below: 0, boundary_hold: 0, hakjong_ref: 0, uncomparable: 0, pending: 0, comparableTotal: 0, total: 0 };
+  const campuses = new Set();
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.track !== "공통" && r.track !== state.track) continue;
+    campuses.add(r.univId);
+    const ft = getFastRowTier(r, kind);
+    let tier = ft;
+    if (ft === null) {
+      const ev = kind === "susi" ? evaluateSusi(state.gpa, state.scale, r) : evaluateJeongsi(state.pct, state.engGrade, r);
+      tier = ev.tier;
+    }
+    counts[tier] = (counts[tier] || 0) + 1;
+    counts.total += 1;
+    if (tier === "above" || tier === "near" || tier === "below_near" || tier === "below") counts.comparableTotal += 1;
+  }
+  return { counts, campusCount: campuses.size };
+}
+
 export function renderHomeLiveSection(state, data) {
-  const { scale, track, gpa, pct, engGrade } = state;
+  const { scale, track, gpa } = state;
   const hasGpa = typeof gpa === "number" && Number.isFinite(gpa);
 
-  const susiTrackRows = (data.susi || []).filter((row) => row.track === "공통" || row.track === track);
-  const susiEvaluated = susiTrackRows.map((row) => ({ row, eval: evaluateSusi(gpa, scale, row) }));
-  const susiSummary = summarizeTiers(susiEvaluated);
-  const susiCampusCount = new Set((data.susi || []).map((r) => r.univId)).size || data.cutoffsMeta?.susiCampusCount || 0;
-
-  const jeongsiTrackRows = (data.jeongsi || []).filter((row) => row.track === "공통" || row.track === track);
-  const jeongsiEvaluated = jeongsiTrackRows.map((row) => ({ row, eval: evaluateJeongsi(pct, engGrade, row) }));
-  const jeongsiSummary = summarizeTiers(jeongsiEvaluated);
-  const jeongsiCampusCount = new Set((data.jeongsi || []).map((r) => r.univId)).size || data.cutoffsMeta?.jeongsiCampusCount || 0;
+  const susiAgg = fastSummarize(data.susi || [], "susi", state);
+  const jeongsiAgg = fastSummarize(data.jeongsi || [], "jeongsi", state);
+  const susiCampusCount = data.cutoffsMeta?.susiCampusCount || susiAgg.campusCount;
+  const jeongsiCampusCount = data.cutoffsMeta?.jeongsiCampusCount || jeongsiAgg.campusCount;
 
   const conv = hasGpa ? (scale === "5" ? convert5To9Range(gpa) : convert9To5Range(gpa)) : null;
-  const convRangeText = conv ? `${conv.low.toFixed(2)} ~ ${conv.high.toFixed(2)}` : "내신 미입력";
+  const convRangeText = conv ? `${conv.low.toFixed(2)} ~ ${conv.high.toFixed(2)}` : "미입력";
   const convLabel = scale === "5" ? "9등급 추정 참고 폭 (비공식)" : "5등급 추정 참고 폭 (비공식)";
 
   return `
-    <!-- 비교 정책 및 출처 분리 안내 -->
-    <section aria-label="공식 입결 비교 정책 안내">
+    <section aria-label="입결 자료 비교 정책 안내">
       <div class="notice-bar notice-info">
         <span>${ICONS.alert}</span>
         <div>
-          <strong>공식 입결 탐색 · 과거 지표 참고 원칙</strong><br />
-          대학별 환산기준(반영교과·진로선택·수능최저 / 정시 국·수·탐 가중치·영어 환산·가산점)이 확인되지 않은 행은 내 성적과 직접 비교하지 않고 <strong>직접 비교 불가 · 단순 참고</strong>로 원문 지표만 열람해요.
+          <strong>입결 자료 탐색 · 과거 지표 참고 원칙</strong><br />
+          대학 문서 원본에서 대조된 숫자에만 <strong>대학 원문 확인</strong> 라벨을 붙이고, 환산기준이 확인되지 않은 행은 <strong>직접 비교 불가 · 단순 참고</strong>로 원문 지표만 열람해요.
         </div>
       </div>
     </section>
 
-    <!-- 수시 공식 입결 탐색 현황 -->
-    <section class="card" aria-label="수시 공식 입결 현황">
+    <section class="card" aria-label="수시 입결 자료 현황">
       <div class="section-head-between">
-        <h2 class="section-title no-margin">수시 공식 입결 현황 (비교 가능 / 단순 참고 구분)</h2>
-        <span class="source-caption tabular">${escapeHtml(track)} 기준 · 수록 입결 ${susiTrackRows.length.toLocaleString()}건 · 수시 수록 캠퍼스 ${susiCampusCount}곳</span>
+        <h2 class="section-title no-margin">수시 입결 자료 현황 (비교 가능 / 단순 참고 구분)</h2>
+        <span class="source-caption tabular">${escapeHtml(track)} 기준 · 수록 입결 ${susiAgg.counts.total.toLocaleString()}건 · 수시 수록 캠퍼스 ${susiCampusCount}곳</span>
       </div>
 
       <div class="tier-summary-grid">
         <button type="button" class="tier-tile tier-tile-above" data-action="jump-susi-tier" data-tier="above">
           <span class="tier-badge badge-above">● 과거 기준 위</span>
-          <span class="tier-count">${susiSummary.above}건</span>
+          <span class="tier-count">${susiAgg.counts.above}건</span>
         </button>
         <button type="button" class="tier-tile tier-tile-near" data-action="jump-susi-tier" data-tier="near">
           <span class="tier-badge badge-near">◆ 과거 기준 근처</span>
-          <span class="tier-count">${susiSummary.near}건</span>
+          <span class="tier-count">${susiAgg.counts.near}건</span>
         </button>
         <button type="button" class="tier-tile tier-tile-uncomparable" data-action="jump-susi-tier" data-tier="uncomparable">
           <span class="tier-badge badge-uncomparable">○ 직접 비교 불가</span>
-          <span class="tier-count">${susiSummary.uncomparable.toLocaleString()}건</span>
+          <span class="tier-count">${susiAgg.counts.uncomparable.toLocaleString()}건</span>
         </button>
         <button type="button" class="tier-tile tier-tile-pending" data-action="jump-susi-tier" data-tier="pending">
           <span class="tier-badge badge-pending">– 컷 미공개</span>
-          <span class="tier-count">${susiSummary.pending.toLocaleString()}건</span>
+          <span class="tier-count">${susiAgg.counts.pending.toLocaleString()}건</span>
         </button>
       </div>
       <p class="source-caption mt-10">
-        공시 척도와 대학별 환산공식이 확인된 항목만 색 집계(${susiSummary.comparableTotal}건)에 포함되며, 미확인 항목(${susiSummary.uncomparable.toLocaleString()}건)은 원문 열람용 단순 참고로 분리됩니다.
+        공시 척도와 대학별 환산공식이 모두 확인된 항목만 색 집계(${susiAgg.counts.comparableTotal}건)에 포함되며, 미확인 항목(${susiAgg.counts.uncomparable.toLocaleString()}건)은 원문 열람용 단순 참고로 분리됩니다.
       </p>
     </section>
 
-    <!-- 핵심 기능 메뉴 -->
     <section aria-label="핵심 기능 메뉴">
       <h2 class="section-title">무엇을 탐색해 볼까요?</h2>
       <div class="menu-grid">
@@ -72,9 +88,45 @@ export function renderHomeLiveSection(state, data) {
             ${ICONS.chevronRight}
           </div>
           <div>
-            <div class="menu-metric menu-metric-blue">전형·군·학년도별</div>
-            <h3 class="menu-title">목표 대학·학과 탐색</h3>
-            <p class="menu-desc">가고 싶은 학과의 교과·학종·정시 복수 전형 원문 입결 + 2028 권장과목</p>
+            <div class="menu-metric menu-metric-blue">2027 요건 · 과거 영수증</div>
+            <h3 class="menu-title">목표 대학·학과 전형 상세</h3>
+            <p class="menu-desc">교과·학종·논술·실기·정시 요건/입결 분리 + 2028 권장과목</p>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="susi">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.university}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric">${(data.susi?.length || data.cutoffsMeta?.susiTotal || 0).toLocaleString()}건</div>
+            <h3 class="menu-title">수시 입결 자료 탐색</h3>
+            <p class="menu-desc">수시 수록 캠퍼스 ${susiCampusCount}곳 · 지표별 입결 영수증·고급 필터</p>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="jeongsi">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.exam}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric">${(data.jeongsi?.length || data.cutoffsMeta?.jeongsiTotal || 0).toLocaleString()}건</div>
+            <h3 class="menu-title">정시 입결 자료 탐색</h3>
+            <p class="menu-desc">정시 수록 캠퍼스 ${jeongsiCampusCount}곳 · 원척도·모집군·영수증 (직접 비교 가능 ${jeongsiAgg.counts.comparableTotal}건)</p>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card" data-nav="converter">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.swap}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric menu-metric-blue">${convRangeText}</div>
+            <h3 class="menu-title">공식 석차 계산 · 5↔9 추정</h3>
+            <p class="menu-desc">${convLabel} · 교육부 2026 기재요령 9·5등급 공식 석차</p>
           </div>
         </button>
 
@@ -99,42 +151,6 @@ export function renderHomeLiveSection(state, data) {
             <div class="menu-metric menu-metric-blue">KST 유효기간</div>
             <h3 class="menu-title">학생부 달력 보기</h3>
             <p class="menu-desc">학년별 색깔 겹침 달력 + 공식 확정·예정 일정 24건</p>
-          </div>
-        </button>
-
-        <button type="button" class="menu-card" data-nav="susi">
-          <div class="menu-card-top">
-            <span class="menu-icon-box">${ICONS.university}</span>
-            ${ICONS.chevronRight}
-          </div>
-          <div>
-            <div class="menu-metric">${(data.susi?.length || data.cutoffsMeta?.susiTotal || 0).toLocaleString()}건</div>
-            <h3 class="menu-title">수시 공식 입결 탐색</h3>
-            <p class="menu-desc">수시 수록 캠퍼스 ${susiCampusCount}곳 · 연도·지표·지원자격 필터</p>
-          </div>
-        </button>
-
-        <button type="button" class="menu-card" data-nav="jeongsi">
-          <div class="menu-card-top">
-            <span class="menu-icon-box">${ICONS.exam}</span>
-            ${ICONS.chevronRight}
-          </div>
-          <div>
-            <div class="menu-metric">${(data.jeongsi?.length || data.cutoffsMeta?.jeongsiTotal || 0).toLocaleString()}건</div>
-            <h3 class="menu-title">정시 공식 입결 탐색</h3>
-            <p class="menu-desc">정시 수록 캠퍼스 ${jeongsiCampusCount}곳 · 원척도·모집군·지표 열람 (직접 비교 가능 ${jeongsiSummary.comparableTotal}건)</p>
-          </div>
-        </button>
-
-        <button type="button" class="menu-card" data-nav="converter">
-          <div class="menu-card-top">
-            <span class="menu-icon-box">${ICONS.swap}</span>
-            ${ICONS.chevronRight}
-          </div>
-          <div>
-            <div class="menu-metric menu-metric-blue">${convRangeText}</div>
-            <h3 class="menu-title">공식 석차 계산 · 5↔9 추정</h3>
-            <p class="menu-desc">${convLabel} · 9등급 공식 석차·중간석차 산출</p>
           </div>
         </button>
 
@@ -171,19 +187,42 @@ export function renderHomeView(state, data) {
   return `
     <div class="stack">
       <div class="virtual-mode-bar no-print">
-        <span><strong>자유 탐색 모드</strong> — 전국 대학 공식 입결과 과거 지표를 자유롭게 탐색하는 화면이에요.</span>
-        <button type="button" class="link-btn" data-action="tree-reset">입시 트리로 돌아가기</button>
+        <span><strong>자유 탐색 모드</strong> — 전국 대학 입결 자료와 과거 지표를 자유롭게 탐색하는 화면이에요.</span>
+        <button type="button" class="link-btn" data-action="tree-reset">처음 화면(두 입구)으로</button>
       </div>
 
       <div class="page-header">
-        <h1 class="page-title" tabindex="-1">전국 대학 공식 입결 탐색 · 과거 지표 참고</h1>
+        <h1 class="page-title" tabindex="-1">전국 대학 입결 자료 탐색 · 과거 지표 참고</h1>
         <p class="page-subtitle">
-          대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 공식 지표를 원문 기준으로 열람해요.
+          대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·영수증과 함께 열람해요.
         </p>
       </div>
 
-      <section class="input-panel" aria-label="참고용 성적 입력">
+      <!-- 자유 탐색에서도 검색을 성적 입력보다 먼저 배치 (벤치마크24) -->
+      <section class="card no-print" aria-label="바로 전형 상세 검색">
+        <div class="section-head-between mb-10">
+          <strong class="section-title no-margin">대학·학과 바로 찾기 (성적 없이 열람)</strong>
+          <button type="button" class="link-btn" data-nav="bottomup">전체 전형 상세 검색 →</button>
+        </div>
+        <div class="quick-example-chips">
+          <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_135" data-dept="물리학과">연세대(서울) 물리학과</button>
+          <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_039" data-dept="전자공학과">광운대 전자공학과</button>
+          <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_036" data-dept="초등교육과">광주교대 초등교육과</button>
+          <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_116" data-dept="의예과">서울대 의예과</button>
+        </div>
+      </section>
+
+      <section class="input-panel" aria-label="선택적 참고 성적 입력">
         <div class="input-panel-inner">
+          <div class="section-head-between">
+            <span class="field-label no-margin">참고 성적 입력 (선택 사항${state.isExampleScoreMode ? " · 현재 예시 값 표시 중" : ""})</span>
+            ${
+              state.isExampleScoreMode
+                ? `<button type="button" class="tree-banner-btn" data-action="clear-example-scores">예시 값 지우기</button>`
+                : `<button type="button" class="tree-banner-btn" data-action="load-example-scores">예시 성적으로 체험</button>`
+            }
+          </div>
+
           <div class="input-grid-2">
             <div>
               <span class="field-label">내신 체제 (${escapeHtml(COHORT_SCALE_GUIDE)})</span>
@@ -204,8 +243,9 @@ export function renderHomeView(state, data) {
 
           <div class="input-grid-2">
             <div>
-              <label class="field-label" for="home-grade-year">현재 학년 (참고용)</label>
+              <label class="field-label" for="home-grade-year">현재 학년 (선택 입력)</label>
               <select id="home-grade-year" class="select-big" data-action="set-grade-year">
+                <option value="" ${!gradeYear ? "selected" : ""}>미선택</option>
                 ${["중3", "고1", "고2-1", "고2-여름", "고2-2", "고3"]
                   .map((g) => `<option value="${g}" ${gradeYear === g ? "selected" : ""}>${g}</option>`)
                   .join("")}
@@ -217,14 +257,14 @@ export function renderHomeView(state, data) {
               <div class="big-number-row">
                 <button type="button" class="stepper-btn" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
                 <div class="big-input-wrap">
-                  <input id="home-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="${scale}등급 입력" inputmode="decimal" data-action="input-gpa" />
+                  <input id="home-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="미입력" inputmode="decimal" data-action="input-gpa" />
                   <span class="big-input-unit">등급</span>
                 </div>
                 <button type="button" class="stepper-btn" data-action="step-gpa" data-delta="0.1" aria-label="내신 0.1등급 내리기">+</button>
               </div>
               ${
                 !hasGpa
-                  ? `<p class="input-reenter-hint">등급제를 전환했어요. ${scale}등급제 내신 점수를 새로 입력해 주세요(이전 체제 숫자를 재사용하지 않아요).</p>`
+                  ? `<p class="input-reenter-hint">성적을 입력하지 않아도 전체 입결 자료와 영수증을 열람할 수 있어요.</p>`
                   : ""
               }
             </div>

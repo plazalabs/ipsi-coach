@@ -11,7 +11,12 @@
     "ratioBlankRows": 39,
     "notice": "2027학년도 수시 기준 대학별 서류평가 내부 비율이에요(서류+면접 단계 비율 아님). 수치가 공개되지 않은 서울대·한양대(서울)는 0%나 동일 배점을 가정하지 않고 공란으로 유지해요. 주요 대학 중심이며 대학별 모든 특별전형을 포함하지 않아요.",
     "rawFile": "raw/학종평가_인스팅트.xlsx",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "reverifyUnivIds": [
+      "u_135",
+      "u_013",
+      "u_106"
+    ]
   },
   "universities": [
     {
@@ -135,7 +140,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_013",
@@ -214,7 +221,10 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "reverify_needed",
+      "sourceLinkNote": "2차 검수에서 직접 다운로드 URL이 접근 제한 응답을 반환해 직접 링크를 보류했습니다. 건국대학교 입학처에서 2027 수시 모집요강 원문을 재확인해 주세요.",
+      "admissionPortalUrl": "https://enter.konkuk.ac.kr"
     },
     {
       "univId": "u_046",
@@ -359,7 +369,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_135",
@@ -474,7 +486,10 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "reverify_needed",
+      "sourceLinkNote": "2차 검수에서 기존 안내서 PDF URL(404)이 확인되어 직접 링크를 보류했습니다. 연세대학교 입학처에서 최신 2027 학종 안내서 원문을 재확인해 주세요.",
+      "admissionPortalUrl": "https://admission.yonsei.ac.kr"
     },
     {
       "univId": "u_044",
@@ -619,7 +634,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_106",
@@ -786,7 +803,10 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "reverify_needed",
+      "sourceLinkNote": "2차 검수에서 기존 공지 URL의 원문 열람에 실패해 직접 링크를 보류했습니다. 성균관대학교 입학처에서 2027 학종 안내 원문을 재확인해 주세요.",
+      "admissionPortalUrl": "https://admission.skku.edu"
     },
     {
       "univId": "u_116",
@@ -895,7 +915,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_205",
@@ -1070,7 +1092,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_204",
@@ -1254,7 +1278,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     },
     {
       "univId": "u_164",
@@ -1399,7 +1425,9 @@
             }
           ]
         }
-      ]
+      ],
+      "sourceLinkStatus": "active",
+      "sourceLinkNote": ""
     }
   ],
   "rows": [
@@ -1413,7 +1441,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_002",
@@ -1425,7 +1454,8 @@
       "element": "진로역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_003",
@@ -1437,7 +1467,8 @@
       "element": "공동체역량",
       "ratio": 10,
       "ratioText": "10%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_004",
@@ -1449,7 +1480,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_005",
@@ -1461,7 +1493,8 @@
       "element": "진로역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_006",
@@ -1473,7 +1506,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_007",
@@ -1485,7 +1519,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_008",
@@ -1497,7 +1532,8 @@
       "element": "진로역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_009",
@@ -1509,7 +1545,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_010",
@@ -1521,7 +1558,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_011",
@@ -1533,7 +1571,8 @@
       "element": "진로역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_012",
@@ -1545,7 +1584,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_013",
@@ -1557,7 +1597,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_014",
@@ -1569,7 +1610,8 @@
       "element": "진로역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_015",
@@ -1581,7 +1623,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf"
+      "sourceUrl": "https://admission.cau.ac.kr/file/download.do?ofn=2027+%ED%95%99%EC%83%9D%EB%B6%80%EC%A0%84%ED%98%95+%EA%B0%80%EC%9D%B4%EB%93%9C%EB%B6%81+%EC%B5%9C%EC%A2%85%28%EB%8B%A8%EB%A9%B4%29.pdf&sfn=20260909054921295_9d49af735d764cb68e2226ebae66d1d8.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_016",
@@ -1593,7 +1636,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_017",
@@ -1605,7 +1649,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_018",
@@ -1617,7 +1662,8 @@
       "element": "공동체역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_019",
@@ -1629,7 +1675,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_020",
@@ -1641,7 +1688,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_021",
@@ -1653,7 +1701,8 @@
       "element": "공동체역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_022",
@@ -1665,7 +1714,8 @@
       "element": "학업역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_023",
@@ -1677,7 +1727,8 @@
       "element": "성장역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_024",
@@ -1689,7 +1740,8 @@
       "element": "공동체역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do"
+      "sourceUrl": "https://admission.konkuk.ac.kr/bbs/admission/6282/1221044/download.do",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_025",
@@ -1701,7 +1753,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_026",
@@ -1713,7 +1766,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_027",
@@ -1725,7 +1779,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_028",
@@ -1737,7 +1792,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_029",
@@ -1749,7 +1805,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_030",
@@ -1761,7 +1818,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_031",
@@ -1773,7 +1831,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_032",
@@ -1785,7 +1844,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_033",
@@ -1797,7 +1857,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_034",
@@ -1809,7 +1870,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_035",
@@ -1821,7 +1883,8 @@
       "element": "자기주도역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_036",
@@ -1833,7 +1896,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_037",
@@ -1845,7 +1909,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_038",
@@ -1857,7 +1922,8 @@
       "element": "자기주도역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_039",
@@ -1869,7 +1935,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_040",
@@ -1881,7 +1948,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_041",
@@ -1893,7 +1961,8 @@
       "element": "자기주도역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_042",
@@ -1905,7 +1974,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf"
+      "sourceUrl": "https://iphak.khu.ac.kr/file/download.do?ofn=2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf&sfn=20260826010106889_2027%ED%95%99%EB%85%84%EB%8F%84+%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90+%EC%88%98%EC%8B%9C+%EB%AA%A8%EC%A7%91%EC%9A%94%EA%B0%95-%EC%B5%9C%EC%A2%85_20260826.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_043",
@@ -1917,7 +1987,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_044",
@@ -1929,7 +2000,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_045",
@@ -1941,7 +2013,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_046",
@@ -1953,7 +2026,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_047",
@@ -1965,7 +2039,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_048",
@@ -1977,7 +2052,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_049",
@@ -1989,7 +2065,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_050",
@@ -2001,7 +2078,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_051",
@@ -2013,7 +2091,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_052",
@@ -2025,7 +2104,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_053",
@@ -2037,7 +2117,8 @@
       "element": "종합평가Ⅰ(학업적 발전 가능성: 학업역량·진로역량 통합)",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_054",
@@ -2049,7 +2130,8 @@
       "element": "종합평가Ⅱ(사회적 발전 가능성: 공동체역량)",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf"
+      "sourceUrl": "https://www2.yonsei.ac.kr/entrance/2026/2027%ED%95%99%EB%85%84%EB%8F%84_%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90_%ED%95%99%EC%83%9D%EB%B6%80%EC%A2%85%ED%95%A9%EC%A0%84%ED%98%95_%EC%95%88%EB%82%B4%EC%84%9C.pdf",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_055",
@@ -2061,7 +2143,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_056",
@@ -2073,7 +2156,8 @@
       "element": "자기계발역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_057",
@@ -2085,7 +2169,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_058",
@@ -2097,7 +2182,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_059",
@@ -2109,7 +2195,8 @@
       "element": "자기계발역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_060",
@@ -2121,7 +2208,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_061",
@@ -2133,7 +2221,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_062",
@@ -2145,7 +2234,8 @@
       "element": "자기계발역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_063",
@@ -2157,7 +2247,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_064",
@@ -2169,7 +2260,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_065",
@@ -2181,7 +2273,8 @@
       "element": "자기계발역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_066",
@@ -2193,7 +2286,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_067",
@@ -2205,7 +2299,8 @@
       "element": "학업역량",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_068",
@@ -2217,7 +2312,8 @@
       "element": "자기계발역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_069",
@@ -2229,7 +2325,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_070",
@@ -2241,7 +2338,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_071",
@@ -2253,7 +2351,8 @@
       "element": "자기계발역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_072",
@@ -2265,7 +2364,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2"
+      "sourceUrl": "https://oku.korea.ac.kr/oku/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1793&BOARD_SEQ=5&CONTENTS_NO=3&MENU_ID=750&SITE_NO=2",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_073",
@@ -2277,7 +2377,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_074",
@@ -2289,7 +2390,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_075",
@@ -2301,7 +2403,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_076",
@@ -2313,7 +2416,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_077",
@@ -2325,7 +2429,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_078",
@@ -2337,7 +2442,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_079",
@@ -2349,7 +2455,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_080",
@@ -2361,7 +2468,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_081",
@@ -2373,7 +2481,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_082",
@@ -2385,7 +2494,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_083",
@@ -2397,7 +2507,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_084",
@@ -2409,7 +2520,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_085",
@@ -2421,7 +2533,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_086",
@@ -2433,7 +2546,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_087",
@@ -2445,7 +2559,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_088",
@@ -2457,7 +2572,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_089",
@@ -2469,7 +2585,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_090",
@@ -2481,7 +2598,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_091",
@@ -2493,7 +2611,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_092",
@@ -2505,7 +2624,8 @@
       "element": "탐구역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_093",
@@ -2517,7 +2637,8 @@
       "element": "잠재역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468"
+      "sourceUrl": "https://admission.skku.edu/admission/html/rolling/noticeView.html?idx=59468",
+      "sourceLinkStatus": "reverify_needed"
     },
     {
       "id": "hr_094",
@@ -2529,7 +2650,8 @@
       "element": "학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_095",
@@ -2541,7 +2663,8 @@
       "element": "자기주도적 학업태도",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_096",
@@ -2553,7 +2676,8 @@
       "element": "전공분야에 대한 관심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_097",
@@ -2565,7 +2689,8 @@
       "element": "지적 호기심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_098",
@@ -2577,7 +2702,8 @@
       "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_099",
@@ -2589,7 +2715,8 @@
       "element": "학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_100",
@@ -2601,7 +2728,8 @@
       "element": "자기주도적 학업태도",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_101",
@@ -2613,7 +2741,8 @@
       "element": "전공분야에 대한 관심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_102",
@@ -2625,7 +2754,8 @@
       "element": "지적 호기심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_103",
@@ -2637,7 +2767,8 @@
       "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_104",
@@ -2649,7 +2780,8 @@
       "element": "학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_105",
@@ -2661,7 +2793,8 @@
       "element": "자기주도적 학업태도",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_106",
@@ -2673,7 +2806,8 @@
       "element": "전공분야에 대한 관심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_107",
@@ -2685,7 +2819,8 @@
       "element": "지적 호기심",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_108",
@@ -2697,7 +2832,8 @@
       "element": "개인의 품성·리더십·공동체 의식·책임감·사회적 기여 가능성",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf"
+      "sourceUrl": "https://admission.snu.ac.kr/webdata/admission/files/2027susi.pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_109",
@@ -2709,7 +2845,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_110",
@@ -2721,7 +2858,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_111",
@@ -2733,7 +2871,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_112",
@@ -2745,7 +2884,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_113",
@@ -2757,7 +2897,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_114",
@@ -2769,7 +2910,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_115",
@@ -2781,7 +2923,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_116",
@@ -2793,7 +2936,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_117",
@@ -2805,7 +2949,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_118",
@@ -2817,7 +2962,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_119",
@@ -2829,7 +2975,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_120",
@@ -2841,7 +2988,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_121",
@@ -2853,7 +3001,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_122",
@@ -2865,7 +3014,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_123",
@@ -2877,7 +3027,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_124",
@@ -2889,7 +3040,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_125",
@@ -2901,7 +3053,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_126",
@@ -2913,7 +3066,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_127",
@@ -2925,7 +3079,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_128",
@@ -2937,7 +3092,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_129",
@@ -2949,7 +3105,8 @@
       "element": "기초학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_130",
@@ -2961,7 +3118,8 @@
       "element": "심층학업역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_131",
@@ -2973,7 +3131,8 @@
       "element": "진로탐구역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_132",
@@ -2985,7 +3144,8 @@
       "element": "공동체역량",
       "ratio": null,
       "ratioText": "",
-      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf"
+      "sourceUrl": "https://go.hanyang.ac.kr/file/pdfDown.do?file_no=502&menu=mojib&type=pdf",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_133",
@@ -2997,7 +3157,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_134",
@@ -3009,7 +3170,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_135",
@@ -3021,7 +3183,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_136",
@@ -3033,7 +3196,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_137",
@@ -3045,7 +3209,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_138",
@@ -3057,7 +3222,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_139",
@@ -3069,7 +3235,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_140",
@@ -3081,7 +3248,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_141",
@@ -3093,7 +3261,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_142",
@@ -3105,7 +3274,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_143",
@@ -3117,7 +3287,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_144",
@@ -3129,7 +3300,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_145",
@@ -3141,7 +3313,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_146",
@@ -3153,7 +3326,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_147",
@@ -3165,7 +3339,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_148",
@@ -3177,7 +3352,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_149",
@@ -3189,7 +3365,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_150",
@@ -3201,7 +3378,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_151",
@@ -3213,7 +3391,8 @@
       "element": "학업역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_152",
@@ -3225,7 +3404,8 @@
       "element": "진로역량",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_153",
@@ -3237,7 +3417,8 @@
       "element": "공동체역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_154",
@@ -3249,7 +3430,8 @@
       "element": "학업역량",
       "ratio": 70,
       "ratioText": "70%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_155",
@@ -3261,7 +3443,8 @@
       "element": "공동체역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF"
+      "sourceUrl": "https://goerica.hanyang.ac.kr/upload/BBS0061/202610071301429KPHA9.PDF",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_156",
@@ -3273,7 +3456,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_157",
@@ -3285,7 +3469,8 @@
       "element": "학교활동의 우수성",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_158",
@@ -3297,7 +3482,8 @@
       "element": "발전가능성",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_159",
@@ -3309,7 +3495,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_160",
@@ -3321,7 +3508,8 @@
       "element": "학교활동의 우수성",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_161",
@@ -3333,7 +3521,8 @@
       "element": "발전가능성",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_162",
@@ -3345,7 +3534,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_163",
@@ -3357,7 +3547,8 @@
       "element": "학교활동의 우수성",
       "ratio": 40,
       "ratioText": "40%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_164",
@@ -3369,7 +3560,8 @@
       "element": "발전가능성",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_165",
@@ -3381,7 +3573,8 @@
       "element": "학업역량",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_166",
@@ -3393,7 +3586,8 @@
       "element": "학교활동의 우수성",
       "ratio": 60,
       "ratioText": "60%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_167",
@@ -3405,7 +3599,8 @@
       "element": "발전가능성",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_168",
@@ -3417,7 +3612,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_169",
@@ -3429,7 +3625,8 @@
       "element": "교내 조형예술 활동의 우수성",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_170",
@@ -3441,7 +3638,8 @@
       "element": "조형예술 관련 기초소양 및 발전가능성",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_171",
@@ -3453,7 +3651,8 @@
       "element": "학업역량",
       "ratio": 30,
       "ratioText": "30%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_172",
@@ -3465,7 +3664,8 @@
       "element": "학교 체육 및 스포츠클럽 활동의 우수성",
       "ratio": 50,
       "ratioText": "50%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     },
     {
       "id": "hr_173",
@@ -3477,7 +3677,8 @@
       "element": "체육 인재 기초소양 및 발전가능성",
       "ratio": 20,
       "ratioText": "20%",
-      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318"
+      "sourceUrl": "https://admission.ewha.ac.kr/admission/html/ewharo/publication2View.asp?idx=15318",
+      "sourceLinkStatus": "active"
     }
   ]
 }

@@ -1,12 +1,18 @@
+/**
+ * 정시 입결 자료 탐색 뷰 (P0-01 / P0-02 / P1-05 / P2-07 고속 검색 최적화)
+ * - 2차 집계(B등급)가 함께 보이는 목록 상단은 '입결 자료'로 표기하고, 대학 원문 확인 숫자에만 개별 지표 라벨 부여
+ * - getFastRowTier + 지연 평가(가시 40행만 full evaluateJeongsi)로 7,559행 모바일 검색 지연 대폭 단축
+ */
+
 import {
   evaluateJeongsi,
-  summarizeTiers,
-  summarizeDataYears,
+  getPreSortedRowPlan,
   TIER_META,
   getDataYearMeta,
 } from "../core/evaluator.js";
 import {
   getOrBuildRowSearchIndex,
+  getOrBuildUnivMap,
   tokenizeQuery,
   matchIndexedBlob,
   matchUnifiedSearch,
@@ -39,20 +45,53 @@ function formatPendingName(u) {
   return u.campus && u.campus !== "본교" ? `${u.name} (${u.campus})` : u.name;
 }
 
+function compareFastEntries(a, b) {
+  const oDiff = TIER_META[a.tier].order - TIER_META[b.tier].order;
+  if (oDiff !== 0) return oDiff;
+  if (a.eval?.comparable && b.eval?.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
+    return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
+  }
+  if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
+  if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
+  if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
+  return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
+}
+
 export function renderJeongsiResultsSection(state, data) {
   const loadStatus = data?._loadStatus || {};
-  if (loadStatus.jeongsi?.status === "error" && (!data.jeongsi || data.jeongsi.length === 0)) {
-    return renderPartialErrorCard("jeongsi", "정시 공식 입결", loadStatus.jeongsi.error);
+  if (loadStatus.jeongsi?.status === "error") {
+    return renderPartialErrorCard("jeongsi", "정시 입결 자료", loadStatus.jeongsi.error);
   }
 
   const { pct, engGrade, track, jeongsiFilter } = state;
   const allRows = data.jeongsi || [];
   const tokens = tokenizeQuery(jeongsiFilter.query);
   const index = tokens.length > 0 ? getOrBuildRowSearchIndex(allRows) : null;
-  const univMap = new Map((data.universities || []).map((u) => [u.id, u]));
+  const univMap = getOrBuildUnivMap(data.universities);
 
-  const baseRows = [];
-  for (let i = 0; i < allRows.length; i++) {
+  const tierCounts = {
+    above: 0,
+    near: 0,
+    below_near: 0,
+    below: 0,
+    boundary_hold: 0,
+    hakjong_ref: 0,
+    uncomparable: 0,
+    pending: 0,
+    comparableTotal: 0,
+    total: 0,
+  };
+  const yearCounts = {};
+  const campusSet = new Set();
+  const plan = getPreSortedRowPlan(allRows, "jeongsi");
+  const displayLimit = jeongsiFilter.limit || 40;
+  const wantTier = jeongsiFilter.tier || "전체";
+  const fastMode = !plan.hasFormulaVerified;
+  const filteredEntries = [];
+  let filteredTotal = 0;
+
+  for (let k = 0; k < plan.indices.length; k++) {
+    const i = plan.indices[k];
     const row = allRows[i];
     if (jeongsiFilter.region !== "전체" && row.region !== jeongsiFilter.region) continue;
     if (jeongsiFilter.group !== "전체" && row.group !== jeongsiFilter.group) continue;
@@ -60,34 +99,47 @@ export function renderJeongsiResultsSection(state, data) {
     if (jeongsiFilter.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, jeongsiFilter, univMap)) continue;
-    baseRows.push(row);
+
+    if (row.year) yearCounts[row.year] = (yearCounts[row.year] || 0) + 1;
+    campusSet.add(row.univId);
+
+    const fastTier = plan.tiers[i];
+    let tier = fastTier;
+    let ev = null;
+    if (fastTier === null) {
+      ev = evaluateJeongsi(pct, engGrade, row);
+      tier = ev.tier;
+    }
+
+    tierCounts[tier] = (tierCounts[tier] || 0) + 1;
+    tierCounts.total += 1;
+    if (tier === "above" || tier === "near" || tier === "below_near" || tier === "below") {
+      tierCounts.comparableTotal += 1;
+    }
+
+    if (wantTier === "전체" || tier === wantTier) {
+      filteredTotal += 1;
+      if (!fastMode || filteredEntries.length < displayLimit) {
+        filteredEntries.push({ row, tier, eval: ev });
+      }
+    }
   }
 
-  const evaluatedAll = baseRows.map((row) => ({
-    row,
-    eval: evaluateJeongsi(pct, engGrade, row),
+  if (!fastMode) {
+    filteredEntries.sort(compareFastEntries);
+  }
+
+  const visibleSlice = fastMode ? filteredEntries : filteredEntries.slice(0, displayLimit);
+  const visibleRows = visibleSlice.map((entry) => ({
+    row: entry.row,
+    eval: entry.eval || evaluateJeongsi(pct, engGrade, entry.row),
   }));
 
-  const tierCounts = summarizeTiers(evaluatedAll);
-  const yearSummary = summarizeDataYears(baseRows);
-  const matchedCampuses = new Set(baseRows.map((r) => r.univId)).size;
-
-  const filtered = evaluatedAll
-    .filter((item) => jeongsiFilter.tier === "전체" || item.eval.tier === jeongsiFilter.tier)
-    .sort((a, b) => {
-      const oDiff = TIER_META[a.eval.tier].order - TIER_META[b.eval.tier].order;
-      if (oDiff !== 0) return oDiff;
-      if (a.eval.comparable && b.eval.comparable && a.eval.diffFromCut70 != null && b.eval.diffFromCut70 != null) {
-        return Math.abs(a.eval.diffFromCut70) - Math.abs(b.eval.diffFromCut70);
-      }
-      if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
-      if (a.row.confidenceGrade !== b.row.confidenceGrade) return a.row.confidenceGrade === "A" ? -1 : 1;
-      if (a.row.univName !== b.row.univName) return a.row.univName < b.row.univName ? -1 : 1;
-      return a.row.dept < b.row.dept ? -1 : a.row.dept > b.row.dept ? 1 : 0;
-    });
-
-  const displayLimit = jeongsiFilter.limit || 40;
-  const visibleRows = filtered.slice(0, displayLimit);
+  const yearSummary = {
+    counts: yearCounts,
+    years: Object.keys(yearCounts).map(Number).sort((a, b) => b - a),
+  };
+  const matchedCampuses = campusSet.size;
 
   const pendingUnivs = (data.universities || []).filter((u) => {
     if (u.hasJeongsiData) return false;
@@ -133,7 +185,6 @@ export function renderJeongsiResultsSection(state, data) {
   ];
 
   return `
-    <!-- 동일 공식·영어 조건 확인 행 색 집계 (미확인 행 제외) -->
     <div class="tier-summary-grid no-print" role="group" aria-label="정시 공식 확인 행 구간별 필터">
       ${tileSpecs
         .map(([k, label, cnt]) => {
@@ -158,9 +209,9 @@ export function renderJeongsiResultsSection(state, data) {
 
     ${yearDistHtml}
 
-    <section aria-label="정시 공식 입결 목록">
+    <section aria-label="정시 입결 자료 목록">
       <div class="section-head-between mb-12">
-        <h2 class="section-title no-margin">정시 공식 입결 (${filtered.length.toLocaleString()}건 · 수록 캠퍼스 ${matchedCampuses}곳)</h2>
+        <h2 class="section-title no-margin">정시 입결 자료 (${filteredTotal.toLocaleString()}건 · 수록 캠퍼스 ${matchedCampuses}곳)</h2>
         <div class="inline-actions-wrap no-print">
           ${
             jeongsiFilter.tier !== "전체"
@@ -178,7 +229,7 @@ export function renderJeongsiResultsSection(state, data) {
       ${
         visibleRows.length === 0
           ? `<div class="card empty-state-card">
-              <p class="empty-state-title">조건에 맞는 공식 정시 입결 행이 없어요.</p>
+              <p class="empty-state-title">조건에 맞는 정시 입결 자료가 없어요.</p>
               <p class="source-caption no-margin">검색어·계열 제한(내 계열만)·지역·모집군·고급 필터를 완화하거나 초기화해 보세요.</p>
               ${
                 hasActiveFilter
@@ -195,10 +246,10 @@ export function renderJeongsiResultsSection(state, data) {
       }
 
       ${
-        filtered.length > displayLimit
+        filteredTotal > displayLimit
           ? `<div class="mt-16 no-print">
               <button type="button" class="btn-secondary full-width" data-action="jeongsi-load-more">
-                더 보기 (${(filtered.length - displayLimit).toLocaleString()}건 남음)
+                더 보기 (${(filteredTotal - displayLimit).toLocaleString()}건 남음)
               </button>
             </div>`
           : ""
@@ -254,72 +305,36 @@ export function renderJeongsiResultsSection(state, data) {
 
 export function renderJeongsiView(state, data) {
   const { pct, engGrade, track, jeongsiFilter, subjPct } = state;
-  const jeongsiTotal = data.cutoffsMeta?.jeongsiTotal || (data.jeongsi || []).length;
-  const jeongsiCampuses = data.cutoffsMeta?.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
+  const hasPct = typeof pct === "number" && Number.isFinite(pct);
+  const hasEng = typeof engGrade === "number" && Number.isFinite(engGrade);
+  const meta = data.cutoffsMeta || {};
+  const jeongsiTotal = meta.jeongsiTotal || (data.jeongsi || []).length;
+  const jeongsiCampuses = meta.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
+  const withMetrics = meta.jeongsiWithMetrics ?? null;
+  const legacyCut70 = meta.jeongsiJudgable ?? null;
+  const formulaVerified = meta.jeongsiFormulaVerified ?? 0;
 
   return `
     <div class="stack">
       <div class="page-header">
-        <h1 class="page-title" tabindex="-1">정시 공식 입결 탐색 · 과거 지표 참고</h1>
-        <p class="page-subtitle">정시 입결 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스와 구분 표기)</p>
+        <h1 class="page-title" tabindex="-1">정시 입결 자료 탐색 · 과거 지표 참고</h1>
+        <p class="page-subtitle">
+          정시 입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스 구분) · 대학 문서 원본 대조 숫자에만 '대학 원문 확인' 라벨을 표시해요.
+        </p>
+        ${
+          withMetrics !== null
+            ? `<p class="source-caption no-margin tabular">
+                지표 보유 ${withMetrics.toLocaleString()}건 (레거시 cut70 필드 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
+              </p>`
+            : ""
+        }
       </div>
 
-      <section class="card no-print" aria-label="참고용 수능 백분위 입력">
-        <div class="input-grid-2">
-          <div>
-            <label class="field-label-dark" for="jeongsi-pct-input">국·수·탐 평균 백분위 (0~100% · 참고 입력)</label>
-            <div class="big-number-row">
-              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-pct" data-delta="-1" aria-label="백분위 1% 내리기">−</button>
-              <div class="big-input-wrap big-input-wrap-bordered">
-                <input id="jeongsi-pct-input" class="big-number-input" type="number" step="0.5" min="0" max="100" value="${pct.toFixed(1)}" inputmode="decimal" data-action="input-pct" />
-                <span class="big-input-unit">%</span>
-              </div>
-              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-pct" data-delta="1" aria-label="백분위 1% 올리기">+</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="field-label-dark" for="jeongsi-eng-select">영어 등급 (절대평가 1~9등급)</label>
-            <select id="jeongsi-eng-select" class="select-light select-tall" data-action="set-eng">
-              ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
-                .map((g) => `<option value="${g}" ${engGrade === g ? "selected" : ""}>영어 ${g}등급</option>`)
-                .join("")}
-            </select>
-          </div>
-        </div>
-
-        <details class="mt-10">
-          <summary class="details-summary-btn">
-            국어 · 수학 · 탐구 과목별로 따로 입력해서 단순 평균 계산하기
-          </summary>
-          <div class="inline-controls mt-10">
-            <div>
-              <label class="field-label-dark" for="pct-kor">국어 백분위</label>
-              <input id="pct-kor" type="number" min="0" max="100" value="${subjPct.kor}" class="select-light" data-action="subj-pct" data-subj="kor" />
-            </div>
-            <div>
-              <label class="field-label-dark" for="pct-math">수학 백분위</label>
-              <input id="pct-math" type="number" min="0" max="100" value="${subjPct.math}" class="select-light" data-action="subj-pct" data-subj="math" />
-            </div>
-            <div>
-              <label class="field-label-dark" for="pct-inq">탐구 평균 백분위</label>
-              <input id="pct-inq" type="number" min="0" max="100" value="${subjPct.inq}" class="select-light" data-action="subj-pct" data-subj="inq" />
-            </div>
-          </div>
-        </details>
-      </section>
-
-      <div class="concept-box">
-        <strong>수능 백분위 &amp; 원척도 주의</strong> — ${escapeHtml(GLOSSARY.percentile.plain)}<br />
-        <strong>모집군 (가·나·다군 · 군외 예외)</strong> — ${escapeHtml(GLOSSARY.recruitmentGroup.plain)}<br />
-        <strong>비교 차단 원칙</strong> — 대학별 국·수·탐 가중치·탐구 과목 수·영어 환산표·가산점·필수 응시 조건이 확인되지 않은 행은 단순 평균 백분위와 직접 비교하지 않고 원문 지표만 열람해요.
-      </div>
-
-      <section class="filter-panel no-print" aria-label="정시 필터">
+      <section class="filter-panel no-print" aria-label="정시 검색 및 필터">
         <div class="search-input-wrap">
           ${ICONS.search}
           <label class="sr-only" for="jeongsi-search">정시 대학명, 학과명, 초성 복합 검색</label>
-          <input type="search" id="jeongsi-search" class="search-input" value="${escapeHtml(jeongsiFilter.query)}" placeholder="복합·초성 검색 (예: 광운대 전자공학, 순천대 간호, ㅈㅂㄷ)" data-action="jeongsi-search" />
+          <input type="search" id="jeongsi-search" class="search-input" value="${escapeHtml(jeongsiFilter.query)}" placeholder="복합·초성 검색 (예: 광운대 전자공학, 순천대 간호, 광주교대)" data-action="jeongsi-search" />
           <button type="button" id="jeongsi-search-clear" class="search-clear-btn" data-action="jeongsi-clear-search" aria-label="검색어 지우기" ${jeongsiFilter.query ? "" : "hidden"}>×</button>
         </div>
 
@@ -377,6 +392,61 @@ export function renderJeongsiView(state, data) {
 
         ${renderAdvancedFilterPanel("jeongsi", jeongsiFilter, "jeongsi")}
       </section>
+
+      <details class="card no-print">
+        <summary class="details-summary-btn">
+          내 참고 수능 백분위 입력 (선택 사항 · ${hasPct ? `${state.isExampleScoreMode ? "[예시] " : ""}${pct.toFixed(1)}%` : "미입력"}${hasEng ? ` · 영어 ${engGrade}등급` : ""})
+        </summary>
+        <div class="input-grid-2 mt-12">
+          <div>
+            <label class="field-label-dark" for="jeongsi-pct-input">국·수·탐 평균 백분위 (0~100% · 선택 입력)</label>
+            <div class="big-number-row">
+              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-pct" data-delta="-1" aria-label="백분위 1% 내리기">−</button>
+              <div class="big-input-wrap big-input-wrap-bordered">
+                <input id="jeongsi-pct-input" class="big-number-input" type="number" step="0.5" min="0" max="100" value="${hasPct ? pct.toFixed(1) : ""}" placeholder="미입력" inputmode="decimal" data-action="input-pct" />
+                <span class="big-input-unit">%</span>
+              </div>
+              <button type="button" class="stepper-btn stepper-btn-light" data-action="step-pct" data-delta="1" aria-label="백분위 1% 올리기">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label-dark" for="jeongsi-eng-select">영어 등급 (절대평가 1~9등급)</label>
+            <select id="jeongsi-eng-select" class="select-light select-tall" data-action="set-eng">
+              <option value="" ${!hasEng ? "selected" : ""}>미입력</option>
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+                .map((g) => `<option value="${g}" ${engGrade === g ? "selected" : ""}>영어 ${g}등급</option>`)
+                .join("")}
+            </select>
+          </div>
+        </div>
+
+        <details class="mt-10">
+          <summary class="details-summary-btn">
+            국어 · 수학 · 탐구 과목별로 따로 입력해서 단순 평균 계산하기
+          </summary>
+          <div class="inline-controls mt-10">
+            <div>
+              <label class="field-label-dark" for="pct-kor">국어 백분위</label>
+              <input id="pct-kor" type="number" min="0" max="100" value="${subjPct?.kor ?? ""}" placeholder="미입력" class="select-light" data-action="subj-pct" data-subj="kor" />
+            </div>
+            <div>
+              <label class="field-label-dark" for="pct-math">수학 백분위</label>
+              <input id="pct-math" type="number" min="0" max="100" value="${subjPct?.math ?? ""}" placeholder="미입력" class="select-light" data-action="subj-pct" data-subj="math" />
+            </div>
+            <div>
+              <label class="field-label-dark" for="pct-inq">탐구 평균 백분위</label>
+              <input id="pct-inq" type="number" min="0" max="100" value="${subjPct?.inq ?? ""}" placeholder="미입력" class="select-light" data-action="subj-pct" data-subj="inq" />
+            </div>
+          </div>
+        </details>
+      </details>
+
+      <div class="concept-box">
+        <strong>수능 백분위 &amp; 원척도 주의</strong> — ${escapeHtml(GLOSSARY.percentile.plain)}<br />
+        <strong>모집군 (가·나·다군 · 군외 예외)</strong> — ${escapeHtml(GLOSSARY.recruitmentGroup.plain)}<br />
+        <strong>비교 차단 원칙</strong> — 대학별 국·수·탐 가중치·탐구 과목 수·영어 환산표·가산점·필수 응시 조건이 확인되지 않은 행은 단순 평균 백분위와 직접 비교하지 않고 원문 지표만 열람해요.
+      </div>
 
       <div id="jeongsi-dynamic-area" class="stack">
         ${renderJeongsiResultsSection(state, data)}
