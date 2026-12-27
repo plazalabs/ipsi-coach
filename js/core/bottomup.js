@@ -17,6 +17,7 @@ import {
   getRowMetrics,
   getCutMetricLabels,
   formatMetricValue,
+  formatConfidenceGrade,
 } from "./evaluator.js";
 import {
   CAMPUS_SEARCH_ALIASES,
@@ -25,6 +26,7 @@ import {
   expandTargetSearchBlob,
   matchIndexedBlob,
   getEligibilityInfo,
+  canonicalizeDeptName,
 } from "./search.js";
 import { estimateQuestionsNeededForPctGap, SAENGGIBU_GUIDES } from "./techtree.js";
 import { findHolisticReviewByUnivId } from "./holisticReview.js";
@@ -267,13 +269,15 @@ export function buildTargetCatalog(data) {
 
   function upsert(univId, univName, dept, patch = {}) {
     if (!univId || !dept) return;
-    const key = `${univId}||${dept}`;
+    const canonDept = canonicalizeDeptName(dept);
+    if (!canonDept) return;
+    const key = `${univId}||${canonDept}`;
     const univ = resolveCampusInfo(univId, univName, patch.region);
     const displayUniv = formatUnivCampusLabel(univ) || univName;
     if (!map.has(key)) {
       const alias = CAMPUS_SEARCH_ALIASES[univId] || univ.aliases || "";
       const shortUniv = normalizeUnivShort(univ.name || univName);
-      const baseText = `${univ.name || univName} ${shortUniv} ${displayUniv} ${alias} ${univ.region || ""} ${univ.sido || ""} ${patch.college || ""} ${dept}`;
+      const baseText = `${univ.name || univName} ${shortUniv} ${displayUniv} ${alias} ${univ.region || ""} ${univ.sido || ""} ${patch.college || ""} ${canonDept}`;
       map.set(key, {
         key,
         univId,
@@ -283,8 +287,8 @@ export function buildTargetCatalog(data) {
         region: univ.region || patch.region || "",
         sido: univ.sido || "",
         college: patch.college || "",
-        dept,
-        track: patch.track || inferTrackFromDept(dept, patch.college),
+        dept: canonDept,
+        track: patch.track || inferTrackFromDept(canonDept, patch.college),
         hasGyogwa: false,
         hasHakjong: false,
         hasNonsul: false,
@@ -514,6 +518,7 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
     if (item.campus === "본교") score += 4;
     for (const tok of tokens) {
       const nt = tok.compact;
+      const rawNt = normalizeKey(tok.raw || "");
       const alts = Array.isArray(tok.alts) && tok.alts.length > 0 ? tok.alts : [nt];
       if (normDept === nt) score += 20;
       else if (normDept.startsWith(nt)) score += 14;
@@ -521,8 +526,14 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
       else if (alts.some((a) => normDept === a || normDept.startsWith(a))) score += 8;
       else if (alts.some((a) => normDept.includes(a))) score += 4;
 
-      if (normUnivShort === nt || normUnivNoNat === nt || aliasWords.includes(nt)) score += 18;
-      else if (normUniv.startsWith(nt)) score += 14;
+      if (
+        normUnivShort === nt ||
+        normUnivNoNat === nt ||
+        aliasWords.includes(nt) ||
+        (rawNt && aliasWords.includes(rawNt))
+      ) {
+        score += 22;
+      } else if (normUniv.startsWith(nt)) score += 14;
       else if (normUniv.includes(nt)) score += 3;
       else if (alts.some((a) => normUnivShort === a || normUnivNoNat === a || normUniv.startsWith(a) || aliasWords.includes(a))) score += 12;
 
@@ -831,7 +842,7 @@ export function sortAndSelectTrackRow(rows, selectedRowId = null, kind = "susi")
     ? `사용자 선택 행 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl.label})`
     : sorted.length === 1
       ? `단일 수록 전형 (${selectedRow.year}학년도 · ${selectedRow.admissionName} · 지원자격: ${selEl.label})`
-      : `총 ${sorted.length}개 전형·학년도·군 중 최신 학년도(${selectedRow.year}학년도)·신뢰등급 ${selectedRow.confidenceGrade} 기준으로 우선 표시했어요(지원자격: ${selEl.label}). 아래 선택기에서 다른 전형·군·학년도를 확인할 수 있어요.`;
+      : `총 ${sorted.length}개 전형·학년도·군 중 최신 학년도(${selectedRow.year}학년도)·${formatConfidenceGrade(selectedRow.confidenceGrade || "B")} 기준으로 우선 표시했어요(지원자격: ${selEl.label}). 아래 선택기에서 다른 전형·군·학년도를 확인할 수 있어요.`;
 
   return { selectedRow, options, representativeReason };
 }
@@ -913,7 +924,7 @@ export function buildTargetReverseProfile(targetInput, state, data) {
     };
 
   const displayUniv = formatUnivCampusLabel(univ);
-  const targetDept = targetInput.dept;
+  const targetDept = canonicalizeDeptName(targetInput.dept);
   const majorId = `${univ.id}||${targetDept}`;
   const selectedRowIds = state?.bottomup?.selectedRowIds || {};
 
@@ -921,12 +932,16 @@ export function buildTargetReverseProfile(targetInput, state, data) {
   const official2027 = getOfficial2027ForMajor(majorId, data);
 
   // 과거 입결 행 독립 조회 (별도 서브캠퍼스 키 u_030~cheonan 등은 본교 u_030 2026 입결을 자동 상속하지 않음)
-  const susiMatches = (data.susi || []).filter((r) => r.univId === univ.id && r.dept === targetDept);
+  const susiMatches = (data.susi || []).filter(
+    (r) => r.univId === univ.id && canonicalizeDeptName(r.dept) === targetDept
+  );
   const gyogwaRows = susiMatches.filter((r) => r.admissionType === "교과");
   const hakjongRows = susiMatches.filter((r) => r.admissionType === "학종");
   const nonsulRows = susiMatches.filter((r) => r.admissionType === "논술");
   const silgiRows = susiMatches.filter((r) => r.admissionType === "실기" || r.admissionType === "실기·특기자");
-  const jeongsiRows = (data.jeongsi || []).filter((r) => r.univId === univ.id && r.dept === targetDept);
+  const jeongsiRows = (data.jeongsi || []).filter(
+    (r) => r.univId === univ.id && canonicalizeDeptName(r.dept) === targetDept
+  );
 
   const gyogwaSel = sortAndSelectTrackRow(gyogwaRows, selectedRowIds.gyogwa, "susi");
   const hakjongSel = sortAndSelectTrackRow(hakjongRows, selectedRowIds.hakjong, "susi");

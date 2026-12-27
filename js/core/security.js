@@ -172,7 +172,7 @@ export function sanitizeStoredState(raw, defaultState) {
     recovered = true;
   }
 
-  if (raw.track === "문과" || raw.track === "이과") {
+  if (raw.track === "" || raw.track === "문과" || raw.track === "이과") {
     out.track = raw.track;
   } else if (raw.track !== undefined) {
     recovered = true;

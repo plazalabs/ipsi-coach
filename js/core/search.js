@@ -62,7 +62,7 @@ export const CAMPUS_SEARCH_ALIASES = Object.freeze({
   u_056: "디지스트 dgist 과기원 대구경북과기원",
   u_220: "켄텍 kentech 한전공대 에너지공대",
   u_222: "한기대 코리아텍 koreatech 천안",
-  u_223: "교원대 청주",
+  u_223: "한교대 교원대 한국교원대 청주",
   u_215: "항공대 고양",
   u_178: "한국공대 산기대 시흥",
   u_119: "서울과기대 과기대 노원",
@@ -97,6 +97,7 @@ const QUERY_SYNONYMS = [
   [/영문/g, "영어영문"],
   [/간호대/g, "간호"],
   [/경영대/g, "경영"],
+  [/한교대/g, "한국교원대"],
   [/교대/g, "교육대"],
   [/외대/g, "외국어대"],
   [/과기대/g, "과학기술대"],
@@ -176,7 +177,16 @@ export function normalizeTextForSearch(str) {
   return String(str || "")
     .normalize("NFC")
     .toLowerCase()
-    .replace(/[·ㆍ.,\-_/()[\]]+/g, " ")
+    .replace(/[·ㆍ・･‧∙.,\-_/()[\]]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function canonicalizeDeptName(dept) {
+  return String(dept || "")
+    .normalize("NFC")
+    .replace(/[・ㆍ･‧∙]/g, "·")
+    .replace(/\s*·\s*/g, "·")
     .replace(/\s+/g, " ")
     .trim();
 }

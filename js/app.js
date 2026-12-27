@@ -129,7 +129,7 @@ const DEFAULT_STATE = {
   // P1-05 & 벤치마크24: 초기 예시 성적을 사용자 실제 성적처럼 기본 채우지 않음 (공란 기본, 명시적 예시 토글 분리)
   scale: "5",
   gradeYear: "",
-  track: "이과",
+  track: "",
   gpa: null,
   gpaByScale: { "5": null, "9": null },
   pct: null,
@@ -1320,6 +1320,7 @@ function handleAction(target, eventType) {
       state.engGrade = null;
       state.subjPct = { kor: null, math: null, inq: null };
       state.gradeYear = "";
+      state.track = "";
       showToast("예시 성적을 지웠어요.");
       render();
       break;
@@ -1622,9 +1623,9 @@ function handleAction(target, eventType) {
       break;
     }
     case "set-track": {
-      const nextTrack = target.getAttribute("data-val");
-      state.track = nextTrack;
-      render({ restoreFocusSelector: `[data-action="set-track"][data-val="${nextTrack}"]` });
+      const nextTrack = target.getAttribute("data-val") || "";
+      state.track = nextTrack === "문과" || nextTrack === "이과" ? nextTrack : "";
+      render({ restoreFocusSelector: `[data-action="set-track"][data-val="${state.track}"]` });
       break;
     }
     case "set-grade-year": {
@@ -2198,7 +2199,7 @@ function handleAction(target, eventType) {
               scale: state.scale,
               gpa: state.gpa,
               gradeYear: state.gradeYear || "",
-              track: state.track || "이과",
+              track: state.track || "",
               ...state.strategy,
             },
             data.inquiry2028

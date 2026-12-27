@@ -13,6 +13,7 @@
  */
 
 import { validateDatasetSchema } from "./security.js";
+import { canonicalizeDeptName } from "./search.js";
 import {
   translateFieldKeyToKorean,
   translateDisplayValue,
@@ -516,8 +517,26 @@ export function getOfficial2027ForMajor(majorId, data) {
   const indexData = data?.officialRequirements2027Index || null;
   const byMajor = data?._official2027ByMajor instanceof Map ? data._official2027ByMajor : null;
   const campusId = typeof majorId === "string" && majorId.includes("||") ? majorId.split("||")[0] : "";
+  const rawDept = typeof majorId === "string" && majorId.includes("||") ? majorId.split("||").slice(1).join("||") : "";
+  const canonDept = canonicalizeDeptName(rawDept);
 
-  const loadedItems = byMajor?.get?.(majorId) || null;
+  let loadedItems = byMajor?.get?.(majorId) || null;
+  if ((!loadedItems || loadedItems.length === 0) && byMajor && campusId && canonDept) {
+    const merged = [];
+    const seenKeys = new Set();
+    const prefix = `${campusId}||`;
+    for (const [k, list] of byMajor.entries()) {
+      if (!k.startsWith(prefix)) continue;
+      if (canonicalizeDeptName(k.slice(prefix.length)) !== canonDept) continue;
+      for (const it of list || []) {
+        if (!seenKeys.has(it.keyString)) {
+          seenKeys.add(it.keyString);
+          merged.push(it);
+        }
+      }
+    }
+    if (merged.length > 0) loadedItems = merged;
+  }
   if (loadedItems && loadedItems.length > 0) {
     const sorted = sortOfficial2027Items(loadedItems);
     const completeCount = sorted.filter((x) => x.isComplete).length;
@@ -541,8 +560,12 @@ export function getOfficial2027ForMajor(majorId, data) {
   // 아직 청크 미적재 상태인지 인덱스에서 확인
   let indexMatch = null;
   if (indexData && Array.isArray(indexData.majors)) {
-    const dept = majorId.includes("||") ? majorId.split("||").slice(1).join("||") : "";
-    indexMatch = indexData.majors.find((m) => m[0] === campusId && m[1] === dept) || null;
+    indexMatch =
+      indexData.majors.find((m) => m[0] === campusId && m[1] === rawDept) ||
+      (canonDept
+        ? indexData.majors.find((m) => m[0] === campusId && canonicalizeDeptName(m[1]) === canonDept)
+        : null) ||
+      null;
   }
 
   const chunkFile = manifest?.campusToChunk?.[campusId] || null;

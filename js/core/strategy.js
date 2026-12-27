@@ -47,7 +47,7 @@ export function evaluateStrategy(profile, inquiryData) {
   const hasGpa = typeof profile?.gpa === "number" && Number.isFinite(profile.gpa);
   const grade5Equiv = hasGpa ? (scale === "5" ? profile.gpa : convert9To5Range(profile.gpa).mid) : null;
   const gradeYear = typeof profile?.gradeYear === "string" ? profile.gradeYear.trim() : "";
-  const track = profile?.track || "이과";
+  const track = profile?.track === "문과" || profile?.track === "이과" ? profile.track : "";
   const targetZone = profile?.targetZone || "지방·전국";
   const mockBetter = Boolean(profile?.mockBetterThanGpa);
   const jeongsiRoute = profile?.jeongsiRoute || "keep_open";
@@ -182,16 +182,20 @@ export function evaluateStrategy(profile, inquiryData) {
       d3Headline = `이과 과목 이수 점검 항목 (${d3Warnings.length}건 · 공식 필수 여부 요강 확인)`;
       d3Body =
         d3Warnings.join(" · ") +
-        ". 대교협 2028 권장과목(원문 근거 A)은 '권장' 참고 자료이며, 필수 반영 여부는 대학별 최종 모집요강을 확인하세요.";
+        ". 대교협 2028 권장과목(공식 자료)은 '권장' 참고 자료이며, 필수 반영 여부는 대학별 최종 모집요강을 확인하세요.";
     } else {
       d3Status = "above";
       d3Headline = "이과 과목 위계·수학·진로선택 점검 항목 충족";
-      d3Body = "물화/화생 위계, 진로선택 3개 이상, 기하·미적분Ⅱ 선택을 점검했어요. 목표 학과별 2028 권장과목(A)도 함께 확인하세요.";
+      d3Body = "물화/화생 위계, 진로선택 3개 이상, 기하·미적분Ⅱ 선택을 점검했어요. 목표 학과별 2028 권장과목도 함께 확인하세요.";
     }
-  } else {
+  } else if (track === "문과") {
     d3Status = "above";
     d3Headline = "문과 계열 — 이과 과학 위계 점검 해당 없음";
-    d3Body = "목표 학과의 2028 권장과목(원문 근거 A)과 대학별 전형 요강을 확인해 주세요.";
+    d3Body = "목표 학과의 2028 권장과목(공식 자료)과 대학별 전형 요강을 확인해 주세요.";
+  } else {
+    d3Status = "near";
+    d3Headline = "계열 미선택 — 문과·이과를 선택하면 과목 위계 점검을 확인할 수 있어요";
+    d3Body = "계열을 아직 고르지 않은 상태예요. 희망 학과의 2028 권장과목(공식 자료)과 대학별 전형 요강을 먼저 확인해 보세요.";
   }
 
   results.push({
@@ -214,7 +218,7 @@ export function evaluateStrategy(profile, inquiryData) {
     title: "결정 4. 세특·수행평가 시간 관리 운영",
     status: "near",
     headline: "세특·수행은 점수화하지 않고 시간 상한을 두고 균형 있게 운영해요",
-    body: "내신과 수업 활동의 균형을 유지하세요. 세특·수행평가는 임의로 점수화하지 않으며, 대학별 서류평가 요소는 공식 학종 서류평가 자료(원문 근거 A)를 확인하세요.",
+    body: "내신과 수업 활동의 균형을 유지하세요. 세특·수행평가는 임의로 점수화하지 않으며, 대학별 서류평가 요소는 공식 학종 서류평가 자료를 확인하세요.",
     rules: ["R8"],
     confidenceGrade: "C",
     evidenceLevel: "C",

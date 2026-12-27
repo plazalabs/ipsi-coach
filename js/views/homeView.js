@@ -13,7 +13,7 @@ function fastSummarize(rows, kind, state) {
   const campuses = new Set();
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (r.track !== "공통" && r.track !== state.track) continue;
+    if (state.track && r.track !== "공통" && r.track !== state.track) continue;
     campuses.add(r.univId);
     const ft = getFastRowTier(r, kind);
     let tier = ft;
@@ -45,7 +45,7 @@ export function renderHomeLiveSection(state, data) {
     <section class="card" aria-label="수시 입결 자료 현황">
       <div class="section-head-between">
         <h2 class="section-title no-margin">수시 입결 자료 현황</h2>
-        <span class="source-caption tabular">${escapeHtml(track)} 기준 · 수록 ${susiAgg.counts.total.toLocaleString()}건 · 캠퍼스 ${susiCampusCount}곳</span>
+        <span class="source-caption tabular">${escapeHtml(track || "문과·이과 전체")} 기준 · 수록 ${susiAgg.counts.total.toLocaleString()}건 · 캠퍼스 ${susiCampusCount}곳</span>
       </div>
 
       <div class="tier-summary-grid">
@@ -227,7 +227,8 @@ export function renderHomeView(state, data) {
 
             <div>
               <span class="field-label">계열 선택</span>
-              <div class="segmented" role="group" aria-label="계열 선택">
+              <div class="segmented segmented-3" role="group" aria-label="계열 선택">
+                <button type="button" class="seg-btn ${!track ? "is-active" : ""}" data-action="set-track" data-val="" aria-pressed="${!track}">미선택</button>
                 <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과" aria-pressed="${track === "문과"}">문과</button>
                 <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과" aria-pressed="${track === "이과"}">이과</button>
               </div>

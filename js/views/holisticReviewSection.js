@@ -52,7 +52,7 @@ export function renderHolisticReviewSection(holisticData, selectedUnivLabel = "�
     <section class="card holistic-section" aria-label="2027학년도 대학별 학종 서류평가 요소 및 비율">
       <div class="holistic-head">
         <div>
-          <span class="holistic-cycle-tag">${escapeHtml(meta.cycle || "2027학년도 수시 기준")} · 원문 근거 A</span>
+          <span class="holistic-cycle-tag">${escapeHtml(meta.cycle || "2027학년도 수시 기준")} · 대학 공식 원문</span>
           <h2 class="section-title holistic-main-title">대학별 학종 서류평가 요소·비율 (${meta.univCount || 9}개 대학 · ${meta.campusCount || 10}개 캠퍼스)</h2>
           <p class="source-caption no-margin">
             ${escapeHtml(meta.scope || "서류평가 내부 비율")} · 총 ${meta.trackCount || 56}개 전형·트랙, ${meta.totalRows || 173}개 평가요소 행 수록 (비율 공개 ${meta.ratioFilledRows || 134}행 · 비율 공란 ${meta.ratioBlankRows || 39}행)
@@ -141,7 +141,7 @@ export function renderCompactUniversityHolisticBox(univObj) {
   return `
     <div class="bu-holistic-box" aria-label="${escapeHtml(univObj.univLabel)} 2027 서류평가 요소 및 비율">
       <div class="bu-holistic-head">
-        <strong>${escapeHtml(univObj.univLabel)} 2027 서류평가 요소·비율 (원문 근거 A)</strong>
+        <strong>${escapeHtml(univObj.univLabel)} 2027 서류평가 요소·비율 (대학 공식 원문)</strong>
         <div class="inline-actions-wrap">
           ${renderHolisticSourceAction(univObj)}
         </div>

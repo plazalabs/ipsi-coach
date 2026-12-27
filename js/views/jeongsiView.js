@@ -98,7 +98,7 @@ export function renderJeongsiResultsSection(state, data) {
     if (jeongsiFilter.region !== "전체" && row.region !== jeongsiFilter.region) continue;
     if (jeongsiFilter.group !== "전체" && row.group !== jeongsiFilter.group) continue;
     if (jeongsiFilter.year && jeongsiFilter.year !== "전체" && String(row.year) !== String(jeongsiFilter.year)) continue;
-    if (jeongsiFilter.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
+    if (jeongsiFilter.onlyMyTrack && track && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, jeongsiFilter, univMap)) continue;
 
@@ -359,7 +359,7 @@ export function renderJeongsiView(state, data) {
           <div>
             <label class="field-label-dark" for="jeongsi-track-select">계열 보기</label>
             <select id="jeongsi-track-select" class="select-light" data-action="jeongsi-track-toggle">
-              <option value="mine" ${jeongsiFilter.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track)}·공통)만</option>
+              <option value="mine" ${jeongsiFilter.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track || "미선택")}·공통)만</option>
               <option value="all" ${!jeongsiFilter.onlyMyTrack ? "selected" : ""}>문과·이과 전체 보기</option>
             </select>
           </div>

@@ -568,7 +568,7 @@ function renderGradeGuideStep(state, data) {
   const rawStep = Number(tree.gradeStep || 1);
   const step = rawStep >= 1 && rawStep <= 3 ? rawStep : 1;
   const scale = state.scale === "9" ? "9" : "5";
-  const track = state.track || "이과";
+  const track = state.track === "문과" || state.track === "이과" ? state.track : "";
   const routeId = GRADE_GUIDE_ROUTES.some((r) => r.id === tree.gradeRoute) ? tree.gradeRoute : "susi_gyogwa";
   const isJeongsi = routeId === "jeongsi";
   const region = TREE_REGIONS.includes(tree.gradeRegion) ? tree.gradeRegion : "전체";
@@ -578,8 +578,8 @@ function renderGradeGuideStep(state, data) {
   const savedCount = getSummaryCompareCounts(state).savedCount;
 
   const contextLabel = isJeongsi
-    ? `수능 백분위 · ${track}`
-    : `${scale}등급제 내신 · ${track}`;
+    ? (track ? `수능 백분위 · ${track}` : "수능 백분위")
+    : (track ? `${scale}등급제 내신 · ${track}` : `${scale}등급제 내신`);
 
   let cardHtml = "";
   let footerHtml = "";
@@ -986,7 +986,6 @@ function renderRootStep(state, data) {
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
         <!-- 01. 대학·학과 검색 -->
         <section id="sec-search" class="doc-section entry-card entry-card-direct" data-entry-panel="direct" aria-label="대학 학과 검색">
-          ${ICONS.artHorizon}
           ${renderDocSectionHead("01", "학과 찾기")}
           <div class="doc-home-search-form">
             <div class="search-input-wrap bu-big-search">
@@ -1027,7 +1026,6 @@ function renderRootStep(state, data) {
 
         <!-- 03. 처음이라면 3버튼 + 내 등급으로 찾기 (1/3 단계 진입) -->
         <section id="sec-beginner" class="doc-section entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
-          ${ICONS.artBotanical}
           ${renderDocSectionHead("03", "처음이라면", `<button type="button" class="link-btn" data-action="beginner-guide-open">1/3 단계부터 시작 →</button>`)}
           <p class="entry-card-sub">어려운 용어 없이, <strong>한 화면 한 질문(1/3 단계)</strong>으로 지원 조건과 내 등급 참고 대학을 차분하게 찾아보세요.</p>
 
@@ -1039,13 +1037,13 @@ function renderRootStep(state, data) {
       <div id="sec-paths" class="doc-section">
       <details class="root-secondary-details" data-root-secondary="true">
         <summary class="root-secondary-summary">
-          <span>03 · 두 가지 길(수시·정시) 표 · 보조 도구 더 보기</span>
+          <span>04 · 두 가지 길(수시·정시) 표 · 보조 도구 더 보기</span>
           <span class="root-secondary-hint">석차 계산 · 시나리오 · 달력</span>
         </summary>
         <div class="root-secondary-body stack">
           <!-- 문서형 두 가지 길 정리 표 (실데이터 건수만 표시) -->
           <section class="doc-section" aria-label="두 가지 길 정리 표">
-            ${renderDocSectionHead("03", "두 가지 길 — 어떤 전형으로 가나요?")}
+            ${renderDocSectionHead("04", "두 가지 길 — 어떤 전형으로 가나요?")}
             <div class="doc-table-card">
               <table class="doc-table">
                 <thead>
@@ -1075,7 +1073,6 @@ function renderRootStep(state, data) {
           <section class="root-path-strip" aria-label="전형별 단계 탐색">
             <div class="tree-main-choices" role="group" aria-label="전형 선택">
               <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
-                ${ICONS.artBotanical}
                 <div class="tree-hero-top">
                   <span class="tree-hero-icon">${ICONS.book}</span>
                   <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -1089,7 +1086,6 @@ function renderRootStep(state, data) {
               </button>
 
               <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
-                ${ICONS.artHorizon}
                 <div class="tree-hero-top">
                   <span class="tree-hero-icon">${ICONS.examBig}</span>
                   <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -1106,7 +1102,7 @@ function renderRootStep(state, data) {
 
           <!-- 보조 도구 모음 -->
           <section id="sec-links" class="doc-section root-aux-tools" aria-label="보조 입시 도구">
-            ${renderDocSectionHead("04", "바로 가기 · 보조 도구")}
+            <h3 class="doc-section-title">바로 가기 · 보조 도구</h3>
             <div class="tree-quick-grid" role="group" aria-label="보조 도구 바로가기">
               <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
                 <span class="tree-quick-icon">${ICONS.target}</span>
@@ -1242,7 +1238,7 @@ export function renderTreeInputHint(state) {
   if (tree.path === "jeongsi") {
     return `
       <div class="tree-live-hint">
-        참고 입력: <strong>${hasPct ? `국·수·탐 평균 ${pct.toFixed(1)}%` : "백분위 미입력"}</strong> · <strong>${hasEng ? `영어 ${engGrade}등급` : "영어 미입력"}</strong> · ${escapeHtml(state.track)} (점수 없이도 정시 입결 자료와 출처·기준을 바로 열람할 수 있어요)
+        참고 입력: <strong>${hasPct ? `국·수·탐 평균 ${pct.toFixed(1)}%` : "백분위 미입력"}</strong> · <strong>${hasEng ? `영어 ${engGrade}등급` : "영어 미입력"}</strong> · ${escapeHtml(state.track || "계열 미선택")} (점수 없이도 정시 입결 자료와 출처·기준을 바로 열람할 수 있어요)
       </div>
     `;
   }
@@ -1321,7 +1317,8 @@ function renderInputStep(state, data) {
             </div>
             <div>
               <span class="tree-field-label">계열</span>
-              <div class="segmented segmented-light" role="group" aria-label="계열 선택">
+              <div class="segmented segmented-light segmented-3" role="group" aria-label="계열 선택">
+                <button type="button" class="seg-btn ${!track ? "is-active" : ""}" data-action="set-track" data-val="" aria-pressed="${!track}">미선택</button>
                 <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과" aria-pressed="${track === "문과"}">문과</button>
                 <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과" aria-pressed="${track === "이과"}">이과</button>
               </div>
@@ -1390,7 +1387,8 @@ function renderInputStep(state, data) {
 
           <div>
             <span class="tree-field-label">계열</span>
-            <div class="segmented segmented-light" role="group" aria-label="계열 선택">
+            <div class="segmented segmented-light segmented-3" role="group" aria-label="계열 선택">
+              <button type="button" class="seg-btn ${!track ? "is-active" : ""}" data-action="set-track" data-val="" aria-pressed="${!track}">미선택</button>
               <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과" aria-pressed="${track === "문과"}">문과</button>
               <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과" aria-pressed="${track === "이과"}">이과</button>
             </div>
@@ -1849,7 +1847,7 @@ function renderVerdictResultStep(state, data) {
           <div>
             <label class="field-label-dark" for="tree-track-select">계열 보기</label>
             <select id="tree-track-select" class="select-light" data-action="tree-track-toggle">
-              <option value="mine" ${tree.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track)}·공통)만</option>
+              <option value="mine" ${tree.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track || "미선택")}·공통)만</option>
               <option value="all" ${!tree.onlyMyTrack ? "selected" : ""}>문과·이과 전체 보기</option>
             </select>
           </div>
@@ -1892,7 +1890,6 @@ function renderVerdictResultStep(state, data) {
     eyebrow: isJeongsi ? "정시 · 과거 지표 참고" : `수시 · ${typeFilterLabel}`,
     title,
     subtitle: `${escapeHtml(summaryLine)} · 대학별 환산기준 미확인 행은 직접 비교 불가로 원문 지표만 열람합니다.`,
-    artHtml: ICONS.artCrest,
     headerActionsHtml: `
       <button type="button" class="doc-action-btn" data-action="tree-edit-input">성적 다시 입력</button>
       <button type="button" class="doc-action-btn" data-action="tree-reset">처음으로</button>

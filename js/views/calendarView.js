@@ -570,7 +570,6 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
                   </div>
                 </section>`
               : `<section class="cal-now-banner" aria-label="지금 달 안내">
-                  ${ICONS.artBotanical}
                   <div class="cal-now-banner-main">
                     <span class="cal-now-pill cal-now-pill-lg">★ 지금 달: ${validity.activeCurrentMonth}월</span>
                     <div class="cal-now-banner-copy">

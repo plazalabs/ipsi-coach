@@ -297,7 +297,9 @@ function renderOfficial2027Section(profile, state) {
         </table>
       </div>
 
-      <div class="off27-grid">
+      <details class="doc-detail-cards-disclosure" data-detail-cards-collapse="official2027">
+        <summary class="details-summary-btn">전형별 2027 공식 요건 상세 카드 펼치기 (${items.length}개 전형 · 원문 근거 · 추천 조항 확인)</summary>
+        <div class="off27-grid mt-12">
         ${items
           .map((item) => {
             const seasonLabel = item.key.season === "jeongsi"
@@ -434,7 +436,8 @@ function renderOfficial2027Section(profile, state) {
             `;
           })
           .join("")}
-      </div>
+        </div>
+      </details>
     </section>
   `;
 }
@@ -786,20 +789,110 @@ function renderBeginnerNextActionsCard(profile) {
   `;
 }
 
-function buildTopThreeLineSummary(profile) {
+function extractOfficialQuotaCount(item) {
+  const q = item?.facts?.quota;
+  if (!q || q.status !== "verified") return null;
+  const v = q.value;
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (v && typeof v === "object") {
+    if (typeof v.count === "number" && Number.isFinite(v.count)) return v.count;
+    if (typeof v.quota === "number" && Number.isFinite(v.quota)) return v.quota;
+  }
+  return null;
+}
+
+export function buildTopThreeLineSummary(profile) {
   const off27 = profile.official2027;
-  const firstItem = off27?.status === "loaded" && Array.isArray(off27.items) ? off27.items[0] : null;
-  const eligText = firstItem
-    ? sanitizeDisplayText(firstItem.facts.eligibility?.summaryLines?.[0] || firstItem.facts.eligibility?.statusMeta?.badge || "아래 요건 표 참고")
-    : (profile.coveredTrackLabels?.join(" · ") || "입학처 2027 요강 확인");
-  const csatText = firstItem
-    ? sanitizeDisplayText(firstItem.facts.csatMinimum?.summaryLines?.[0] || firstItem.facts.csatMinimum?.statusMeta?.badge || "아래 요건 표 참고")
-    : "대학별 2027 요강 확인 필요";
-  const quotaText = firstItem
-    ? sanitizeDisplayText(firstItem.facts.quota?.summaryLines?.[0] || firstItem.facts.quota?.statusMeta?.badge || "아래 요건 표 참고")
-    : (profile.availableYears.length > 0
+  const items = off27?.status === "loaded" && Array.isArray(off27.items) ? off27.items : [];
+
+  if (items.length === 0) {
+    const eligText = profile.coveredTrackLabels?.join(" · ") || "입학처 2027 요강 확인";
+    const csatText = "대학별 2027 요강 확인 필요";
+    const quotaText =
+      profile.availableYears.length > 0
         ? `수록 과거 입결 ${profile.availableYears.map((y) => `${y}학년도`).join("·")}`
-        : "입학처 2027 요강 확인");
+        : "입학처 2027 요강 확인";
+    return { eligText, csatText, quotaText };
+  }
+
+  if (items.length === 1) {
+    const firstItem = items[0];
+    const eligBase = sanitizeDisplayText(
+      firstItem.facts.eligibility?.summaryLines?.[0] || firstItem.facts.eligibility?.statusMeta?.badge || "아래 요건 표 참고"
+    );
+    const eligText = firstItem.requiresRecommendation ? `학교장 추천 필요 · ${eligBase}` : eligBase;
+    const csatText = sanitizeDisplayText(
+      firstItem.facts.csatMinimum?.summaryLines?.[0] || firstItem.facts.csatMinimum?.statusMeta?.badge || "아래 요건 표 참고"
+    );
+    const qCnt = extractOfficialQuotaCount(firstItem);
+    const quotaText =
+      qCnt !== null
+        ? `총 ${qCnt.toLocaleString()}명 (${firstItem.key.trackId})`
+        : sanitizeDisplayText(firstItem.facts.quota?.summaryLines?.[0] || firstItem.facts.quota?.statusMeta?.badge || "아래 요건 표 참고");
+    return { eligText, csatText, quotaText };
+  }
+
+  // 복수 전형 전체 합산·요약 (items[0] 단일 노출 방지)
+  const recItems = items.filter((it) => it.requiresRecommendation);
+  const nonRecCount = items.length - recItems.length;
+  const unknownEligCount = items.filter((it) => it.facts.eligibility?.status === "unknown").length;
+  const eligParts = [`수록 ${items.length}개 전형`];
+  if (recItems.length > 0) {
+    const recNames = recItems.map((it) => it.key.trackId).slice(0, 2).join("·");
+    eligParts.push(`학교장 추천 필요 ${recItems.length}개(${recNames}${recItems.length > 2 ? " 등" : ""})`);
+    if (nonRecCount > 0) eligParts.push(`추천 불필요 ${nonRecCount}개`);
+  } else {
+    eligParts.push("전형별 지원자격 상이 (아래 요건 표 참고)");
+  }
+  if (unknownEligCount > 0) eligParts.push(`미확인 ${unknownEligCount}개`);
+  const eligText = sanitizeDisplayText(eligParts.join(" · "));
+
+  const withCsat = items.filter((it) => it.facts.csatMinimum?.status === "verified");
+  const noCsat = items.filter((it) => it.facts.csatMinimum?.status === "not_applicable");
+  const unknownCsat = items.length - withCsat.length - noCsat.length;
+  let csatText = "";
+  if (withCsat.length === items.length) {
+    csatText = `수록 ${items.length}개 전형 모두 적용 (전형별 기준 아래 표 참고)`;
+  } else if (noCsat.length === items.length) {
+    csatText = `수록 ${items.length}개 전형 모두 수능최저 해당없음`;
+  } else {
+    const csatParts = [];
+    if (withCsat.length > 0) {
+      const names = withCsat.map((it) => it.key.trackId).slice(0, 2).join("·");
+      csatParts.push(`적용 ${withCsat.length}개(${names}${withCsat.length > 2 ? " 등" : ""})`);
+    }
+    if (noCsat.length > 0) csatParts.push(`미적용 ${noCsat.length}개`);
+    if (unknownCsat > 0) csatParts.push(`미확인 ${unknownCsat}개`);
+    csatText = sanitizeDisplayText(csatParts.join(" · "));
+  }
+
+  let totalQuota = 0;
+  const countedDetails = [];
+  let uncountedCount = 0;
+  for (const it of items) {
+    const cnt = extractOfficialQuotaCount(it);
+    if (cnt !== null) {
+      totalQuota += cnt;
+      countedDetails.push(`${it.key.trackId} ${cnt}명`);
+    } else {
+      uncountedCount += 1;
+    }
+  }
+
+  let quotaText = "";
+  if (countedDetails.length > 0) {
+    const breakdown =
+      countedDetails.length <= 3
+        ? countedDetails.join(" · ")
+        : `${countedDetails.slice(0, 3).join(" · ")} 외 ${countedDetails.length - 3}개`;
+    quotaText =
+      uncountedCount === 0
+        ? `총 ${totalQuota.toLocaleString()}명 (수록 ${items.length}개 전형 합산: ${breakdown})`
+        : `총 ${totalQuota.toLocaleString()}명 (확인 ${countedDetails.length}개 전형 합산: ${breakdown} · 미확인 ${uncountedCount}개 제외)`;
+  } else {
+    quotaText = `수록 ${items.length}개 전형 (모집인원 아래 요건 표 확인)`;
+  }
+
   return { eligText, csatText, quotaText };
 }
 
@@ -1072,7 +1165,6 @@ function renderSelectedTargetDetail(profile, state) {
     subtitle: "올해(2027) 공식 지원 요건과 과거 입결을 분리해 정리한 입시 요강 문서예요.",
     badgeText: headerBadgeText,
     badgeClass: headerBadgeClass,
-    artHtml: ICONS.artCrest,
     headerActionsHtml,
     stageClass: "tree-stage",
     stageAttrs: `data-detail-key="${escapeHtml(profile.key)}" data-entry-origin="${escapeHtml(entryOrigin)}" data-primary-track-id="${escapeHtml(profile.primaryKey?.trackId || "")}"`,
@@ -1132,7 +1224,9 @@ export function renderBottomupCardsOnly(profile, state) {
           <span class="source-caption">수록 범위: ${escapeHtml(profile.coveredTrackLabels.filter((x) => x.startsWith("과거")).join(" · ") || "미수록")}</span>
         </div>
         ${renderSeparatedCutoffSummaryTables(profile)}
-        <div class="bu-tracks-grid bu-tracks-stack">
+        <details class="doc-detail-cards-disclosure" data-detail-cards-collapse="past-cutoffs">
+          <summary class="details-summary-btn">전형별 과거 입결 상세 카드 펼치기 (교과·학종·논술·실기·정시 · 출처·기준·비교 담기)</summary>
+          <div class="bu-tracks-grid bu-tracks-stack mt-12">
           ${renderUnifiedTrackSection(profile.cards.gyogwa, state, {
             trackKind: "gyogwa",
             headerLabel: "수시 · 학생부교과 (과거 입결)",
@@ -1169,7 +1263,8 @@ export function renderBottomupCardsOnly(profile, state) {
             showWhenEmpty: true,
             emptyTitle: "정시 과거 입결 미수록",
           })}
-        </div>
+          </div>
+        </details>
       </section>
     `
     : `
@@ -1224,7 +1319,6 @@ export function renderBottomupView(state, data) {
 
   const searchBody = `
       <section id="sec-bu-search" class="doc-section tree-input-card bu-search-card" aria-label="목표 대학·학과 검색">
-        ${ICONS.artBotanical}
         ${renderDocSectionHead("01", "대학 · 학과 찾기")}
         <label class="tree-field-label" for="bu-search-input">대학명·캠퍼스·학과 복합 검색</label>
         <div class="search-input-wrap bu-big-search">

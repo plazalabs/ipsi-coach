@@ -374,7 +374,7 @@ function summarizeReachableRows(reachableItems, newlyUnlockedItems, kind, exclud
 export function buildSusiTechTree(state, susiRows) {
   const { gpa, scale, track } = state;
   const customUpgrades = state.techtree?.susiUpgrades || { kor: 0, math: 0, eng: 0 };
-  const trackRows = (susiRows || []).filter((r) => r.track === "공통" || r.track === track);
+  const trackRows = (susiRows || []).filter((r) => !track || r.track === "공통" || r.track === track);
 
   function evalReachableAtGpa(targetGpa) {
     const items = [];
@@ -444,7 +444,7 @@ export function buildJeongsiTechTree(state, jeongsiRows) {
   const { pct, engGrade, track } = state;
   const extraKor = state.techtree?.extraKor || 0;
   const extraMath = state.techtree?.extraMath || 0;
-  const trackRows = (jeongsiRows || []).filter((r) => r.track === "공통" || r.track === track);
+  const trackRows = (jeongsiRows || []).filter((r) => !track || r.track === "공통" || r.track === track);
 
   function evalReachableAtPct(targetPct) {
     const items = [];

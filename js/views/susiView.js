@@ -101,7 +101,7 @@ export function renderSusiResultsSection(state, data) {
     if (susiFilter.region !== "전체" && row.region !== susiFilter.region) continue;
     if (susiFilter.admType !== "전체" && row.admissionType !== susiFilter.admType) continue;
     if (susiFilter.year && susiFilter.year !== "전체" && String(row.year) !== String(susiFilter.year)) continue;
-    if (susiFilter.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
+    if (susiFilter.onlyMyTrack && track && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, susiFilter, univMap)) continue;
 
@@ -385,7 +385,7 @@ export function renderSusiView(state, data) {
           <div>
             <label class="field-label-dark" for="susi-track-select">계열 보기</label>
             <select id="susi-track-select" class="select-light" data-action="susi-track-toggle">
-              <option value="mine" ${susiFilter.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track)}·공통)만</option>
+              <option value="mine" ${susiFilter.onlyMyTrack ? "selected" : ""}>내 계열(${escapeHtml(track || "미선택")}·공통)만</option>
               <option value="all" ${!susiFilter.onlyMyTrack ? "selected" : ""}>문과·이과 전체 보기</option>
             </select>
           </div>

@@ -30,7 +30,7 @@ export function renderStrategyView(state, data) {
       </p>
 
       <section id="sec-strat-links" class="doc-section card" aria-label="최신 공식 계획 확인 링크">
-        ${renderDocSectionHead("01", "최신 공식 계획 · 요강 확인처 (원문 근거 A)")}
+        ${renderDocSectionHead("01", "최신 공식 계획 · 요강 확인처")}
         <div class="official-plan-links mt-10">
           ${result.officialPlanLinks
             .map((lnk) =>
@@ -95,7 +95,7 @@ export function renderStrategyView(state, data) {
           <div class="check-row">
             <div>
               <strong>기하 · 미적분Ⅱ 수강(또는 예정) 여부 (결정 3 · 추정 C)</strong>
-              <div class="source-caption">이공계 다수 대학의 2028 권장과목(원문 근거 A)에서도 자주 제시돼요.</div>
+              <div class="source-caption">이공계 다수 대학의 2028 권장과목(공식 자료)에서도 자주 제시돼요.</div>
             </div>
             <button type="button" class="toggle-switch ${state.strategy.tookGeometryAndCalc2 ? "is-on" : ""}" data-action="strat-toggle" data-key="tookGeometryAndCalc2" aria-pressed="${state.strategy.tookGeometryAndCalc2}">
               ${state.strategy.tookGeometryAndCalc2 ? "수강/예정" : "미수강"}
@@ -114,14 +114,16 @@ export function renderStrategyView(state, data) {
             </select>
           </div>
         `
-            : `<div class="source-caption pt-12">현재 <strong>문과</strong>로 설정되어 있어 이과 과목 위계 체크는 해당 없음으로 표시돼요.</div>`
+            : state.track === "문과"
+              ? `<div class="source-caption pt-12">현재 <strong>문과</strong>로 설정되어 있어 이과 과목 위계 체크는 해당 없음으로 표시돼요.</div>`
+              : `<div class="source-caption pt-12">계열이 <strong>미선택</strong> 상태예요. 이과 과목 위계 체크는 계열을 이과로 선택하면 표시돼요.</div>`
         }
       </section>
 
       <details class="guide-disclosure no-print">
-        <summary>내신 1.5 기준선 · 세특 · 신뢰등급 뜻 보기</summary>
+        <summary>내신 1.5 기준선 · 세특 · 출처 구분 뜻 보기</summary>
         <div class="guide-disclosure-body">
-          <p class="no-margin"><strong>신뢰등급 (A/B/C)</strong> — ${escapeHtml(GLOSSARY.confidenceGrade.plain)}</p>
+          <p class="no-margin"><strong>자료 출처 구분</strong> — ${escapeHtml(GLOSSARY.confidenceGrade.plain)}</p>
           <p class="no-margin"><strong>내신 1.5 기준선 (현장 설명회 참고)</strong> — ${escapeHtml(GLOSSARY.threshold15.plain)}</p>
           <p class="no-margin"><strong>세특 · 수행평가</strong> — ${escapeHtml(GLOSSARY.seteuk.plain)} ${escapeHtml(GLOSSARY.performanceEval.plain)}</p>
         </div>

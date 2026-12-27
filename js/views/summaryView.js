@@ -434,7 +434,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
           scale: state.scale,
           gpa: state.gpa,
           gradeYear: state.gradeYear || "",
-          track: state.track || "이과",
+          track: state.track || "",
           ...state.strategy,
         },
         data.inquiry2028
@@ -486,7 +486,6 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       <!-- 02. 인쇄/열람용 요약 시트 -->
       <section id="sec-sheet" class="doc-section summary-sheet" aria-label="입결 자료 참고 요약 시트">
         <header class="summary-sheet-header">
-          ${ICONS.artBotanical}
           <div>
             <span class="doc-eyebrow">02 · 상담 요약 문서</span>
             <h2 class="summary-sheet-title">입시코치 입결 자료 참고 요약</h2>

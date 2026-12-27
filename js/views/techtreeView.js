@@ -92,9 +92,10 @@ function renderSusiTechTreeSection(state, data) {
         </div>
         <div>
           <span class="tree-field-label">계열</span>
-          <div class="segmented segmented-light" role="group" aria-label="계열">
-            <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과">문과</button>
-            <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과">이과</button>
+          <div class="segmented segmented-light segmented-3" role="group" aria-label="계열">
+            <button type="button" class="seg-btn ${!track ? "is-active" : ""}" data-action="set-track" data-val="" aria-pressed="${!track}">미선택</button>
+            <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과" aria-pressed="${track === "문과"}">문과</button>
+            <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과" aria-pressed="${track === "이과"}">이과</button>
           </div>
         </div>
       </div>
@@ -261,9 +262,10 @@ function renderJeongsiTechTreeSection(state, data) {
           </div>
           <div>
             <span class="tree-field-label">계열</span>
-            <div class="segmented segmented-light" role="group" aria-label="계열">
-              <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과">문과</button>
-              <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과">이과</button>
+            <div class="segmented segmented-light segmented-3" role="group" aria-label="계열">
+              <button type="button" class="seg-btn ${!track ? "is-active" : ""}" data-action="set-track" data-val="" aria-pressed="${!track}">미선택</button>
+              <button type="button" class="seg-btn ${track === "문과" ? "is-active" : ""}" data-action="set-track" data-val="문과" aria-pressed="${track === "문과"}">문과</button>
+              <button type="button" class="seg-btn ${track === "이과" ? "is-active" : ""}" data-action="set-track" data-val="이과" aria-pressed="${track === "이과"}">이과</button>
             </div>
           </div>
         </div>

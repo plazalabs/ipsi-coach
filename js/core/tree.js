@@ -251,7 +251,7 @@ export function evaluateTreeSusi(state, data) {
     totalForType += 1;
     if (tree.region !== "전체" && row.region !== tree.region) continue;
     if (tree.year && tree.year !== "전체" && String(row.year) !== String(tree.year)) continue;
-    if (tree.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
+    if (tree.onlyMyTrack && track && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, tree, univMap)) continue;
 
@@ -330,7 +330,7 @@ export function evaluateTreeJeongsi(state, data) {
     if (tree.region !== "전체" && row.region !== tree.region) continue;
     if (tree.year && tree.year !== "전체" && String(row.year) !== String(tree.year)) continue;
     if (tree.group !== "전체" && row.group !== tree.group) continue;
-    if (tree.onlyMyTrack && row.track !== "공통" && row.track !== track) continue;
+    if (tree.onlyMyTrack && track && row.track !== "공통" && row.track !== track) continue;
     if (index && !matchIndexedBlob(index[i], tokens)) continue;
     if (!matchesAdvancedFilters(row, tree, univMap)) continue;
 

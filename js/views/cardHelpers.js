@@ -36,6 +36,10 @@ export function sanitizeDisplayText(raw) {
   if (!raw) return "";
   return String(raw)
     .replace(/입결\s*영수증/g, "입결 출처·정의")
+    .replace(/원문\s*근거\s*A/g, "대학 공식 원문")
+    .replace(/신뢰\s*등급\s*A/g, "입학처 공식 발표")
+    .replace(/신뢰\s*등급\s*B/g, "공개 자료 참고")
+    .replace(/신뢰\s*등급\s*C/g, "현장 설명회 참고")
     .replace(/신뢰\s*B/g, "공개 자료 참고")
     .replace(/2차\s*집계/g, "공개 자료")
     .replace(/원문\s*미확인/g, "원문 확인 필요")
