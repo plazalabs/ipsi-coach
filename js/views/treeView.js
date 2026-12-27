@@ -397,16 +397,18 @@ function renderRootStep(state, data) {
   const univDirCount = (data.universities || []).length;
   const quickQuery = state.tree?.quickQuery || "";
   const off27Meta = data.officialRequirements2027?.meta || null;
+  const off27Date = off27Meta?.verifiedAt || "2026-12-27";
+  const cutoffsDate = data.cutoffsMeta?.verifiedAt || "2026-12-26";
   const off27Summary = off27Meta
-    ? `2027 공식 요건 ${off27Meta.totalKeys.toLocaleString()}키(전체 확인 ${off27Meta.completeKeys.toLocaleString()} · 일부 확인 ${off27Meta.partialKeys.toLocaleString()}) · ${off27Meta.totalCampuses}캠퍼스`
+    ? `2027 공식 요건 ${off27Meta.totalKeys.toLocaleString()}개 전형(전체 확인 ${off27Meta.completeKeys.toLocaleString()} · 일부 확인 ${off27Meta.partialKeys.toLocaleString()}) · ${off27Meta.totalCampuses}개 캠퍼스`
     : "2027 공식 요건 · 과거 입결 분리";
 
   return `
-    <div class="tree-stage dual-entry-stage">
+    <div class="tree-stage dual-entry-stage" data-mobile-simplified="true">
       <div class="tree-question-head">
         <h1 class="tree-question-title" tabindex="-1">어떤 대학·학과가 궁금한가요?</h1>
         <p class="tree-question-sub">
-          입시를 안다면 <strong>바로 검색</strong>하고, 처음이라면 <strong>지원 조건</strong>부터 확인하세요. 두 길 모두 <strong>같은 전형 상세</strong>로 연결돼요.
+          바로 검색하거나, 처음이라면 <strong>지원 조건</strong>부터 확인해 보세요.
         </p>
       </div>
 
@@ -422,14 +424,14 @@ function renderRootStep(state, data) {
         </button>
       </div>
 
-      <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 세로) -->
+      <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 단순화 1열) -->
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
         <!-- 입구 1: 아는 학생 - 바로 검색 -->
         <section class="entry-card entry-card-direct" data-entry-panel="direct" aria-label="바로 검색">
           <div class="entry-card-head">
-            <span class="entry-eyebrow">입시를 안다면 · 바로 검색</span>
-            <h2 class="entry-card-title">대학·캠퍼스·학과 바로 검색</h2>
-            <p class="entry-card-sub">학년·성적·회원가입·수시/정시 선택 없이 바로 찾아 2027 요건과 과거 입결 영수증을 비교함에 담으세요.</p>
+            <span class="entry-eyebrow">바로 검색</span>
+            <h2 class="entry-card-title">대학·학과 바로 찾기</h2>
+            <p class="entry-card-sub">성적 입력·로그인 없이 2027 지원 조건과 작년 입결을 바로 확인하세요.</p>
           </div>
 
           <div class="search-input-wrap bu-big-search">
@@ -440,7 +442,7 @@ function renderRootStep(state, data) {
               id="root-quick-search"
               class="search-input"
               value="${escapeHtml(quickQuery)}"
-              placeholder="예: 연세대 물리학과 추천형, 상명대 천안, 광운대 전자공학"
+              placeholder="예: 연세대 물리학과 추천형, 광운대 전자공학"
               data-action="root-quick-search"
               autocomplete="off"
             />
@@ -455,105 +457,115 @@ function renderRootStep(state, data) {
         <!-- 입구 2: 처음인 학생 - 처음이라면 -->
         <section class="entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
           <div class="entry-card-head">
-            <span class="entry-eyebrow entry-eyebrow-beginner">처음이거나 헷갈린다면 · 쉬운 안내</span>
+            <span class="entry-eyebrow entry-eyebrow-beginner">처음이거나 헷갈린다면</span>
             <h2 class="entry-card-title">처음이라면 여기서 시작해요</h2>
-            <p class="entry-card-sub">어려운 입시 숫자보다 <strong>지원 조건과 다음 행동</strong>을 먼저 보여드려요.</p>
+            <p class="entry-card-sub">어려운 입시 숫자보다 <strong>지원 조건과 다음 할 일</strong>을 먼저 알려드려요.</p>
           </div>
 
           ${renderBeginnerStepBox(state.tree || {})}
         </section>
       </div>
 
-      <!-- 전형별 단계 탐색 (수시/정시 6회·3회 예외 안내 유지) -->
-      <section class="root-path-strip" aria-label="전형별 단계 탐색">
-        <div class="section-head-between mb-10">
-          <h2 class="section-title no-margin">전형별로 천천히 둘러보기 (수시 · 정시)</h2>
-          <span class="source-caption">어떤 전형으로 가나요?</span>
+      <!-- 보조 탐색·도구 (첫 방문자 집중을 위해 접힘 구조로 단순화 · 필요 시 펼치기) -->
+      <details class="root-secondary-details" data-root-secondary="true">
+        <summary class="root-secondary-summary">
+          <span>전형별 둘러보기(수시·정시) · 보조 도구 더 보기</span>
+          <span class="root-secondary-hint">석차 계산 · 테크트리 · 달력</span>
+        </summary>
+        <div class="root-secondary-body stack">
+          <!-- 전형별 단계 탐색 (수시/정시 6회·3회 예외 안내 유지) -->
+          <section class="root-path-strip" aria-label="전형별 단계 탐색">
+            <div class="section-head-between mb-10">
+              <h2 class="section-title no-margin">전형별로 천천히 둘러보기 (수시 · 정시)</h2>
+              <span class="source-caption">어떤 전형으로 가나요?</span>
+            </div>
+            <div class="tree-main-choices" role="group" aria-label="전형 선택">
+              <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
+                <div class="tree-hero-top">
+                  <span class="tree-hero-icon">${ICONS.book}</span>
+                  <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+                </div>
+                <div class="tree-hero-body">
+                  <span class="tree-hero-name">수시</span>
+                  <span class="tree-hero-tagline">내신+생기부로 가는 길</span>
+                  <span class="tree-hero-hint">일반 4년제 기준 최대 6회 지원(과기원 등 특별법 대학·산업대·전문대는 예외, 대교협 요강 확인).</span>
+                </div>
+                <div class="tree-hero-foot tabular">입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳</div>
+              </button>
+
+              <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
+                <div class="tree-hero-top">
+                  <span class="tree-hero-icon">${ICONS.examBig}</span>
+                  <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+                </div>
+                <div class="tree-hero-body">
+                  <span class="tree-hero-name">정시</span>
+                  <span class="tree-hero-tagline">수능 점수로 가는 길</span>
+                  <span class="tree-hero-hint">일반 4년제 가·나·다군 각 1곳 총 3회 지원(군외 특별법 대학·산업대·전문대는 예외).</span>
+                </div>
+                <div class="tree-hero-foot tabular">입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 보조 도구 모음 (테크트리·공식 석차 계산·학생부 달력·목표 역산) -->
+          <section class="root-aux-tools" aria-label="보조 입시 도구">
+            <h2 class="section-title mb-10">보조 도구 (필요할 때 열기)</h2>
+            <div class="tree-quick-grid" role="group" aria-label="보조 도구 바로가기">
+              <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
+                <span class="tree-quick-icon">${ICONS.target}</span>
+                <span class="tree-quick-copy">
+                  <strong>목표 대학·학과 역산</strong>
+                  <span>희망 학과의 2027 요건 · 과거 입결 영수증 · 2028 권장과목을 한 화면에서 봐요.</span>
+                </span>
+                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </button>
+
+              <button type="button" class="tree-quick-btn" data-nav="converter">
+                <span class="tree-quick-icon">${ICONS.swap}</span>
+                <span class="tree-quick-copy">
+                  <strong>공식 석차 계산 · 5↔9 추정</strong>
+                  <span>교육부 2026 기재요령 9·5등급 공식 석차(중간석차백분율)와 비공식 평균 추정 분리.</span>
+                </span>
+                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </button>
+
+              <button type="button" class="tree-quick-btn tree-quick-techtree" data-nav="techtree">
+                <span class="tree-quick-icon">${ICONS.trendingUp}</span>
+                <span class="tree-quick-copy">
+                  <strong>성적 올리기 테크트리</strong>
+                  <span>가상 성적 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소를 확인해요.</span>
+                </span>
+                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </button>
+
+              <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
+                <span class="tree-quick-icon">${ICONS.calendar}</span>
+                <span class="tree-quick-copy">
+                  <strong>학생부 달력 (고1·고2·고3)</strong>
+                  <span>서울(KST) 기준 유효기간·학년별 겹침 달력 + 공식 확정·예정 일정 24건.</span>
+                </span>
+                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="tree-escape-wrap">
+            <button type="button" class="tree-escape-btn" data-action="enter-virtual-mode">
+              <span class="tree-escape-icon">${ICONS.compass}</span>
+              <span class="tree-escape-text">
+                <strong>잘 모르겠어요 — 그냥 내 등급으로 대학 찾기</strong>
+                <span>수시·정시 입결 목록, 2~4개 비교함, 공식 석차 계산기, 전략 참고를 자유롭게 둘러봐요.</span>
+              </span>
+              <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+          </div>
         </div>
-        <div class="tree-main-choices" role="group" aria-label="전형 선택">
-          <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
-            <div class="tree-hero-top">
-              <span class="tree-hero-icon">${ICONS.book}</span>
-              <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-            </div>
-            <div class="tree-hero-body">
-              <span class="tree-hero-name">수시</span>
-              <span class="tree-hero-tagline">내신+생기부로 가는 길</span>
-              <span class="tree-hero-hint">일반 4년제 기준 최대 6회 지원(과기원 등 특별법 대학·산업대·전문대는 예외, 대교협 요강 확인).</span>
-            </div>
-            <div class="tree-hero-foot tabular">입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳</div>
-          </button>
+      </details>
 
-          <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
-            <div class="tree-hero-top">
-              <span class="tree-hero-icon">${ICONS.examBig}</span>
-              <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-            </div>
-            <div class="tree-hero-body">
-              <span class="tree-hero-name">정시</span>
-              <span class="tree-hero-tagline">수능 점수로 가는 길</span>
-              <span class="tree-hero-hint">일반 4년제 가·나·다군 각 1곳 총 3회 지원(군외 특별법 대학·산업대·전문대는 예외).</span>
-            </div>
-            <div class="tree-hero-foot tabular">입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- 보조 도구 모음 (테크트리·공식 석차 계산·학생부 달력·목표 역산) -->
-      <section class="root-aux-tools" aria-label="보조 입시 도구">
-        <h2 class="section-title mb-10">보조 도구 (필요할 때 열기)</h2>
-        <div class="tree-quick-grid" role="group" aria-label="보조 도구 바로가기">
-          <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
-            <span class="tree-quick-icon">${ICONS.target}</span>
-            <span class="tree-quick-copy">
-              <strong>목표 대학·학과 역산</strong>
-              <span>희망 학과의 2027 요건 · 과거 입결 영수증 · 2028 권장과목을 한 화면에서 봐요.</span>
-            </span>
-            <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-          </button>
-
-          <button type="button" class="tree-quick-btn" data-nav="converter">
-            <span class="tree-quick-icon">${ICONS.swap}</span>
-            <span class="tree-quick-copy">
-              <strong>공식 석차 계산 · 5↔9 추정</strong>
-              <span>교육부 2026 기재요령 9·5등급 공식 석차(중간석차백분율)와 비공식 평균 추정 분리.</span>
-            </span>
-            <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-          </button>
-
-          <button type="button" class="tree-quick-btn tree-quick-techtree" data-nav="techtree">
-            <span class="tree-quick-icon">${ICONS.trendingUp}</span>
-            <span class="tree-quick-copy">
-              <strong>성적 올리기 테크트리</strong>
-              <span>가상 성적 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소를 확인해요.</span>
-            </span>
-            <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-          </button>
-
-          <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
-            <span class="tree-quick-icon">${ICONS.calendar}</span>
-            <span class="tree-quick-copy">
-              <strong>학생부 달력 (고1·고2·고3)</strong>
-              <span>서울(KST) 기준 유효기간·학년별 겹침 달력 + 공식 확정·예정 일정 24건.</span>
-            </span>
-            <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-          </button>
-        </div>
-      </section>
-
-      <div class="tree-escape-wrap">
-        <button type="button" class="tree-escape-btn" data-action="enter-virtual-mode">
-          <span class="tree-escape-icon">${ICONS.compass}</span>
-          <span class="tree-escape-text">
-            <strong>잘 모르겠어요 — 그냥 내 등급으로 대학 찾기</strong>
-            <span>수시·정시 입결 목록, 2~4개 비교함, 공식 석차 계산기, 전략 참고를 자유롭게 둘러봐요.</span>
-          </span>
-          <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-        </button>
-        <p class="tree-footnote">
-          입결 자료 탐색 · 과거 지표 참고 도구 | ${escapeHtml(off27Summary)} | 대학 정보 ${univDirCount}개 캠퍼스 · 수시 ${susiCampuses}곳 · 정시 ${jeongsiCampuses}곳 · 합격 확률 제시 안 함
-        </p>
-      </div>
+      <p class="tree-footnote">
+        ${escapeHtml(off27Summary)} · 대학 정보 ${univDirCount}개 캠퍼스 · 데이터 기준일 ${escapeHtml(off27Date)}(요건) / ${escapeHtml(cutoffsDate)}(입결) · 합격 확률 제시 안 함
+      </p>
     </div>
   `;
 }

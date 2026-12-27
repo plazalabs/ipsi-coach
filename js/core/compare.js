@@ -65,8 +65,9 @@ export function checkItemAxisComparability(item, metric) {
   return {
     axisComparable: reasons.length === 0,
     reason: reasons.length > 0
-      ? `${reasons.join(" · ")} — 숫자 단위만 같아도 대학 간 직접 우열 비교 불가`
+      ? "대학마다 반영 과목과 점수 계산법이 다르고 공식 계산식이 아직 확인되지 않아 점수 우열을 바로 비교할 수 없어요."
       : "",
+    technicalReasons: reasons,
   };
 }
 
@@ -100,6 +101,7 @@ export function buildComparisonModel(items = []) {
       items: [],
       allShareSameAxis: false,
       axisMismatchReasons: [],
+      plainMismatchReasons: [],
       comparableGroups: [],
       separateItems: [],
     };
@@ -160,13 +162,14 @@ export function buildComparisonModel(items = []) {
           ...g,
           separateReason:
             g.separateReason ||
-            "다른 비교 항목과 지표 정의(집단·통계·척도·정렬·반영과목)가 달라 동일 축 비교 불가",
+            "다른 비교 항목과 점수 기준이나 반영 과목이 달라 같은 기준으로 바로 비교할 수 없어요.",
         });
       }
     }
   }
 
   const axisMismatchReasons = [];
+  const plainMismatchReasons = [];
   const kinds = new Set(enriched.map((e) => e.kind));
   const units = new Set(enriched.filter((e) => e.primary).map((e) => e.primary.unit));
   const scales = new Set(enriched.filter((e) => e.primary).map((e) => e.primary.scoreScale || e.row.scoreScale));
@@ -175,17 +178,34 @@ export function buildComparisonModel(items = []) {
   const hasEmpty = enriched.some((e) => !e.primary);
   const hasUnverifiedFormula = enriched.some((e) => e.primary && !e.axisComparable);
 
-  if (kinds.size > 1) axisMismatchReasons.push("수시와 정시가 섞여 있음");
-  if (units.size > 1) axisMismatchReasons.push(`단위 상이(${[...units].join(" vs ")})`);
-  if (scales.size > 1) axisMismatchReasons.push(`척도 상이(${[...scales].join(" vs ")})`);
+  if (kinds.size > 1) {
+    axisMismatchReasons.push("수시와 정시가 섞여 있음");
+    plainMismatchReasons.push("수시와 정시 전형이 함께 담겨 있어 같은 기준으로 비교할 수 없어요.");
+  }
+  if (units.size > 1) {
+    axisMismatchReasons.push(`단위 상이(${[...units].join(" vs ")})`);
+    plainMismatchReasons.push(`점수 단위(${[...units].join(" · ")})가 서로 달라 바로 견줄 수 없어요.`);
+  }
+  if (scales.size > 1) {
+    axisMismatchReasons.push(`척도 상이(${[...scales].join(" vs ")})`);
+    plainMismatchReasons.push(`성적 기준(${[...scales].join(" · ")})이 서로 달라 직접 비교할 수 없어요.`);
+  }
   if (statKinds.size > 1) {
     axisMismatchReasons.push(`지표유형 상이(${[...statKinds].map((k) => STAT_KIND_LABELS[k] || k).join(" vs ")})`);
+    plainMismatchReasons.push(`발표 기준(${[...statKinds].map((k) => STAT_KIND_LABELS[k] || k).join(" · ")})이 달라 바로 비교할 수 없어요.`);
   }
-  if (cohorts.size > 1) axisMismatchReasons.push(`기준 집단 상이(${[...cohorts].join(" vs ")})`);
+  if (cohorts.size > 1) {
+    axisMismatchReasons.push(`기준 집단 상이(${[...cohorts].join(" vs ")})`);
+    plainMismatchReasons.push(`발표 대상(${[...cohorts].join(" · ")})이 서로 달라 같은 기준으로 볼 수 없어요.`);
+  }
   if (hasUnverifiedFormula) {
     axisMismatchReasons.push("반영과목·환산산식·정렬기준 미확인(숫자 단위 일치만으로 직접 우열 비교 불가)");
+    plainMismatchReasons.push("대학마다 내신·수능 계산법과 반영 과목이 다르고, 아직 공식 계산식이 확인되지 않아 자동 점수 비교를 막아 두었어요.");
   }
-  if (hasEmpty) axisMismatchReasons.push("컷 미공개 항목 포함(0으로 대체 금지)");
+  if (hasEmpty) {
+    axisMismatchReasons.push("컷 미공개 항목 포함(0으로 대체 금지)");
+    plainMismatchReasons.push("입결 숫자가 공개되지 않은 학과가 포함되어 있어 점수로 비교할 수 없어요.");
+  }
 
   const allShareSameAxis =
     enriched.length >= 2 && comparableGroups.length === 1 && separateItems.length === 0;
@@ -194,6 +214,7 @@ export function buildComparisonModel(items = []) {
     items: enriched,
     allShareSameAxis,
     axisMismatchReasons,
+    plainMismatchReasons,
     comparableGroups,
     separateItems,
   };

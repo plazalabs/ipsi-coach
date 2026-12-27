@@ -172,7 +172,7 @@ function renderOfficial2027SourceLinks(sources) {
       const linkHtml = s.officialUrl
         ? renderSafeExternalLink(s.officialUrl, `${s.title || s.publisher || "2027 공식 요강"} ↗`, {
             className: "receipt-link",
-            fallbackText: `${s.title || "공식 문서"} (HTTP/비보안 링크 · 원문 직접 확인)`,
+            fallbackText: `${s.title || "공식 문서"} (보안 연결 미지원 · 대학 입학처에서 원문 직접 확인)`,
           })
         : `<span>${escapeHtml(s.title || s.publisher || "공식 요강")}</span>`;
       return `<span class="off27-source-chip">${linkHtml}${escapeHtml(locText)}</span>`;
@@ -181,9 +181,9 @@ function renderOfficial2027SourceLinks(sources) {
 }
 
 /**
- * [F01 2027 공식 전형 요건 독립 섹션 — 6,323키 · 136캠퍼스]
- * - 2026 등 과거 입결(row.id)과 절대 자동 연결하지 않고 독립 섹션으로 표시한다.
- * - 전체 확인(verified_complete)과 일부 확인(verified_some) 키를 명확히 구분한다.
+ * [F01 2027 공식 전형 요건 독립 섹션 — 7,165개 전형 · 136캠퍼스]
+ * - 2026 등 과거 입결과 절대 자동 연결하지 않고 독립 섹션으로 표시한다.
+ * - 전체 확인과 일부 확인 전형을 명확히 구분한다.
  */
 function renderOfficial2027Section(profile, state) {
   const off27 = profile.official2027;
@@ -198,7 +198,7 @@ function renderOfficial2027Section(profile, state) {
         </div>
         <h2 class="section-title mt-8 mb-8">2027학년도 공식 전형 요건이 아직 수록되지 않았어요</h2>
         <p class="source-caption no-margin">
-          이 모집단위(${escapeHtml(profile.key)})는 현재 반영된 2027 공식 요건(136캠퍼스·6,323키)에 수록되지 않아 <strong>미확인</strong> 상태로 유지합니다. 다른 캠퍼스나 2026 입결에서 임의로 복사·추정하지 않으므로 대학 입학처 2027 최종 모집요강을 직접 확인하세요.
+          ${escapeHtml(profile.displayUniv)} ${escapeHtml(profile.dept)}은(는) 현재 반영된 2027 공식 요건(136개 캠퍼스·7,165개 전형)에 수록되지 않아 <strong>미확인</strong> 상태로 유지합니다. 다른 캠퍼스나 2026 입결에서 임의로 복사·추정하지 않으므로 대학 입학처 2027 최종 모집요강을 직접 확인하세요.
         </p>
         ${
           profile.univ?.admissionUrl
@@ -242,7 +242,7 @@ function renderOfficial2027Section(profile, state) {
       <div class="notice-bar notice-info">
         <span>${ICONS.alert}</span>
         <span>
-          <strong>전체 확인 vs 일부 확인 안내:</strong> <strong>전체 확인</strong>(9/9 항목 근거 확인 또는 해당없음)과 <strong>일부 확인</strong>(미확인 항목 포함)을 구분 표시합니다. ‘전체 확인’도 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 비고(note)와 원문 PDF를 확인하세요.
+          <strong>전체 확인 vs 일부 확인 안내:</strong> <strong>전체 확인</strong>(9/9 항목 근거 확인 또는 해당없음)과 <strong>일부 확인</strong>(미확인 항목 포함)을 구분 표시합니다. ‘전체 확인’도 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 비고와 원문 모집요강을 함께 확인하세요.
         </span>
       </div>
 
@@ -293,7 +293,7 @@ function renderOfficial2027Section(profile, state) {
                   !item.isComplete && unknownLabels.length > 0
                     ? `<div class="notice-bar notice-warn mt-8" data-partial-warning="true">
                         <span>${ICONS.alert}</span>
-                        <span><strong>일부 확인 키 — 미확인 항목(${unknownLabels.length}개):</strong> ${escapeHtml(unknownLabels.join(", "))}. 미확인 항목은 임의로 추정하지 말고 대학 입학처 2027 모집요강을 직접 확인하세요.</span>
+                        <span><strong>일부 확인 전형 — 미확인 항목(${unknownLabels.length}개):</strong> ${escapeHtml(unknownLabels.join(", "))}. 미확인 항목은 임의로 추정하지 말고 대학 입학처 2027 모집요강을 직접 확인하세요.</span>
                       </div>`
                     : ""
                 }
@@ -848,13 +848,42 @@ export function renderBottomupCardsOnly(profile, state) {
     }
   `;
 
+  const pastSeparateNoticeHtml = `
+    <aside class="card past-separate-notice" data-section-role="past-cutoff-separate-notice" aria-label="작년 입결은 별도 확인 안내">
+      <div class="past-separate-head">
+        <span class="split-card-tag split-tag-past">작년 입결은 별도 확인</span>
+        <strong class="past-separate-title">올해(2027) 지원 조건과 작년(2026 등) 입결은 따로 확인해 주세요</strong>
+      </div>
+      <p class="source-caption mt-6 no-margin">
+        전형 이름이나 선발 방식은 해마다 바뀔 수 있어 올해 2027학년도 지원 요건과 작년 입결 자료를 자동으로 이어 붙이지 않았습니다.
+        ${
+          profile.hasAnyPastResult
+            ? "아래 ‘과거 입결 결과 · 입결 영수증’에서 전형 이름과 모집군, 기준 집단을 직접 대조해 확인해 주세요."
+            : "이 학과는 올해 새로 신설되었거나 캠퍼스가 별도 구분되어 있어 수록된 작년 입결 자료가 없습니다. 작년 입결은 대학 입학처 홈페이지에서 별도로 확인해 주세요."
+        }
+      </p>
+      <div class="past-separate-actions mt-8 no-print">
+        ${
+          profile.hasAnyPastResult
+            ? `<button type="button" class="link-btn" data-action="bu-scroll-past">아래 작년 입결 자료 보기 ↓</button>`
+            : ""
+        }
+        ${
+          profile.univ?.admissionUrl
+            ? renderSafeExternalLink(profile.univ.admissionUrl, `${profile.displayUniv} 입학처에서 확인 ↗`, { className: "link-btn" })
+            : ""
+        }
+      </div>
+    </aside>
+  `;
+
   const pastSectionHtml = profile.hasAnyPastResult
     ? `
-      <section class="stack" data-section-role="past-cutoff-results" aria-label="과거 입결 결과 및 입결 영수증">
+      <section id="bu-past-cutoff-section" class="stack" data-section-role="past-cutoff-results" aria-label="과거 입결 결과 및 입결 영수증">
         <div class="section-head-between">
           <div>
             <h2 class="section-title no-margin">과거 입결 결과 · 입결 영수증 (${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·") || "과거")})</h2>
-            <p class="source-caption mt-4 no-margin">과거 입결 행(row.id)은 위 2027 공식 전형 ID(trackId)와 자동 연결하지 않고 독립 표시합니다.</p>
+            <p class="source-caption mt-4 no-margin">작년 입결 자료와 위 2027학년도 지원 요건은 자동 연결하지 않고 각각 따로 보여드립니다.</p>
           </div>
           <span class="source-caption">수록 범위: ${escapeHtml(profile.coveredTrackLabels.filter((x) => x.startsWith("과거")).join(" · ") || "미수록")}</span>
         </div>
@@ -899,19 +928,20 @@ export function renderBottomupCardsOnly(profile, state) {
       </section>
     `
     : `
-      <section class="card" data-section-role="past-cutoff-results" aria-label="과거 입결 미수록 안내">
+      <section id="bu-past-cutoff-section" class="card" data-section-role="past-cutoff-results" aria-label="과거 입결 미수록 안내">
         <div class="split-card-head">
           <span class="split-card-tag split-tag-past">과거 입결 결과 · 입결 영수증</span>
           <span class="tier-badge badge-pending">과거 입결 미수록</span>
         </div>
         <p class="source-caption mt-8 no-margin">
-          이 모집단위(${escapeHtml(profile.key)})는 2027 신규 모집단위이거나 별도 캠퍼스 키로 분리되어 있어 수록된 과거(2026 등) 입결 행이 없습니다. 다른 학과나 본교 캠퍼스의 과거 입결을 자동 상속하지 않습니다.
+          ${escapeHtml(profile.displayUniv)} ${escapeHtml(profile.dept)}은(는) 2027 신규 모집단위이거나 별도 캠퍼스로 구분되어 있어 수록된 과거(2026 등) 입결 자료가 없습니다. 다른 학과나 본교 캠퍼스의 과거 입결을 자동으로 끌어와 표시하지 않습니다.
         </p>
       </section>
     `;
 
   return `
     ${renderOfficial2027Section(profile, state)}
+    ${pastSeparateNoticeHtml}
     ${pastSectionHtml}
   `;
 }

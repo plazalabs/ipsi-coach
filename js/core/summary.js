@@ -20,7 +20,7 @@ export const STANDARD_DISCLAIMER =
   "※ 안내: 본 자료는 대학 입학처 및 공개 자료에 수록된 과거(2026·2025·2024학년도 등 연도별 표기) 입시결과를 원문 기준으로 열람하기 위한 입결 자료 탐색·과거 지표 참고 도구입니다. 실제 합격 확률을 제시하지 않으며, 대학별 환산기준·지원자격·수능최저·영어 감점·모집요강 변경에 따라 실제 결과는 달라집니다. 지원 전 반드시 해당 대학 입학처 최신 모집요강을 확인하세요.";
 
 export const SHARE_PRIVACY_WARNING =
-  "공유 링크는 조각 식별자(#share=...)를 사용해 서버 요청 쿼리 노출을 줄이지만, 링크를 전달받은 사람이 복제·재공유하거나 메신저·브라우저 기록·클립보드에 남을 수 있어요.";
+  "공유 링크는 서버로 성적이 전송되지 않는 주소 형식을 사용하지만, 링크를 전달받은 사람이 복제·재공유하거나 메신저·브라우저 기록·클립보드에 남을 수 있어요.";
 
 export function getKstTodayIso(nowDate = new Date()) {
   return getKstDateParts(nowDate).isoDate;
@@ -413,7 +413,7 @@ export function buildConsultationCopyText({ targetProfile, dateStr, nowDate }) {
   const lines = [
     `[상담용 질문·원문 정리] ${targetProfile.displayUniv} ${targetProfile.dept} (${today} KST)`,
     "※ 성적·학년·영어·계열 등 개인 점수는 기본 제외되어 있습니다.",
-    "※ 2027 공식 전형 요건(trackId)과 2026 등 과거 입결(row.id)은 자동 연결하지 않고 각각 독립 표기합니다.",
+    "※ 2027학년도 공식 전형 요건과 2026학년도 등 작년 입결 자료는 자동 연결하지 않고 각각 따로 표기합니다.",
     "",
     "1. 2027학년도 공식 전형 요건 (올해 기준)",
   ];
@@ -448,7 +448,7 @@ export function buildConsultationCopyText({ targetProfile, dateStr, nowDate }) {
     lines.push("- 2027 공식 전형 요건 미수록 · 미확인 (대학 입학처 최신 모집요강 직접 확인 필요)");
   }
 
-  lines.push("", "2. 과거 입결 자료 (2026·2025·2024학년도 · 2027 전형 ID와 자동 연결 안 함)");
+  lines.push("", "2. 과거 입결 자료 (2026·2025·2024학년도 · 2027 전형 요건과 별도 확인)");
 
   const trackEntries = [
     ["수시 교과", targetProfile.cards?.gyogwa],

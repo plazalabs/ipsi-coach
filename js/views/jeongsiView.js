@@ -324,7 +324,7 @@ export function renderJeongsiView(state, data) {
         ${
           withMetrics !== null
             ? `<p class="source-caption no-margin tabular">
-                지표 보유 ${withMetrics.toLocaleString()}건 (레거시 cut70 필드 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
+                지표 보유 ${withMetrics.toLocaleString()}건 (70%컷 수치 보유 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
               </p>`
             : ""
         }

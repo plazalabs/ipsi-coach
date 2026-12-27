@@ -450,16 +450,16 @@ export function checkSusiComparability(row, metrics) {
   const comp = row.comparability && typeof row.comparability === "object" ? row.comparability : null;
   const formulaOk = row.formulaVerified === true && comp?.formulaVerified === true;
   if (!formulaOk) {
-    reasons.push("대학별 공식 환산식 검증 미완료(formulaVerified 및 comparability.formulaVerified 모두 필요)");
+    reasons.push("대학별 공식 환산식 검증이 아직 완료되지 않았어요");
   } else {
     if (comp.subjectRuleVerified !== true) {
-      reasons.push("대학별 반영교과 기준 확인 값 누락 또는 미확인(subjectRuleVerified !== true)");
+      reasons.push("대학별 반영교과 기준 확인이 아직 완료되지 않았어요");
     }
     if (comp.careerSubjectVerified !== true) {
-      reasons.push("진로선택과목 반영 기준 확인 값 누락 또는 미확인(careerSubjectVerified !== true)");
+      reasons.push("진로선택과목 반영 기준 확인이 아직 완료되지 않았어요");
     }
     if (comp.suneungMinVerified !== true) {
-      reasons.push("수능최저학력기준 확인 값 누락 또는 미확인(suneungMinVerified !== true)");
+      reasons.push("수능최저학력기준 확인이 아직 완료되지 않았어요");
     }
   }
 
@@ -514,11 +514,11 @@ export function checkJeongsiComparability(row, metrics, studentEngGrade) {
   const bonusOk = comp?.bonusAndRequirementVerified === true;
 
   if (!formulaOk) {
-    reasons.push("대학별 국·수·탐 가중치, 탐구 반영 과목 수, 영어 환산·가산점, 필수 응시 조건 미확인");
+    reasons.push("대학별 국·수·탐 가중치, 탐구 반영 과목 수, 영어 환산·가산점, 필수 응시 조건이 아직 확인되지 않았어요");
   } else {
-    if (!weightsOk) reasons.push("모집연도별 국·수·탐 가중치·탐구 반영 과목 수 확인 값 누락 또는 미확인(weightsVerified !== true)");
-    if (!engRuleOk) reasons.push("대학별 영어 환산·감점 기준 확인 값 누락 또는 미확인(englishRuleVerified !== true)");
-    if (!bonusOk) reasons.push("가산점 및 필수 응시 과목 조건 확인 값 누락 또는 미확인(bonusAndRequirementVerified !== true)");
+    if (!weightsOk) reasons.push("모집연도별 국·수·탐 가중치·탐구 반영 과목 수 확인이 아직 완료되지 않았어요");
+    if (!engRuleOk) reasons.push("대학별 영어 환산·감점 기준 확인이 아직 완료되지 않았어요");
+    if (!bonusOk) reasons.push("가산점 및 필수 응시 과목 조건 확인이 아직 완료되지 않았어요");
   }
 
   if (formulaOk && engRuleOk) {

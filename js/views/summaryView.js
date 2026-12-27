@@ -84,27 +84,39 @@ function renderMetricsSummaryHtml(item) {
 
 function renderComparisonSection(compareItems, univMap, hasExplicitCompare = false) {
   if (compareItems.length < 2) {
+    const emptyGuide =
+      compareItems.length === 0
+        ? "비교함에 담은 대학·학과가 아직 없어요. 전형 상세나 수시·정시 입결 목록에서 <strong>[비교 담기]</strong>를 눌러 2~4개를 담아 보세요."
+        : "지금 1개만 담겨 있어 아직 나란히 비교할 수 없어요. 다른 대학·학과를 1개 이상 더 담아 보세요.";
     return `
-      <section class="card" aria-label="2~4개 대학·학과 비교">
+      <section class="card" data-compare-unavailable-notice="true" aria-label="2~4개 대학·학과 비교">
         <div class="section-head-between">
           <h3 class="section-title no-margin">2~4개 대학·학과 비교</h3>
           <span class="source-caption">현재 ${compareItems.length}개 선택</span>
         </div>
-        <p class="source-caption mt-8 no-margin">
-          전형 상세나 입결 목록에서 <strong>[비교 담기]</strong> 또는 <strong>[+ 요약에 담기]</strong>로 2~4개를 담으면 산식·과목·정렬·집단이 모두 확인·일치하는 항목만 한 축에 비교하고, 정보 부족·정의 불일치 항목은 개별 패널로 분리해 보여드려요.
-        </p>
+        <p class="source-caption mt-8 no-margin">${emptyGuide}</p>
+        <div class="notice-bar notice-info mt-10">
+          <span>${ICONS.alert}</span>
+          <span>
+            <strong>비교 기능 이용 안내:</strong> 대학마다 내신·수능 계산법과 반영 과목이 달라 공식 계산식이 아직 확인되지 않은 전형은 자동 점수 우열 비교를 꺼 두고, 담은 대학들의 발표 자료를 따로 정리해 참고용으로 보여드려요.
+          </span>
+        </div>
       </section>
     `;
   }
 
   const model = buildComparisonModel(compareItems);
+  const plainReasons = Array.isArray(model.plainMismatchReasons) && model.plainMismatchReasons.length > 0
+    ? model.plainMismatchReasons
+    : model.axisMismatchReasons;
+  const isCompareBlocked = model.comparableGroups.length === 0;
 
   return `
     <section class="card compare-panel" aria-label="2~4개 대학·학과 비교 결과">
       <div class="section-head-between mb-12">
         <div>
           <h3 class="section-title no-margin">대학·학과 비교 (${compareItems.length}개)</h3>
-          <p class="source-caption mt-4 no-margin">숫자 단위만 같아도 반영과목·환산산식·정렬기준이 미확인이면 직접 우열 비교를 차단하고 개별 패널로 분리합니다(결측 0 치환 금지).</p>
+          <p class="source-caption mt-4 no-margin">대학별 계산식과 반영 과목 기준이 모두 확인된 경우에만 한 표로 비교하고, 아직 확인되지 않은 전형은 오해를 막기 위해 대학별 자료를 따로 보여드려요.</p>
         </div>
         <div class="inline-actions-wrap no-print">
           <button type="button" class="link-btn" data-action="copy-compare-csv">CSV 복사</button>
@@ -114,12 +126,15 @@ function renderComparisonSection(compareItems, univMap, hasExplicitCompare = fal
       </div>
 
       ${
-        !model.allShareSameAxis && model.axisMismatchReasons.length > 0
-          ? `<div class="notice-bar notice-warn mb-12">
+        !model.allShareSameAxis && plainReasons.length > 0
+          ? `<div class="notice-bar notice-warn compare-unavailable-box mb-12" data-compare-unavailable-notice="true">
               <span>${ICONS.alert}</span>
               <div>
-                <strong>동일 축 직접 비교 불가 — 개별 패널 분리</strong><br />
-                사유: ${escapeHtml(model.axisMismatchReasons.join(" · "))}.
+                <strong>${isCompareBlocked ? "지금은 자동 점수 비교를 이용할 수 없어요 (대학별 발표 자료를 따로 보여드려요)" : "일부 대학은 계산 기준이 달라 따로 보여드려요"}</strong>
+                <ul class="compare-reason-list">
+                  ${plainReasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+                </ul>
+                <p class="source-caption mt-4 no-margin">같은 ‘등급’이나 ‘%’ 숫자라도 대학마다 계산 기준이 다르면 어느 곳이 더 높고 낮은지 바로 견줄 수 없어요. 아래에서 각 대학의 공식 발표 자료와 반영 기준을 따로 확인해 주세요.</p>
               </div>
             </div>`
           : ""
@@ -183,7 +198,7 @@ function renderComparisonSection(compareItems, univMap, hasExplicitCompare = fal
       ${
         model.separateItems.length > 0
           ? `<div class="compare-separate-wrap" data-compare-separate="true">
-              <h4 class="sub-block-title">개별 지표 패널 (산식·반영과목·정렬 미확인 또는 척도 상이 — 직접 우열 비교 불가)</h4>
+              <h4 class="sub-block-title">대학별 발표 자료 따로 보기 (계산 기준 미확인 또는 기준 상이 — 점수 우열 비교 안 함)</h4>
               <div class="compare-separate-grid">
                 ${model.separateItems
                   .map((it) => {
@@ -193,14 +208,14 @@ function renderComparisonSection(compareItems, univMap, hasExplicitCompare = fal
                     return `
                   <article class="compare-sep-card">
                     <div class="section-head-between">
-                      <span class="tier-badge badge-uncomparable">개별 패널 · 직접 비교 불가</span>
+                      <span class="tier-badge badge-uncomparable">따로 참고 · 직접 비교 불가</span>
                       ${hasExplicitCompare && safeId ? `<button type="button" class="link-btn no-print" data-action="toggle-compare" data-id="${escapeHtml(safeId)}">비교 빼기</button>` : ""}
                     </div>
                     <div class="compare-mobile-title mt-8">${escapeHtml(it.row.univName)} (${escapeHtml(campus)}) · ${escapeHtml(it.row.dept)}</div>
                     <div class="source-caption">${it.row.year}학년도 · ${escapeHtml(it.row.admissionName)} · ${escapeHtml(elig.shortBadge)}</div>
                     <div class="mt-8">${renderMetricsSummaryHtml(it)}</div>
-                    <div class="source-caption mt-4">사유: ${escapeHtml(it.separateReason || "지표 정의 또는 산식 미확인")}</div>
-                    <div class="source-caption mt-4">척도: ${escapeHtml(it.row.scoreScale || "원문 확인")} · 출처: ${escapeHtml(it.row.source || "")}</div>
+                    <div class="source-caption mt-4">이유: ${escapeHtml(it.separateReason || "대학별 계산 기준이 아직 확인되지 않았어요.")}</div>
+                    <div class="source-caption mt-4">성적 기준: ${escapeHtml(it.row.scoreScale || "원문 확인")} · 출처: ${escapeHtml(it.row.source || "")}</div>
                   </article>
                 `;
                   })
@@ -290,7 +305,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       ${
         state.storageBlocked
           ? `<div class="notice-bar notice-warn no-print" role="status">
-              <span>브라우저 저장소(localStorage)가 차단되어 있어 현재 탭에서만 임시 동작 중이에요. 페이지를 닫기 전 인쇄하거나 CSV로 저장해 주세요.</span>
+              <span>브라우저 저장 공간이 차단되어 있어 현재 탭에서만 임시 동작 중이에요. 페이지를 닫기 전 인쇄하거나 CSV로 저장해 주세요.</span>
             </div>`
           : ""
       }
@@ -363,7 +378,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
                   <span>${ICONS.alert}</span>
                   <span><strong>민감 성적 포함 주의:</strong> ${escapeHtml(sharePreview.warning)} 위 포함 항목을 확인한 뒤 복사 버튼을 눌러 주세요.</span>
                 </div>`
-              : `<p class="source-caption mt-4 no-margin">기본 설정에서는 공유 링크(#share=...), 요약 텍스트 복사, A4 인쇄 모두 내신·백분위·영어·학년·계열을 제외합니다.</p>`
+              : `<p class="source-caption mt-4 no-margin">기본 설정에서는 공유 링크, 요약 텍스트 복사, A4 인쇄 모두 내신·백분위·영어·학년·계열을 제외합니다.</p>`
           }
         </div>
 

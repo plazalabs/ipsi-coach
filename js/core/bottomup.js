@@ -242,7 +242,7 @@ export function evaluateRecommendationClause(choice, req = null) {
 }
 
 /**
- * 수시·정시 입결 + 2027 공식 전형 요건(F01 6,323키·136캠퍼스·신규 모집단위 포함) + 2028 권장과목 카탈로그 통합
+ * 수시·정시 입결 + 2027 공식 전형 요건(F01 7,165키·136캠퍼스·신규 모집단위 포함) + 2028 권장과목 카탈로그 통합
  * - 2026 전형명과 2027 공식 trackId를 모두 검색 색인에 포함해
  *   '연세대 물리학과 추천형' 복합 검색과 2027 신규 모집단위·별도 서브캠퍼스 검색을 모두 지원한다.
  * - 단, 카탈로그 검색 편의와 별개로 2026 입결 행(row.id)과 2027 전형 ID(trackId)는 절대 자동 연결하지 않는다.
@@ -866,7 +866,7 @@ function buildBeginnerNextActions(univ, displayUniv, dept, official2027, subject
     );
   }
 
-  thisSemester.push("2027 공식 전형 요건(trackId)과 과거 입결(row.id)은 자동 연결되지 않으므로, 전형명·모집군·기준 집단을 각각 원문에서 직접 대조하세요.");
+  thisSemester.push("2027학년도 공식 전형 요건과 작년 입결 자료는 자동 연결되지 않으므로, 전형명·모집군·기준 집단을 각각 원문에서 직접 대조하세요.");
 
   beforeApply.push(`${displayUniv} 입학처 2027학년도 최종 모집요강 및 최신 정정 공지에서 지원자격·수능최저·반영교과·영어 감점 변경 사항을 직접 확인하세요.`);
   beforeApply.push("비교함에 관심 전형 2~4개를 담아 출처·전형 조건을 나란히 정리하고, 실제 원서접수는 공식 원서접수 사이트(진학어플라이·유웨이어플라이)에서 진행하세요.");
@@ -882,7 +882,7 @@ function buildBeginnerNextActions(univ, displayUniv, dept, official2027, subject
 /**
  * 선택된 목표 대학·학과의 통합 전형 상세 프로필 생성
  * - 바로 검색(아는 학생)과 처음이라면(처음인 학생) 두 입구가 동일한 이 함수로 수렴한다!
- * - 2027 공식 전형 요건(F01 6,323키·136캠퍼스)은 profile.official2027에 독립 수록하고,
+ * - 2027 공식 전형 요건(F01 7,165키·136캠퍼스)은 profile.official2027에 독립 수록하고,
  *   2026 등 과거 입결 카드(cards.gyogwa/hakjong/nonsul/silgi/jeongsi)와 절대 자동 연결하지 않는다.
  */
 export function buildTargetReverseProfile(targetInput, state, data) {

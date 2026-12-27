@@ -1030,6 +1030,13 @@ function handleAction(target, eventType) {
       copyToClipboard(url, "개별 전형 상세 주소를 복사했어요! (성적 미포함)");
       break;
     }
+    case "bu-scroll-past": {
+      const pastEl = document.getElementById("bu-past-cutoff-section");
+      if (pastEl && typeof pastEl.scrollIntoView === "function") {
+        pastEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      break;
+    }
     case "bu-rec-clause": {
       const val = target.getAttribute("data-val");
       if (["yes", "no", "unknown"].includes(val)) {
@@ -2231,11 +2238,27 @@ function setupEvents() {
   });
 }
 
+function updateFooterDataDates() {
+  const reqEl = document.getElementById("footer-req2027-date");
+  const cutEl = document.getElementById("footer-cutoffs-date");
+  const reqDate = data.officialRequirements2027?.meta?.verifiedAt;
+  const cutDate = data.cutoffsMeta?.verifiedAt;
+  if (reqEl && reqDate) {
+    reqEl.textContent = reqDate;
+    reqEl.setAttribute("datetime", reqDate);
+  }
+  if (cutEl && cutDate) {
+    cutEl.textContent = cutDate;
+    cutEl.setAttribute("datetime", cutDate);
+  }
+}
+
 async function init() {
   setupGlossaryModal();
   setupEvents();
 
   await loadCoreDatasets(data, loadStatus, defaultFetchJson);
+  updateFooterDataDates();
   chunkLoader = createChunkLoader(data, defaultFetchJson, loadStatus);
   official2027Loader = createOfficial2027Loader(data, defaultFetchJson, loadStatus);
 

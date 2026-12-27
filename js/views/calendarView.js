@@ -488,7 +488,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
           </div>
         </div>
         <h1 class="page-title" tabindex="-1">학생부 달력</h1>
-        ${renderPartialErrorCard("calendarSchedule", "학생부 달력", loadStatus.calendarSchedule?.error || "달력 JSON 파일을 불러오지 못했어요.")}
+        ${renderPartialErrorCard("calendarSchedule", "학생부 달력", loadStatus.calendarSchedule?.error || "달력 자료를 불러오지 못했어요.")}
         ${renderExternalLinksSection("calendar")}
       </div>
     `;

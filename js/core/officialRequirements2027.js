@@ -1,19 +1,23 @@
 /**
- * 2027학년도 대학 공식 전형 요건 (F01_batch203 · 6,323키 · 136캠퍼스) 순수 런타임·지연 청크 로더 모듈
+ * 2027학년도 대학 공식 전형 요건 (F01_batch222 · 7,165키 · 136캠퍼스) 순수 런타임·지연 청크 로더 모듈
  *
  * [핵심 원칙]
- * 1. 2027 공식 전형 ID(trackId)와 2026 과거 입결 행 ID(row.id)는 절대 자동 연결하지 않는다.
- *    (같은 majorId에 대해 2027 공식 요건 섹션과 2026 과거 입결 섹션을 독립 표시)
- * 2. 각 6-튜플 키 {campusId, majorId, trackId, admissionYear, season, group}의
- *    전체 확인(verified_complete: 9/9 항목 verified 또는 not_applicable)과
+ * 1. 2027 공식 전형 요건과 2026 과거 입결 행은 절대 자동 연결하지 않는다.
+ *    (같은 모집단위에 대해 2027 공식 요건 섹션과 과거 입결 섹션을 독립 표시)
+ * 2. 각 전형의 전체 확인(verified_complete: 9/9 항목 verified 또는 not_applicable)과
  *    일부 확인(verified_some: 1개 이상 unknown) 상태를 명확히 구분 표시한다.
  * 3. '전체 확인'은 9개 정형 항목이 채워졌다는 표시일 뿐 모든 예외·최신 공지·지원 적격·합격 보장이 아니다.
- * 4. 각 Fact의 note(특히 requiredExamSubjects 예외 문구), points vs weightsPct 분리,
- *    quota 범위/기준, sources(URL·PDF 쪽·인쇄 쪽·조항) 및 requirementAmendments(개정 이력)를 보존한다.
- * 5. 수록되지 않은 캠퍼스/모집단위/unknown 필드는 지어내거나 타 캠퍼스·복수군에서 상속하지 않고 '미확인' 유지.
+ * 4. 각 항목의 비고(특히 필수응시과목 예외 문구), 배점 vs 반영비율 분리,
+ *    모집인원 범위/기준, 출처(URL·PDF 쪽·인쇄 쪽·조항) 및 개정 이력을 보존하며 화면 표시는 100% 한국어로 변환한다.
+ * 5. 수록되지 않은 캠퍼스/모집단위/미확인 필드는 지어내거나 타 캠퍼스·복수군에서 상속하지 않고 '미확인' 유지.
  */
 
 import { validateDatasetSchema } from "./security.js";
+import {
+  translateFieldKeyToKorean,
+  translateDisplayValue,
+  isInternalSlugValue,
+} from "./koreanFieldLabels.js";
 
 export const FACT_NAMES_2027 = Object.freeze([
   "eligibility",
@@ -46,7 +50,7 @@ export const CATALOG_STATUS_META = Object.freeze({
     shortLabel: "전체 확인 (9/9 항목)",
     tone: "complete",
     caveat:
-      "9개 정형 요건 항목에 근거 확인 또는 해당없음이 기재되었습니다. 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 각 항목의 비고(note)와 입학처 최신 공지를 확인하세요.",
+      "9개 공식 요건 항목에 근거 확인 또는 해당없음이 기재되었습니다. 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 각 항목의 비고와 입학처 최신 공지를 확인하세요.",
   }),
   verified_some: Object.freeze({
     code: "verified_some",
@@ -54,7 +58,7 @@ export const CATALOG_STATUS_META = Object.freeze({
     shortLabel: "일부 확인 (미확인 항목 포함)",
     tone: "partial",
     caveat:
-      "9개 정형 요건 항목 중 1개 이상이 미확인(unknown) 상태입니다. 미확인 항목을 임의로 추정하지 말고 대학 입학처 2027 모집요강 원문을 직접 확인하세요.",
+      "9개 공식 요건 항목 중 1개 이상이 미확인 상태입니다. 미확인 항목을 임의로 추정하지 말고 대학 입학처 2027 모집요강 원문을 직접 확인하세요.",
   }),
 });
 
@@ -65,7 +69,7 @@ export const FACT_STATUS_META = Object.freeze({
 });
 
 export const NO_AUTO_LINK_POLICY =
-  "2027 공식 전형 ID(trackId)와 2026 등 과거 입결 행 ID(row.id)는 자동 연결하지 않고 각각 독립 표시합니다.";
+  "2027학년도 공식 전형 요건과 2026학년도 등 작년 입결 자료는 자동 연결하지 않고 각각 따로 보여드립니다.";
 
 export function makeOfficialKeyString(keyObj) {
   if (!keyObj) return "";
@@ -79,69 +83,86 @@ export function makeOfficialKeyString(keyObj) {
   ].join("|");
 }
 
+function formatInlineValue(val, depth = 0) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "boolean" || typeof val === "number" || typeof val === "string") {
+    return translateDisplayValue(val);
+  }
+  if (depth >= 4) return "세부 기준 원문 확인";
+  if (Array.isArray(val)) {
+    const parts = val
+      .map((item) => formatInlineValue(item, depth + 1))
+      .filter(Boolean);
+    return parts.join(", ");
+  }
+  if (typeof val === "object") {
+    if (val.event) {
+      const s = translateDisplayValue(val.start || "");
+      const e = translateDisplayValue(val.end || "");
+      const range = e ? `${s} ~ ${e}` : s;
+      return `${translateDisplayValue(val.event)}${range ? ` (${range})` : ""}`;
+    }
+    if (val.name && (val.weightsPct || val.points)) {
+      const parts = [translateDisplayValue(val.name)];
+      if (val.multiple != null) parts.push(`${val.multiple}배수`);
+      if (val.weightsPct && typeof val.weightsPct === "object") {
+        parts.push(
+          "반영비율 " +
+            Object.entries(val.weightsPct)
+              .map(([rk, rv]) => `${translateFieldKeyToKorean(rk)} ${rv}%`)
+              .join(" + ")
+        );
+      }
+      if (val.points && typeof val.points === "object") {
+        parts.push(
+          "배점 " +
+            Object.entries(val.points)
+              .map(([rk, rv]) => `${translateFieldKeyToKorean(rk)} ${rv}점`)
+              .join(" + ")
+        );
+      }
+      if (val.maxPoints != null) parts.push(`총점 ${val.maxPoints}점`);
+      return parts.join(" · ");
+    }
+    const entries = Object.entries(val)
+      .filter(([ik, iv]) => iv !== null && iv !== undefined && iv !== "" && !isInternalSlugValue(ik, iv) && ik !== "timezone")
+      .map(([ik, iv]) => {
+        const koK = translateFieldKeyToKorean(ik);
+        const koV = formatInlineValue(iv, depth + 1);
+        if (!koV) return "";
+        return `${koK}: ${koV}`;
+      })
+      .filter(Boolean);
+    return entries.join(" · ");
+  }
+  return translateDisplayValue(val);
+}
+
 function formatKeyValuePair(k, v) {
   if (v === null || v === undefined || v === "") return null;
-  if (typeof v === "boolean") return `${k}: ${v ? "예" : "아니오"}`;
-  if (typeof v === "number" || typeof v === "string") return `${k}: ${v}`;
+  if (k === "timezone" || isInternalSlugValue(k, v)) return null;
+  const label = translateFieldKeyToKorean(k);
+  if (!label) return null;
+
+  if (typeof v === "boolean" || typeof v === "number" || typeof v === "string") {
+    const valStr = translateDisplayValue(v);
+    return valStr ? `${label}: ${valStr}` : null;
+  }
   if (Array.isArray(v)) {
     if (v.length === 0) return null;
-    const primitives = v.every((x) => typeof x === "string" || typeof x === "number");
-    if (primitives) return `${k}: ${v.join(", ")}`;
-    return `${k}: ${v
-      .map((item) => {
-        if (item && typeof item === "object") {
-          if (item.event) {
-            const range = item.end ? `${item.start || ""} ~ ${item.end}` : item.start || "";
-            return `${item.event}${range ? ` (${range})` : ""}`;
-          }
-          if (item.name && (item.weightsPct || item.points)) {
-            const parts = [item.name];
-            if (item.multiple != null) parts.push(`${item.multiple}배수`);
-            if (item.weightsPct) {
-              parts.push(
-                "비율 " +
-                  Object.entries(item.weightsPct)
-                    .map(([rk, rv]) => `${rk} ${rv}%`)
-                    .join(" + ")
-              );
-            }
-            if (item.points) {
-              parts.push(
-                "배점 " +
-                  Object.entries(item.points)
-                    .map(([rk, rv]) => `${rk} ${rv}점`)
-                    .join(" + ")
-              );
-            }
-            if (item.maxPoints != null) parts.push(`총점 ${item.maxPoints}점`);
-            return parts.join(" · ");
-          }
-          return Object.entries(item)
-            .filter(([, iv]) => iv !== null && iv !== undefined && iv !== "")
-            .map(([ik, iv]) => `${ik}=${typeof iv === "object" ? JSON.stringify(iv) : iv}`)
-            .join(", ");
-        }
-        return String(item);
-      })
-      .join(" / ")}`;
+    const primitives = v.every((x) => typeof x === "string" || typeof x === "number" || typeof x === "boolean");
+    if (primitives) {
+      const joined = v.map((x) => translateDisplayValue(x)).filter(Boolean).join(", ");
+      return joined ? `${label}: ${joined}` : null;
+    }
+    const joined = v.map((item) => formatInlineValue(item, 1)).filter(Boolean).join(" / ");
+    return joined ? `${label}: ${joined}` : null;
   }
   if (typeof v === "object") {
-    const entries = Object.entries(v).filter(([, ov]) => ov !== null && ov !== undefined && ov !== "");
-    if (entries.length === 0) return null;
-    return `${k}: ${entries
-      .map(([ok, ov]) => {
-        if (Array.isArray(ov)) return `${ok}(${ov.join(", ")})`;
-        if (typeof ov === "object") {
-          return `${ok}(${Object.entries(ov)
-            .map(([sk, sv]) => `${sk}:${sv}`)
-            .join(", ")})`;
-        }
-        if (typeof ov === "boolean") return `${ok}:${ov ? "예" : "아니오"}`;
-        return `${ok}:${ov}`;
-      })
-      .join(" · ")}`;
+    const inner = formatInlineValue(v, 1);
+    return inner ? `${label}: ${inner}` : null;
   }
-  return `${k}: ${String(v)}`;
+  return `${label}: ${translateDisplayValue(v)}`;
 }
 
 /**
@@ -153,11 +174,11 @@ export function formatFactSummaryLines(factName, fact) {
   if (!fact) return ["미확인 (2027 모집요강 직접 확인 필요)"];
   if (fact.status === "unknown") {
     const lines = ["미확인 — 2027 공식 모집요강 원문 확인 필요"];
-    if (fact.note) lines.push(`비고: ${fact.note}`);
+    if (fact.note) lines.push(`비고: ${translateDisplayValue(fact.note)}`);
     return lines;
   }
   if (fact.status === "not_applicable") {
-    const lines = [fact.note ? `해당없음 — ${fact.note}` : "해당없음 (요강 근거 확인됨)"];
+    const lines = [fact.note ? `해당없음 — ${translateDisplayValue(fact.note)}` : "해당없음 (요강 근거 확인됨)"];
     return lines;
   }
 
@@ -165,22 +186,22 @@ export function formatFactSummaryLines(factName, fact) {
   const lines = [];
 
   if (v === null || v === undefined) {
-    if (fact.note) lines.push(fact.note);
+    if (fact.note) lines.push(translateDisplayValue(fact.note));
     return lines.length > 0 ? lines : ["확인됨 (세부 내용은 원문 참조)"];
   }
 
   if (typeof v !== "object") {
-    lines.push(String(v));
+    lines.push(translateDisplayValue(v));
   } else if (factName === "quota") {
     const parts = [];
     if (typeof v.count === "number") parts.push(`모집인원 ${v.count}명`);
-    if (v.scope) parts.push(String(v.scope));
-    if (v.stage) parts.push(String(v.stage));
-    if (v.category) parts.push(`계열: ${v.category}`);
+    if (v.scope) parts.push(translateDisplayValue(v.scope));
+    if (v.stage) parts.push(translateDisplayValue(v.stage));
+    if (v.category) parts.push(`계열: ${translateDisplayValue(v.category)}`);
     if (v.admissionsCampus || v.officialCampus || v.officialAdmissionCampus) {
-      parts.push(`캠퍼스: ${v.admissionsCampus || v.officialCampus || v.officialAdmissionCampus}`);
+      parts.push(`캠퍼스: ${translateDisplayValue(v.admissionsCampus || v.officialCampus || v.officialAdmissionCampus)}`);
     }
-    if (v.instructionCampus) parts.push(`수업: ${v.instructionCampus}`);
+    if (v.instructionCampus) parts.push(`수업 캠퍼스: ${translateDisplayValue(v.instructionCampus)}`);
     if (parts.length > 0) lines.push(parts.join(" · "));
     for (const [ok, ov] of Object.entries(v)) {
       if (["count", "scope", "stage", "category", "admissionsCampus", "officialCampus", "officialAdmissionCampus", "instructionCampus"].includes(ok)) continue;
@@ -189,13 +210,13 @@ export function formatFactSummaryLines(factName, fact) {
     }
   } else if (factName === "selectionMethod" && Array.isArray(v.stages)) {
     for (const st of v.stages) {
-      const segs = [st.name || "전형 단계"];
+      const segs = [translateDisplayValue(st.name || "전형 단계")];
       if (st.multiple != null) segs.push(`${st.multiple}배수`);
       if (st.weightsPct && typeof st.weightsPct === "object") {
         segs.push(
           "반영비율: " +
             Object.entries(st.weightsPct)
-              .map(([wk, wv]) => `${wk} ${wv}%`)
+              .map(([wk, wv]) => `${translateFieldKeyToKorean(wk)} ${wv}%`)
               .join(" + ")
         );
       }
@@ -203,7 +224,7 @@ export function formatFactSummaryLines(factName, fact) {
         segs.push(
           "배점: " +
             Object.entries(st.points)
-              .map(([pk, pv]) => `${pk} ${pv}점`)
+              .map(([pk, pv]) => `${translateFieldKeyToKorean(pk)} ${pv}점`)
               .join(" + ")
         );
       }
@@ -218,12 +239,14 @@ export function formatFactSummaryLines(factName, fact) {
       if (formatted) lines.push(formatted);
     }
   } else if (factName === "schedule" && Array.isArray(v.events)) {
-    const tz = v.timezone ? ` (${v.timezone})` : "";
+    const tzLabel = v.timezone ? ` (${translateDisplayValue(v.timezone)})` : "";
     for (const ev of v.events) {
-      const range = ev.end ? `${ev.start || ""} ~ ${ev.end}` : ev.start || "";
-      lines.push(`${ev.event || "일정"}: ${range}${ev.note ? ` — ${ev.note}` : ""}`);
+      const startStr = translateDisplayValue(ev.start || "");
+      const endStr = translateDisplayValue(ev.end || "");
+      const range = endStr ? `${startStr} ~ ${endStr}` : startStr;
+      lines.push(`${translateDisplayValue(ev.event || "일정")}: ${range}${ev.note ? ` — ${translateDisplayValue(ev.note)}` : ""}`);
     }
-    if (tz && lines.length > 0) lines[0] = `${lines[0]}${tz}`;
+    if (tzLabel && lines.length > 0) lines[0] = `${lines[0]}${tzLabel}`;
     for (const [ok, ov] of Object.entries(v)) {
       if (ok === "events" || ok === "timezone") continue;
       const formatted = formatKeyValuePair(ok, ov);
@@ -249,7 +272,7 @@ export function formatFactSummaryLines(factName, fact) {
       lines.push(`학교장(기관) 추천 필요${limit ? ` (${limit})` : ""}`);
     }
     for (const [ok, ov] of Object.entries(v)) {
-      if (["required", "principalRecommendationRequired", "schoolHeadRecommendationRequired"].includes(ok)) continue;
+      if (["required", "principalRecommendationRequired", "schoolHeadRecommendationRequired", "maxPerSchool", "maximumPerHighSchool", "perSchoolLimit", "capPerSchool", "limitType"].includes(ok)) continue;
       const formatted = formatKeyValuePair(ok, ov);
       if (formatted) lines.push(formatted);
     }
@@ -261,7 +284,7 @@ export function formatFactSummaryLines(factName, fact) {
   }
 
   if (fact.note) {
-    lines.push(`※ 비고·예외: ${fact.note}`);
+    lines.push(`※ 비고·예외: ${translateDisplayValue(fact.note)}`);
   }
   return lines.length > 0 ? lines : ["확인됨 (세부 내용은 원문 참조)"];
 }

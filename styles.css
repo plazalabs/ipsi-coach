@@ -480,6 +480,10 @@ a:hover {
   .mode-virtual .mobile-tabbar {
     display: none;
   }
+  .site-footer {
+    padding: 8px 0 0;
+    margin-top: 10px;
+  }
   .app-main {
     padding: 24px 24px 48px;
   }
@@ -5887,6 +5891,10 @@ button.tier-tile:hover {
 }
 
 @media (max-width: 819px) {
+  .site-footer {
+    padding: 8px 0 0;
+    margin-top: 10px;
+  }
   .app-main {
     padding-top: 10px;
   }
@@ -6562,6 +6570,10 @@ button.tier-tile:hover {
   .metrics-grid-auto {
     grid-template-columns: minmax(0, 1fr);
   }
+  .site-footer {
+    padding: 8px 0 0;
+    margin-top: 10px;
+  }
   .app-main {
     padding-left: 12px;
     padding-right: 12px;
@@ -6640,6 +6652,170 @@ button.tier-tile:hover {
   .mobile-first-entry-bar {
     display: none;
   }
+}
+
+/* Mobile First-Screen Simplification (390px First-Time Visitor Focus) */
+.root-secondary-details {
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-card);
+  padding: 12px 14px;
+}
+
+.root-secondary-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.root-secondary-summary::-webkit-details-marker {
+  display: none;
+}
+
+.root-secondary-summary::after {
+  content: "▾";
+  font-size: 1rem;
+  color: var(--on-surface-muted);
+  flex-shrink: 0;
+}
+
+.root-secondary-details[open] > .root-secondary-summary::after {
+  content: "▴";
+}
+
+.root-secondary-hint {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--on-surface-muted);
+  margin-left: auto;
+}
+
+.root-secondary-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--outline);
+}
+
+@media (max-width: 819px) {
+  .dual-entry-stage {
+    gap: 12px;
+  }
+  .dual-entry-stage .tree-question-head {
+    gap: 4px;
+  }
+  .dual-entry-stage .tree-question-title {
+    font-size: 1.35rem;
+  }
+  .dual-entry-stage .tree-question-sub {
+    font-size: var(--text-sm);
+  }
+  .dual-entry-stage .entry-eyebrow,
+  .dual-entry-stage .entry-card-sub {
+    display: none;
+  }
+  .dual-entry-stage .entry-card {
+    gap: 10px;
+  }
+  .dual-entry-stage .entry-card-title {
+    font-size: 1.0625rem;
+  }
+  .dual-entry-stage .beginner-choice-btn {
+    min-height: 54px;
+    padding: 12px 14px;
+  }
+  .dual-entry-stage .beginner-choice-btn div > span {
+    display: none;
+  }
+  .dual-entry-stage .quick-example-chips > :nth-child(n + 4) {
+    display: none;
+  }
+  .root-secondary-hint {
+    display: none;
+  }
+}
+
+/* Detail Screen: Separate Past Cutoff Notice Block */
+.past-separate-notice {
+  border-left: 5px solid var(--bold);
+  background-color: #fffbf2;
+}
+
+.past-separate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.past-separate-title {
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.past-separate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Comparison Unavailable Plain-Korean Explanation Box */
+.compare-unavailable-box {
+  align-items: flex-start;
+}
+
+.compare-reason-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+/* Global Site Footer with Verified Data Baseline Dates */
+.site-footer {
+  margin-top: 24px;
+  border-top: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  padding: 16px 16px 88px;
+}
+
+@media (min-width: 820px) {
+  .site-footer {
+    padding: 18px 24px 28px;
+  }
+}
+
+.site-footer-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-footer-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: var(--text-sm);
+  color: var(--primary);
+}
+
+.site-footer-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.5;
 }
 
 .off27-section {
@@ -6869,6 +7045,10 @@ button.tier-tile:hover {
   .action-bar,
   .metric-receipt {
     display: none !important;
+  }
+  .site-footer {
+    padding: 8px 0 0;
+    margin-top: 10px;
   }
   .app-main {
     max-width: 100%;
