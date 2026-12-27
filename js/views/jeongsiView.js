@@ -22,6 +22,8 @@ import { renderSafeExternalLink } from "../core/security.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import {
+  renderDocShell,
+  renderDocSectionHead,
   renderCutoffCard,
   renderAdvancedFilterPanel,
   renderPartialErrorCard,
@@ -316,16 +318,9 @@ export function renderJeongsiView(state, data) {
   const legacyCut70 = meta.jeongsiJudgable ?? null;
   const formulaVerified = meta.jeongsiFormulaVerified ?? 0;
 
-  return `
-    <div class="stack">
-      <div class="page-header">
-        <h1 class="page-title" tabindex="-1">정시 입결 자료 탐색 · 과거 지표 참고</h1>
-        <p class="page-subtitle">
-          정시 입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳을 대학별 원문과 함께 살펴보세요.
-        </p>
-      </div>
-
-      <section class="filter-panel no-print" aria-label="정시 검색 및 필터">
+  const jeongsiBody = `
+      <section id="sec-jeongsi-filter" class="doc-section filter-panel no-print" aria-label="정시 검색 및 필터">
+        ${renderDocSectionHead("01", "검색 · 지역 · 모집군 필터")}
         <div class="search-input-wrap">
           ${ICONS.search}
           <label class="sr-only" for="jeongsi-search">정시 대학명, 학과명, 초성 복합 검색</label>
@@ -451,11 +446,29 @@ export function renderJeongsiView(state, data) {
         </div>
       </details>
 
-      <div id="jeongsi-dynamic-area" class="stack">
-        ${renderJeongsiResultsSection(state, data)}
+      <div id="sec-jeongsi-list" class="doc-section">
+        ${renderDocSectionHead("02", "정시 입결 자료 목록")}
+        <div id="jeongsi-dynamic-area" class="stack">
+          ${renderJeongsiResultsSection(state, data)}
+        </div>
       </div>
 
-      ${renderExternalLinksSection("jeongsi")}
-    </div>
+      <div id="sec-jeongsi-links" class="doc-section">
+        ${renderDocSectionHead("03", "공식 안내 링크")}
+        ${renderExternalLinksSection("jeongsi")}
+      </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-jeongsi-filter", num: "01", label: "검색·필터" },
+      { id: "sec-jeongsi-list", num: "02", label: "입결 목록" },
+      { id: "sec-jeongsi-links", num: "03", label: "공식 링크" },
+    ],
+    eyebrow: "정시 입결 자료 문서",
+    title: "정시 입결 자료 탐색 · 과거 지표 참고",
+    subtitle: `정시 입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳을 대학별 원문과 함께 살펴보세요.`,
+    badgeText: `수록 ${jeongsiCampuses}곳`,
+    bodyHtml: jeongsiBody,
+  });
 }

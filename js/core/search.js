@@ -12,10 +12,10 @@ const CHOSUNG = [
   "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
 ];
 
-// 캠퍼스별 검색 별칭 (서울/미래, 본교/분교 명확 분리)
+// 캠퍼스·대학별 검색 별칭 (서울/미래, 본교/분교 명확 분리 + 일상 약칭·영문 약어 지원)
 export const CAMPUS_SEARCH_ALIASES = Object.freeze({
-  u_134: "미래 원주 미래캠 미래캠퍼스 연세대미래 연세미래",
-  u_135: "서울 신촌 서울캠 서울캠퍼스 연세대서울 연세서울 본교",
+  u_134: "미래 원주 미래캠 미래캠퍼스 연세대미래 연세미래 연대",
+  u_135: "서울 신촌 서울캠 서울캠퍼스 연세대서울 연세서울 본교 연대",
   u_123: "천안 천안캠 천안캠퍼스 상명대천안",
   u_124: "서울 서울캠 서울캠퍼스 상명대서울",
   u_058: "천안 천안캠 천안캠퍼스 단국대천안",
@@ -24,18 +24,63 @@ export const CAMPUS_SEARCH_ALIASES = Object.freeze({
   u_015: "춘천 춘천캠 강원대춘천",
   u_155: "여수 여수캠 전남대여수",
   u_156: "광주 광주캠 전남대광주",
-  u_204: "에리카 안산 한양대에리카 erica",
-  u_205: "서울 서울캠 한양대서울",
-  u_043: "세종 세종캠 고려대세종",
-  u_044: "서울 안암 서울캠 고려대서울",
-  u_012: "글로컬 충주 건국대글로컬",
-  u_013: "서울 서울캠 건국대서울",
-  u_095: "와이즈 경주 동국대경주 wise",
-  u_233: "글로벌 용인 글로벌캠 한국외대글로벌",
+  u_204: "에리카 안산 한양대에리카 erica 한대",
+  u_205: "서울 서울캠 한양대서울 한대",
+  u_043: "세종 세종캠 고려대세종 고대",
+  u_044: "서울 안암 서울캠 고려대서울 고대",
+  u_012: "글로컬 충주 건국대글로컬 건대",
+  u_013: "서울 서울캠 건국대서울 건대",
+  u_095: "와이즈 경주 동국대경주 wise 동대",
+  u_096: "서울 서울캠 동국대서울 동대",
+  u_233: "글로벌 용인 글로벌캠 한국외대글로벌 외대",
+  u_219: "서울 서울캠 한국외대서울 외대",
   u_234: "상주 상주캠 경북대상주",
+  u_002: "대구 본교 경북대대구",
+  u_116: "서울대 설대 snu 관악",
+  u_106: "성대 성균관대 skku",
+  u_121: "서강대 서강",
+  u_198: "중대 중앙대 서울 흑석",
+  u_197: "중대 중앙대 다빈치 안성",
+  u_046: "경희대 서울 국제",
+  u_115: "시립대 서울시립대",
+  u_164: "이대 이화여대 이화",
+  u_146: "숙대 숙명여대 숙명",
+  u_227: "홍대 홍익대 서울",
+  u_226: "홍대 홍익대 세종",
+  u_078: "부대 부산대 부산",
+  u_154: "전북대 전주",
+  u_184: "충남대 대전",
+  u_183: "충북대 청주",
+  u_001: "경상대 경상국립대 진주",
+  u_075: "부경대 국립부경대 부산",
+  u_028: "금오공대 구미",
+  u_031: "안동대 경국대 안동",
+  u_224: "카이스트 kaist 과기원 한국과학기술원",
+  u_180: "포스텍 postech 포항공대 포항",
+  u_172: "유니스트 unist 과기원 울산과기원",
+  u_037: "지스트 gist 과기원 광주과기원",
+  u_056: "디지스트 dgist 과기원 대구경북과기원",
+  u_220: "켄텍 kentech 한전공대 에너지공대",
+  u_222: "한기대 코리아텍 koreatech 천안",
+  u_223: "교원대 청주",
+  u_215: "항공대 고양",
+  u_178: "한국공대 산기대 시흥",
+  u_119: "서울과기대 과기대 노원",
+  u_024: "가천대 글로벌 성남",
+  u_049: "경인교대 인천",
+  u_048: "경인교대 경기 안양",
+  u_118: "서울교대",
+  u_079: "부산교대",
+  u_036: "광주교대",
+  u_055: "대구교대",
+  u_153: "전주교대",
+  u_041: "공주교대",
+  u_190: "청주교대",
+  u_185: "춘천교대",
+  u_194: "진주교대",
 });
 
-// 대학·학과 일상 약칭 보정
+// 대학·학과 일상 약칭 보정 (단일 문자열 치환)
 const QUERY_SYNONYMS = [
   [/의대/g, "의예"],
   [/치대/g, "치의예"],
@@ -51,10 +96,67 @@ const QUERY_SYNONYMS = [
   [/국문/g, "국어국문"],
   [/영문/g, "영어영문"],
   [/간호대/g, "간호"],
+  [/경영대/g, "경영"],
   [/교대/g, "교육대"],
   [/외대/g, "외국어대"],
   [/과기대/g, "과학기술대"],
+  [/과기원/g, "과학기술원"],
+  [/여대/g, "여자대"],
 ];
+
+// 학과·계열 유의어 OR 그룹 (학과명 변형: 의예/의학, 컴퓨터공학/컴퓨터과학/컴퓨터소프트웨어 등)
+const TOKEN_ALT_GROUPS = [
+  ["의예", "의학"],
+  ["치의예", "치의학"],
+  ["수의예", "수의학"],
+  ["한의예", "한의학"],
+  ["컴퓨터공학", "컴퓨터과학", "컴퓨터소프트웨어", "컴퓨터학부", "컴퓨터"],
+  ["전기전자공학", "전기전자", "전자전기", "전자공학", "전기공학"],
+  ["화학공학", "화공생명", "화학생물공학"],
+  ["산업공학", "산업경영공학", "산업시스템"],
+  ["기계공학", "기계시스템", "기계항공"],
+  ["생명공학", "생명과학"],
+  ["ai", "인공지능"],
+  ["sw", "소프트웨어"],
+  ["사범대", "교육"],
+  ["공대", "공과대", "공학대", "공학"],
+];
+
+const CAMPUS_TAIL_GUARD = /^(학교|학|캠퍼스|입학|서울|미래|천안|죽전|세종|글로컬|에리카|와이즈|상주|여수|삼척|글로벌|메디컬)/;
+
+function splitSpacelessCompoundToken(tok) {
+  const m = tok.match(
+    /^([가-힣]{2,}(?:여자대학교|교육대학교|과학기술대학교|공과대학교|공학대학교|외국어대학교|대학교|여대|교대|과기대|공대|외대|대))([가-힣a-z0-9]{2,})$/
+  );
+  if (!m) return [tok];
+  const [, head, tail] = m;
+  if (CAMPUS_TAIL_GUARD.test(tail)) return [tok];
+  return [head, tail];
+}
+
+function buildTokenAlternatives(compact) {
+  const alts = new Set([compact]);
+  // 1) 과/부 단독 어미 제거: 컴퓨터공학과->컴퓨터공학, 약학과->약학, 수학과->수학, 약학부->약학
+  const strippedSingle = compact.replace(/(과|부)$/, "");
+  if (strippedSingle !== compact && strippedSingle.length >= 2) {
+    alts.add(strippedSingle);
+  }
+  // 2) 학과/학부/전공/대학 어미 제거: 경영학과->경영, 물리학과->물리, 건축학부->건축
+  const strippedMajor = compact.replace(/(학과|학부|전공|대학)$/, "");
+  if (strippedMajor !== compact && strippedMajor.length >= 2) {
+    alts.add(strippedMajor);
+  }
+  // 3) 유의어 OR 그룹 확장
+  const snapshot = Array.from(alts);
+  for (const cand of snapshot) {
+    for (const grp of TOKEN_ALT_GROUPS) {
+      if (grp.includes(cand)) {
+        for (const member of grp) alts.add(member);
+      }
+    }
+  }
+  return Array.from(alts);
+}
 
 export function extractChosung(str) {
   let out = "";
@@ -84,14 +186,29 @@ export function compactForSearch(str) {
 }
 
 /**
- * 대상 문자열에 대학 약칭('대학교' -> '대', '국립XX대' -> 'XX대') 별칭을 확장해 검색용 텍스트 생성
+ * 대상 문자열에 대학 약칭('대학교' -> '대', '여자대학교' -> '여대', '교육대학교' -> '교대', '국립XX대' -> 'XX대') 별칭을 확장해 검색용 텍스트 생성
  */
 export function expandTargetSearchBlob(rawText, univId = "") {
   const base = normalizeTextForSearch(rawText);
   const shortUniv = base.replace(/대학교/g, "대");
+  const shortKinds = shortUniv
+    .replace(/여자대/g, "여대")
+    .replace(/교육대/g, "교대")
+    .replace(/공과대/g, "공대")
+    .replace(/공학대/g, "공대")
+    .replace(/과학기술대/g, "과기대")
+    .replace(/외국어대/g, "외대")
+    .replace(/과학기술원/g, "과기원");
   const noNational = shortUniv.replace(/국립/g, "");
-  const campusAlias = univId && CAMPUS_SEARCH_ALIASES[univId] ? CAMPUS_SEARCH_ALIASES[univId] : "";
-  const full = `${base} ${shortUniv} ${noNational} ${campusAlias}`.trim();
+  const noNationalKinds = shortKinds.replace(/국립/g, "");
+  const baseUid = univId && univId.includes("~") ? univId.split("~")[0] : "";
+  const campusAlias =
+    univId && CAMPUS_SEARCH_ALIASES[univId]
+      ? CAMPUS_SEARCH_ALIASES[univId]
+      : baseUid && CAMPUS_SEARCH_ALIASES[baseUid]
+        ? CAMPUS_SEARCH_ALIASES[baseUid].replace(/\b(본교|서울|서울캠|서울캠퍼스)\b/g, "")
+        : "";
+  const full = `${base} ${shortUniv} ${shortKinds} ${noNational} ${noNationalKinds} ${campusAlias}`.trim();
   const compact = full.replace(/\s+/g, "");
   const choCompact = extractChosung(compact);
   return { full, compact, choCompact };
@@ -100,8 +217,8 @@ export function expandTargetSearchBlob(rawText, univId = "") {
 export function tokenizeQuery(query) {
   const raw = normalizeTextForSearch(query);
   if (!raw) return [];
-  return raw
-    .split(/\s+/)
+  const pieces = raw.split(/\s+/).flatMap(splitSpacelessCompoundToken);
+  return pieces
     .map((tok) => {
       let expanded = tok.replace(/대학교/g, "대");
       for (const [re, rep] of QUERY_SYNONYMS) {
@@ -109,13 +226,14 @@ export function tokenizeQuery(query) {
       }
       const compact = expanded.replace(/\s+/g, "");
       const isChosung = /^[ㄱ-ㅎ]+$/.test(compact);
-      return { raw: tok, compact, isChosung };
+      const alts = isChosung ? [compact] : buildTokenAlternatives(compact);
+      return { raw: tok, compact, isChosung, alts };
     })
     .filter((t) => t.compact.length > 0);
 }
 
 /**
- * 통합 단일 문자열 매칭 (AND 토큰 + 별칭 + 초성 지원)
+ * 통합 단일 문자열 매칭 (AND 토큰 + 별칭 + 학과 어미 유연화 + 초성 지원)
  */
 export function matchUnifiedSearch(targetText, query, univId = "") {
   const tokens = tokenizeQuery(query);
@@ -130,8 +248,16 @@ export function matchIndexedBlob(blob, tokens) {
     const tok = tokens[i];
     if (tok.isChosung) {
       if (!blob.choCompact.includes(tok.compact)) return false;
-    } else if (!blob.compact.includes(tok.compact)) {
-      return false;
+    } else {
+      const alts = Array.isArray(tok.alts) && tok.alts.length > 0 ? tok.alts : [tok.compact];
+      let matched = false;
+      for (let j = 0; j < alts.length; j++) {
+        if (blob.compact.includes(alts[j])) {
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) return false;
     }
   }
   return true;

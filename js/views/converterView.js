@@ -12,7 +12,7 @@ import {
 } from "../core/converter.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { renderSafeExternalLink } from "../core/security.js";
-import { clampPctClass } from "./cardHelpers.js";
+import { clampPctClass, renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 function getRawRankInputs(conv) {
@@ -230,8 +230,8 @@ export function renderConverterResultSection(state) {
         </div>
       </div>
 
-      <p class="source-caption no-margin">
-        공식 출처: 교육부 「2026 고등학교 학교생활기록부 기재요령」 (9등급제 인쇄 136~137쪽 · 5등급제 인쇄 104~106쪽). 평균 내신 5↔9 변환은 공식 환산이 아닌 앱 추정 모델(${escapeHtml(ESTIMATE_MODEL_INFO.version)})이며 개인 석차 복원이나 확률구간이 아닙니다.
+      <p class="source-caption no-margin" data-model-version="${escapeHtml(ESTIMATE_MODEL_INFO.version)}">
+        공식 출처: 교육부 「2026 고등학교 학교생활기록부 기재요령」 (9등급제 인쇄 136~137쪽 · 5등급제 인쇄 104~106쪽). 평균 내신 5↔9 변환은 공식 환산이 아닌 자체 분포 추정 기준이며 개인 석차 복원이나 확률구간이 아닙니다.
       </p>
     </section>
   `;
@@ -248,13 +248,7 @@ export function renderConverterView(state) {
   const check5 = validateAverageGradeInput(val5Raw, "5");
   const check9 = validateAverageGradeInput(val9Raw, "9");
 
-  return `
-    <div class="stack">
-      <div class="page-header">
-        <h1 class="page-title" tabindex="-1">공식 석차등급 계산 &amp; 5↔9 평균 등급 추정</h1>
-        <p class="page-subtitle">교육부 2026 고등학교 기재요령 기반 9등급·5등급 공식 석차 계산과 분포 가정 평균 추정(비공식)을 명확히 분리해 제공해요.</p>
-      </div>
-
+  const convBody = `
       <details class="guide-disclosure no-print">
         <summary>학년별 내신 등급제와 중간석차백분율 뜻 보기</summary>
         <div class="guide-disclosure-body">
@@ -263,7 +257,8 @@ export function renderConverterView(state) {
         </div>
       </details>
 
-      <section class="card no-print">
+      <section id="sec-conv-input" class="doc-section card no-print">
+        ${renderDocSectionHead("01", "계산 방식 · 값 입력")}
         <span class="field-label-dark">계산 방식 고르기 (공식 석차 계산과 비공식 평균 추정 분리)</span>
         <div class="segmented segmented-light segmented-3" role="group" aria-label="계산 모드 선택">
           <button type="button" class="seg-btn ${mode === "rank" ? "is-active" : ""}" data-action="conv-mode" data-val="rank" aria-pressed="${mode === "rank"}">공식 석차 계산 (9·5등급)</button>
@@ -332,9 +327,22 @@ export function renderConverterView(state) {
         </div>
       </section>
 
-      <div id="converter-dynamic-area" class="stack">
-        ${renderConverterResultSection(state)}
+      <div id="sec-conv-result" class="doc-section">
+        ${renderDocSectionHead("02", "계산 결과 · 누적 비율 눈금자")}
+        <div id="converter-dynamic-area" class="stack">
+          ${renderConverterResultSection(state)}
+        </div>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-conv-input", num: "01", label: "계산 입력" },
+      { id: "sec-conv-result", num: "02", label: "결과·눈금" },
+    ],
+    eyebrow: "내신 석차 계산 문서",
+    title: "공식 석차등급 계산 & 5↔9 평균 등급 추정",
+    subtitle: "교육부 2026 고등학교 기재요령 기반 9등급·5등급 공식 석차 계산과 분포 가정 평균 추정(비공식)을 명확히 분리해 제공해요.",
+    bodyHtml: convBody,
+  });
 }

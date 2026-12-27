@@ -28,7 +28,15 @@ import { highlightSearchMatches, getEligibilityInfo } from "../core/search.js";
 import { getSummaryCompareCounts } from "../core/summary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderCompactUniversityHolisticBox } from "./holisticReviewSection.js";
-import { clampPctClass, formatGroupBadge, renderMetricsCells, renderResultCaveatFooter } from "./cardHelpers.js";
+import {
+  clampPctClass,
+  formatSourceDisplayText,
+  renderDocShell,
+  renderDocSectionHead,
+  formatGroupBadge,
+  renderMetricsCells,
+  renderResultCaveatFooter,
+} from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 let cachedCatalogRef = null;
@@ -316,23 +324,27 @@ function renderOfficial2027Section(profile, state) {
                     : ""
                 }
 
-                <div class="off27-fact-grid mt-10">
-                  ${highlightKeys
-                    .map((fk) => {
-                      const f = item.facts[fk];
-                      return `
-                        <div class="off27-fact-item off27-fact-${escapeHtml(f.statusMeta.tone)}" data-fact-key="${escapeHtml(fk)}" data-fact-status="${escapeHtml(f.status)}">
-                          <div class="off27-fact-head">
-                            <strong>${escapeHtml(f.label)}</strong>
-                            <span class="off27-fact-pill off27-fact-pill-${escapeHtml(f.statusMeta.tone)}">${escapeHtml(f.statusMeta.badge)}</span>
-                          </div>
-                          <div class="off27-fact-body">
-                            ${f.summaryLines.slice(0, 3).map((ln) => `<p class="off27-fact-line">${escapeHtml(ln)}</p>`).join("")}
-                          </div>
-                        </div>
-                      `;
-                    })
-                    .join("")}
+                <div class="doc-table-card mt-10">
+                  <table class="doc-table off27-fact-table">
+                    <tbody>
+                      ${highlightKeys
+                        .map((fk) => {
+                          const f = item.facts[fk];
+                          return `
+                            <tr class="off27-fact-row off27-fact-${escapeHtml(f.statusMeta.tone)}" data-fact-key="${escapeHtml(fk)}" data-fact-status="${escapeHtml(f.status)}">
+                              <th scope="row" class="doc-row-key">
+                                <span>${escapeHtml(f.label)}</span>
+                                <span class="off27-fact-pill off27-fact-pill-${escapeHtml(f.statusMeta.tone)}">${escapeHtml(f.statusMeta.badge)}</span>
+                              </th>
+                              <td>
+                                ${f.summaryLines.slice(0, 3).map((ln) => `<p class="off27-fact-line">${escapeHtml(ln)}</p>`).join("")}
+                              </td>
+                            </tr>
+                          `;
+                        })
+                        .join("")}
+                    </tbody>
+                  </table>
                 </div>
 
                 <details class="off27-details mt-10">
@@ -450,7 +462,7 @@ function renderPastResultCard(card, state, kind = "susi", extraBodyHtml = "") {
 
       <div class="bu-track-foot mt-10">
         <span class="source-caption">
-          과거 입결 출처(${escapeHtml(yearMeta.label)}): ${escapeHtml(row.source || row.univName)} (${escapeHtml(row.sourceLocator || row.cutLabel || "")})
+          과거 입결 출처(${escapeHtml(yearMeta.label)}): ${escapeHtml(formatSourceDisplayText(row.source || row.univName))} (${escapeHtml(formatSourceDisplayText(row.sourceLocator || row.cutLabel || ""))})
         </span>
         <div class="card-footer-actions">
           ${renderSafeExternalLink(row.sourceUrl, row.confidenceGrade === "A" ? "입결 원문 ↗" : "출처 보기 ↗", { className: "link-btn" })}
@@ -535,23 +547,27 @@ function renderSubjects2028Section(subjects2028, univ) {
         <strong>자료 성격 (권장 · 반영 · 지원 필수 · 학과 탐색 가이드 구분):</strong> ${escapeHtml(requirementKind || "권장과목")}
       </div>
 
-      <div class="bu-subj-4fields">
-        <div class="bu-subj-box bu-subj-field-recommended">
-          <div class="bu-subj-box-label">1. 전공 연계 권장과목 (지원 필수 아님)</div>
-          <div class="bu-subj-box-val">${f.recommended ? escapeHtml(f.recommended) : "해당 항목 없음"}</div>
-        </div>
-        <div class="bu-subj-box bu-subj-field-reflected">
-          <div class="bu-subj-box-label">2. 반영·권장 통합 안내 (반영 방식 요강 확인)</div>
-          <div class="bu-subj-box-val">${f.reflected ? escapeHtml(f.reflected) : "해당 항목 없음"}</div>
-        </div>
-        <div class="bu-subj-box bu-subj-field-required">
-          <div class="bu-subj-box-label">3. 지원 필수 이수 과목 (미이수 지원 불가 확정 시)</div>
-          <div class="bu-subj-box-val">${f.requiredEligibility ? escapeHtml(f.requiredEligibility) : "별도 확정 기재 없음 (2028 최종 모집요강 확인)"}</div>
-        </div>
-        <div class="bu-subj-box bu-subj-field-guide">
-          <div class="bu-subj-box-label">4. 학과 탐색 가이드 (미이수 불이익·가산점 아님)</div>
-          <div class="bu-subj-box-val">${f.explorationGuide ? escapeHtml(f.explorationGuide) : "해당 항목 없음"}</div>
-        </div>
+      <div class="doc-table-card mt-10">
+        <table class="doc-table">
+          <tbody>
+            <tr>
+              <th scope="row" class="doc-row-key">1. 전공 연계 권장<br /><span class="source-caption">지원 필수 아님</span></th>
+              <td>${f.recommended ? escapeHtml(f.recommended) : "해당 항목 없음"}</td>
+            </tr>
+            <tr>
+              <th scope="row" class="doc-row-key">2. 반영·권장 통합<br /><span class="source-caption">방식 요강 확인</span></th>
+              <td>${f.reflected ? escapeHtml(f.reflected) : "해당 항목 없음"}</td>
+            </tr>
+            <tr>
+              <th scope="row" class="doc-row-key">3. 지원 필수 과목<br /><span class="source-caption">미이수 불가 시</span></th>
+              <td>${f.requiredEligibility ? escapeHtml(f.requiredEligibility) : "별도 확정 기재 없음 (2028 최종 모집요강 확인)"}</td>
+            </tr>
+            <tr>
+              <th scope="row" class="doc-row-key">4. 학과 탐색 가이드<br /><span class="source-caption">불이익·가산 아님</span></th>
+              <td>${f.explorationGuide ? escapeHtml(f.explorationGuide) : "해당 항목 없음"}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       ${entry.note ? `<div class="bu-subj-extra mt-10"><strong>세부 안내(비고):</strong> ${escapeHtml(entry.note)}</div>` : ""}
@@ -579,12 +595,12 @@ function renderSubjects2028Section(subjects2028, univ) {
   }
 
   return `
-    <section class="card bu-subjects-card" aria-label="2028 권장과목 참고 (2027 지원자격과 별개)">
+    <section id="sec-subjects" class="doc-section card bu-subjects-card" aria-label="2028 권장과목 참고 (2027 지원자격과 별개)">
+      ${renderDocSectionHead("04", "2028 권장과목 참고 (필수 이수 기준 아님 · 2027 지원자격과 별개)")}
       <div class="bu-subjects-head">
         <span class="bu-subjects-icon" aria-hidden="true">${ICONS.book}</span>
         <div>
-          <h2 class="section-title no-margin">2028 권장과목 참고 (필수 이수 기준 아님 · 2027 지원자격과 별개)</h2>
-          <p class="source-caption mt-4 no-margin">
+          <p class="source-caption no-margin">
             고교학점제(2022 개정) 진로 선택 참고 자료예요. <strong>학교 개설 여부와 별개</strong>이므로 우리 학교 교육과정 편제표와 2028 최종 모집요강을 확인하세요.
           </p>
         </div>
@@ -657,39 +673,48 @@ function renderBeginnerNextActionsCard(profile) {
   const act = profile.beginnerActions;
   if (!act) return "";
   return `
-    <section class="card next-actions-card" aria-label="다음 행동 체크리스트">
-      <div class="section-head-between mb-10">
-        <div>
-          <h2 class="section-title no-margin">다음 행동 체크리스트 (상담용 정리)</h2>
-          <p class="source-caption mt-4 no-margin">이번 학기 확인 · 학교에 물어볼 질문 · 원서 전 확인 순서로 정리했어요.</p>
-        </div>
-        <button type="button" class="btn-secondary no-print" data-action="bu-copy-consult">상담용 복사 (성적 제외)</button>
+    <section id="sec-todo" class="doc-section card next-actions-card" aria-label="다음 행동 체크리스트">
+      ${renderDocSectionHead(
+        "05",
+        "다음 할 일 · 상담 메모",
+        `<button type="button" class="link-btn no-print" data-action="bu-copy-consult">상담용 복사 (성적 제외)</button>`
+      )}
+      <p class="source-caption no-margin">이번 학기 확인 · 학교에 물어볼 질문 · 원서 전 확인 순서로 정리했어요.</p>
+
+      <div class="doc-table-card mt-10">
+        <table class="doc-table">
+          <tbody>
+            <tr>
+              <th scope="row" class="doc-row-key">1. 이번 학기 확인</th>
+              <td>
+                <ul class="doc-cell-list">
+                  ${act.thisSemester.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="doc-row-key">2. 학교 문의 질문</th>
+              <td>
+                <ul class="doc-cell-list">
+                  ${act.schoolQuestions.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" class="doc-row-key">3. 원서 전 확인</th>
+              <td>
+                <ul class="doc-cell-list">
+                  ${act.beforeApply.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="next-actions-grid">
-        <div class="next-action-col">
-          <h3 class="sub-block-title">1. 이번 학기 확인</h3>
-          <ul>
-            ${act.thisSemester.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
-          </ul>
-        </div>
-        <div class="next-action-col">
-          <h3 class="sub-block-title">2. 학교에 물어볼 질문</h3>
-          <ul>
-            ${act.schoolQuestions.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
-          </ul>
-        </div>
-        <div class="next-action-col">
-          <h3 class="sub-block-title">3. 원서 전 확인</h3>
-          <ul>
-            ${act.beforeApply.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
-          </ul>
-        </div>
-      </div>
-
-      <p class="quiet-note-line mt-12">
+      <blockquote class="doc-blockquote mt-12">
         <strong>원서 접수 안내:</strong> 이 앱의 저장·비교함은 후보 정리용이며 실제 원서 제출이 아니에요. 실제 원서는 접수 기간에 공식 원서접수 사이트(${renderSafeExternalLink("https://apply.jinhakapply.com", "진학어플라이 ↗")} · ${renderSafeExternalLink("https://www.uwayapply.com", "유웨이어플라이 ↗")})에서 접수하세요.
-      </p>
+      </blockquote>
     </section>
   `;
 }
@@ -704,8 +729,10 @@ function renderSelectedTargetDetail(profile, state) {
   const changeNotice = state.bottomup?.lastChangeNotice || "";
   const counts = getSummaryCompareCounts(state);
 
-  return `
-    <div class="tree-stage" data-detail-key="${escapeHtml(profile.key)}" data-entry-origin="${escapeHtml(entryOrigin)}" data-primary-track-id="${escapeHtml(profile.primaryKey?.trackId || "")}">
+  const topCompareRowId = profile.highlightedTrack?.row ? sanitizeRowId(profile.highlightedTrack.row.id) || "" : "";
+  const isTopCompared = Boolean(topCompareRowId && Array.isArray(state.compareIds) && state.compareIds.includes(topCompareRowId));
+
+  const topBarHtml = `
       <div class="tree-top-bar no-print">
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="bu-clear-target">
@@ -719,29 +746,24 @@ function renderSelectedTargetDetail(profile, state) {
           </div>
         </div>
       </div>
+  `;
 
-      <section class="tree-result-banner bu-target-banner" aria-label="선택한 목표 대학 및 학과">
-        ${ICONS.artCrest}
-        <div class="tree-result-banner-main">
-          <div class="bu-banner-univ">${escapeHtml(profile.displayUniv)} · ${escapeHtml(profile.univ.region)}${profile.college ? ` · ${escapeHtml(profile.college)}` : ""}</div>
-          <h1 class="tree-result-title" tabindex="-1">${escapeHtml(profile.dept)}</h1>
-          <p class="tree-result-disclaimer">
-            2027 지원 요건과 과거 입결 영수증 분리 열람 | 수록 범위: ${escapeHtml(profile.coveredTrackLabels.join(" · ") || "입결 미수록")}
-            ${profile.availableYears.length > 0 ? ` · 수록 학년도: ${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·"))}` : ""}
-            ${profile.availableJeongsiGroups.length > 0 ? ` · 정시 모집군: ${escapeHtml(profile.availableJeongsiGroups.map(formatGroupBadge).join("/"))}` : ""}
-          </p>
-        </div>
-        <div class="tree-result-banner-actions no-print">
-          ${
-            profile.univ.admissionUrl
-              ? renderSafeExternalLink(profile.univ.admissionUrl, "대학 입학처 ↗", { className: "tree-banner-btn" })
-              : ""
-          }
-          <button type="button" class="tree-banner-btn" data-action="bu-copy-deeplink">상세 주소 복사</button>
-          <button type="button" class="tree-banner-btn" data-action="bu-copy-consult">상담용 복사 (성적 제외)</button>
-        </div>
-      </section>
+  const headerActionsHtml = `
+      ${
+        topCompareRowId
+          ? `<button type="button" class="doc-action-btn doc-action-primary ${isTopCompared ? "is-compared" : ""}" data-action="toggle-compare" data-doc-top-compare="true" data-id="${escapeHtml(topCompareRowId)}" aria-pressed="${isTopCompared}">${isTopCompared ? "비교함에 담김 ✓" : "비교함에 담기"}</button>`
+          : ""
+      }
+      ${
+        profile.univ.admissionUrl
+          ? renderSafeExternalLink(profile.univ.admissionUrl, "대학 입학처 ↗", { className: "doc-action-btn" })
+          : ""
+      }
+      <button type="button" class="doc-action-btn" data-action="bu-copy-deeplink">상세 주소 복사</button>
+      <button type="button" class="doc-action-btn" data-action="bu-copy-consult">상담용 복사 (성적 제외)</button>
+  `;
 
+  const detailBody = `
       ${
         changeNotice
           ? `<div class="notice-bar notice-info" role="status" data-track-change-notice="true">
@@ -751,6 +773,36 @@ function renderSelectedTargetDetail(profile, state) {
       }
 
       ${entryOrigin === "beginner" ? renderBeginnerSummaryBanner(profile, state) : ""}
+
+      <!-- 01. 기본 정보 표 (실데이터만 표시 · 지어낸 숫자 0건) -->
+      <section id="sec-overview" class="doc-section" aria-label="기본 정보">
+        ${renderDocSectionHead("01", "기본 정보")}
+        <div class="doc-table-card">
+          <table class="doc-table">
+            <tbody>
+              <tr>
+                <th scope="row" class="doc-row-key">대학 · 캠퍼스</th>
+                <td><strong>${escapeHtml(profile.displayUniv)}</strong>${profile.college ? ` · ${escapeHtml(profile.college)}` : ""}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key">지역</th>
+                <td>${escapeHtml(profile.univ.region || "미표기")}${profile.univ.sido ? ` (${escapeHtml(profile.univ.sido)})` : ""}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key">수록 범위</th>
+                <td>${escapeHtml(profile.coveredTrackLabels.join(" · ") || "입결 미수록")}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key">수록 학년도 · 모집군</th>
+                <td class="tabular">
+                  ${profile.availableYears.length > 0 ? escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join(" · ")) : "과거 입결 미수록"}
+                  ${profile.availableJeongsiGroups.length > 0 ? ` · 정시 ${escapeHtml(profile.availableJeongsiGroups.map(formatGroupBadge).join("/"))}` : ""}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <div id="bottomup-cards-dynamic" class="stack">
         ${renderBottomupCardsOnly(profile, state)}
@@ -825,8 +877,27 @@ function renderSelectedTargetDetail(profile, state) {
           <span id="bu-footer-summary-label">요약·비교함 보기 (저장 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})</span>
         </button>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-overview", num: "01", label: "기본 정보" },
+      { id: "sec-req2027", num: "02", label: "2027 요건" },
+      { id: "sec-past", num: "03", label: "작년 입결" },
+      { id: "sec-subjects", num: "04", label: "2028 과목" },
+      { id: "sec-todo", num: "05", label: "상담 할 일" },
+    ],
+    topBarHtml,
+    eyebrow: `${profile.displayUniv} · ${profile.univ.region || ""}`,
+    title: profile.dept,
+    subtitle: "올해(2027) 공식 지원 요건과 작년 입결 영수증을 따로 정리한 대학 안내 문서예요.",
+    badgeText: "대학 안내 문서",
+    artHtml: ICONS.artCrest,
+    headerActionsHtml,
+    stageClass: "tree-stage",
+    stageAttrs: `data-detail-key="${escapeHtml(profile.key)}" data-entry-origin="${escapeHtml(entryOrigin)}" data-primary-track-id="${escapeHtml(profile.primaryKey?.trackId || "")}"`,
+    bodyHtml: detailBody,
+  });
 }
 
 export function renderBottomupCardsOnly(profile, state) {
@@ -933,9 +1004,15 @@ export function renderBottomupCardsOnly(profile, state) {
     `;
 
   return `
-    ${renderOfficial2027Section(profile, state)}
+    <div id="sec-req2027" class="doc-section">
+      ${renderDocSectionHead("02", "2027 지원 요건 (올해 조건)")}
+      ${renderOfficial2027Section(profile, state)}
+    </div>
     ${pastSeparateNoticeHtml}
-    ${pastSectionHtml}
+    <div id="sec-past" class="doc-section">
+      ${renderDocSectionHead("03", "작년 입결 결과 · 입결 영수증")}
+      ${pastSectionHtml}
+    </div>
   `;
 }
 
@@ -952,8 +1029,7 @@ export function renderBottomupView(state, data) {
   const totalDepts = getCatalog(data).length;
   const subjectsCount = data.recommendedSubjects?.meta?.totalEntries || 0;
 
-  return `
-    <div class="tree-stage">
+  const searchTopBar = `
       <div class="tree-top-bar no-print">
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="tree-reset">
@@ -963,16 +1039,12 @@ export function renderBottomupView(state, data) {
           <button type="button" class="tree-reset-link" data-nav="techtree">성적 시나리오 · 생기부 →</button>
         </div>
       </div>
+  `;
 
-      <div class="tree-question-head">
-        <h1 class="tree-question-title" tabindex="-1">어느 대학·학과에 가고 싶나요?</h1>
-        <p class="tree-question-sub">
-          캠퍼스·모집단위를 고르면 2027 지원 요건과 과거 입결 영수증(교과·학종·논술·실기·정시 수록 범위), 2028 권장과목을 분리해서 확인할 수 있어요.
-        </p>
-      </div>
-
-      <section class="tree-input-card bu-search-card" aria-label="목표 대학·학과 검색">
+  const searchBody = `
+      <section id="sec-bu-search" class="doc-section tree-input-card bu-search-card" aria-label="목표 대학·학과 검색">
         ${ICONS.artBotanical}
+        ${renderDocSectionHead("01", "대학 · 학과 찾기")}
         <label class="tree-field-label" for="bu-search-input">대학명·캠퍼스·학과 복합 검색</label>
         <div class="search-input-wrap bu-big-search">
           ${ICONS.search}
@@ -981,7 +1053,7 @@ export function renderBottomupView(state, data) {
             id="bu-search-input"
             class="search-input"
             value="${escapeHtml(bu.query || "")}"
-            placeholder="예: 연세대 물리학과 추천형, 상명대 천안, 광운대 전자공학, 서울대 의대"
+            placeholder="예: 연세대 물리학과 추천형, 이화여대 간호, 카이스트, 부산대 기계공학과"
             data-action="bu-search"
             autocomplete="off"
           />
@@ -993,12 +1065,10 @@ export function renderBottomupView(state, data) {
         </div>
       </section>
 
-      <section aria-label="인기 목표 바로 보기">
-        <div class="bu-popular-head">
-          <h2 class="section-title no-margin">인기 목표 바로 눌러보기</h2>
-          <span class="source-caption">버튼을 누르면 2027 지원 요건, 과거 입결 영수증, 2028 권장과목이 열려요.</span>
-        </div>
-        <div class="bu-popular-grid">
+      <section id="sec-bu-popular" class="doc-section" aria-label="인기 목표 바로 보기">
+        ${renderDocSectionHead("02", "인기 목표 바로 눌러보기")}
+        <p class="source-caption no-margin">버튼을 누르면 2027 지원 요건, 과거 입결 영수증, 2028 권장과목이 열려요.</p>
+        <div class="bu-popular-grid mt-10">
           ${POPULAR_TARGETS.map(
             (t) => `
             <button type="button" class="bu-popular-btn" data-action="bu-select-target" data-univ-id="${escapeHtml(t.univId)}" data-dept="${escapeHtml(t.dept)}">
@@ -1017,6 +1087,18 @@ export function renderBottomupView(state, data) {
       <p class="tree-footnote">
         검색 가능 모집단위 ${totalDepts.toLocaleString()}개 · 2028 권장과목 ${subjectsCount.toLocaleString()}건 수록 (${data.recommendedSubjects?.meta?.publishedUnivCount || 50}개교: 대교협 47 + 연세·이화·숙명 3) · 수록된 자료만 안내해요.
       </p>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-bu-search", num: "01", label: "대학 검색" },
+      { id: "sec-bu-popular", num: "02", label: "인기 목표" },
+    ],
+    topBarHtml: searchTopBar,
+    eyebrow: "대학 찾기 문서",
+    title: "어느 대학·학과에 가고 싶나요?",
+    subtitle: "캠퍼스·모집단위를 고르면 2027 지원 요건과 과거 입결 영수증(교과·학종·논술·실기·정시 수록 범위), 2028 권장과목을 분리해서 확인할 수 있어요.",
+    stageClass: "tree-stage",
+    bodyHtml: searchBody,
+  });
 }

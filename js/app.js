@@ -55,6 +55,7 @@ import { renderConverterView, renderConverterResultSection } from "./views/conve
 import { renderStrategyView } from "./views/strategyView.js";
 import {
   renderSummaryView,
+  renderCompareQuickResults,
   getSavedEvaluatedItems,
   getCompareEvaluatedItems,
 } from "./views/summaryView.js";
@@ -69,6 +70,7 @@ const SEARCH_INPUT_ACTIONS = new Set([
   "jeongsi-search",
   "tree-search",
   "tree-prep-search",
+  "compare-quick-search",
 ]);
 
 const DEFAULT_TREE_STATE = {
@@ -88,7 +90,7 @@ const DEFAULT_TREE_STATE = {
   statKind: "전체",
   unit: "전체",
   sampleStatus: "전체",
-  onlyMyTrack: true,
+  onlyMyTrack: false,
   query: "",
   limit: 30,
   prepRegion: "전체",
@@ -131,6 +133,7 @@ const DEFAULT_STATE = {
   isExampleScoreMode: false,
   savedIds: [],
   compareIds: [],
+  compareQuickQuery: "",
   persistSensitiveScores: false,
   isSharedPreview: false,
   sharedLinkMeta: null,
@@ -152,7 +155,7 @@ const DEFAULT_STATE = {
     statKind: "전체",
     unit: "전체",
     sampleStatus: "전체",
-    onlyMyTrack: true,
+    onlyMyTrack: false,
     query: "",
     limit: 40,
     showAllPending: false,
@@ -167,7 +170,7 @@ const DEFAULT_STATE = {
     statKind: "전체",
     unit: "전체",
     sampleStatus: "전체",
-    onlyMyTrack: true,
+    onlyMyTrack: false,
     query: "",
     limit: 40,
     showAllPending: false,
@@ -548,10 +551,15 @@ function updateDynamicArea(options = {}) {
         const profile = buildTargetReverseProfile(state.bottomup.selectedTarget, state, data);
         if (profile) area.innerHTML = renderBottomupCardsOnly(profile, state);
       }
-      document.querySelectorAll('[data-beginner-summary="true"] [data-action="toggle-compare"]').forEach((btn) => {
+      document.querySelectorAll('[data-action="toggle-compare"]').forEach((btn) => {
         const bid = sanitizeRowId(btn.getAttribute("data-id"));
         const on = Boolean(bid && state.compareIds.includes(bid));
-        btn.textContent = on ? "비교함에 담김 ✓" : "비교함에 담기";
+        btn.classList.toggle("is-compared", on);
+        if (btn.closest('[data-beginner-summary="true"]') || btn.hasAttribute("data-doc-top-compare")) {
+          btn.textContent = on ? "비교함에 담김 ✓" : "비교함에 담기";
+        } else {
+          btn.textContent = on ? "비교 중 ✓" : "비교 담기";
+        }
         btn.setAttribute("aria-pressed", String(on));
       });
     } else {
@@ -593,6 +601,11 @@ function updateDynamicArea(options = {}) {
   } else if (state.view === "home") {
     const area = document.getElementById("home-dynamic-area");
     if (area) area.innerHTML = renderHomeLiveSection(state, data);
+  } else if (state.view === "summary") {
+    const area = document.getElementById("compare-quick-results");
+    if (area) area.innerHTML = renderCompareQuickResults(state, data);
+    const clearBtn = document.getElementById("compare-quick-clear");
+    if (clearBtn) clearBtn.hidden = !state.compareQuickQuery;
   } else if (state.view === "converter") {
     const area = document.getElementById("converter-dynamic-area");
     if (area) area.innerHTML = renderConverterResultSection(state);
@@ -819,7 +832,7 @@ function resetTreeFilters() {
   state.tree.statKind = "전체";
   state.tree.unit = "전체";
   state.tree.sampleStatus = "전체";
-  state.tree.onlyMyTrack = true;
+  state.tree.onlyMyTrack = false;
   state.tree.query = "";
   state.tree.limit = 30;
   state.tree.prepRegion = "전체";
@@ -892,6 +905,46 @@ function handleAction(target, eventType) {
   if (!action) return;
 
   switch (action) {
+    case "doc-toc-jump": {
+      const secId = target.getAttribute("data-target");
+      if (secId) {
+        const secEl = document.getElementById(secId);
+        if (secEl) {
+          const parentDetails = secEl.closest("details");
+          if (parentDetails && !parentDetails.open) parentDetails.open = true;
+          const childDetails = secEl.querySelector(":scope > details.root-secondary-details");
+          if (childDetails && !childDetails.open) childDetails.open = true;
+          if (typeof secEl.scrollIntoView === "function") {
+            secEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        document.querySelectorAll(".doc-toc-link").forEach((btn) => {
+          const active = btn === target;
+          btn.classList.toggle("is-active", active);
+          if (active) btn.setAttribute("aria-current", "location");
+          else btn.removeAttribute("aria-current");
+        });
+      }
+      break;
+    }
+    case "compare-quick-search": {
+      if (eventType === "change") return;
+      const nextQ = target.value;
+      if (state.compareQuickQuery === nextQ) return;
+      state.compareQuickQuery = nextQ;
+      updateDynamicArea();
+      break;
+    }
+    case "compare-quick-clear": {
+      state.compareQuickQuery = "";
+      const input = document.getElementById("compare-quick-search");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
     case "retry-load": {
       const key = target.getAttribute("data-dataset");
       if (key) handleRetryLoad(key);

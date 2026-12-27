@@ -216,7 +216,12 @@ export function formatFactSummaryLines(factName, fact) {
         segs.push(
           "반영비율: " +
             Object.entries(st.weightsPct)
-              .map(([wk, wv]) => `${translateFieldKeyToKorean(wk)} ${wv}%`)
+              .map(([wk, wv]) => {
+                const koK = translateFieldKeyToKorean(wk);
+                if (Array.isArray(wv) && wv.length === 2) return `${koK} ${wv[0]}~${wv[1]}%`;
+                if (wv && typeof wv === "object") return `${koK} (${formatInlineValue(wv, 1)})`;
+                return `${koK} ${wv}%`;
+              })
               .join(" + ")
         );
       }
@@ -224,13 +229,36 @@ export function formatFactSummaryLines(factName, fact) {
         segs.push(
           "배점: " +
             Object.entries(st.points)
-              .map(([pk, pv]) => `${translateFieldKeyToKorean(pk)} ${pv}점`)
+              .map(([pk, pv]) => {
+                const koK = translateFieldKeyToKorean(pk);
+                if (Array.isArray(pv) && pv.length === 2) return `${koK} ${pv[0]}~${pv[1]}점`;
+                if (pv && typeof pv === "object") return `${koK} (${formatInlineValue(pv, 1)})`;
+                return `${koK} ${pv}점`;
+              })
               .join(" + ")
         );
       }
-      if (st.maxPoints != null) segs.push(`만점 ${st.maxPoints}점`);
-      if (st.basePoints != null) segs.push(`기본점수 ${st.basePoints}점`);
-      if (st.effectivePoints != null) segs.push(`실질반영 ${st.effectivePoints}점`);
+      if (st.maxPoints != null) {
+        segs.push(
+          typeof st.maxPoints === "object"
+            ? `만점: ${formatInlineValue(st.maxPoints, 1)}`
+            : `만점 ${st.maxPoints}점`
+        );
+      }
+      if (st.basePoints != null) {
+        segs.push(
+          typeof st.basePoints === "object"
+            ? `기본점수: ${formatInlineValue(st.basePoints, 1)}`
+            : `기본점수 ${st.basePoints}점`
+        );
+      }
+      if (st.effectivePoints != null) {
+        segs.push(
+          typeof st.effectivePoints === "object"
+            ? `실질반영: ${formatInlineValue(st.effectivePoints, 1)}`
+            : `실질반영 ${st.effectivePoints}점`
+        );
+      }
       lines.push(segs.join(" · "));
     }
     for (const [ok, ov] of Object.entries(v)) {
@@ -325,13 +353,13 @@ export function extractRecommendationLimit(facts) {
 export function formatSourceLocator(locator) {
   if (!locator || typeof locator !== "object") return "";
   const parts = [];
-  if (locator.pdfPage != null) parts.push(`PDF ${locator.pdfPage}쪽`);
+  if (locator.pdfPage != null) parts.push(`원문 ${locator.pdfPage}쪽`);
   if (locator.printedPage != null && String(locator.printedPage).trim() !== "") {
     parts.push(`인쇄 ${locator.printedPage}쪽`);
   }
-  if (locator.section) parts.push(String(locator.section));
-  if (locator.table) parts.push(`표: ${locator.table}`);
-  if (locator.row) parts.push(`행: ${locator.row}`);
+  if (locator.section) parts.push(translateDisplayValue(String(locator.section)));
+  if (locator.table) parts.push(`표: ${translateDisplayValue(String(locator.table))}`);
+  if (locator.row) parts.push(`행: ${translateDisplayValue(String(locator.row))}`);
   return parts.join(" · ");
 }
 

@@ -5,6 +5,7 @@
 import { convert5To9Range, convert9To5Range, COHORT_SCALE_GUIDE } from "../core/converter.js";
 import { getFastRowTier, evaluateSusi, evaluateJeongsi } from "../core/evaluator.js";
 import { getSummaryCompareCounts } from "../core/summary.js";
+import { renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 function fastSummarize(rows, kind, state) {
@@ -179,27 +180,22 @@ export function renderHomeView(state, data) {
   const susiCampusCount = data.cutoffsMeta?.susiCampusCount || new Set((data.susi || []).map((r) => r.univId)).size;
   const jeongsiCampusCount = data.cutoffsMeta?.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
 
-  return `
-    <div class="stack">
+  const homeTopBar = `
       <div class="virtual-mode-bar no-print">
         <span><strong>자유 탐색 모드</strong> — 전국 대학 입결 자료와 과거 지표를 자유롭게 탐색하는 화면이에요.</span>
         <button type="button" class="link-btn" data-action="tree-reset">처음 화면(두 입구)으로</button>
       </div>
+  `;
 
-      <div class="page-header">
-        <h1 class="page-title" tabindex="-1">전국 대학 입결 자료 탐색 · 과거 지표 참고</h1>
-        <p class="page-subtitle">
-          대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·영수증과 함께 열람해요.
-        </p>
-      </div>
-
-      <!-- 자유 탐색에서도 검색을 성적 입력보다 먼저 배치 (벤치마크24) -->
-      <section class="card no-print" aria-label="바로 전형 상세 검색">
-        <div class="section-head-between mb-10">
-          <strong class="section-title no-margin">대학·학과 바로 찾기 (성적 없이 열람)</strong>
-          <button type="button" class="link-btn" data-nav="bottomup">전체 전형 상세 검색 →</button>
-        </div>
-        <div class="quick-example-chips">
+  const homeBody = `
+      <!-- 01. 대학·학과 바로 찾기 -->
+      <section id="sec-home-quick" class="doc-section card no-print" aria-label="바로 전형 상세 검색">
+        ${renderDocSectionHead(
+          "01",
+          "대학·학과 바로 찾기 (성적 없이 열람)",
+          `<button type="button" class="link-btn" data-nav="bottomup">전체 전형 상세 검색 →</button>`
+        )}
+        <div class="quick-example-chips mt-10">
           <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_135" data-dept="물리학과">연세대(서울) 물리학과</button>
           <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_039" data-dept="전자공학과">광운대 전자공학과</button>
           <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_036" data-dept="초등교육과">광주교대 초등교육과</button>
@@ -207,10 +203,12 @@ export function renderHomeView(state, data) {
         </div>
       </section>
 
-      <section class="input-panel" aria-label="선택적 참고 성적 입력">
+      <!-- 02. 참고 성적 입력 (선택) -->
+      <section id="sec-home-score" class="doc-section input-panel" aria-label="선택적 참고 성적 입력">
+        ${renderDocSectionHead("02", "참고 성적 입력 (선택 사항)")}
         <div class="input-panel-inner">
           <div class="section-head-between">
-            <span class="field-label no-margin">참고 성적 입력 (선택 사항${state.isExampleScoreMode ? " · 현재 예시 값 표시 중" : ""})</span>
+            <span class="field-label no-margin">성적 없이도 전체 자료 열람 가능${state.isExampleScoreMode ? " · 현재 예시 값 표시 중" : ""}</span>
             ${
               state.isExampleScoreMode
                 ? `<button type="button" class="tree-banner-btn" data-action="clear-example-scores">예시 값 지우기</button>`
@@ -271,9 +269,24 @@ export function renderHomeView(state, data) {
         </p>
       </section>
 
-      <div id="home-dynamic-area" class="stack">
-        ${renderHomeLiveSection(state, data)}
+      <div id="sec-home-menus" class="doc-section">
+        ${renderDocSectionHead("03", "입결 현황 · 전체 메뉴")}
+        <div id="home-dynamic-area" class="stack">
+          ${renderHomeLiveSection(state, data)}
+        </div>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-home-quick", num: "01", label: "바로 찾기" },
+      { id: "sec-home-score", num: "02", label: "참고 성적" },
+      { id: "sec-home-menus", num: "03", label: "전체 메뉴" },
+    ],
+    topBarHtml: homeTopBar,
+    eyebrow: "전체 메뉴 문서",
+    title: "전국 대학 입결 자료 탐색 · 과거 지표 참고",
+    subtitle: `대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·영수증과 함께 열람해요.`,
+    bodyHtml: homeBody,
+  });
 }

@@ -24,6 +24,8 @@ import { GLOSSARY } from "../core/glossary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderHolisticReviewSection } from "./holisticReviewSection.js";
 import {
+  renderDocShell,
+  renderDocSectionHead,
   renderCutoffCard,
   renderAdvancedFilterPanel,
   renderPartialErrorCard,
@@ -343,20 +345,13 @@ export function renderSusiView(state, data) {
   const legacyCut70 = meta.susiJudgable ?? null;
   const formulaVerified = meta.susiFormulaVerified ?? 0;
 
-  return `
-    <div class="stack">
-      <div class="page-header">
-        <h1 class="page-title" tabindex="-1">수시 입결 자료 탐색 · 과거 지표 참고</h1>
-        <p class="page-subtitle">
-          수시 입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳을 대학별 원문과 함께 살펴보세요.
-        </p>
-      </div>
-
-      <section class="filter-panel no-print" aria-label="수시 검색 및 지역·전형 필터">
+  const susiBody = `
+      <section id="sec-susi-filter" class="doc-section filter-panel no-print" aria-label="수시 검색 및 지역·전형 필터">
+        ${renderDocSectionHead("01", "검색 · 지역 · 전형 필터")}
         <div class="search-input-wrap">
           ${ICONS.search}
           <label class="sr-only" for="susi-search">수시 대학명, 학과명, 초성 복합 검색</label>
-          <input type="search" id="susi-search" class="search-input" value="${escapeHtml(susiFilter.query)}" placeholder="복합·초성 검색 (예: 평택대 글로벌자율전공, 광운대 논술, 연세대 물리학과)" data-action="susi-search" />
+          <input type="search" id="susi-search" class="search-input" value="${escapeHtml(susiFilter.query)}" placeholder="복합·초성 검색 (예: 이화여대 간호, 부산대 기계공학과, 연세대 물리학과)" data-action="susi-search" />
           <button type="button" id="susi-search-clear" class="search-clear-btn" data-action="susi-clear-search" aria-label="검색어 지우기" ${susiFilter.query ? "" : "hidden"}>×</button>
         </div>
 
@@ -455,13 +450,31 @@ export function renderSusiView(state, data) {
         </div>
       </details>
 
-      <div id="susi-dynamic-area" class="stack">
-        ${renderSusiResultsSection(state, data)}
+      <div id="sec-susi-list" class="doc-section">
+        ${renderDocSectionHead("02", "수시 입결 자료 목록")}
+        <div id="susi-dynamic-area" class="stack">
+          ${renderSusiResultsSection(state, data)}
+        </div>
       </div>
 
       ${isHakjongOnly ? renderHolisticReviewSection(data.holisticReview, state.holisticUnivFilter || "전체") : ""}
 
-      ${renderExternalLinksSection("susi", { susiType: susiFilter.admType })}
-    </div>
+      <div id="sec-susi-links" class="doc-section">
+        ${renderDocSectionHead("03", "공식 안내 링크")}
+        ${renderExternalLinksSection("susi", { susiType: susiFilter.admType })}
+      </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-susi-filter", num: "01", label: "검색·필터" },
+      { id: "sec-susi-list", num: "02", label: "입결 목록" },
+      { id: "sec-susi-links", num: "03", label: "공식 링크" },
+    ],
+    eyebrow: "수시 입결 자료 문서",
+    title: "수시 입결 자료 탐색 · 과거 지표 참고",
+    subtitle: `수시 입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳을 대학별 원문과 함께 살펴보세요.`,
+    badgeText: `수록 ${susiCampuses}곳`,
+    bodyHtml: susiBody,
+  });
 }

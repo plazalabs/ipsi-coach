@@ -55,7 +55,7 @@ export const POPULAR_TARGETS = [
     univId: "u_039",
     dept: "전자공학과",
     label: "광운대 전자공학과",
-    tag: "논술 PDF 6쪽 대조 · 정시 70%컷",
+    tag: "논술 원문 6쪽 대조 · 정시 70%컷",
     sub: "환산점수 70% 위치 학생부 등급 영수증 + 정시 원문",
   },
   {
@@ -63,7 +63,7 @@ export const POPULAR_TARGETS = [
     dept: "컴퓨터학부(심화컴퓨팅전공)",
     label: "경북대 컴퓨터학부",
     tag: "교과·학종·정시 3전형",
-    sub: "거점국립 IT · 전형별 입결 영수증 + 2028 권장과목",
+    sub: "거점국립 컴퓨터·정보 · 전형별 입결 영수증 + 2028 권장과목",
   },
   {
     univId: "u_013",
@@ -507,14 +507,26 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
 
     const normDept = normalizeKey(item.dept);
     const normUniv = normalizeKey(item.displayUniv);
+    const normUnivShort = normalizeKey(normalizeUnivShort(item.univName));
+    const normUnivNoNat = normUnivShort.replace(/^국립/, "").replace(/국립대$/, "대");
+    const aliasWords = (CAMPUS_SEARCH_ALIASES[item.univId] || "").toLowerCase().split(/\s+/).filter(Boolean);
     const normAdm = normalizeKey([...(item.admissionNames || []), ...(item.official2027TrackNames || [])].join(" "));
+    if (item.campus === "본교") score += 4;
     for (const tok of tokens) {
       const nt = tok.compact;
-      if (normDept === nt) score += 12;
-      else if (normDept.startsWith(nt)) score += 6;
-      else if (normDept.includes(nt)) score += 4;
-      if (normUniv.includes(nt)) score += 3;
-      if (normAdm && normAdm.includes(nt)) score += 5;
+      const alts = Array.isArray(tok.alts) && tok.alts.length > 0 ? tok.alts : [nt];
+      if (normDept === nt) score += 20;
+      else if (normDept.startsWith(nt)) score += 14;
+      else if (normDept.includes(nt)) score += 10;
+      else if (alts.some((a) => normDept === a || normDept.startsWith(a))) score += 8;
+      else if (alts.some((a) => normDept.includes(a))) score += 4;
+
+      if (normUnivShort === nt || normUnivNoNat === nt || aliasWords.includes(nt)) score += 18;
+      else if (normUniv.startsWith(nt)) score += 14;
+      else if (normUniv.includes(nt)) score += 3;
+      else if (alts.some((a) => normUnivShort === a || normUnivNoNat === a || normUniv.startsWith(a) || aliasWords.includes(a))) score += 12;
+
+      if (normAdm && alts.some((a) => normAdm.includes(a))) score += 5;
     }
 
     const matchedRow = findMatchedTrackRowForTokens(item, tokens);

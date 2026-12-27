@@ -90,6 +90,7 @@ export const EXACT_FIELD_LABELS_KO = Object.freeze({
   csat: "수능",
   csatRequired: "수능 필수 응시",
   CSATRequired: "수능 필수 응시",
+  minAreasSatForCsatMinimum: "수능최저 최소 응시 영역 수",
   maxGradeSum: "최대 등급 합",
   gradeSumMax: "최대 등급 합",
   englishGradeMax: "영어 최대 등급",
@@ -462,7 +463,7 @@ const WORD_LABELS_KO = Object.freeze({
   partial: "일부", participating: "참여", parts: "영역", pass: "합격",
   passers: "합격자", passion: "열정", past: "이전", pastor: "목회자",
   path: "전형", paths: "전형", pathways: "경로", pct: "비율(%)",
-  pdf: "PDF", penalty: "감점", people: "인원", percent: "비율(%)",
+  pdf: "원문 문서", penalty: "감점", people: "인원", percent: "비율(%)",
   percentile: "백분위", percentiles: "백분위", percussion: "타악기", performance: "실기",
   period: "기간", periods: "기간", permission: "허가", permitted: "허용",
   person: "인원", personal: "개인", personality: "인성", phone: "전화",
@@ -513,7 +514,7 @@ const WORD_LABELS_KO = Object.freeze({
   rules: "기준", rural: "농어촌",
 
   // S
-  same: "동일", sanctions: "조치", sat: "SAT", satisfied: "충족",
+  same: "동일", sanctions: "조치", sat: "응시", satisfied: "충족",
   saxophone: "색소폰", scale: "척도", scaled: "환산", schedule: "일정",
   schemes: "방식", school: "학교", schooling: "학업", schools: "학교",
   science: "과학", scientific: "과학", scope: "범위", scopes: "범위",
@@ -729,10 +730,19 @@ export function translateDisplayValue(rawVal) {
     return s.replace(/-/g, ".");
   }
 
+  // URL 원문은 손상되지 않도록 임시 치환 보호 후 영문 약어·스키마 용어 한국어화
+  const savedUrls = [];
+  s = s.replace(/https?:\/\/[^\s)>,]+/g, (u) => {
+    const idx = savedUrls.length;
+    savedUrls.push(u);
+    return `\uE000URL${idx}\uE001`;
+  });
+
   // 내부 캠퍼스 ID(u_209 등) 및 비고 문구 내 스키마 필드명 한글화
   s = s.replace(/,\s*앱\s*본교\s*u_[A-Za-z0-9_~-]+/g, " (본교 기준)");
   s = s.replace(/\bu_[0-9]{3}(?:~[a-z]+)?\b/g, "해당 캠퍼스");
   s = s.replace(/\bsharedPool\.id\b/g, "통합 모집단위");
+  s = s.replace(/\bquota\.count\b/g, "모집인원 수");
   s = s.replace(/\bscoreAdjustments\b/g, "감점·가산점 항목");
   s = s.replace(/\brequiredExamSubjects\b/g, "필수응시과목·예외 항목");
   s = s.replace(/\breflectedSubjects\b/g, "반영교과·영역 항목");
@@ -744,6 +754,30 @@ export function translateDisplayValue(rawVal) {
   s = s.replace(/\brow\.id\b/g, "입결 항목");
   s = s.replace(/\bmajorId\b/g, "모집단위");
   s = s.replace(/\bcampusId\b/g, "캠퍼스");
+
+  // 사용자 노출 영어 약어·내부 표기 순화
+  s = s.replace(/\bsogang-/gi, "서강대 ");
+  s = s.replace(/카탈로그\s*ID/g, "목록 번호");
+  s = s.replace(/\bPass\s*\/\s*Fail\b/gi, "합격·불합격(통과 여부)");
+  s = s.replace(/\bAND\s*\/\s*OR\b/g, "모두/중 하나");
+  s = s.replace(/\bSMS\b/g, "문자");
+  s = s.replace(/\bPDF\b/g, "원문 문서");
+  s = s.replace(/\bURL\b/g, "주소");
+  s = s.replace(/\bHTML\b/g, "웹페이지");
+  s = s.replace(/\bHWP\b/g, "한글 문서");
+  s = s.replace(/\bJPG\b/g, "이미지");
+  s = s.replace(/\bGED\b/g, "검정고시");
+  s = s.replace(/\bCSAT\b/g, "수능");
+  s = s.replace(/\bGPA\b/g, "내신 평균");
+  s = s.replace(/\bEdge\b/g, "엣지 브라우저");
+  s = s.replace(/\bv2\b/g, "2차");
+  s = s.replace(/(?<![A-Za-z0-9_])p\.?(\d+)\b/g, "$1쪽");
+  s = s.replace(/(?<![A-Za-z0-9_])max\(/g, "최댓값(");
+  s = s.replace(/(?<![A-Za-z0-9_])min\(/g, "최솟값(");
+
+  if (savedUrls.length > 0) {
+    s = s.replace(/\uE000URL(\d+)\uE001/g, (_, idx) => savedUrls[Number(idx)] || "");
+  }
 
   return s;
 }

@@ -37,6 +37,8 @@ import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderHolisticReviewSection } from "./holisticReviewSection.js";
 import {
   clampPctClass,
+  renderDocShell,
+  renderDocSectionHead,
   renderCutoffCard,
   renderAdvancedFilterPanel,
   renderPartialErrorCard,
@@ -404,15 +406,7 @@ function renderRootStep(state, data) {
     ? `2027 공식 요건 ${off27Meta.totalKeys.toLocaleString()}개 전형(전체 확인 ${off27Meta.completeKeys.toLocaleString()} · 일부 확인 ${off27Meta.partialKeys.toLocaleString()}) · ${off27Meta.totalCampuses}개 캠퍼스`
     : "2027 공식 요건 · 과거 입결 분리";
 
-  return `
-    <div class="tree-stage dual-entry-stage" data-mobile-simplified="true" data-beginner-active="${hasBeginnerIntent ? "true" : "false"}">
-      <div class="tree-question-head">
-        <h1 class="tree-question-title" tabindex="-1">어떤 대학·학과가 궁금한가요?</h1>
-        <p class="tree-question-sub">
-          대학·학과를 바로 찾거나, 입시가 처음이라면 <strong>지원 조건</strong>부터 쉽게 시작해 보세요.
-        </p>
-      </div>
-
+  const rootBody = `
       <!-- 모바일 첫 화면 상단 빠른 시작 바 (스크롤 없이 첫 화면 노출) -->
       <div class="mobile-first-entry-bar" role="group" aria-label="처음인 학생 빠른 시작">
         <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
@@ -425,15 +419,13 @@ function renderRootStep(state, data) {
         </button>
       </div>
 
-      <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 단순화 1열 · 후속 질문 선택 시 한 질문 집중) -->
+      <!-- 두 입구 (문서형 01 바로 찾기 · 02 처음 시작) -->
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
         <!-- 입구 1: 아는 학생 - 바로 검색 -->
-        <section class="entry-card entry-card-direct" data-entry-panel="direct" aria-label="바로 검색">
+        <section id="sec-search" class="doc-section entry-card entry-card-direct" data-entry-panel="direct" aria-label="바로 검색">
           ${ICONS.artHorizon}
-          <div class="entry-card-head">
-            <h2 class="entry-card-title">대학·학과 바로 찾기</h2>
-            <p class="entry-card-sub">성적이나 로그인 없이 올해 지원 조건과 입결을 바로 볼 수 있어요.</p>
-          </div>
+          ${renderDocSectionHead("01", "대학·학과 바로 찾기")}
+          <p class="entry-card-sub">성적이나 로그인 없이 올해 지원 조건과 입결을 바로 볼 수 있어요.</p>
 
           <div class="search-input-wrap bu-big-search">
             ${ICONS.search}
@@ -443,7 +435,7 @@ function renderRootStep(state, data) {
               id="root-quick-search"
               class="search-input"
               value="${escapeHtml(quickQuery)}"
-              placeholder="대학 이름이나 학과를 입력해 보세요 (예: 연세대 물리학과)"
+              placeholder="대학 이름이나 학과를 입력해 보세요 (예: 연세대 물리학과, 이화여대 간호)"
               data-action="root-quick-search"
               autocomplete="off"
             />
@@ -456,30 +448,53 @@ function renderRootStep(state, data) {
         </section>
 
         <!-- 입구 2: 처음인 학생 - 처음이라면 -->
-        <section class="entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
+        <section id="sec-beginner" class="doc-section entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
           ${ICONS.artBotanical}
-          <div class="entry-card-head">
-            <h2 class="entry-card-title">입시가 처음이라면 여기서 시작해요</h2>
-            <p class="entry-card-sub">복잡한 말은 빼고, <strong>지원 조건과 지금 할 일</strong>부터 천천히 살펴봐요.</p>
-          </div>
+          ${renderDocSectionHead("02", "입시가 처음이라면 여기서 시작해요")}
+          <p class="entry-card-sub">복잡한 말은 빼고, <strong>지원 조건과 지금 할 일</strong>부터 천천히 살펴봐요.</p>
 
           ${renderBeginnerStepBox(state.tree || {})}
         </section>
       </div>
 
       <!-- 보조 탐색·도구 (첫 방문자 집중을 위해 접힘 구조로 단순화 · 필요 시 펼치기) -->
+      <div id="sec-paths" class="doc-section">
       <details class="root-secondary-details" data-root-secondary="true">
         <summary class="root-secondary-summary">
-          <span>전형별 둘러보기(수시·정시) · 보조 도구 더 보기</span>
-          <span class="root-secondary-hint">석차 계산 · 테크트리 · 달력</span>
+          <span>03 · 두 가지 길(수시·정시) 표 · 보조 도구 더 보기</span>
+          <span class="root-secondary-hint">석차 계산 · 시나리오 · 달력</span>
         </summary>
         <div class="root-secondary-body stack">
+          <!-- 문서형 두 가지 길 정리 표 (실데이터 건수만 표시) -->
+          <section class="doc-section" aria-label="두 가지 길 정리 표">
+            ${renderDocSectionHead("03", "두 가지 길 — 어떤 전형으로 가나요?")}
+            <div class="doc-table-card">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th scope="col">길</th>
+                    <th scope="col">중요한 것</th>
+                    <th scope="col" class="doc-col-num">지원 횟수 · 수록 자료</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" class="doc-row-key">수시</th>
+                    <td>학교 내신·생기부 · 일반 4년제 최대 6회(과기원 등 특별법·산업대·전문대 예외)</td>
+                    <td class="doc-col-num tabular">6회 · ${susiTotal.toLocaleString()}건 (${susiCampuses}곳)</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="doc-row-key doc-key-accent">정시</th>
+                    <td>11월 수능 점수 · 가·나·다군 각 1곳 총 3회(군외 특별법·산업대·전문대 예외)</td>
+                    <td class="doc-col-num tabular">3회 · ${jeongsiTotal.toLocaleString()}건 (${jeongsiCampuses}곳)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <!-- 전형별 단계 탐색 (수시/정시 6회·3회 예외 안내 유지) -->
           <section class="root-path-strip" aria-label="전형별 단계 탐색">
-            <div class="section-head-between mb-10">
-              <h2 class="section-title no-margin">전형별로 천천히 둘러보기 (수시 · 정시)</h2>
-              <span class="source-caption">어떤 전형으로 가나요?</span>
-            </div>
             <div class="tree-main-choices" role="group" aria-label="전형 선택">
               <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
                 ${ICONS.artBotanical}
@@ -511,9 +526,9 @@ function renderRootStep(state, data) {
             </div>
           </section>
 
-          <!-- 보조 도구 모음 (테크트리·공식 석차 계산·학생부 달력·목표 역산) -->
-          <section class="root-aux-tools" aria-label="보조 입시 도구">
-            <h2 class="section-title mb-10">보조 도구 (필요할 때 열기)</h2>
+          <!-- 보조 도구 모음 -->
+          <section id="sec-links" class="doc-section root-aux-tools" aria-label="보조 입시 도구">
+            ${renderDocSectionHead("04", "바로 가기 · 보조 도구")}
             <div class="tree-quick-grid" role="group" aria-label="보조 도구 바로가기">
               <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
                 <span class="tree-quick-icon">${ICONS.target}</span>
@@ -569,43 +584,55 @@ function renderRootStep(state, data) {
           </p>
         </div>
       </details>
-    </div>
+      </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-search", num: "01", label: "바로 찾기" },
+      { id: "sec-beginner", num: "02", label: "처음 시작" },
+      { id: "sec-paths", num: "03", label: "두 가지 길" },
+      { id: "sec-links", num: "04", label: "바로 가기" },
+    ],
+    eyebrow: "오늘의 입시 안내서",
+    title: "어떤 대학·학과가 궁금한가요?",
+    subtitle: "대학·학과를 바로 찾거나, 입시가 처음이라면 <strong>지원 조건</strong>부터 쉽게 시작해 보세요.",
+    badgeText: "안내 문서",
+    stageClass: "tree-stage dual-entry-stage",
+    stageAttrs: `data-mobile-simplified="true" data-beginner-active="${hasBeginnerIntent ? "true" : "false"}"`,
+    bodyHtml: rootBody,
+  });
 }
 
 function renderSusiTypeStep(data) {
-  return `
-    <div class="tree-stage">
-      ${renderProgressBar({ step: "susi-type", path: "susi" })}
+  const bodyHtml = `
+      <section id="sec-susi-types" class="doc-section" aria-label="수시 세부 전형 선택">
+        ${renderDocSectionHead("01", "수시 4가지 전형 고르기")}
+        <div class="tree-subtype-grid" role="group" aria-label="수시 세부 전형 선택">
+          ${SUSI_SUBTYPES.map((sub) => {
+            const count = getTreeCountForSusiType(data, sub.id);
+            const hasData = count > 0;
+            return `
+              <button type="button" class="tree-subtype-btn ${hasData ? "" : "is-prep"}" data-action="tree-choose-susi-type" data-val="${escapeHtml(sub.id)}">
+                <div class="tree-subtype-top">
+                  <span class="tree-subtype-icon">${ICONS[sub.icon] || ICONS.university}</span>
+                  <span class="tree-subtype-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+                </div>
+                <div class="tree-subtype-body">
+                  <span class="tree-subtype-name">${escapeHtml(sub.title)}</span>
+                  <span class="tree-subtype-desc">${escapeHtml(sub.desc)}</span>
+                </div>
+                <div class="tree-subtype-foot tabular">
+                  ${hasData ? `입결 자료 ${count.toLocaleString()}건` : "입결 데이터 준비 중 · 안내 보기"}
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </section>
 
-      <div class="tree-question-head">
-        <h1 class="tree-question-title" tabindex="-1">수시 중 어떤 전형인가요?</h1>
-        <p class="tree-question-sub">가장 가까운 전형 하나를 눌러 수시 입결 자료와 입결 영수증을 살펴보세요.</p>
-      </div>
-
-      <div class="tree-subtype-grid" role="group" aria-label="수시 세부 전형 선택">
-        ${SUSI_SUBTYPES.map((sub) => {
-          const count = getTreeCountForSusiType(data, sub.id);
-          const hasData = count > 0;
-          return `
-            <button type="button" class="tree-subtype-btn ${hasData ? "" : "is-prep"}" data-action="tree-choose-susi-type" data-val="${escapeHtml(sub.id)}">
-              <div class="tree-subtype-top">
-                <span class="tree-subtype-icon">${ICONS[sub.icon] || ICONS.university}</span>
-                <span class="tree-subtype-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </div>
-              <div class="tree-subtype-body">
-                <span class="tree-subtype-name">${escapeHtml(sub.title)}</span>
-                <span class="tree-subtype-desc">${escapeHtml(sub.desc)}</span>
-              </div>
-              <div class="tree-subtype-foot tabular">
-                ${hasData ? `입결 자료 ${count.toLocaleString()}건` : "입결 데이터 준비 중 · 안내 보기"}
-              </div>
-            </button>
-          `;
-        }).join("")}
-      </div>
-
-      <div class="tree-escape-wrap">
+      <section id="sec-susi-all" class="doc-section tree-escape-wrap">
+        ${renderDocSectionHead("02", "전체 입결 바로 보기")}
         <button type="button" class="tree-escape-btn tree-escape-compact" data-action="enter-virtual-mode">
           <span class="tree-escape-icon">${ICONS.compass}</span>
           <span class="tree-escape-text">
@@ -614,9 +641,20 @@ function renderSusiTypeStep(data) {
           </span>
           <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
-      </div>
-    </div>
+      </section>
   `;
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-susi-types", num: "01", label: "수시 전형" },
+      { id: "sec-susi-all", num: "02", label: "전체 보기" },
+    ],
+    topBarHtml: renderProgressBar({ step: "susi-type", path: "susi" }),
+    eyebrow: "수시 안내 문서",
+    title: "수시 중 어떤 전형인가요?",
+    subtitle: "가장 가까운 전형 하나를 눌러 수시 입결 자료와 입결 영수증을 살펴보세요.",
+    stageClass: "tree-stage",
+    bodyHtml,
+  });
 }
 
 export function renderTreeInputHint(state) {
@@ -641,8 +679,8 @@ export function renderTreeInputHint(state) {
   if (scale === "5") {
     const conv = convert5To9Range(gpa);
     return `
-      <div class="tree-live-hint tabular">
-        5등급제 <strong>${gpa.toFixed(2)}등급</strong>의 9등급 참고 폭은 약 <strong>${conv.low.toFixed(2)} ~ ${conv.high.toFixed(2)}등급</strong>이에요 (<strong>공식 환산 아님 · 모델 ${escapeHtml(conv.modelVersion)}</strong>).
+      <div class="tree-live-hint tabular" data-model-version="${escapeHtml(conv.modelVersion)}">
+        5등급제 <strong>${gpa.toFixed(2)}등급</strong>의 9등급 참고 폭은 약 <strong>${conv.low.toFixed(2)} ~ ${conv.high.toFixed(2)}등급</strong>이에요 (<strong>공식 환산 아님 · 자체 참고 추정</strong>).
       </div>
     `;
   }
@@ -661,16 +699,9 @@ function renderInputStep(state, data) {
   const hasEng = typeof engGrade === "number" && Number.isFinite(engGrade);
 
   if (tree.path === "jeongsi") {
-    return `
-      <div class="tree-stage">
-        ${renderProgressBar(tree)}
-
-        <div class="tree-question-head">
-          <h1 class="tree-question-title" tabindex="-1">수능(모의고사) 백분위가 몇 점인가요?</h1>
-          <p class="tree-question-sub">국어·수학·탐구 평균 백분위(0~100%)를 참고 입력하거나, 입력 없이 바로 정시 입결 자료를 열람하세요.</p>
-        </div>
-
-        <section class="tree-input-card" aria-label="정시 수능 백분위 참고 입력">
+    const jBody = `
+        <section id="sec-jeongsi-input" class="doc-section tree-input-card" aria-label="정시 수능 백분위 참고 입력">
+          ${renderDocSectionHead("01", "수능 백분위 참고 입력 (선택)")}
           <div class="tree-field-group">
             <label class="tree-field-label" for="tree-pct-input">국·수·탐 평균 백분위 (% · 선택 입력)</label>
             <div class="big-number-row">
@@ -727,8 +758,16 @@ function renderInputStep(state, data) {
             ${ICONS.chevronRight}
           </button>
         </section>
-      </div>
     `;
+    return renderDocShell({
+      tocItems: [{ id: "sec-jeongsi-input", num: "01", label: "백분위 입력" }],
+      topBarHtml: renderProgressBar(tree),
+      eyebrow: "정시 안내 문서",
+      title: "수능(모의고사) 백분위가 몇 점인가요?",
+      subtitle: "국어·수학·탐구 평균 백분위(0~100%)를 참고 입력하거나, 입력 없이 바로 정시 입결 자료를 열람하세요.",
+      stageClass: "tree-stage",
+      bodyHtml: jBody,
+    });
   }
 
   const isHakjong = tree.susiType === "학종";
@@ -757,16 +796,9 @@ function renderInputStep(state, data) {
         ? "실기·특기자 전형은 실기 성적 비중이 매우 커요. 공개된 입결 원문을 열람합니다."
         : "대학별 반영교과·수능최저 기준을 확인하며 수시 입결 자료와 입결 영수증을 탐색해요.";
 
-  return `
-    <div class="tree-stage">
-      ${renderProgressBar(tree)}
-
-      <div class="tree-question-head">
-        <h1 class="tree-question-title" tabindex="-1">${escapeHtml(questionTitle)}</h1>
-        <p class="tree-question-sub">${escapeHtml(questionSub)}</p>
-      </div>
-
-      <section class="tree-input-card" aria-label="${escapeHtml(subTitle)} 참고 내신 입력">
+  const sBody = `
+      <section id="sec-susi-input" class="doc-section tree-input-card" aria-label="${escapeHtml(subTitle)} 참고 내신 입력">
+        ${renderDocSectionHead("01", `${subTitle} 참고 내신 입력 (선택)`)}
         <div class="input-grid-2">
           <div>
             <span class="tree-field-label">내신 체제 (${escapeHtml(COHORT_SCALE_GUIDE)})</span>
@@ -828,8 +860,16 @@ function renderInputStep(state, data) {
           ${ICONS.chevronRight}
         </button>
       </section>
-    </div>
   `;
+  return renderDocShell({
+    tocItems: [{ id: "sec-susi-input", num: "01", label: "내신 입력" }],
+    topBarHtml: renderProgressBar(tree),
+    eyebrow: `수시 · ${subTitle}`,
+    title: questionTitle,
+    subtitle: escapeHtml(questionSub),
+    stageClass: "tree-stage",
+    bodyHtml: sBody,
+  });
 }
 
 export function renderTreePrepDynamicArea(state, data) {
@@ -894,32 +934,31 @@ function renderPrepResultStep(state, data) {
     howToCheck: "아래 대학 입학처 바로가기에서 공식 모집요강과 입시결과 원문을 확인해 주세요.",
   };
 
-  return `
-    <div class="tree-stage">
-      ${renderProgressBar(tree)}
-
-      <section class="tree-prep-hero">
-        <span class="tier-badge badge-pending">${escapeHtml(info.badge)}</span>
-        <h1 class="tree-question-title mt-10" tabindex="-1">${escapeHtml(info.title)}</h1>
-        <p class="tree-question-sub">지어낸 숫자는 넣지 않고, 쉬운 설명과 대학 입학처 공식 링크를 먼저 안내해 드려요.</p>
-      </section>
-
-      <section class="card stack" aria-label="${escapeHtml(tree.susiType)} 쉬운 설명">
-        <div class="tree-explain-block">
-          <h2 class="section-title mb-6">${escapeHtml(tree.susiType)} 전형이 뭔가요?</h2>
-          <p class="no-margin">${escapeHtml(info.whatIsIt)}</p>
-        </div>
-        <div class="tree-explain-block">
-          <h3 class="sub-block-title">왜 숫자가 안 나오나요?</h3>
-          <p class="no-margin">${escapeHtml(info.whyPending)}</p>
-        </div>
-        <div class="tree-explain-block">
-          <h3 class="sub-block-title">어떻게 확인하면 좋나요?</h3>
-          <p class="no-margin">${escapeHtml(info.howToCheck)}</p>
+  const prepBody = `
+      <section id="sec-prep-explain" class="doc-section card stack" aria-label="${escapeHtml(tree.susiType)} 쉬운 설명">
+        ${renderDocSectionHead("01", `${tree.susiType} 전형 안내`)}
+        <div class="doc-table-card">
+          <table class="doc-table">
+            <tbody>
+              <tr>
+                <th scope="row" class="doc-row-key">어떤 전형인가요</th>
+                <td>${escapeHtml(info.whatIsIt)}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key">왜 숫자가 없나요</th>
+                <td>${escapeHtml(info.whyPending)}</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key">확인하는 방법</th>
+                <td>${escapeHtml(info.howToCheck)}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section class="card stack" aria-label="대학 입학처 링크 찾기">
+      <section id="sec-prep-univs" class="doc-section card stack" aria-label="대학 입학처 링크 찾기">
+        ${renderDocSectionHead("02", "대학 입학처 바로가기")}
         <div class="search-input-wrap no-print">
           ${ICONS.search}
           <label class="sr-only" for="tree-prep-search">대학명 또는 초성 검색</label>
@@ -939,7 +978,9 @@ function renderPrepResultStep(state, data) {
         </div>
       </section>
 
-      ${renderExternalLinksSection("susi", { susiType: tree.susiType })}
+      <div id="sec-prep-links" class="doc-section">
+        ${renderExternalLinksSection("susi", { susiType: tree.susiType })}
+      </div>
 
       <div class="tree-result-footer-actions no-print">
         <button type="button" class="btn-secondary" data-action="tree-back">다른 수시 전형 고르기</button>
@@ -948,8 +989,22 @@ function renderPrepResultStep(state, data) {
           <span>잘 모르겠어요 — 그냥 내 등급으로 대학 찾기</span>
         </button>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-prep-explain", num: "01", label: "전형 안내" },
+      { id: "sec-prep-univs", num: "02", label: "입학처 목록" },
+      { id: "sec-prep-links", num: "03", label: "공식 링크" },
+    ],
+    topBarHtml: renderProgressBar(tree),
+    eyebrow: `수시 · ${tree.susiType}`,
+    title: info.title,
+    subtitle: "지어낸 숫자는 넣지 않고, 쉬운 설명과 대학 입학처 공식 링크를 먼저 안내해 드려요.",
+    badgeText: info.badge,
+    stageClass: "tree-stage",
+    bodyHtml: prepBody,
+  });
 }
 
 export function renderTreeResultDynamicArea(state, data) {
@@ -1123,23 +1178,7 @@ function renderVerdictResultStep(state, data) {
 
   const strengthSummary = isHakjong ? summarizeHakjongStrengths(tree.hakjongStrengths) : null;
 
-  return `
-    <div class="tree-stage">
-      ${renderProgressBar(tree)}
-
-      <section class="tree-result-banner" aria-label="입력 요약">
-        ${ICONS.artCrest}
-        <div class="tree-result-banner-main">
-          <h1 class="tree-result-title" tabindex="-1">${escapeHtml(title)}</h1>
-          <p class="tree-result-summary tabular">${escapeHtml(summaryLine)}</p>
-          <p class="tree-result-disclaimer">입결 자료 탐색 · 과거 지표 참고 | 대학별 환산기준 미확인 행은 직접 비교 불가로 원문 지표만 열람합니다</p>
-        </div>
-        <div class="tree-result-banner-actions no-print">
-          <button type="button" class="tree-banner-btn" data-action="tree-edit-input">성적 다시 입력</button>
-          <button type="button" class="tree-banner-btn" data-action="tree-reset">처음으로</button>
-        </div>
-      </section>
-
+  const resultBody = `
       ${
         isHakjong && strengthSummary
           ? `
@@ -1176,7 +1215,8 @@ function renderVerdictResultStep(state, data) {
         </div>
       </details>
 
-      <section class="filter-panel no-print" aria-label="결과 필터">
+      <section id="sec-tree-filter" class="doc-section filter-panel no-print" aria-label="결과 필터">
+        ${renderDocSectionHead("01", "검색 · 조건 필터")}
         <div class="search-input-wrap">
           ${ICONS.search}
           <label class="sr-only" for="tree-result-search">대학명, 학과명, 초성 복합 검색</label>
@@ -1231,13 +1271,18 @@ function renderVerdictResultStep(state, data) {
         ${renderAdvancedFilterPanel("tree", tree, isJeongsi ? "jeongsi" : "susi")}
       </section>
 
-      <div id="tree-result-dynamic" class="stack">
-        ${renderTreeResultDynamicArea(state, data)}
+      <div id="sec-tree-list" class="doc-section">
+        ${renderDocSectionHead("02", "입결 자료 목록")}
+        <div id="tree-result-dynamic" class="stack">
+          ${renderTreeResultDynamicArea(state, data)}
+        </div>
       </div>
 
       ${isHakjong ? renderHolisticReviewSection(data.holisticReview, state.holisticUnivFilter || "전체") : ""}
 
-      ${renderExternalLinksSection(isJeongsi ? "jeongsi" : "susi", { susiType: tree.susiType })}
+      <div id="sec-tree-links" class="doc-section">
+        ${renderExternalLinksSection(isJeongsi ? "jeongsi" : "susi", { susiType: tree.susiType })}
+      </div>
 
       <div class="tree-result-footer-actions no-print">
         <button type="button" class="btn-secondary" data-action="tree-open-virtual-detail">
@@ -1248,8 +1293,26 @@ function renderVerdictResultStep(state, data) {
           <span>요약·비교 카드 보기 (요약 ${getSummaryCompareCounts(state).savedCount} · 비교 ${getSummaryCompareCounts(state).effectiveCompareCount})</span>
         </button>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-tree-filter", num: "01", label: "검색·필터" },
+      { id: "sec-tree-list", num: "02", label: "입결 목록" },
+      { id: "sec-tree-links", num: "03", label: "공식 링크" },
+    ],
+    topBarHtml: renderProgressBar(tree),
+    eyebrow: isJeongsi ? "정시 · 과거 지표 참고" : `수시 · ${typeFilterLabel}`,
+    title,
+    subtitle: `${escapeHtml(summaryLine)} · 대학별 환산기준 미확인 행은 직접 비교 불가로 원문 지표만 열람합니다.`,
+    artHtml: ICONS.artCrest,
+    headerActionsHtml: `
+      <button type="button" class="doc-action-btn" data-action="tree-edit-input">성적 다시 입력</button>
+      <button type="button" class="doc-action-btn" data-action="tree-reset">처음으로</button>
+    `,
+    stageClass: "tree-stage",
+    bodyHtml: resultBody,
+  });
 }
 
 export function renderTreeView(state, data) {

@@ -18,7 +18,7 @@ import {
 } from "../core/calendar.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
-import { renderPartialErrorCard } from "./cardHelpers.js";
+import { renderPartialErrorCard, renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 const COMMON_CAT_META = {
@@ -245,14 +245,14 @@ function renderOfficialScheduleSection(calendarData, nowDate) {
         <div>
           <h2 class="section-title mb-4">다가오는 공식 일정 (KST ${escapeHtml(part.todayIso)} 이후 확정 ${part.upcoming.length}건)</h2>
           <p class="source-caption no-margin">
-            교육청·교육부·대교협 공식 원문 24건 중 서울(KST) 오늘 이후 확정 일정만 먼저 보여드려요. 과거 일정과 예정(미확정) 4건은 아래에 구분해 두었어요.
+            교육청·교육부·대교협 공식 원문 24건 중 한국 시간 기준 오늘 이후 확정 일정만 먼저 보여드려요. 과거 일정과 예정(미확정) 4건은 아래에 구분해 두었어요.
           </p>
         </div>
       </div>
 
       ${
         part.upcoming.length === 0
-          ? `<p class="source-caption mt-10">현재 기준일(KST ${escapeHtml(part.todayIso)}) 이후 등록된 확정 일정이 없어요. 아래 공식 기관에서 최신 연도 일정을 확인하세요.</p>`
+          ? `<p class="source-caption mt-10">현재 기준일(한국 시간 ${escapeHtml(part.todayIso)}) 이후 등록된 확정 일정이 없어요. 아래 공식 기관에서 최신 연도 일정을 확인하세요.</p>`
           : `<div class="cal-official-list">
               ${part.upcoming
                 .map(
@@ -513,8 +513,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
     .map((e) => `${e.title}(${e.dateLabel})`)
     .join(" · ");
 
-  return `
-    <div class="tree-stage cal-stage" data-calendar-status="${escapeHtml(validity.status)}">
+  const calTopBar = `
       <div class="tree-top-bar no-print">
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="tree-reset">
@@ -528,72 +527,69 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
           </div>
         </div>
       </div>
+  `;
 
-      <div class="tree-question-head cal-head">
-        <div class="cal-year-meta-row">
-          <span class="cal-year-tag">학사연도: ${escapeHtml(validity.academicYearLabel)}</span>
-          <span class="cal-year-tag">대입연도: ${escapeHtml(validity.admissionYearLabel)}</span>
-          <span class="cal-year-tag tabular">유효기간: ${escapeHtml(validity.validFrom)} ~ ${escapeHtml(validity.validUntil)} (한국 시간)</span>
-        </div>
-        <h1 class="tree-question-title" tabindex="-1">한눈에 보는 학생부 달력</h1>
-        <p class="tree-question-sub">
-          <strong>고1(초록) · 고2(파랑) · 고3(주황)</strong> 할 일을 한 달력에 겹쳐 보고, 맨 아래 <strong>공통 일정 띠</strong>에서 모의고사·내신·원서·수능을 확인해요.
-        </p>
+  const calBody = `
+      <div class="cal-year-meta-row">
+        <span class="cal-year-tag">학사연도: ${escapeHtml(validity.academicYearLabel)}</span>
+        <span class="cal-year-tag">대입연도: ${escapeHtml(validity.admissionYearLabel)}</span>
+        <span class="cal-year-tag tabular">유효기간: ${escapeHtml(validity.validFrom)} ~ ${escapeHtml(validity.validUntil)} (한국 시간)</span>
       </div>
 
-      ${
-        validity.isExpired
-          ? `<section class="card cal-archived-banner" role="status" aria-label="보관 자료 만료 안내">
-              <div class="cal-archived-head">
-                <span class="tier-badge badge-below_near">보관 자료 · 유효기간 만료</span>
-                <span class="source-caption tabular">한국 시간 오늘: ${escapeHtml(validity.kstIsoDate)} (달력 유효기간 ${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)} 종료)</span>
-              </div>
-              <p class="mt-8 no-margin">
-                이 달력은 <strong>2026~2027 학사력 보관 자료</strong>예요. 기간이 지난 달을 '지금 달'로 표시하지 않으며, 현재 연도의 최신 시험·원서 일정은 아래 공식 기관에서 확인해 주세요.
-              </p>
-              <div class="official-plan-links mt-10">
-                ${validity.officialCurrentYearLinks
-                  .map((lnk) =>
-                    renderSafeExternalLink(lnk.url, `${lnk.label} ↗`, {
-                      className: "link-btn",
-                      ariaLabel: `${lnk.label} 새 창에서 열기`,
-                    })
-                  )
-                  .join("")}
-              </div>
-            </section>`
-          : validity.isUpcoming
-            ? `<section class="cal-now-banner" aria-label="시작 전 안내">
-                <div class="cal-now-banner-main">
-                  <span class="tier-badge badge-near">시작 예정 자료</span>
-                  <div class="cal-now-banner-copy">
-                    <strong>한국 시간 ${escapeHtml(validity.kstIsoDate)} — 유효기간(${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)}) 시작 전이에요</strong>
-                    <span>2026년 3월 학사 시작 시점부터 '지금 달'이 자동 표시돼요.</span>
-                  </div>
+      <section id="sec-cal-now" class="doc-section">
+        ${renderDocSectionHead("01", "지금 달 안내")}
+        ${
+          validity.isExpired
+            ? `<section class="card cal-archived-banner" role="status" aria-label="보관 자료 만료 안내">
+                <div class="cal-archived-head">
+                  <span class="tier-badge badge-below_near">보관 자료 · 유효기간 만료</span>
+                  <span class="source-caption tabular">한국 시간 오늘: ${escapeHtml(validity.kstIsoDate)} (달력 유효기간 ${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)} 종료)</span>
+                </div>
+                <p class="mt-8 no-margin">
+                  이 달력은 <strong>2026~2027 학사력 보관 자료</strong>예요. 기간이 지난 달을 '지금 달'로 표시하지 않으며, 현재 연도의 최신 시험·원서 일정은 아래 공식 기관에서 확인해 주세요.
+                </p>
+                <div class="official-plan-links mt-10">
+                  ${validity.officialCurrentYearLinks
+                    .map((lnk) =>
+                      renderSafeExternalLink(lnk.url, `${lnk.label} ↗`, {
+                        className: "link-btn",
+                        ariaLabel: `${lnk.label} 새 창에서 열기`,
+                      })
+                    )
+                    .join("")}
                 </div>
               </section>`
-            : `<section class="cal-now-banner" aria-label="지금 달 안내">
-                ${ICONS.artBotanical}
-                <div class="cal-now-banner-main">
-                  <span class="cal-now-pill cal-now-pill-lg">★ 지금 달: ${validity.activeCurrentMonth}월</span>
-                  <div class="cal-now-banner-copy">
-                    <strong>지금은 ${validity.activeCurrentMonth}월이에요! (${escapeHtml(validity.kstIsoDate)} · 한국 시간)</strong>
-                    <span>${escapeHtml(currentCommonSummary || "이 달의 할 일을 아래 달력에서 확인해요.")}</span>
+            : validity.isUpcoming
+              ? `<section class="cal-now-banner" aria-label="시작 전 안내">
+                  <div class="cal-now-banner-main">
+                    <span class="tier-badge badge-near">시작 예정 자료</span>
+                    <div class="cal-now-banner-copy">
+                      <strong>한국 시간 ${escapeHtml(validity.kstIsoDate)} — 유효기간(${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)}) 시작 전이에요</strong>
+                      <span>2026년 3월 학사 시작 시점부터 '지금 달'이 자동 표시돼요.</span>
+                    </div>
                   </div>
-                </div>
-                ${
-                  selectedMonth !== validity.activeCurrentMonth
-                    ? `<button type="button" class="cal-now-banner-btn" data-action="cal-jump-now">지금 달(${validity.activeCurrentMonth}월) 보기</button>`
-                    : `<span class="cal-now-banner-status">지금 달을 보고 있어요</span>`
-                }
-              </section>`
-      }
+                </section>`
+              : `<section class="cal-now-banner" aria-label="지금 달 안내">
+                  ${ICONS.artBotanical}
+                  <div class="cal-now-banner-main">
+                    <span class="cal-now-pill cal-now-pill-lg">★ 지금 달: ${validity.activeCurrentMonth}월</span>
+                    <div class="cal-now-banner-copy">
+                      <strong>지금은 ${validity.activeCurrentMonth}월이에요! (${escapeHtml(validity.kstIsoDate)} · 한국 시간)</strong>
+                      <span>${escapeHtml(currentCommonSummary || "이 달의 할 일을 아래 달력에서 확인해요.")}</span>
+                    </div>
+                  </div>
+                  ${
+                    selectedMonth !== validity.activeCurrentMonth
+                      ? `<button type="button" class="cal-now-banner-btn" data-action="cal-jump-now">지금 달(${validity.activeCurrentMonth}월) 보기</button>`
+                      : `<span class="cal-now-banner-status">지금 달을 보고 있어요</span>`
+                  }
+                </section>`
+        }
+      </section>
 
-      <section class="card cal-filter-card no-print" aria-label="학년별 보기 전환">
-        <div class="cal-filter-head">
-          <span class="cal-filter-label">어느 학년을 볼까요?</span>
-          <span class="source-caption">버튼을 누르면 그 학년만 크게 보거나 3학년을 한꺼번에 겹쳐 볼 수 있어요.</span>
-        </div>
+      <section id="sec-cal-grade" class="doc-section card cal-filter-card no-print" aria-label="학년별 보기 전환">
+        ${renderDocSectionHead("02", "어느 학년을 볼까요?")}
+        <span class="source-caption">버튼을 누르면 그 학년만 크게 보거나 3학년을 한꺼번에 겹쳐 볼 수 있어요.</span>
 
         <div class="cal-grade-btns" role="group" aria-label="학년 필터 버튼">
           <button type="button" class="cal-grade-btn cal-btn-all ${gradeFilter === "all" ? "is-active" : ""}" data-action="cal-grade" data-val="all" aria-pressed="${gradeFilter === "all"}">
@@ -631,18 +627,41 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
         </div>
       </section>
 
-      <section class="cal-board" aria-label="학생부 1년 겹침 달력">
+      <section id="sec-cal-board" class="doc-section cal-board" aria-label="학생부 1년 겹침 달력">
+        ${renderDocSectionHead("03", "1년 겹침 달력 표")}
         <p class="cal-board-tip no-print">
           궁금한 <strong>달(3월~2월)</strong> 칸을 누르면 아래에 쉬운 설명이 크게 열려요. (모바일에서는 달력을 옆으로 밀어 볼 수 있어요.)
         </p>
         ${semesters.map((sem) => renderSemesterBoard(sem, visibleGrades, validity, selectedMonth)).join("")}
       </section>
 
-      ${renderCalendarDetailCard(calendarData, selectedMonth, validity, gradeFilter)}
+      <div id="sec-cal-detail" class="doc-section">
+        ${renderDocSectionHead("04", "선택한 달 자세히 보기")}
+        ${renderCalendarDetailCard(calendarData, selectedMonth, validity, gradeFilter)}
+      </div>
 
-      ${renderSourcesAndAnnualStrip(calendarData, nowDate)}
+      <div id="sec-cal-official" class="doc-section stack">
+        ${renderDocSectionHead("05", "공식 일정 · 출처 표")}
+        ${renderSourcesAndAnnualStrip(calendarData, nowDate)}
+      </div>
 
       ${renderExternalLinksSection("calendar")}
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-cal-now", num: "01", label: "지금 달" },
+      { id: "sec-cal-grade", num: "02", label: "학년 보기" },
+      { id: "sec-cal-board", num: "03", label: "1년 달력" },
+      { id: "sec-cal-detail", num: "04", label: "월별 상세" },
+      { id: "sec-cal-official", num: "05", label: "공식 일정" },
+    ],
+    topBarHtml: calTopBar,
+    eyebrow: "학생부 · 입시 일정 문서",
+    title: "한눈에 보는 학생부 달력",
+    subtitle: "<strong>고1(초록) · 고2(파랑) · 고3(주황)</strong> 할 일을 한 달력에 겹쳐 보고, 맨 아래 <strong>공통 일정 띠</strong>에서 모의고사·내신·원서·수능을 확인해요.",
+    stageClass: "tree-stage cal-stage",
+    stageAttrs: `data-calendar-status="${escapeHtml(validity.status)}"`,
+    bodyHtml: calBody,
+  });
 }

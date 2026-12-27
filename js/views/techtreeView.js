@@ -12,6 +12,7 @@ import {
   buildJeongsiTechTree,
 } from "../core/techtree.js";
 import { renderHolisticReviewSection } from "./holisticReviewSection.js";
+import { renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 function renderUnlockedLinesBadges(lines, excludedUncomparableCount) {
@@ -230,8 +231,8 @@ function renderJeongsiTechTreeSection(state, data) {
   const extraMath = state.techtree?.extraMath || 0;
 
   return `
-    <p class="quiet-note-line">
-      <strong>미검증 참고 시나리오 안내:</strong> 문제당 백분위 환산은 합격 예측이 아닌 참고용 가정(${escapeHtml(QUESTION_SCENARIO_MODEL.version)} · 국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)이에요. ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)}
+    <p class="quiet-note-line" data-model-version="${escapeHtml(QUESTION_SCENARIO_MODEL.version)}">
+      <strong>미검증 참고 시나리오 안내:</strong> 문제당 백분위 환산은 합격 예측이 아닌 참고용 가정(국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)이에요. ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)}
     </p>
 
     <section class="tree-input-card" aria-label="정시 문항 시나리오 설정">
@@ -427,8 +428,7 @@ export function renderTechtreeDynamicArea(state, data) {
 export function renderTechtreeView(state, data) {
   const mode = state.techtree?.mode || "susi";
 
-  return `
-    <div class="tree-stage">
+  const ttTopBar = `
       <div class="tree-top-bar no-print">
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="tree-reset">
@@ -438,28 +438,29 @@ export function renderTechtreeView(state, data) {
           <button type="button" class="tree-reset-link" data-nav="bottomup">목표 대학·학과 탐색 →</button>
         </div>
       </div>
+  `;
 
-      <div class="tree-question-head">
-        <h1 class="tree-question-title" tabindex="-1">성적 시나리오 &amp; 생기부 가이드</h1>
-        <p class="tree-question-sub">
-          미검증 가상 성적 시나리오(합격 예측 아님)와 전형별 생기부·2027 학종 서류평가 요소(원문 근거 A)를 확인해요.
-        </p>
-      </div>
+  const ttBody = `
+      <section id="sec-tt-tabs" class="doc-section">
+        ${renderDocSectionHead("01", "시나리오 유형 고르기")}
+        <div class="segmented segmented-light segmented-3 tt-mode-tabs no-print" role="tablist" aria-label="테크트리 유형 선택">
+          <button type="button" role="tab" class="seg-btn ${mode === "susi" ? "is-active" : ""}" data-action="tt-mode" data-val="susi" aria-selected="${mode === "susi"}">
+            수시 시나리오
+          </button>
+          <button type="button" role="tab" class="seg-btn ${mode === "jeongsi" ? "is-active" : ""}" data-action="tt-mode" data-val="jeongsi" aria-selected="${mode === "jeongsi"}">
+            정시 문항 시나리오
+          </button>
+          <button type="button" role="tab" class="seg-btn ${mode === "saenggibu" ? "is-active" : ""}" data-action="tt-mode" data-val="saenggibu" aria-selected="${mode === "saenggibu"}">
+            생기부 가이드
+          </button>
+        </div>
+      </section>
 
-      <div class="segmented segmented-light segmented-3 tt-mode-tabs no-print" role="tablist" aria-label="테크트리 유형 선택">
-        <button type="button" role="tab" class="seg-btn ${mode === "susi" ? "is-active" : ""}" data-action="tt-mode" data-val="susi" aria-selected="${mode === "susi"}">
-          수시 시나리오
-        </button>
-        <button type="button" role="tab" class="seg-btn ${mode === "jeongsi" ? "is-active" : ""}" data-action="tt-mode" data-val="jeongsi" aria-selected="${mode === "jeongsi"}">
-          정시 문항 시나리오
-        </button>
-        <button type="button" role="tab" class="seg-btn ${mode === "saenggibu" ? "is-active" : ""}" data-action="tt-mode" data-val="saenggibu" aria-selected="${mode === "saenggibu"}">
-          생기부 가이드
-        </button>
-      </div>
-
-      <div id="techtree-dynamic-area" class="stack">
-        ${renderTechtreeDynamicArea(state, data)}
+      <div id="sec-tt-body" class="doc-section">
+        ${renderDocSectionHead("02", mode === "saenggibu" ? "전형별 생기부 · 학종 평가 안내" : "가상 시나리오 단계")}
+        <div id="techtree-dynamic-area" class="stack">
+          ${renderTechtreeDynamicArea(state, data)}
+        </div>
       </div>
 
       ${
@@ -476,7 +477,7 @@ export function renderTechtreeView(state, data) {
           : ""
       }
 
-      <div class="tree-result-footer-actions no-print">
+      <div id="sec-tt-next" class="tree-result-footer-actions no-print">
         <button type="button" class="btn-primary btn-terracotta" data-nav="bottomup">
           ${ICONS.target}
           <span>목표 대학·학과 공식 입결 탐색하기</span>
@@ -485,6 +486,19 @@ export function renderTechtreeView(state, data) {
           <span>자유 탐색 모드에서 전체 입결 보기</span>
         </button>
       </div>
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-tt-tabs", num: "01", label: "유형 선택" },
+      { id: "sec-tt-body", num: "02", label: "시나리오" },
+      { id: "sec-tt-next", num: "03", label: "다음 이동" },
+    ],
+    topBarHtml: ttTopBar,
+    eyebrow: "성적 시나리오 · 생기부 문서",
+    title: "성적 시나리오 & 생기부 가이드",
+    subtitle: "미검증 가상 성적 시나리오(합격 예측 아님)와 전형별 생기부·2027 학종 서류평가 요소(원문 근거 A)를 확인해요.",
+    stageClass: "tree-stage",
+    bodyHtml: ttBody,
+  });
 }

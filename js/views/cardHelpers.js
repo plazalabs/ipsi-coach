@@ -28,6 +28,108 @@ export function clampPctClass(val) {
   return Math.max(0, Math.min(100, n));
 }
 
+/**
+ * 출처명·원문 위치 표기 내 불필요한 영어 약어·파일명을 읽기 쉬운 한국어로 다듬는다 (원본 데이터 무변경).
+ */
+export function formatSourceDisplayText(raw) {
+  if (!raw) return "";
+  return String(raw)
+    .replace(/\(공식\s*PDF\)/gi, "(공식 원문)")
+    .replace(/\b[a-z0-9][a-z0-9_\-]*\.pdf\b/gi, "공식 입결 원문")
+    .replace(/\bPDF\b/g, "원문 문서")
+    .replace(/(?<![A-Za-z0-9_])p\.(\d+)\b/gi, "$1쪽")
+    .replace(/EST\s*진학정보실/g, "이스트 진학정보실");
+}
+
+/**
+ * 문서형(Document-style) 공용 섹션 머릿글 (01 · 큰 제목)
+ */
+export function renderDocSectionHead(num, title, rightHtml = "") {
+  return `
+    <div class="doc-section-head">
+      <div class="doc-section-title-group">
+        <span class="doc-section-num tabular">${escapeHtml(num)}</span>
+        <h2 class="doc-section-title">${escapeHtml(title)}</h2>
+      </div>
+      ${rightHtml ? `<div class="doc-section-right">${rightHtml}</div>` : ""}
+    </div>
+  `;
+}
+
+/**
+ * 문서형(Document-style) 2단 껍데기 (왼쪽 고정 목차 + 오른쪽 큰 제목·표 중심 본문)
+ * - design/stitch-node_11195939317282730895.html 등 문서형 3종 공통 구조 반영
+ * - SPA 해시 라우팅과 충돌하지 않도록 목차 이동은 data-action="doc-toc-jump" 버튼 사용
+ */
+export function renderDocShell({
+  tocItems = [],
+  eyebrow = "",
+  title = "",
+  subtitle = "",
+  badgeText = "",
+  badgeClass = "",
+  topBarHtml = "",
+  headerActionsHtml = "",
+  artHtml = "",
+  stageAttrs = "",
+  stageClass = "",
+  bodyHtml = "",
+}) {
+  const hasToc = Array.isArray(tocItems) && tocItems.length > 0;
+  const cls = ["doc-layout", stageClass].filter(Boolean).join(" ");
+  const extraAttrs = stageAttrs ? ` ${stageAttrs}` : "";
+
+  return `
+    <div class="${escapeHtml(cls)}" data-doc-layout="true"${extraAttrs}>
+      ${
+        hasToc
+          ? `<aside class="doc-toc no-print" aria-label="문서 목차">
+              <nav class="doc-toc-nav" aria-label="이 화면 목차">
+                <span class="doc-toc-heading">목차</span>
+                ${tocItems
+                  .map(
+                    (it, idx) => `
+                  <button
+                    type="button"
+                    class="doc-toc-link${idx === 0 ? " is-active" : ""}"
+                    data-action="doc-toc-jump"
+                    data-target="${escapeHtml(it.id)}"
+                    ${idx === 0 ? 'aria-current="location"' : ""}
+                  >
+                    <span class="doc-toc-num tabular">${escapeHtml(it.num)}</span>
+                    <span class="doc-toc-label">${escapeHtml(it.label)}</span>
+                  </button>`
+                  )
+                  .join("")}
+              </nav>
+            </aside>`
+          : ""
+      }
+
+      <div class="doc-body">
+        ${topBarHtml || ""}
+        ${
+          title
+            ? `<header class="doc-title-header">
+                ${artHtml || ""}
+                <div class="doc-title-top">
+                  ${eyebrow ? `<span class="doc-eyebrow">${escapeHtml(eyebrow)}</span>` : ""}
+                  ${badgeText ? `<span class="doc-head-pill ${escapeHtml(badgeClass)}">${escapeHtml(badgeText)}</span>` : ""}
+                </div>
+                <h1 class="doc-title" tabindex="-1">${escapeHtml(title)}</h1>
+                ${subtitle ? `<p class="doc-subtitle">${subtitle}</p>` : ""}
+                ${headerActionsHtml ? `<div class="doc-title-actions no-print">${headerActionsHtml}</div>` : ""}
+              </header>`
+            : ""
+        }
+        <div class="doc-sections stack">
+          ${bodyHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export function formatGroupBadge(group) {
   if (!group || group === "미표기") return "모집군 요강확인";
   if (group === "군외") return "군외 (과기원 등)";
@@ -81,7 +183,7 @@ export function renderMetricReceiptDetails(row, metric, evalObj) {
         <div><dt>통계·단위</dt><dd>${escapeHtml(statLabel)} · ${escapeHtml(metric.scoreScale || row.scoreScale || metric.unit)} (${escapeHtml(metric.unit)})</dd></div>
         <div><dt>순위·정렬 기준</dt><dd>${escapeHtml(metric.rankingBasis || row.rankingBasis || "원문 확인 필요")}</dd></div>
         <div><dt>반영 과목·기준</dt><dd>${escapeHtml(metric.subjectRule || row.subjectRule || "대학 모집요강 확인 필요")}</dd></div>
-        <div><dt>자료명·원문 위치</dt><dd>${escapeHtml(metric.source || row.source || "출처 미확인")}${metric.sourceLocator ? ` · ${escapeHtml(metric.sourceLocator)}` : ""}</dd></div>
+        <div><dt>자료명·원문 위치</dt><dd>${escapeHtml(formatSourceDisplayText(metric.source || row.source || "출처 미확인"))}${metric.sourceLocator ? ` · ${escapeHtml(formatSourceDisplayText(metric.sourceLocator))}` : ""}</dd></div>
         ${uncompReasons ? `<div><dt>직접 비교 불가 사유</dt><dd>${escapeHtml(uncompReasons)}</dd></div>` : ""}
         <div><dt>개별 출처 링크</dt><dd>${linkHtml}</dd></div>
       </dl>
@@ -261,7 +363,7 @@ export function renderCutoffCard({ row, eval: ev }, state, kind = "susi", query 
       </div>
 
       <div class="result-footer">
-        <span class="source-caption">출처: ${escapeHtml(row.source || row.univName)} (${escapeHtml(yearMeta.label)} · ${escapeHtml(row.sourceLocator || row.cutLabel || "")})</span>
+        <span class="source-caption">출처: ${escapeHtml(formatSourceDisplayText(row.source || row.univName))} (${escapeHtml(yearMeta.label)} · ${escapeHtml(formatSourceDisplayText(row.sourceLocator || row.cutLabel || ""))})</span>
         <div class="card-footer-actions">
           ${
             safeUid

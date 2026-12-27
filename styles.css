@@ -8875,4 +8875,692 @@ a {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .doc-layout {
+    display: block !important;
+    border: 0 !important;
+  }
+  .doc-body {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .doc-title-header {
+    padding: 0 0 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .doc-title {
+    font-size: 16pt !important;
+  }
+  .doc-table-card {
+    box-shadow: none !important;
+    border-color: #94a3b8 !important;
+  }
+}
+
+/* ==========================================================================
+   문서형 디자인 시스템 (피클 디자인 감사 58점 목업 + 스티치 문서형 3종 전면 적용)
+   - 왼쪽 고정 목차(TOC) · 큰 문서 제목 · 표 중심 정보 구조 · 고요한 한지 여백
+   - 엄격 CSP(인라인 style 0 · 외부 CDN 0) · 전체 속성 일괄 전환 금지 · 최소 15px 보조 글자 유지
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+.top-nav {
+  background-color: var(--surface);
+  border-bottom: 1px solid rgba(193, 200, 195, 0.72);
+  box-shadow: none;
+}
+
+.app-main,
+.mode-tree .app-main {
+  max-width: 1140px;
+  padding: 0 0 48px;
+}
+
+@media (min-width: 820px) {
+  .app-main,
+  .mode-tree .app-main {
+    padding: 0 20px 64px;
+  }
+}
+
+/* 2단 문서형 껍데기: 왼쪽 고정 목차 + 오른쪽 넉넉한 종이 본문 */
+.doc-layout {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  align-items: stretch;
+  min-height: calc(100vh - 140px);
+  max-width: 100%;
+  background-color: var(--surface);
+}
+
+.doc-toc {
+  border-right: 1px solid rgba(193, 200, 195, 0.7);
+  background-color: rgba(252, 242, 235, 0.55);
+  padding: 24px 14px;
+}
+
+.doc-toc-nav {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-toc-heading {
+  padding: 0 8px 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  letter-spacing: 0.02em;
+}
+
+.doc-toc-link {
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--on-surface-muted);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.doc-toc-link:hover {
+  color: var(--primary);
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.doc-toc-link.is-active {
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border-color: rgba(193, 200, 195, 0.9);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(20, 53, 41, 0.06);
+}
+
+.doc-toc-num {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--on-surface-muted);
+  line-height: 1.1;
+}
+
+.doc-toc-link.is-active .doc-toc-num {
+  color: var(--secondary);
+}
+
+.doc-toc-label {
+  word-break: keep-all;
+}
+
+.doc-body {
+  min-width: 0;
+  padding: 28px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* 큰 문서 제목 머릿글 (스티치 문서형 3종 공통 시그니처) */
+.doc-title-header {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 22px;
+  border-bottom: 1px solid rgba(193, 200, 195, 0.75);
+}
+
+.doc-title-header > :not(.stitch-art-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.doc-title-header .stitch-art-svg {
+  opacity: 0.12;
+  color: var(--primary);
+}
+
+.doc-title-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.doc-eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--secondary);
+  letter-spacing: -0.01em;
+}
+
+.doc-head-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.doc-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.2vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--primary);
+  word-break: keep-all;
+}
+
+.doc-subtitle {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: var(--on-surface-muted);
+  word-break: keep-all;
+}
+
+.doc-title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.doc-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.doc-action-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+.doc-action-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.doc-action-primary:hover {
+  background-color: var(--primary-container);
+  border-color: var(--primary-container);
+  color: var(--on-primary);
+}
+
+.doc-action-primary.is-compared {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+  color: var(--on-secondary);
+}
+
+/* 번호 붙은 문서 섹션 (01 · 02 · 03 · 04 · 05) */
+.doc-sections {
+  gap: 30px;
+}
+
+.doc-section {
+  scroll-margin-top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.doc-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.doc-section-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.doc-section-num {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--secondary);
+}
+
+.doc-section-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  word-break: keep-all;
+}
+
+.doc-section-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 표 중심 종이 카드 (Crisp Document Tables) */
+.doc-table-card {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  box-shadow: 0 1px 2px rgba(20, 53, 41, 0.04);
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--on-surface);
+}
+
+.doc-table thead tr {
+  background-color: var(--surface-low);
+  border-bottom: 1px solid rgba(193, 200, 195, 0.78);
+}
+
+.doc-table thead th {
+  padding: 12px 16px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--on-surface-muted);
+  white-space: nowrap;
+}
+
+.doc-table tbody tr {
+  border-bottom: 1px solid rgba(193, 200, 195, 0.55);
+}
+
+.doc-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.doc-table tbody th,
+.doc-table tbody td {
+  padding: 13px 16px;
+  vertical-align: top;
+  word-break: keep-all;
+}
+
+.doc-row-key {
+  width: 160px;
+  min-width: 112px;
+  background-color: rgba(252, 242, 235, 0.72);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.doc-key-accent {
+  color: var(--secondary);
+}
+
+.doc-col-num {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.doc-col-action {
+  width: 132px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.doc-cell-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-blockquote {
+  margin: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-low);
+  border-left: 4px solid var(--primary);
+  padding: 14px 18px;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--on-surface);
+}
+
+.off27-fact-table .doc-row-key {
+  display: table-cell;
+}
+
+.off27-fact-table .doc-row-key span {
+  display: block;
+}
+
+.off27-fact-table .off27-fact-pill {
+  display: inline-flex;
+  margin-top: 5px;
+}
+
+.off27-fact-row.off27-fact-unknown td {
+  background-color: rgba(255, 237, 232, 0.45);
+}
+
+/* 무거운 진녹색 대시보드 블록을 고요한 문서형 종이 카드로 통일 */
+.entry-card,
+.entry-card-direct,
+.entry-card-beginner,
+.bu-search-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  color: var(--on-surface);
+  box-shadow: 0 1px 3px rgba(20, 53, 41, 0.05);
+}
+
+.entry-card-beginner {
+  border-left: 4px solid var(--primary);
+}
+
+.entry-card-beginner .doc-section-title,
+.entry-card-beginner .entry-card-title,
+.bu-search-card .doc-section-title {
+  color: var(--primary);
+}
+
+.entry-card-beginner .entry-card-sub,
+.bu-search-card .tree-field-label,
+.bu-search-card .bu-search-hint,
+.bu-search-card .bu-results-head .source-caption {
+  color: var(--on-surface-muted);
+}
+
+.entry-card-beginner .entry-card-sub strong,
+.bu-search-card .bu-search-hint strong,
+.bu-search-card .bu-results-head .section-title {
+  color: var(--primary);
+}
+
+.entry-card-beginner .stitch-art-svg,
+.entry-card-direct .stitch-art-svg,
+.bu-search-card .stitch-art-svg {
+  opacity: 0.09;
+  color: var(--primary);
+}
+
+.entry-card-beginner .beginner-choice-btn,
+.entry-card-beginner .beginner-target-btn {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  color: var(--primary);
+}
+
+.entry-card-beginner .beginner-choice-btn:hover,
+.entry-card-beginner .beginner-target-btn:hover {
+  background-color: var(--surface-container);
+  border-color: var(--primary);
+}
+
+.entry-card-beginner .beginner-choice-btn strong,
+.entry-card-beginner .beginner-target-btn strong {
+  color: var(--primary);
+}
+
+.entry-card-beginner .beginner-choice-btn span,
+.entry-card-beginner .beginner-target-btn span {
+  color: var(--on-surface-muted);
+}
+
+.entry-card-beginner .beginner-followup {
+  background-color: var(--surface);
+  border: 1px solid var(--outline);
+  color: var(--on-surface);
+}
+
+.entry-card-beginner .beginner-followup-head strong {
+  color: var(--primary);
+}
+
+/* 상담 요약 시트 헤더: 문서형 고요한 종이 머릿글 + 좌측 숲색 띠 */
+.summary-sheet {
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+}
+
+.summary-sheet-header {
+  margin: 0 0 18px;
+  padding: 0 0 18px;
+  background-color: transparent;
+  color: var(--on-surface);
+  border-bottom: 1px solid rgba(193, 200, 195, 0.8);
+}
+
+.summary-sheet-header .stitch-art-svg {
+  opacity: 0.1;
+  color: var(--primary);
+}
+
+.summary-sheet-header .summary-sheet-title {
+  color: var(--primary);
+  margin: 4px 0 4px;
+}
+
+.summary-sheet-header .source-caption {
+  color: var(--on-surface-muted);
+}
+
+.summary-sheet-header .tier-badge {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  color: var(--primary);
+}
+
+/* 달력 지금 달 배너 · 정시/수시 힌트 · 석차 결과도 차분한 문서형 종이 톤으로 조화 */
+.cal-now-banner {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-left: 4px solid var(--primary);
+  color: var(--on-surface);
+  border-radius: var(--radius-lg);
+}
+
+.cal-now-banner .stitch-art-svg {
+  opacity: 0.1;
+  color: var(--primary);
+}
+
+.cal-now-banner-copy strong {
+  color: var(--primary);
+}
+
+.cal-now-banner-copy span,
+.cal-now-banner-status {
+  color: var(--on-surface-muted);
+}
+
+.cal-now-pill {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.cal-now-banner-btn {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.tree-live-hint {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  border-left: 4px solid var(--primary);
+  color: var(--on-surface);
+}
+
+.tree-live-hint strong {
+  color: var(--primary);
+}
+
+.conv-result-hero,
+.tt-sim-summary {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-left: 4px solid var(--primary);
+  color: var(--on-surface);
+}
+
+.conv-result-hero .conv-big-range,
+.tt-sim-metric strong {
+  color: var(--primary);
+}
+
+.conv-result-hero .source-caption,
+.conv-result-hero .conv-rule-detail,
+.tt-sim-metric span {
+  color: var(--on-surface-muted);
+}
+
+.conv-result-hero a {
+  color: var(--secondary);
+}
+
+/* 비교 빠른 검색 영역 */
+.compare-quick-box {
+  padding-top: 10px;
+  border-top: 1px solid rgba(193, 200, 195, 0.65);
+}
+
+.compare-ref-table th,
+.compare-ref-table td {
+  min-width: 145px;
+}
+
+.compare-ref-table .doc-row-key {
+  min-width: 120px;
+  width: 138px;
+}
+
+/* 360px ~ 819px: 스티치 모바일 문서형 2단 구조 (왼쪽 84px 목차 + 오른쪽 본문) */
+@media (max-width: 819px) {
+  .doc-layout {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .doc-toc {
+    padding: 16px 6px;
+  }
+  .doc-toc-nav {
+    top: 72px;
+    gap: 5px;
+  }
+  .doc-toc-heading {
+    padding: 0 4px 4px;
+    font-size: 0.9375rem;
+  }
+  .doc-toc-link {
+    min-height: 46px;
+    padding: 7px 6px;
+    font-size: 0.9375rem;
+  }
+  .doc-body {
+    padding: 18px 14px 36px;
+    gap: 20px;
+  }
+  .doc-title {
+    font-size: 1.65rem;
+  }
+  .doc-sections {
+    gap: 22px;
+  }
+  .doc-row-key {
+    width: 104px;
+    min-width: 92px;
+    padding: 10px 10px;
+  }
+  .doc-table tbody td,
+  .doc-table thead th {
+    padding: 10px 10px;
+  }
+  .dual-entry-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-sheet {
+    padding: 18px 16px;
+  }
+}
+
+/* 320px 초소형 화면: 가로 넘침 0 보장을 위해 목차를 상단 가로 띠로 자동 전환 */
+@media (max-width: 359px) {
+  .doc-layout {
+    grid-template-columns: 1fr;
+  }
+  .doc-toc {
+    border-right: 0;
+    border-bottom: 1px solid rgba(193, 200, 195, 0.7);
+    padding: 10px 12px;
+  }
+  .doc-toc-nav {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  .doc-toc-heading {
+    display: none;
+  }
+  .doc-toc-link {
+    width: auto;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
 }

@@ -1,7 +1,7 @@
 import { evaluateStrategy } from "../core/strategy.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { renderSafeExternalLink } from "../core/security.js";
-import { renderPartialErrorCard } from "./cardHelpers.js";
+import { renderPartialErrorCard, renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { escapeHtml } from "../icons.js";
 
 export function renderStrategyView(state, data) {
@@ -24,19 +24,13 @@ export function renderStrategyView(state, data) {
 
   const result = evaluateStrategy(profile, data.inquiry2028);
 
-  return `
-    <div class="stack">
-      <div class="page-header">
-        <h1 class="page-title" tabindex="-1">입시 전략 참고 체크</h1>
-        <p class="page-subtitle">설명회 경험 기준선(신뢰 C)과 2028 탐구 참고표(신뢰 B)를 공식 요강(신뢰 A)과 구분해 점검해요.</p>
-      </div>
-
+  const stratBody = `
       <p class="quiet-note-line">
         <strong>참고 안내:</strong> 아래 항목은 미검증 참고 자료(B/C)이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
       </p>
 
-      <section class="card" aria-label="최신 공식 계획 확인 링크">
-        <h2 class="section-title no-margin">최신 공식 계획·요강 확인처 (원문 근거 A)</h2>
+      <section id="sec-strat-links" class="doc-section card" aria-label="최신 공식 계획 확인 링크">
+        ${renderDocSectionHead("01", "최신 공식 계획 · 요강 확인처 (원문 근거 A)")}
         <div class="official-plan-links mt-10">
           ${result.officialPlanLinks
             .map((lnk) =>
@@ -49,8 +43,8 @@ export function renderStrategyView(state, data) {
         </div>
       </section>
 
-      <section class="card no-print" aria-label="전략 참고 체크리스트">
-        <h2 class="section-title">1. 현재 상황 체크하기</h2>
+      <section id="sec-strat-check" class="doc-section card no-print" aria-label="전략 참고 체크리스트">
+        ${renderDocSectionHead("02", "현재 상황 체크하기")}
 
         <div class="check-row">
           <div>
@@ -133,8 +127,8 @@ export function renderStrategyView(state, data) {
         </div>
       </details>
 
-      <section class="stack" aria-label="전략 참고 진단 결과">
-        <h2 class="section-title no-margin">2. 전략 참고 진단 결과 (항목별 근거 등급 표시)</h2>
+      <section id="sec-strat-result" class="doc-section stack" aria-label="전략 참고 진단 결과">
+        ${renderDocSectionHead("03", "전략 참고 진단 결과 (근거 등급 표시)")}
         ${result.decisions
           .map(
             (d) => `
@@ -153,15 +147,15 @@ export function renderStrategyView(state, data) {
       ${
         inquiryFailed || !data.inquiry2028
           ? renderPartialErrorCard("inquiry2028", "2028 탐구 참고표", loadStatus.inquiry2028?.error)
-          : `<section class="card" aria-label="2028 탐구 반영 참고표">
-              <h2 class="section-title">2028 수능 탐구(통사·통과) 반영 참고표 (서울 14개교 · 추정 B · 미검증)</h2>
+          : `<section id="sec-strat-inquiry" class="doc-section card" aria-label="2028 탐구 반영 참고표">
+              ${renderDocSectionHead("04", "2028 수능 탐구(통사·통과) 반영 참고표")}
               <p class="quiet-note-line mb-14">
                 <strong>통합사회·통합과학 (통사·통과)</strong> — ${escapeHtml(GLOSSARY.integratedInquiry.plain)}<br />
                 <span class="source-caption">출처: ${escapeHtml(data.inquiry2028.source)} · <strong>[신뢰등급 B · 미검증]</strong> ${escapeHtml(data.inquiry2028.caveat)}</span>
               </p>
 
-              <div class="data-table-wrap">
-                <table class="data-table">
+              <div class="doc-table-card data-table-wrap">
+                <table class="doc-table data-table">
                   <thead>
                     <tr>
                       <th>대학</th>
@@ -196,6 +190,18 @@ export function renderStrategyView(state, data) {
               </p>
             </section>`
       }
-    </div>
   `;
+
+  return renderDocShell({
+    tocItems: [
+      { id: "sec-strat-links", num: "01", label: "공식 확인처" },
+      { id: "sec-strat-check", num: "02", label: "상황 체크" },
+      { id: "sec-strat-result", num: "03", label: "참고 진단" },
+      { id: "sec-strat-inquiry", num: "04", label: "2028 탐구표" },
+    ],
+    eyebrow: "입시 전략 참고 문서",
+    title: "입시 전략 참고 체크",
+    subtitle: "설명회 경험 기준선(신뢰 C)과 2028 탐구 참고표(신뢰 B)를 공식 요강(신뢰 A)과 구분해 점검해요.",
+    bodyHtml: stratBody,
+  });
 }

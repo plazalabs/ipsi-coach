@@ -74,7 +74,7 @@ export function describeSharePayload(state, options = {}) {
     includedFields.push(`지역 필터(${state.susiFilter.region})`);
   }
   if (includeSavedIds && Array.isArray(state.savedIds) && state.savedIds.length > 0) {
-    includedFields.push(`담아둔 관심 대학·학과 ${state.savedIds.slice(0, 8).length}개 ID`);
+    includedFields.push(`담아둔 관심 대학·학과 ${state.savedIds.slice(0, 8).length}건`);
   }
   if (includeSensitiveProfile) {
     includedFields.push(...listSensitiveFields(state));
@@ -134,7 +134,7 @@ export function describeExportPayloads(state, options = {}) {
       excludedNotice: includeSensitiveInText ? "" : "내신·백분위·영어·학년·계열 및 성적 기반 전략 문구 제외",
     },
     print: {
-      channel: "A4 인쇄 / PDF 저장",
+      channel: "A4 인쇄 · 문서 저장",
       includeSensitive: includeSensitiveInPrint,
       includedFields: printFields,
       excludedNotice: includeSensitiveInPrint ? "" : "내신·백분위·영어·학년·계열 및 성적 기반 전략 문구 제외 (관심 대학·원문만 출력)",
@@ -440,7 +440,7 @@ export function buildConsultationCopyText({ targetProfile, dateStr, nowDate }) {
         lines.push(`  · 모집인원: ${quotaFact.summaryLines[0]}`);
       }
       if (item.primarySource?.officialUrl) {
-        const loc = item.primarySource.locator?.pdfPage ? `PDF ${item.primarySource.locator.pdfPage}쪽` : "";
+        const loc = item.primarySource.locator?.pdfPage ? `원문 ${item.primarySource.locator.pdfPage}쪽` : "";
         lines.push(`  · 2027 요강 원문: ${item.primarySource.officialUrl}${loc ? ` (${loc})` : ""}`);
       }
     }
