@@ -234,17 +234,14 @@ export function renderJeongsiResultsSection(state, data) {
 
       ${
         visibleRows.length === 0
-          ? `<div class="card empty-state-card">
+          ? `<div class="card empty-state-card" data-empty-bridge="doc-search">
               <p class="empty-state-title">조건에 맞는 정시 입결 자료가 없어요.</p>
-              <p class="source-caption no-margin">검색어·계열 제한(내 계열만)·지역·모집군·고급 필터를 완화하거나 초기화해 보세요.</p>
-              ${
-                hasActiveFilter
-                  ? `<div class="empty-actions">
-                      ${jeongsiFilter.onlyMyTrack ? `<button type="button" class="btn-secondary" data-action="jeongsi-relax-track">문과·이과 전체로 넓히기</button>` : ""}
-                      <button type="button" class="btn-secondary" data-action="jeongsi-reset-filters">필터 전체 초기화</button>
-                    </div>`
-                  : ""
-              }
+              <p class="source-caption no-margin">빈 화면에서 멈추지 않도록 대학·학과 검색 문서형으로 바로 찾거나 필터를 초기화해 보세요.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn-primary" data-action="open-doc-search" data-query="${escapeHtml(jeongsiFilter.query || "")}">대학·학과 검색 문서형으로 찾기 →</button>
+                ${jeongsiFilter.onlyMyTrack ? `<button type="button" class="btn-secondary" data-action="jeongsi-relax-track">문과·이과 전체로 넓히기</button>` : ""}
+                ${hasActiveFilter ? `<button type="button" class="btn-secondary" data-action="jeongsi-reset-filters">필터 전체 초기화</button>` : ""}
+              </div>
             </div>`
           : `<div class="results-list">
               ${visibleRows.map((item) => renderCutoffCard(item, state, "jeongsi", jeongsiFilter.query)).join("")}

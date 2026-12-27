@@ -117,7 +117,7 @@ export function validateExternalUrl(rawUrl, options = {}) {
 export function renderSafeExternalLink(rawUrl, label, opts = {}) {
   const v = validateExternalUrl(rawUrl, opts);
   if (!v.allowed) {
-    const fallback = opts.fallbackText || "원문 링크 미검증(직접 확인)";
+    const fallback = opts.fallbackText || "출처 링크 직접 확인 필요";
     return `<span class="source-untrusted" title="${escapeHtml(v.reason || "")}">${escapeHtml(fallback)}</span>`;
   }
   const cls = opts.className ? ` class="${escapeHtml(opts.className)}"` : "";

@@ -31,6 +31,7 @@ import {
 import { renderSafeExternalLink, sanitizeRowId } from "../core/security.js";
 import {
   getMetricVerificationBadge,
+  sanitizeDisplayText,
   formatSourceDisplayText,
   renderDocShell,
   renderDocSectionHead,
@@ -88,7 +89,7 @@ function renderMetricsSummaryHtml(item) {
   return metrics
     .map((m) => {
       const badge = getMetricVerificationBadge(m);
-      return `<div class="summary-metric-line"><strong>${escapeHtml(formatMetricDefinitionTitle(item.row, m))}:</strong> <span class="tabular">${escapeHtml(formatMetricValue(m))}</span> <span class="verify-pill ${badge.cls}">${escapeHtml(badge.label)}</span></div>`;
+      return `<div class="summary-metric-line"><strong>${escapeHtml(sanitizeDisplayText(formatMetricDefinitionTitle(item.row, m)))}:</strong> <span class="tabular">${escapeHtml(formatMetricValue(m))}</span> <span class="verify-pill ${badge.cls}">${escapeHtml(badge.label)}</span></div>`;
     })
     .join("");
 }
@@ -147,7 +148,15 @@ export function renderCompareQuickResults(state, data) {
   }
 
   if (entries.length === 0) {
-    return `<p class="source-caption mt-8 no-margin">"${escapeHtml(query)}"에 맞는 입결 자료를 찾지 못했어요. 대학명이나 학과명을 짧게 써 보세요.</p>`;
+    return `
+      <div class="quick-empty-box mt-8" data-empty-bridge="doc-search">
+        <p class="source-caption no-margin">"${escapeHtml(query)}"에 맞는 입결 자료를 찾지 못했어요. 대학명이나 학과명을 짧게 써 보거나 검색 문서형에서 찾아보세요.</p>
+        <div class="empty-bridge-actions mt-8">
+          <button type="button" class="link-btn" data-action="open-doc-search" data-query="${escapeHtml(query)}">대학·학과 검색 문서형으로 이동 →</button>
+          <button type="button" class="link-btn" data-action="compare-quick-clear">검색어 지우기</button>
+        </div>
+      </div>
+    `;
   }
 
   return `
@@ -626,7 +635,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
         ${
           shareOpts.includeSensitiveInPrint && strategyResult
             ? `<div data-print-strategy-included="true">
-                <h3 class="summary-sub-title mb-10">전략 참고 요약 (추정 B/C · 미검증 기준선 구분 · 선택 포함)</h3>
+                <h3 class="summary-sub-title mb-10">전략 참고 요약 (현장 참고 기준선 구분 · 선택 포함)</h3>
                 <div class="summary-strategy-list">
                   ${strategyResult.decisions
                     .map(
@@ -645,7 +654,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
         }
 
         <footer class="summary-sheet-footer">
-          <div><strong>신뢰등급 및 검증 라벨 안내</strong>: '대학 원문 확인' = 대학 입학처 발표 문서 원본 대조 숫자 · '2차 집계 참고' = 공개 자료 집계(개별 원문 미확인) · 등급 C = 현장 설명회 경험 기준선(미검증 · 전형 판단 대체 불가)</div>
+          <div><strong>자료 출처 구분 안내</strong>: '대학 원문 확인' = 대학 입학처 발표 문서 원본 대조 숫자 · '공개 자료 참고' = 공개 입결 자료 정리(지원 전 입학처 재확인 필요) · 현장 설명회 기준선은 참고용이며 전형 판단을 대체하지 않아요.</div>
           <div class="mt-6">${escapeHtml(STANDARD_DISCLAIMER)}</div>
         </footer>
       </section>
@@ -762,7 +771,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
     ],
     eyebrow: `${today} 상담 요약 문서`,
     title: "입결 자료 요약 · 비교 문서",
-    subtitle: `담아둔 대학의 입결 영수증과 2~4개 비교 표, 안전한 공유·복사·A4 인쇄를 한 문서로 정리해요(작성일 ${escapeHtml(today)} · 한국 시간).`,
+    subtitle: `담아둔 대학의 입결 출처·정의와 2~4개 비교 표, 안전한 공유·복사·A4 인쇄를 한 문서로 정리해요(작성일 ${escapeHtml(today)} · 한국 시간).`,
     badgeText: "학부모·상담 전달용",
     bodyHtml: summaryBody,
   });

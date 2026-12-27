@@ -15,10 +15,11 @@ import { renderHomeView, renderHomeLiveSection } from "./views/homeView.js";
 import {
   renderTreeView,
   renderTreeInputHint,
+  renderMuGradeHint,
   renderTreeResultDynamicArea,
   renderRootQuickSearchResults,
 } from "./views/treeView.js";
-import { hasTreeDataForSusiType } from "./core/tree.js";
+import { hasTreeDataForSusiType, buildGradeGuideRecommendation } from "./core/tree.js";
 import {
   createChunkLoader,
   createInitialLoadStatus,
@@ -81,6 +82,10 @@ const DEFAULT_TREE_STATE = {
   quickQuery: "",
   beginnerIntent: "",
   beginnerInterest: "stem",
+  beginnerStep: 1,
+  gradeStep: 1,
+  gradeRoute: "susi_gyogwa",
+  gradeRegion: "전체",
   region: "전체",
   year: "전체",
   tier: "전체",
@@ -395,7 +400,7 @@ function closeNavMoreMenu() {
 }
 
 function updateNavIndicators() {
-  const isTreeMode = state.view === "tree" && state.tree?.step === "root";
+  const isTreeMode = state.view === "tree" && state.tree?.step === "root" && !state.tree?.beginnerIntent;
   const shell = document.getElementById("app-shell");
   if (shell) {
     shell.classList.toggle("mode-tree", isTreeMode);
@@ -526,6 +531,9 @@ function updateDynamicArea(options = {}) {
       if (quickArea) quickArea.innerHTML = renderRootQuickSearchResults(state, data);
       const qClear = document.getElementById("root-quick-clear");
       if (qClear) qClear.hidden = !state.tree.quickQuery;
+    } else if (state.tree.step === "grade-guide") {
+      const muHint = document.getElementById("mu-grade-hint");
+      if (muHint) muHint.textContent = renderMuGradeHint(state);
     } else if (state.tree.step === "input") {
       const hint = document.getElementById("tree-input-hint");
       if (hint) hint.innerHTML = renderTreeInputHint(state);
@@ -667,6 +675,11 @@ function needsChunksForView() {
         return loadStatus.susi?.status !== "error" && loadStatus.jeongsi?.status !== "error";
       }
       return false;
+    }
+    if (state.tree.step === "grade-guide" && (state.tree.gradeStep || 1) >= 2) {
+      const needS = !chunkLoader.isAllSusiReady() && loadStatus.susi?.status !== "error";
+      const needJ = !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
+      return needS || needJ;
     }
     if (state.tree.step === "result") {
       if (state.tree.path === "jeongsi") return !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
@@ -985,20 +998,79 @@ function handleAction(target, eventType) {
       updateDynamicArea();
       break;
     }
+    case "root-quick-submit": {
+      const input = document.getElementById("root-quick-search");
+      const q = (input ? input.value : state.tree.quickQuery || "").trim();
+      if (!q) {
+        if (input) input.focus();
+        break;
+      }
+      state.tree.quickQuery = q;
+      const firstHit = document.querySelector("#root-quick-results [data-action='bu-jump-target']");
+      if (firstHit) {
+        firstHit.click();
+      } else {
+        updateDynamicArea();
+      }
+      break;
+    }
+    case "open-doc-search": {
+      const q = (target.getAttribute("data-query") || "").trim();
+      state.bottomup.selectedTarget = null;
+      state.bottomup.lastChangeNotice = "";
+      state.bottomup.recommendationClauseChoice = null;
+      state.bottomup.pendingRowId = null;
+      state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+      state.bottomup.query = q;
+      setView("bottomup");
+      const buInput = document.getElementById("bu-search-input");
+      if (buInput) buInput.focus();
+      break;
+    }
+    case "beginner-guide-open": {
+      closeNavMoreMenu();
+      state.view = "tree";
+      state.tree.step = "beginner-guide";
+      state.tree.beginnerStep = 1;
+      state.tree.beginnerIntent = "";
+      render({ focusHeading: true, srMessage: "처음이라면 1/3 단계 안내를 열었어요." });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
+    case "beginner-step": {
+      const nextStep = Math.max(1, Math.min(3, Number(target.getAttribute("data-step") || 1)));
+      state.view = "tree";
+      state.tree.step = "beginner-guide";
+      state.tree.beginnerStep = nextStep;
+      if (nextStep >= 2 && !state.tree.beginnerIntent) {
+        state.tree.beginnerIntent = "check_eligibility";
+      }
+      render({
+        focusHeading: true,
+        srMessage: `처음이라면 ${nextStep}/3 단계로 이동했어요.`,
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      break;
+    }
     case "beginner-intent": {
       const val = target.getAttribute("data-val") || "";
       state.tree.beginnerIntent = val;
-      render({
-        restoreFocusSelector: val
-          ? `[data-beginner-step="${val}"] button`
-          : `[data-action="beginner-intent"]`,
-        srMessage: val ? "초심자 다음 질문을 열었어요." : "처음이라면 시작 질문으로 돌아왔어요.",
-      });
       if (val) {
-        const panel = document.querySelector(`[data-beginner-step="${val}"]`);
-        if (panel && typeof panel.scrollIntoView === "function") {
-          panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        state.view = "tree";
+        state.tree.step = "beginner-guide";
+        state.tree.beginnerStep = 2;
+        render({
+          focusHeading: true,
+          srMessage: "처음이라면 2/3 단계 질문을 열었어요.",
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        state.tree.step = "root";
+        state.tree.beginnerStep = 1;
+        render({
+          focusHeading: true,
+          srMessage: "첫 화면(문서형)으로 돌아왔어요.",
+        });
       }
       break;
     }
@@ -1007,8 +1079,102 @@ function handleAction(target, eventType) {
       state.tree.beginnerInterest = val;
       render({
         restoreFocusSelector: `[data-action="beginner-interest"][data-val="${val}"]`,
-        srMessage: "관심 계열 예시 학과를 바꿨어요.",
+        srMessage: "관심 분야를 선택했어요.",
       });
+      break;
+    }
+    case "grade-guide-open": {
+      closeNavMoreMenu();
+      state.view = "tree";
+      state.tree.step = "grade-guide";
+      state.tree.gradeStep = 1;
+      state.tree.beginnerIntent = "";
+      render({ focusHeading: true, srMessage: "내 등급으로 찾기 1/3 단계를 열었어요." });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (chunkLoader) {
+        chunkLoader.ensureAll().catch(() => {});
+      }
+      break;
+    }
+    case "grade-guide-step": {
+      const nextStep = Math.max(1, Math.min(3, Number(target.getAttribute("data-step") || 1)));
+      state.view = "tree";
+      state.tree.step = "grade-guide";
+      state.tree.gradeStep = nextStep;
+      render({
+        focusHeading: true,
+        srMessage: `내 등급으로 찾기 ${nextStep}/3 단계로 이동했어요.`,
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      ensureDataForCurrentView();
+      break;
+    }
+    case "grade-guide-scale": {
+      const val = target.getAttribute("data-val") || "5";
+      if (val === "jeongsi") {
+        state.tree.gradeRoute = "jeongsi";
+      } else {
+        const switched = switchGradeScale(state, val);
+        state.scale = switched.scale;
+        state.gpa = switched.gpa;
+        state.gpaByScale = switched.gpaByScale;
+        if (state.tree.gradeRoute === "jeongsi") {
+          state.tree.gradeRoute = "susi_gyogwa";
+        }
+      }
+      render({ restoreFocusSelector: `[data-action="grade-guide-scale"][data-val="${val}"]` });
+      break;
+    }
+    case "grade-guide-route": {
+      const val = target.getAttribute("data-val") || "susi_gyogwa";
+      state.tree.gradeRoute = val;
+      render({ restoreFocusSelector: `[data-action="grade-guide-route"][data-val="${val}"]` });
+      break;
+    }
+    case "grade-guide-region": {
+      const val = target.getAttribute("data-val") || "전체";
+      state.tree.gradeRegion = val;
+      render({ restoreFocusSelector: `[data-action="grade-guide-region"][data-val="${val}"]` });
+      break;
+    }
+    case "grade-guide-open-list": {
+      const rec = buildGradeGuideRecommendation(state, data);
+      if (rec.listViewTarget === "jeongsi") {
+        state.jeongsiFilter.region = rec.totalInScope > 0 ? rec.region : "전체";
+        state.jeongsiFilter.group = "전체";
+        state.jeongsiFilter.tier = "전체";
+        state.jeongsiFilter.onlyMyTrack = false;
+        state.jeongsiFilter.query = "";
+        state.jeongsiFilter.limit = 40;
+        setView("jeongsi");
+      } else {
+        state.susiFilter.region = rec.totalInScope > 0 ? rec.region : "전체";
+        state.susiFilter.admType = rec.listAdmType || "전체";
+        state.susiFilter.tier = "전체";
+        state.susiFilter.onlyMyTrack = false;
+        state.susiFilter.query = "";
+        state.susiFilter.limit = 40;
+        setView("susi");
+      }
+      break;
+    }
+    case "set-gpa-preset": {
+      const raw = parseFloat(target.getAttribute("data-val"));
+      if (Number.isFinite(raw)) {
+        state.isExampleScoreMode = false;
+        state.gpa = clampGpa(raw, state.scale);
+        state.gpaByScale[state.scale] = state.gpa;
+        render({ restoreFocusSelector: `[data-action="set-gpa-preset"][data-val="${target.getAttribute("data-val")}"]` });
+      }
+      break;
+    }
+    case "set-pct-preset": {
+      const raw = parseFloat(target.getAttribute("data-val"));
+      if (Number.isFinite(raw)) {
+        state.isExampleScoreMode = false;
+        state.pct = clampPct(raw);
+        render({ restoreFocusSelector: `[data-action="set-pct-preset"][data-val="${target.getAttribute("data-val")}"]` });
+      }
       break;
     }
     case "bu-search": {

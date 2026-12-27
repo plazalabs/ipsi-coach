@@ -351,7 +351,7 @@ export function buildComparisonCsv(items = [], univMap = null) {
                 ? `${STAT_KIND_LABELS[m.statKind] || m.statKind}: 대학 원문 확인`
                 : m.sourceType === "supplement_source"
                   ? `${STAT_KIND_LABELS[m.statKind] || m.statKind}: 보완 출처 참고(원문 재확인)`
-                  : `${STAT_KIND_LABELS[m.statKind] || m.statKind}: 2차 집계 참고(원문 미확인)`
+                  : `${STAT_KIND_LABELS[m.statKind] || m.statKind}: 공개 자료 참고(입학처 확인 필요)`
             )
             .join(" | ");
 

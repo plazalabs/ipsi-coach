@@ -112,7 +112,7 @@ function renderSusiTechTreeSection(state, data) {
       </div>
 
       <div class="tt-subject-controls">
-        <span class="tree-field-label">국어·수학·영어 가상 상향 시나리오 (지원 적격·합격 예측 아님)</span>
+        <span class="tree-field-label">국어·수학·영어 가상 상향 시나리오 (지원 적격·합격 판단 아님)</span>
         <div class="tt-subject-grid">
           ${subjects
             .map((s) => {
@@ -152,7 +152,7 @@ export function renderSusiTechTreeResultsOnly(state, data) {
   return `
       <div class="tt-sim-summary">
         <div class="tt-sim-metric">
-          <span>시나리오 추정 내신 (${scale}등급제 · 미검증)</span>
+          <span>시나리오 추정 내신 (${scale}등급제 · 참고용)</span>
           <strong class="tabular">${result.customEst.currentGpa.toFixed(2)} → ${result.customEst.upgradedGpa.toFixed(2)}등급</strong>
         </div>
         <div class="tt-sim-metric">
@@ -171,7 +171,7 @@ export function renderSusiTechTreeResultsOnly(state, data) {
       ${renderNewHighlightsButtons(result.customSummary.newHighlights, "susi")}
 
       <p class="quiet-note-line">
-        <strong>미검증 시나리오 안내:</strong> ${escapeHtml(result.disclaimer)}
+        <strong>가상 시나리오 안내:</strong> ${escapeHtml(result.disclaimer)}
       </p>
 
       <div class="mt-8" aria-label="수시 가상 시나리오 단계">
@@ -232,7 +232,7 @@ function renderJeongsiTechTreeSection(state, data) {
 
   return `
     <p class="quiet-note-line" data-model-version="${escapeHtml(QUESTION_SCENARIO_MODEL.version)}">
-      <strong>미검증 참고 시나리오 안내:</strong> 문제당 백분위 환산은 합격 예측이 아닌 참고용 가정(국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)이에요. ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)}
+      <strong>가상 참고 시나리오 안내:</strong> 문제당 백분위 환산은 합격 판단이 아닌 참고용 가정(국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)이에요. ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)}
     </p>
 
     <section class="tree-input-card" aria-label="정시 문항 시나리오 설정">
@@ -309,7 +309,7 @@ export function renderJeongsiTechTreeResultsOnly(state, data) {
   return `
       <div class="tt-sim-summary">
         <div class="tt-sim-metric">
-          <span>시나리오 추정 백분위 (미검증)</span>
+          <span>시나리오 추정 백분위 (참고용)</span>
           <strong class="tabular">
             ${result.customEst.currentPct.toFixed(1)}% → ${result.customEst.upgradedPct.toFixed(1)}%
             ${result.customEst.gainPct > 0 ? `<em class="tt-new-pill-light">+${result.customEst.gainPct.toFixed(1)}%p</em>` : ""}
@@ -497,7 +497,7 @@ export function renderTechtreeView(state, data) {
     topBarHtml: ttTopBar,
     eyebrow: "성적 시나리오 · 생기부 문서",
     title: "성적 시나리오 & 생기부 가이드",
-    subtitle: "미검증 가상 성적 시나리오(합격 예측 아님)와 전형별 생기부·2027 학종 서류평가 요소(원문 근거 A)를 확인해요.",
+    subtitle: "가상 성적 시나리오(합격 판단 아님)와 전형별 생기부·2027 학종 서류평가 요소(대학 공식 원문)를 확인해요.",
     stageClass: "tree-stage",
     bodyHtml: ttBody,
   });

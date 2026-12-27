@@ -29,16 +29,35 @@ export function clampPctClass(val) {
 }
 
 /**
- * 출처명·원문 위치 표기 내 불필요한 영어 약어·파일명을 읽기 쉬운 한국어로 다듬는다 (원본 데이터 무변경).
+ * 화면 표시용 문자열 정리 (원본 JSON 데이터 무변경)
+ * - 금지어(입결 영수증, 신뢰 B, 2차 집계, 원문 미확인, 미검증, 합격 예측) 및 불필요한 영어 약어를 쉬운 한국어로 순화
  */
-export function formatSourceDisplayText(raw) {
+export function sanitizeDisplayText(raw) {
   if (!raw) return "";
   return String(raw)
+    .replace(/입결\s*영수증/g, "입결 출처·정의")
+    .replace(/신뢰\s*B/g, "공개 자료 참고")
+    .replace(/2차\s*집계/g, "공개 자료")
+    .replace(/원문\s*미확인/g, "원문 확인 필요")
+    .replace(/교차검증\s*전\s*미검증\s*자료/g, "최종 요강 확정 전 참고 자료")
+    .replace(/\(대학\s*PDF\s*미검증\)/gi, "(입학처 확인 필요)")
+    .replace(/원문에서\s*미검증/g, "원문 확인 필요")
+    .replace(/원문\s*미검증/g, "원문 확인 필요")
+    .replace(/미검증\s*분리/g, "별도 구분")
+    .replace(/미검증/g, "참고용")
+    .replace(/합격\s*예측/g, "합격 판단")
     .replace(/\(공식\s*PDF\)/gi, "(공식 원문)")
     .replace(/\b[a-z0-9][a-z0-9_\-]*\.pdf\b/gi, "공식 입결 원문")
     .replace(/\bPDF\b/g, "원문 문서")
     .replace(/(?<![A-Za-z0-9_])p\.(\d+)\b/gi, "$1쪽")
     .replace(/EST\s*진학정보실/g, "이스트 진학정보실");
+}
+
+/**
+ * 출처명·원문 위치 표기 내 불필요한 영어 약어·파일명·금지어를 읽기 쉬운 한국어로 다듬는다 (원본 데이터 무변경).
+ */
+export function formatSourceDisplayText(raw) {
+  return sanitizeDisplayText(raw);
 }
 
 /**
@@ -144,13 +163,13 @@ export function getMetricVerificationBadge(metric) {
     return { cls: "verify-primary", label: "대학 원문 확인" };
   }
   if (metric.sourceType === "supplement_source") {
-    return { cls: "verify-supplement", label: "보완 출처 참고 · 원문 재확인" };
+    return { cls: "verify-supplement", label: "보완 출처 참고 · 요강 확인" };
   }
-  return { cls: "verify-secondary", label: "2차 집계 참고 · 원문 미확인" };
+  return { cls: "verify-secondary", label: "공개 자료 참고 · 입학처 확인" };
 }
 
 /**
- * 개별 지표 1건의 '입결 영수증' 상세 블록 (<details class="metric-receipt">)
+ * 개별 지표 1건의 출처·기준 상세 블록 (<details class="metric-receipt">)
  * - 숫자 클릭/펼치기 시 연도·집단·통계·단위·순위기준·반영과목·원문좌표·검증상태·비교불가 사유·개별 출처 링크 표시
  */
 export function renderMetricReceiptDetails(row, metric, evalObj) {
@@ -158,32 +177,32 @@ export function renderMetricReceiptDetails(row, metric, evalObj) {
   const badge = getMetricVerificationBadge(metric);
   const statLabel =
     typeof metric.label === "string" && metric.label.includes("환산점수") && metric.label.includes("위치")
-      ? metric.label
-      : (STAT_KIND_LABELS[metric.statKind] || metric.statKind || "지표");
+      ? sanitizeDisplayText(metric.label)
+      : (STAT_KIND_LABELS[metric.statKind] || sanitizeDisplayText(metric.statKind) || "지표");
   const metricUrl = metric.sourceUrl || "";
   const linkHtml = metricUrl
     ? renderSafeExternalLink(metricUrl, metric.verifiedPrimary ? "대학 원문 바로가기 ↗" : "참고 출처 보기 ↗", {
         className: "receipt-link",
-        fallbackText: "출처 링크 미검증(직접 확인 · 정책상 링크 비활성화)",
+        fallbackText: "출처 링크 직접 확인 필요(정책상 링크 비활성화)",
       })
-    : `<span class="source-untrusted">출처 주소 미확인</span>`;
+    : `<span class="source-untrusted">출처 주소 확인 필요</span>`;
 
   const uncompReasons =
     evalObj && !evalObj.comparable && Array.isArray(evalObj.uncomparableReasons) && evalObj.uncomparableReasons.length > 0
-      ? evalObj.uncomparableReasons.join(" / ")
+      ? sanitizeDisplayText(evalObj.uncomparableReasons.join(" / "))
       : "";
 
   return `
     <details class="metric-receipt no-print" data-metric-receipt="true" data-verified-primary="${metric.verifiedPrimary ? "true" : "false"}">
-      <summary class="metric-receipt-toggle">입결 영수증 · 출처·정의 보기</summary>
+      <summary class="metric-receipt-toggle">출처·기준 자세히 보기</summary>
       <dl class="metric-receipt-list">
-        <div><dt>검증 상태</dt><dd><span class="verify-pill ${badge.cls}">${escapeHtml(badge.label)}</span></dd></div>
+        <div><dt>확인 구분</dt><dd><span class="verify-pill ${badge.cls}">${escapeHtml(badge.label)}</span></dd></div>
         <div><dt>학년도</dt><dd class="tabular">${escapeHtml(yearMeta.label)}</dd></div>
-        <div><dt>기준 집단</dt><dd>${escapeHtml(metric.cohort || row.cohort || "미확인")}</dd></div>
-        <div><dt>통계·단위</dt><dd>${escapeHtml(statLabel)} · ${escapeHtml(metric.scoreScale || row.scoreScale || metric.unit)} (${escapeHtml(metric.unit)})</dd></div>
-        <div><dt>순위·정렬 기준</dt><dd>${escapeHtml(metric.rankingBasis || row.rankingBasis || "원문 확인 필요")}</dd></div>
-        <div><dt>반영 과목·기준</dt><dd>${escapeHtml(metric.subjectRule || row.subjectRule || "대학 모집요강 확인 필요")}</dd></div>
-        <div><dt>자료명·원문 위치</dt><dd>${escapeHtml(formatSourceDisplayText(metric.source || row.source || "출처 미확인"))}${metric.sourceLocator ? ` · ${escapeHtml(formatSourceDisplayText(metric.sourceLocator))}` : ""}</dd></div>
+        <div><dt>기준 집단</dt><dd>${escapeHtml(sanitizeDisplayText(metric.cohort || row.cohort || "요강 확인"))}</dd></div>
+        <div><dt>통계·단위</dt><dd>${escapeHtml(statLabel)} · ${escapeHtml(sanitizeDisplayText(metric.scoreScale || row.scoreScale || metric.unit))} (${escapeHtml(metric.unit)})</dd></div>
+        <div><dt>순위·정렬 기준</dt><dd>${escapeHtml(sanitizeDisplayText(metric.rankingBasis || row.rankingBasis || "원문 확인 필요"))}</dd></div>
+        <div><dt>반영 과목·기준</dt><dd>${escapeHtml(sanitizeDisplayText(metric.subjectRule || row.subjectRule || "대학 모집요강 확인 필요"))}</dd></div>
+        <div><dt>자료명·원문 위치</dt><dd>${escapeHtml(formatSourceDisplayText(metric.source || row.source || "출처 확인 필요"))}${metric.sourceLocator ? ` · ${escapeHtml(formatSourceDisplayText(metric.sourceLocator))}` : ""}</dd></div>
         ${uncompReasons ? `<div><dt>직접 비교 불가 사유</dt><dd>${escapeHtml(uncompReasons)}</dd></div>` : ""}
         <div><dt>개별 출처 링크</dt><dd>${linkHtml}</dd></div>
       </dl>
@@ -209,11 +228,12 @@ export function renderMetricsCells(row, kind, evalObj) {
             <span class="verify-pill verify-missing">미공개</span>
           </div>
           <span class="metric-val">미공개</span>
-          <span class="metric-def-sub">${escapeHtml(row.note || "소수인원 비공개 또는 원문 미공개 (0으로 대체하지 않음)")}</span>
+          <span class="metric-def-sub">${escapeHtml(sanitizeDisplayText(row.note || "소수인원 비공개 또는 원문 미공개 (0으로 대체하지 않음)"))}</span>
         </div>`
       : metrics
           .map((m) => {
-            const defTitle = formatMetricDefinitionTitle(row, m);
+            const defTitle = sanitizeDisplayText(formatMetricDefinitionTitle(row, m));
+            const cleanMetricLabel = sanitizeDisplayText(m.label || defTitle);
             const badge = getMetricVerificationBadge(m);
             const scaleTag =
               m.scoreScale && m.scoreScale !== "9등급제" && m.scoreScale !== "100점 백분위"
@@ -229,7 +249,7 @@ export function renderMetricsCells(row, kind, evalObj) {
             return `
               <div class="metric-cell" data-stat-kind="${escapeHtml(m.statKind)}" data-metric-unit="${escapeHtml(m.unit)}" data-source-type="${escapeHtml(m.sourceType || "")}">
                 <div class="metric-top-line">
-                  <span class="metric-label">${escapeHtml(m.label || defTitle)}${scaleTag}</span>
+                  <span class="metric-label">${escapeHtml(cleanMetricLabel)}${scaleTag}</span>
                   <span class="verify-pill ${badge.cls}">${escapeHtml(badge.label)}</span>
                 </div>
                 <span class="metric-val tabular">${escapeHtml(formatMetricValue(m))}${sub5}</span>
@@ -256,7 +276,7 @@ export function renderMetricsCells(row, kind, evalObj) {
       <div class="metric-cell">
         <span class="metric-label">${extraLabel}</span>
         <span class="metric-val tabular">${escapeHtml(extraInfo)}</span>
-        <span class="metric-def-sub">${escapeHtml(row.population || "소수인원 비공개 가능")}</span>
+        <span class="metric-def-sub">${escapeHtml(sanitizeDisplayText(row.population || "소수인원 비공개 가능"))}</span>
       </div>
     </div>
   `;
@@ -286,7 +306,7 @@ export function renderCutoffCard({ row, eval: ev }, state, kind = "susi", query 
 
   const invSummary = formatInversionSummary(row);
   const inversionPill = invSummary
-    ? `<span class="inversion-pill inversion-${escapeHtml(invSummary.status)}" title="${escapeHtml(invSummary.detailNote)}">${escapeHtml(invSummary.badgeLabel)}</span>`
+    ? `<span class="inversion-pill inversion-${escapeHtml(invSummary.status)}" title="${escapeHtml(sanitizeDisplayText(invSummary.detailNote))}">${escapeHtml(sanitizeDisplayText(invSummary.badgeLabel))}</span>`
     : "";
 
   const gaugeHtml =
@@ -313,7 +333,7 @@ export function renderCutoffCard({ row, eval: ev }, state, kind = "susi", query 
   const safeLinkHtml = renderSafeExternalLink(row.sourceUrl, linkText, {
     className: "link-btn",
     ariaLabel: `${row.univName} 출처 자료 새 창에서 열기`,
-    fallbackText: "출처 링크 미검증(직접 확인)",
+    fallbackText: "출처 링크 직접 확인 필요",
   });
 
   return `
@@ -358,8 +378,8 @@ export function renderCutoffCard({ row, eval: ev }, state, kind = "susi", query 
       ${renderMetricsCells(row, kind, ev)}
 
       <div class="result-meta-facts">
-        <span><strong>정렬·산정 기준:</strong> ${escapeHtml(row.rankingBasis || "원문 확인 필요")}</span>
-        <span><strong>반영 기준:</strong> ${escapeHtml(row.subjectRule || "대학 모집요강 확인 필요")}</span>
+        <span><strong>정렬·산정 기준:</strong> ${escapeHtml(sanitizeDisplayText(row.rankingBasis || "원문 확인 필요"))}</span>
+        <span><strong>반영 기준:</strong> ${escapeHtml(sanitizeDisplayText(row.subjectRule || "대학 모집요강 확인 필요"))}</span>
       </div>
 
       <div class="result-footer">
@@ -472,7 +492,7 @@ export function renderResultCaveatFooter() {
   return `
     <aside class="card caveat-footer-card" aria-label="입결 원문 해석 주의사항">
       <p class="source-caption no-margin">
-        <strong>원문 정의·출처 구분 안내:</strong> 각 대학의 50%·70%·75%·80%컷, 평균, 최저는 해당 대학의 기준 집단(최종등록자·합격자 등)과 정렬 기준(환산점수·전형 총점·등급)을 따릅니다. 대학 문서 원본에서 직접 확인된 숫자에만 <strong>대학 원문 확인</strong> 라벨을 표시하며, 2차 집계 참고 수치는 별도로 구분합니다. 대학별 환산기준이 확인되지 않은 행은 내 성적과 직접 비교하지 않고 원문 열람용으로만 표시합니다.
+        <strong>원문 정의·출처 구분 안내:</strong> 각 대학의 50%·70%·75%·80%컷, 평균, 최저는 해당 대학의 기준 집단(최종등록자·합격자 등)과 정렬 기준(환산점수·전형 총점·등급)을 따릅니다. 대학 문서 원본에서 직접 확인된 숫자에만 <strong>대학 원문 확인</strong> 라벨을 표시하며, 공개 자료 참고 수치는 별도로 구분합니다. 대학별 환산기준이 확인되지 않은 행은 내 성적과 직접 비교하지 않고 원문 열람용으로만 표시합니다.
       </p>
     </aside>
   `;

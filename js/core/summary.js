@@ -373,7 +373,7 @@ export function buildSummaryMarkdown({ profile, savedItems, strategyResult, date
           : metrics
               .map(
                 (m) =>
-                  `${formatMetricDefinitionTitle(item.row, m)} ${formatMetricValue(m)} (${m.verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"})`
+                  `${formatMetricDefinitionTitle(item.row, m)} ${formatMetricValue(m)} (${m.verifiedPrimary ? "대학 원문 확인" : "공개 자료 참고"})`
               )
               .join(" / ");
       const hakjongCaveat = item.eval.isComprehensive ? " ※학종: 서류·세특 별도 확인 필수(교과 성적 참고)" : "";
@@ -392,7 +392,7 @@ export function buildSummaryMarkdown({ profile, savedItems, strategyResult, date
 
   // P0 차단: 성적·학년·계열 파생 전략 참고 문구는 includeProfile === true 일 때만 출력!
   if (allowSensitive && strategyResult && Array.isArray(strategyResult.decisions)) {
-    lines.push("", "## 전략 참고 진단 (B/C 미검증 기준선 포함 · 선택 포함)");
+    lines.push("", "## 전략 참고 진단 (현장 참고 기준선 포함 · 선택 포함)");
     for (const d of strategyResult.decisions) {
       lines.push(`- ${d.title}: ${d.headline} (${d.badgeText})`);
     }
@@ -470,7 +470,7 @@ export function buildConsultationCopyText({ targetProfile, dateStr, nowDate }) {
         : metrics
             .map(
               (m) =>
-                `${r.year}학년도 ${m.cohort} ${STAT_KIND_LABELS[m.statKind] || m.label}: ${formatMetricValue(m)} [${m.verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"}]`
+                `${r.year}학년도 ${m.cohort} ${STAT_KIND_LABELS[m.statKind] || m.label}: ${formatMetricValue(m)} [${m.verifiedPrimary ? "대학 원문 확인" : "공개 자료 참고"}]`
             )
             .join(" / ");
     lines.push(`- ${label} · ${r.admissionName} (${r.year}학년도)`);

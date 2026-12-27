@@ -69,7 +69,7 @@ export function evaluateStrategy(profile, inquiryData) {
       d1Status = "below_near";
       d1Headline = `5등급 추정 ${grade5Equiv.toFixed(2)}등급 — 설명회 1.5 경험 기준선 초과 참고`;
       d1Body =
-        "현장 설명회 경험 기준선(C · 미검증)상 5등급 1.5를 넘으면 수도권 주요대 수시가 좁아질 수 있다는 참고 의견이에요. 공식 전형 기준이 아니므로 실제 대학별 입결 원문과 요강을 반드시 확인하세요.";
+        "현장 설명회 경험 기준선(참고용)상 5등급 1.5를 넘으면 수도권 주요대 수시가 좁아질 수 있다는 참고 의견이에요. 공식 전형 기준이 아니므로 실제 대학별 입결 원문과 요강을 반드시 확인하세요.";
     } else {
       d1Status = "near";
       d1Headline = `5등급 추정 ${grade5Equiv.toFixed(2)}등급 — 지방·거점국립대 공식 입결 원문 탐색 권장`;
@@ -79,7 +79,7 @@ export function evaluateStrategy(profile, inquiryData) {
   } else {
     d1Status = "above";
     d1Headline = `5등급 추정 ${grade5Equiv.toFixed(2)}등급 — 설명회 1.5 경험 기준선 이내`;
-    d1Body = "설명회 경험 기준선(C · 미검증) 이내 구간이에요. 다만 대학별 반영교과·수능최저 조건은 공식 모집요강으로 확인해야 해요.";
+    d1Body = "설명회 경험 기준선(참고용) 이내 구간이에요. 다만 대학별 반영교과·수능최저 조건은 공식 모집요강으로 확인해야 해요.";
   }
 
   if (hasGpa && mockBetter && grade5Equiv >= 1.3) {
@@ -100,7 +100,7 @@ export function evaluateStrategy(profile, inquiryData) {
     evidenceLevel: "C",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "추정 C · 현장 설명회 기준선 (미검증 · 전형 판단 대체 불가)",
+    badgeText: "현장 설명회 참고 기준선 (전형 판단 대체 불가)",
   });
 
   // 결정 2: 정시 결정 시점 & 논술 병행 (R3, R4, R5 — C 미검증 · 학년 미선택 시 임의 학년 가정 금지)
@@ -157,7 +157,7 @@ export function evaluateStrategy(profile, inquiryData) {
     evidenceLevel: "C",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "추정 C · 현장 설명회 기준선 (미검증 · 전형 판단 대체 불가)",
+    badgeText: "현장 설명회 참고 기준선 (전형 판단 대체 불가)",
   });
 
   // 결정 3: 이과 과목 위계 (R6 — C 미검증, 권장과목 A와 구분)
@@ -205,7 +205,7 @@ export function evaluateStrategy(profile, inquiryData) {
     evidenceLevel: "C",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "추정 C · 현장 기준선 (미검증 · 목표 대학 2028 권장과목 A와 구분)",
+    badgeText: "현장 기준선 참고 (목표 대학 2028 권장과목과 구분)",
   });
 
   // 결정 4: 세특·수행 운영 원칙 (R8 — 비점수화, C 미검증)
@@ -220,7 +220,7 @@ export function evaluateStrategy(profile, inquiryData) {
     evidenceLevel: "C",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "추정 C · 현장 운영 참고 (비점수화 · 미검증)",
+    badgeText: "현장 운영 참고 (비점수화 · 참고용)",
   });
 
   // 2028 탐구 전략 (R7 — 책자 전사 B · 미검증)
@@ -247,16 +247,16 @@ export function evaluateStrategy(profile, inquiryData) {
 
   if (jeongsiRoute !== "susi_only" && bothInJeongsi.length > 0) {
     r7Status = "below";
-    r7Headline = "책자 전사(B · 미검증) 기준: 정시 개방 시 통사·통과 2과목 모두 반영 대학 다수";
+    r7Headline = "설명회 책자 정리 기준: 정시 개방 시 통사·통과 2과목 모두 반영 대학 다수";
     r7Body =
       "설명회 책자 전사 기준 서울 14개교 중 12개교가 2028 정시에서 통사·통과 모두 반영으로 기재되어 있어요(예외: 건국대·한국외대, 성대·이대 다군, 경희대 문과). 2028 최종 모집요강으로 반드시 교차검증하세요.";
   } else if (jeongsiRoute !== "susi_only" && bothInJeongsi.length === 0) {
     r7Status = "near";
-    r7Headline = "책자 전사(B · 미검증) 기준: 선택 대학은 정시 1과목 반영 예외 구간";
+    r7Headline = "설명회 책자 정리 기준: 선택 대학은 정시 1과목 반영 예외 구간";
     r7Body = `선택한 대학(${targetUnivs.map((u) => u.name).join("·")})은 책자 전사 기준 2028 정시 탐구 1과목 반영(또는 문과 예외)으로 분류돼요. 최종 확정 전 2028 대학별 공식 모집요강을 확인하세요.`;
   } else {
     r7Status = "above";
-    r7Headline = "책자 전사(B · 미검증) 기준: 수시 전용 시 탐구 1과목 최저 대학 다수";
+    r7Headline = "설명회 책자 정리 기준: 수시 전용 시 탐구 1과목 최저 대학 다수";
     r7Body = `책자 전사 기준 서울 14개교 중 9개교는 수시 최저에 탐구 1과목 반영 가능으로 기재되어 있어요. 2과목 반영 가능 대학(${bothInSusiMin.map((u) => u.name).join("·") || "연세·성균관·중앙·동국"})과 2028 최종 모집요강을 꼭 확인하세요.`;
   }
 
@@ -271,7 +271,7 @@ export function evaluateStrategy(profile, inquiryData) {
     evidenceLevel: "B",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "추정 B · 책자 전사 · 미검증 (2028 최종 공식 모집요강 확인 필수)",
+    badgeText: "책자 정리 참고 (2028 최종 공식 모집요강 확인 필수)",
   });
 
   return {

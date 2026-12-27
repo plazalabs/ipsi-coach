@@ -1,7 +1,7 @@
 import { evaluateStrategy } from "../core/strategy.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { renderSafeExternalLink } from "../core/security.js";
-import { renderPartialErrorCard, renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
+import { renderPartialErrorCard, renderDocShell, renderDocSectionHead, sanitizeDisplayText } from "./cardHelpers.js";
 import { escapeHtml } from "../icons.js";
 
 export function renderStrategyView(state, data) {
@@ -26,7 +26,7 @@ export function renderStrategyView(state, data) {
 
   const stratBody = `
       <p class="quiet-note-line">
-        <strong>참고 안내:</strong> 아래 항목은 미검증 참고 자료(B/C)이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
+        <strong>참고 안내:</strong> 아래 항목은 현장 설명회·책자 기반 참고 자료이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
       </p>
 
       <section id="sec-strat-links" class="doc-section card" aria-label="최신 공식 계획 확인 링크">
@@ -122,7 +122,7 @@ export function renderStrategyView(state, data) {
         <summary>내신 1.5 기준선 · 세특 · 신뢰등급 뜻 보기</summary>
         <div class="guide-disclosure-body">
           <p class="no-margin"><strong>신뢰등급 (A/B/C)</strong> — ${escapeHtml(GLOSSARY.confidenceGrade.plain)}</p>
-          <p class="no-margin"><strong>내신 1.5 기준선 (C · 미검증)</strong> — ${escapeHtml(GLOSSARY.threshold15.plain)}</p>
+          <p class="no-margin"><strong>내신 1.5 기준선 (현장 설명회 참고)</strong> — ${escapeHtml(GLOSSARY.threshold15.plain)}</p>
           <p class="no-margin"><strong>세특 · 수행평가</strong> — ${escapeHtml(GLOSSARY.seteuk.plain)} ${escapeHtml(GLOSSARY.performanceEval.plain)}</p>
         </div>
       </details>
@@ -151,7 +151,7 @@ export function renderStrategyView(state, data) {
               ${renderDocSectionHead("04", "2028 수능 탐구(통사·통과) 반영 참고표")}
               <p class="quiet-note-line mb-14">
                 <strong>통합사회·통합과학 (통사·통과)</strong> — ${escapeHtml(GLOSSARY.integratedInquiry.plain)}<br />
-                <span class="source-caption">출처: ${escapeHtml(data.inquiry2028.source)} · <strong>[신뢰등급 B · 미검증]</strong> ${escapeHtml(data.inquiry2028.caveat)}</span>
+                <span class="source-caption">출처: ${escapeHtml(sanitizeDisplayText(data.inquiry2028.source))} · <strong>[공개 책자 참고 · 요강 확인 필요]</strong> ${escapeHtml(sanitizeDisplayText(data.inquiry2028.caveat))}</span>
               </p>
 
               <div class="doc-table-card data-table-wrap">
@@ -186,7 +186,7 @@ export function renderStrategyView(state, data) {
                 </table>
               </div>
               <p class="source-caption mt-10">
-                책자 전사 카운트(미검증 B): 정시 모두 반영 ${result.inquiryCountCheck.actual.jeongsi_both}개 / 1과목 ${result.inquiryCountCheck.actual.jeongsi_one}개 · 수시 최저 모두 가능 ${result.inquiryCountCheck.actual.susi_both_possible}개 / 1과목 ${result.inquiryCountCheck.actual.susi_one_only}개 / 없음 ${result.inquiryCountCheck.actual.susi_none}개
+                책자 정리 기준 카운트(참고용): 정시 모두 반영 ${result.inquiryCountCheck.actual.jeongsi_both}개 / 1과목 ${result.inquiryCountCheck.actual.jeongsi_one}개 · 수시 최저 모두 가능 ${result.inquiryCountCheck.actual.susi_both_possible}개 / 1과목 ${result.inquiryCountCheck.actual.susi_one_only}개 / 없음 ${result.inquiryCountCheck.actual.susi_none}개
               </p>
             </section>`
       }
@@ -201,7 +201,7 @@ export function renderStrategyView(state, data) {
     ],
     eyebrow: "입시 전략 참고 문서",
     title: "입시 전략 참고 체크",
-    subtitle: "설명회 경험 기준선(신뢰 C)과 2028 탐구 참고표(신뢰 B)를 공식 요강(신뢰 A)과 구분해 점검해요.",
+    subtitle: "설명회 경험 기준선과 2028 탐구 참고표를 대학 공식 요강과 구분해 점검해요.",
     bodyHtml: stratBody,
   });
 }

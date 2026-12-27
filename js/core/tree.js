@@ -8,8 +8,11 @@ import {
   evaluateSusi,
   evaluateJeongsi,
   getPreSortedRowPlan,
+  getRowMetrics,
+  formatMetricValue,
   TIER_META,
 } from "./evaluator.js";
+import { convert5To9Range } from "./converter.js";
 import {
   getOrBuildRowSearchIndex,
   getOrBuildUnivMap,
@@ -383,4 +386,302 @@ export function filterPrepUniversities(universities, region = "전체", query = 
     }
     return true;
   });
+}
+
+export const GRADE_GUIDE_ROUTES = Object.freeze([
+  {
+    id: "susi_gyogwa",
+    label: "수시 · 학생부교과",
+    shortLabel: "학생부교과",
+    desc: "내신 교과 성적 중심 · 공개 입결 참고",
+    kind: "susi",
+    admType: "교과",
+    gradeAnswerable: true,
+  },
+  {
+    id: "susi_hakjong",
+    label: "수시 · 학생부종합",
+    shortLabel: "학생부종합",
+    desc: "생기부·서류 종합 평가 · 문서형 요강 연결",
+    kind: "susi",
+    admType: "학종",
+    gradeAnswerable: false,
+  },
+  {
+    id: "susi_nonsul",
+    label: "수시 · 논술 / 실기",
+    shortLabel: "논술·실기",
+    desc: "대학별 시험·실기 중심 · 검색 문서형 연결",
+    kind: "susi",
+    admType: "논술",
+    gradeAnswerable: false,
+  },
+  {
+    id: "jeongsi",
+    label: "정시 · 수능",
+    shortLabel: "정시(수능)",
+    desc: "수능 백분위·모집군 · 공개 입결 참고",
+    kind: "jeongsi",
+    admType: "전체",
+    gradeAnswerable: true,
+  },
+]);
+
+const VERIFIED_FALLBACK_TARGETS = Object.freeze([
+  {
+    univId: "u_078",
+    displayUniv: "부산대학교",
+    dept: "기계공학부",
+    region: "부산·울산·경남",
+    admissionName: "2027 요강 · 과거 입결 문서",
+    year: null,
+    metricText: "요강·입결 문서 열기",
+    rowId: null,
+    trackKind: "gyogwa",
+  },
+  {
+    univId: "u_138",
+    displayUniv: "아주대학교",
+    dept: "소프트웨어학과",
+    region: "경기·인천",
+    admissionName: "2027 요강 · 과거 입결 문서",
+    year: null,
+    metricText: "요강·입결 문서 열기",
+    rowId: null,
+    trackKind: "gyogwa",
+  },
+  {
+    univId: "u_046",
+    displayUniv: "경희대학교",
+    dept: "전자공학부 전자공학과",
+    region: "서울",
+    admissionName: "2027 요강 · 과거 입결 문서",
+    year: null,
+    metricText: "요강·입결 문서 열기",
+    rowId: null,
+    trackKind: "gyogwa",
+  },
+  {
+    univId: "u_184",
+    displayUniv: "충남대학교",
+    dept: "컴퓨터인공지능학부",
+    region: "대전·세종·충청",
+    admissionName: "2027 요강 · 과거 입결 문서",
+    year: null,
+    metricText: "요강·입결 문서 열기",
+    rowId: null,
+    trackKind: "gyogwa",
+  },
+]);
+
+function pickPrimaryNumericMetric(row, kind) {
+  const metrics = getRowMetrics(row, kind);
+  if (!Array.isArray(metrics) || metrics.length === 0) return null;
+  const preferredOrder = ["p70", "p75", "p80", "p50", "mean", "min"];
+  for (const sk of preferredOrder) {
+    const found = metrics.find(
+      (m) =>
+        m &&
+        m.statKind === sk &&
+        typeof m.value === "number" &&
+        Number.isFinite(m.value) &&
+        ((kind === "susi" && m.unit === "등급") || (kind === "jeongsi" && m.unit === "%"))
+    );
+    if (found) return found;
+  }
+  return (
+    metrics.find(
+      (m) =>
+        m &&
+        typeof m.value === "number" &&
+        Number.isFinite(m.value) &&
+        ((kind === "susi" && m.unit === "등급") || (kind === "jeongsi" && m.unit === "%"))
+    ) || null
+  );
+}
+
+function formatSuggestionItem(row, kind, metric) {
+  const campusSuffix = row.campus && row.campus !== "본교" && row.campus !== "미표기" ? ` (${row.campus})` : "";
+  const trackKind =
+    kind === "jeongsi"
+      ? "jeongsi"
+      : row.admissionType === "교과"
+        ? "gyogwa"
+        : row.admissionType === "학종"
+          ? "hakjong"
+          : row.admissionType === "논술"
+            ? "nonsul"
+            : "silgi";
+  const metricText = metric
+    ? `${row.year ? `${row.year} ` : ""}${metric.label || "공개 기준"} ${formatMetricValue(metric)}`
+    : `${row.year ? `${row.year} ` : ""}요강·입결 문서 열기`;
+  return {
+    univId: row.univId,
+    displayUniv: `${row.univName}${campusSuffix}`,
+    dept: row.dept,
+    region: row.region || "",
+    admissionName: row.admissionName || row.admissionType || "",
+    year: row.year || null,
+    metricText,
+    rowId: row.id || null,
+    trackKind,
+  };
+}
+
+/**
+ * '내 등급으로 찾기' 1/3 → 2/3 → 3/3 단계용 순수 추천/연결 빌더
+ * - 합격 확률·안정/적정 판정은 절대 생성하지 않음
+ * - 답하기 어려운 길(학종·논술·실기·미입력·0건 구간)은 빈 결과 벽 대신 검색 문서형 연결 정보와 실제 학과 문서를 반환
+ */
+export function buildGradeGuideRecommendation(state, data) {
+  const tree = state?.tree || {};
+  const routeId = GRADE_GUIDE_ROUTES.some((r) => r.id === tree.gradeRoute)
+    ? tree.gradeRoute
+    : "susi_gyogwa";
+  const routeMeta = GRADE_GUIDE_ROUTES.find((r) => r.id === routeId) || GRADE_GUIDE_ROUTES[0];
+  const region = TREE_REGIONS.includes(tree.gradeRegion) ? tree.gradeRegion : "전체";
+  const scale = state?.scale === "9" ? "9" : "5";
+  const hasGpa = typeof state?.gpa === "number" && Number.isFinite(state.gpa);
+  const hasPct = typeof state?.pct === "number" && Number.isFinite(state.pct);
+
+  const isJeongsi = routeMeta.kind === "jeongsi";
+  const sourceRows = isJeongsi ? (data?.jeongsi || []) : (data?.susi || []);
+
+  // 참고 기준값 계산 (합격 판정이 아닌 인근 공개 자료 탐색용 기준점)
+  let targetValue = null;
+  let referenceSummary = "점수 미입력";
+  if (isJeongsi) {
+    if (hasPct) {
+      targetValue = state.pct;
+      referenceSummary = `수능 국·수·탐 평균 ${state.pct.toFixed(1)}%`;
+    }
+  } else if (hasGpa) {
+    if (scale === "5") {
+      const conv = convert5To9Range(state.gpa);
+      targetValue = Math.round(((conv.low + conv.high) / 2) * 100) / 100;
+      referenceSummary = `5등급제 ${state.gpa.toFixed(2)}등급 (9등급 참고 폭 ${conv.low.toFixed(2)}~${conv.high.toFixed(2)}, 비공식)`;
+    } else {
+      targetValue = state.gpa;
+      referenceSummary = `9등급제 ${state.gpa.toFixed(2)}등급`;
+    }
+  }
+
+  // 범위 내 행 수집 (고속 단일 스캔)
+  const campusSet = new Set();
+  const inScopeRows = [];
+  const nearbyCandidates = [];
+  const maxDist = isJeongsi ? 8.0 : 0.75;
+
+  for (let i = 0; i < sourceRows.length; i++) {
+    const row = sourceRows[i];
+    if (!isJeongsi) {
+      if (routeId === "susi_nonsul") {
+        if (row.admissionType !== "논술" && row.admissionType !== "실기" && row.admissionType !== "실기·특기자") continue;
+      } else if (row.admissionType !== routeMeta.admType) {
+        continue;
+      }
+    }
+    if (region !== "전체" && row.region !== region) continue;
+    campusSet.add(row.univId);
+    inScopeRows.push(row);
+
+    if (routeMeta.gradeAnswerable && targetValue !== null) {
+      const m = pickPrimaryNumericMetric(row, routeMeta.kind);
+      if (m) {
+        const dist = Math.abs(m.value - targetValue);
+        if (dist <= maxDist) {
+          nearbyCandidates.push({ row, metric: m, dist });
+        }
+      }
+    }
+  }
+
+  // 1) 등급/백분위로 인근 공개 자료를 안내할 수 있는 경우
+  if (routeMeta.gradeAnswerable && targetValue !== null && nearbyCandidates.length > 0) {
+    nearbyCandidates.sort((a, b) => {
+      if (a.dist !== b.dist) return a.dist - b.dist;
+      if ((b.row.year || 0) !== (a.row.year || 0)) return (b.row.year || 0) - (a.row.year || 0);
+      return a.row.univName < b.row.univName ? -1 : a.row.univName > b.row.univName ? 1 : 0;
+    });
+
+    const seen = new Set();
+    const suggestions = [];
+    for (const c of nearbyCandidates) {
+      const key = `${c.row.univId}||${c.row.dept}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      suggestions.push(formatSuggestionItem(c.row, routeMeta.kind, c.metric));
+      if (suggestions.length >= 6) break;
+    }
+
+    return {
+      route: routeId,
+      routeLabel: routeMeta.label,
+      shortLabel: routeMeta.shortLabel,
+      region,
+      canAnswerByGrade: true,
+      bridgeReason: "",
+      referenceSummary,
+      totalInScope: inScopeRows.length,
+      campusCountInScope: campusSet.size,
+      suggestions,
+      fallbackUsed: false,
+      listViewTarget: isJeongsi ? "jeongsi" : "susi",
+      listAdmType: routeMeta.admType,
+    };
+  }
+
+  // 2) 답 못 주는 길 (학종 · 논술/실기 · 점수 미입력 · 해당 구간/지역 0건) -> 빈 결과 벽 없이 문서형 검색으로 연결
+  let bridgeReason = "";
+  if (routeId === "susi_nonsul") {
+    bridgeReason =
+      "논술·실기 전형은 내신 등급 숫자만으로 가늠할 수 없고, 대학별 시험 유형과 수능 최저 기준을 요강 문서에서 직접 확인해야 해요.";
+  } else if (routeId === "susi_hakjong") {
+    bridgeReason =
+      "학생부종합전형은 내신 등급만으로 판단할 수 없고, 생기부 세특과 대학별 서류평가 기준을 학과 문서에서 함께 확인해야 해요.";
+  } else if (targetValue === null) {
+    bridgeReason =
+      "등급이나 점수를 입력하지 않아도 괜찮아요. 관심 대학·학과를 검색 문서형에서 바로 열어 2027 지원 조건과 작년 입결을 볼 수 있어요.";
+  } else if (inScopeRows.length === 0) {
+    bridgeReason =
+      `선택하신 '${region}' 지역 '${routeMeta.shortLabel}' 조건에 수록된 과거 입결이 없어, 빈 화면 대신 검색 문서형과 대표 학과로 바로 연결해 드려요.`;
+  } else {
+    bridgeReason =
+      `입력하신 구간(${referenceSummary})과 가까운 '${region}' 지역 과거 수치가 적어, 조건을 넓혀 바로 찾으실 수 있도록 검색 문서형과 대표 학과로 연결해 드려요.`;
+  }
+
+  // 실제 데이터에서 대표 학과 뽑기 (범위 내 -> 없으면 전체 -> 최종 검증된 4곳 폴백, 절대 0건 불가)
+  const pool = inScopeRows.length > 0 ? inScopeRows : sourceRows;
+  const seen = new Set();
+  const suggestions = [];
+  for (let i = 0; i < pool.length && suggestions.length < 5; i++) {
+    const row = pool[i];
+    const key = `${row.univId}||${row.dept}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const m = pickPrimaryNumericMetric(row, routeMeta.kind);
+    suggestions.push(formatSuggestionItem(row, routeMeta.kind, m));
+  }
+
+  if (suggestions.length === 0) {
+    for (const fb of VERIFIED_FALLBACK_TARGETS) {
+      suggestions.push({ ...fb });
+    }
+  }
+
+  return {
+    route: routeId,
+    routeLabel: routeMeta.label,
+    shortLabel: routeMeta.shortLabel,
+    region,
+    canAnswerByGrade: false,
+    bridgeReason,
+    referenceSummary,
+    totalInScope: inScopeRows.length,
+    campusCountInScope: campusSet.size,
+    suggestions,
+    fallbackUsed: true,
+    listViewTarget: isJeongsi ? "jeongsi" : "susi",
+    listAdmType: inScopeRows.length > 0 ? routeMeta.admType : "전체",
+  };
 }

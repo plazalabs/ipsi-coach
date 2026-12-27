@@ -12,37 +12,29 @@
   <a href="#app-main" class="skip-link no-print">본문으로 바로가기</a>
 
   <div id="app-shell" class="app-shell mode-tree">
-    <!-- 상단 네비게이션 바 (단일 행 · 글자 세로 쌓임 방지 · 보조 도구 접힘 구조) -->
+    <!-- 상단 네비게이션 바 (문서형 시안 확정: 한지 헤더 · 4개 핵심 메뉴 · 중복 '처음' 제거 · 보조 도구 접힘) -->
     <header class="top-nav no-print" role="banner">
       <div class="top-nav-inner">
         <button type="button" class="brand-btn" data-action="tree-reset" aria-label="입시코치 첫 화면으로 이동">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v14.5a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16z"></path>
-              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v14.5a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z"></path>
-            </svg>
-          </span>
-          <span class="brand-text">
-            <strong class="brand-title">입시코치</strong>
-            <span class="brand-sub">우리 아이 입시 수첩 · 지원 조건과 입결 안내</span>
-          </span>
+          <span class="brand-title">입시코치</span>
         </button>
 
         <nav class="desktop-nav" aria-label="주요 메뉴">
-          <button type="button" class="nav-tab" data-nav="tree">처음</button>
-          <button type="button" class="nav-tab" data-nav="bottomup">대학 찾기</button>
-          <button type="button" class="nav-tab" data-nav="susi">수시 입결</button>
-          <button type="button" class="nav-tab" data-nav="jeongsi">정시 입결</button>
+          <button type="button" class="nav-tab" data-nav="susi">수시 안내</button>
+          <button type="button" class="nav-tab" data-nav="jeongsi">정시 안내</button>
+          <button type="button" class="nav-tab nav-tab-accent" data-nav="bottomup">목표 역산</button>
           <button type="button" class="nav-tab nav-tab-summary" data-nav="summary">
-            저장·비교 <span class="saved-count-pill" id="nav-saved-count">0</span>
+            비교·요약 <span class="saved-count-pill" id="nav-saved-count">0</span>
           </button>
 
           <details class="nav-more-menu" id="nav-more-menu">
             <summary class="nav-tab nav-more-trigger">더 보기 ▾</summary>
             <div class="nav-more-popover" role="group" aria-label="보조 입시 도구">
-              <button type="button" class="nav-more-item" data-nav="converter">내신 석차 계산 · 5↔9 추정</button>
-              <button type="button" class="nav-more-item" data-nav="techtree">성적 시나리오 · 생기부</button>
+              <button type="button" class="nav-more-item" data-action="grade-guide-open">내 등급으로 찾기 (1/3 단계)</button>
+              <button type="button" class="nav-more-item" data-action="beginner-guide-open">처음이라면 안내 (1/3 단계)</button>
+              <button type="button" class="nav-more-item" data-nav="converter">내신 5등급·9등급 환산</button>
               <button type="button" class="nav-more-item" data-nav="calendar">학생부 달력</button>
+              <button type="button" class="nav-more-item" data-nav="techtree">성적 시나리오 · 생기부</button>
               <button type="button" class="nav-more-item" data-nav="strategy">입시 전략 참고</button>
               <button type="button" class="nav-more-item" data-nav="home">전체 메뉴 둘러보기</button>
             </div>
@@ -83,7 +75,7 @@
           <span>과거 입결·일정 <time id="footer-cutoffs-date" datetime="2026-12-26">2026-12-26</time></span>
         </div>
         <p class="site-footer-note">
-          공개된 공식 요강과 과거 입결을 참고용으로 정리했으며 합격 확률을 제시하지 않아요. 원서 전 대학 입학처 최신 공지를 꼭 확인해 주세요.
+          안내된 기준은 대학 발표 요강과 과거 입결을 정리한 참고 자료이며, 최종 지원 전 대학 입학처 공고를 꼭 확인해 주세요.
         </p>
       </div>
     </footer>

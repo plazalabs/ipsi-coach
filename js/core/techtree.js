@@ -34,11 +34,11 @@ export const QUESTION_SCENARIO_MODEL = Object.freeze({
   maxTotal: 12,
   isVerified: false,
   assumptions:
-    "문제당 백분위 환산은 추정치예요. 국·수 각 최대 +6문항(총 12문항) 범위 내에서 백분위 구간별 고정 증가폭을 가정한 미검증 참고 시나리오이며, 실제 수능 난이도·배점·표준점수·대학별 반영비율에 따라 달라지므로 지원 적격이나 합격 예측이 아니에요.",
+    "문제당 백분위 환산은 추정치예요. 국·수 각 최대 +6문항(총 12문항) 범위 내에서 백분위 구간별 고정 증가폭을 가정한 가상 참고 시나리오이며, 실제 수능 난이도·배점·표준점수·대학별 반영비율에 따라 달라지므로 지원 적격이나 합격 판단이 아니에요.",
 });
 
 export const SUSI_UPGRADE_DISCLAIMER =
-  "과목당 등급 상향에 따른 평균 내신 변화는 일반고 주요 교과 이수단위(국·수·영 각 약 20% 비중)를 가정한 미검증 참고 시나리오예요. 실제 대학별 반영교과와 환산공식에 따라 결과는 달라지며, 합격 예측이 아니에요.";
+  "과목당 등급 상향에 따른 평균 내신 변화는 일반고 주요 교과 이수단위(국·수·영 각 약 20% 비중)를 가정한 가상 참고 시나리오예요. 실제 대학별 반영교과와 환산공식에 따라 결과는 달라지며, 합격 판단이 아니에요.";
 
 export const JEONGSI_QUESTION_DISCLAIMER = QUESTION_SCENARIO_MODEL.assumptions;
 
@@ -257,7 +257,7 @@ export function estimateQuestionsNeededForPctGap(currentPct, targetPct) {
     totalQuestions: kor + math,
     estimatedPct: sim,
     maxModelPct: maxEst.upgradedPct,
-    message: `시나리오 추정: 국어 +${kor}문항 · 수학 +${math}문항 (총 ${kor + math}문항, 추정 ${sim.toFixed(1)}% · 합격 예측 아님)`,
+    message: `시나리오 추정: 국어 +${kor}문항 · 수학 +${math}문항 (총 ${kor + math}문항, 추정 ${sim.toFixed(1)}% · 합격 판단 아님)`,
     modelVersion: QUESTION_SCENARIO_MODEL.version,
     isEstimate: true,
     isUnverifiedScenario: true,

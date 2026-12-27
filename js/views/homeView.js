@@ -84,7 +84,7 @@ export function renderHomeLiveSection(state, data) {
             ${ICONS.chevronRight}
           </div>
           <div>
-            <div class="menu-metric menu-metric-blue">2027 요건 · 과거 영수증</div>
+            <div class="menu-metric menu-metric-blue">2027 요건 · 과거 입결</div>
             <h3 class="menu-title">목표 대학·학과 전형 상세</h3>
             <p class="menu-desc">교과·학종·논술·실기·정시 요건/입결 분리 + 2028 권장과목</p>
           </div>
@@ -98,7 +98,7 @@ export function renderHomeLiveSection(state, data) {
           <div>
             <div class="menu-metric">${(data.susi?.length || data.cutoffsMeta?.susiTotal || 0).toLocaleString()}건</div>
             <h3 class="menu-title">수시 입결 자료 탐색</h3>
-            <p class="menu-desc">수시 수록 캠퍼스 ${susiCampusCount}곳 · 지표별 입결 영수증·고급 필터</p>
+            <p class="menu-desc">수시 수록 캠퍼스 ${susiCampusCount}곳 · 지표별 출처·기준·고급 필터</p>
           </div>
         </button>
 
@@ -110,7 +110,7 @@ export function renderHomeLiveSection(state, data) {
           <div>
             <div class="menu-metric">${(data.jeongsi?.length || data.cutoffsMeta?.jeongsiTotal || 0).toLocaleString()}건</div>
             <h3 class="menu-title">정시 입결 자료 탐색</h3>
-            <p class="menu-desc">정시 수록 캠퍼스 ${jeongsiCampusCount}곳 · 원척도·모집군·영수증 (직접 비교 가능 ${jeongsiAgg.counts.comparableTotal}건)</p>
+            <p class="menu-desc">정시 수록 캠퍼스 ${jeongsiCampusCount}곳 · 원척도·모집군·출처 (직접 비교 가능 ${jeongsiAgg.counts.comparableTotal}건)</p>
           </div>
         </button>
 
@@ -134,7 +134,7 @@ export function renderHomeLiveSection(state, data) {
           <div>
             <div class="menu-metric">가상 시나리오</div>
             <h3 class="menu-title">성적 변화 시나리오 · 생기부</h3>
-            <p class="menu-desc">미검증 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소</p>
+            <p class="menu-desc">가상 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소</p>
           </div>
         </button>
 
@@ -193,7 +193,7 @@ export function renderHomeView(state, data) {
         ${renderDocSectionHead(
           "01",
           "대학·학과 바로 찾기 (성적 없이 열람)",
-          `<button type="button" class="link-btn" data-nav="bottomup">전체 전형 상세 검색 →</button>`
+          `<div class="inline-actions-wrap"><button type="button" class="link-btn" data-action="grade-guide-open">내 등급으로 찾기 (1/3 단계) →</button><button type="button" class="link-btn" data-nav="bottomup">전체 전형 상세 검색 →</button></div>`
         )}
         <div class="quick-example-chips mt-10">
           <button type="button" class="quick-chip-btn" data-action="bu-jump-target" data-origin="direct" data-univ-id="u_135" data-dept="물리학과">연세대(서울) 물리학과</button>
@@ -257,7 +257,7 @@ export function renderHomeView(state, data) {
               </div>
               ${
                 !hasGpa
-                  ? `<p class="input-reenter-hint">성적을 입력하지 않아도 전체 입결 자료와 영수증을 열람할 수 있어요.</p>`
+                  ? `<p class="input-reenter-hint">성적을 입력하지 않아도 전체 입결 자료와 출처·기준을 열람할 수 있어요.</p>`
                   : ""
               }
             </div>
@@ -286,7 +286,7 @@ export function renderHomeView(state, data) {
     topBarHtml: homeTopBar,
     eyebrow: "전체 메뉴 문서",
     title: "전국 대학 입결 자료 탐색 · 과거 지표 참고",
-    subtitle: `대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·영수증과 함께 열람해요.`,
+    subtitle: `대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·기준과 함께 열람해요.`,
     bodyHtml: homeBody,
   });
 }

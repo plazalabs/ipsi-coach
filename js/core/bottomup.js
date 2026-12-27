@@ -56,14 +56,14 @@ export const POPULAR_TARGETS = [
     dept: "전자공학과",
     label: "광운대 전자공학과",
     tag: "논술 원문 6쪽 대조 · 정시 70%컷",
-    sub: "환산점수 70% 위치 학생부 등급 영수증 + 정시 원문",
+    sub: "환산점수 70% 위치 학생부 등급 + 정시 원문",
   },
   {
     univId: "u_002",
     dept: "컴퓨터학부(심화컴퓨팅전공)",
     label: "경북대 컴퓨터학부",
     tag: "교과·학종·정시 3전형",
-    sub: "거점국립 컴퓨터·정보 · 전형별 입결 영수증 + 2028 권장과목",
+    sub: "거점국립 컴퓨터·정보 · 전형별 입결 자료 + 2028 권장과목",
   },
   {
     univId: "u_013",
@@ -1085,7 +1085,7 @@ export function buildTargetReverseProfile(targetInput, state, data) {
       if (needPctGap > 0.05) {
         qEst = estimateQuestionsNeededForPctGap(state.pct, jeongsiRow.cut70);
         gapSentence = qEst.reachableInModel
-          ? `${jeongsiRow.year}학년도 기준(${jeongsiRow.cut70.toFixed(1)}%)까지 차이 +${needPctGap.toFixed(1)}%p (미검증 시나리오 참고: 국·수 합산 약 ${qEst.totalQuestions}문항 수준, 합격 예측 아님)`
+          ? `${jeongsiRow.year}학년도 기준(${jeongsiRow.cut70.toFixed(1)}%)까지 차이 +${needPctGap.toFixed(1)}%p (가상 시나리오 참고: 국·수 합산 약 ${qEst.totalQuestions}문항 수준, 합격 판단 아님)`
           : `${jeongsiRow.year}학년도 기준(${jeongsiRow.cut70.toFixed(1)}%)까지 차이 +${needPctGap.toFixed(1)}%p (${qEst.message})`;
       } else {
         gapSentence = `동일 척도·환산공식 확인 기준 ${jeongsiRow.year}학년도 공개 지표(${jeongsiRow.cut70.toFixed(1)}%) 이상 구간이에요(합격 확률 아님).`;

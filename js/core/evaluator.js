@@ -147,10 +147,10 @@ function round2(v) {
 }
 
 export function formatConfidenceGrade(grade) {
-  if (grade === "A") return "신뢰 A · 입학처 공식";
-  if (grade === "B") return "신뢰 B · 공개 자료 집계";
-  if (grade === "C") return "신뢰 C · 설명회 기준";
-  return "신뢰 미표기";
+  if (grade === "A") return "입학처 공식 발표";
+  if (grade === "B") return "공개 자료 참고";
+  if (grade === "C") return "현장 설명회 참고";
+  return "출처 구분 없음";
 }
 
 /**
@@ -209,7 +209,7 @@ export function getRowMetrics(row, kind = "susi") {
         sourceLocator: m.sourceLocator || row.sourceLocator || "",
         sourceType: m.sourceType || (row.confidenceGrade === "A" ? "official_primary" : "secondary_aggregate"),
         verifiedPrimary,
-        role: m.role || (verifiedPrimary ? "대학 원문 확인" : "2차 집계 참고"),
+        role: m.role || (verifiedPrimary ? "대학 원문 확인" : "공개 자료 참고"),
       });
     }
     return out;
@@ -333,7 +333,7 @@ export function formatInversionSummary(row) {
     : "지표 쌍");
   const unit = inv.unit || metrics[0]?.unit || "";
   const unitSuffix = unit ? ` (${unit})` : "";
-  const statusText = inv.status === "confirmed" ? "원문 대조 확인됨" : "원문 미확인";
+  const statusText = inv.status === "confirmed" ? "원문 대조 확인됨" : "원문 확인 필요";
   const badgeLabel = `${pairLabel} 순서 역전${unitSuffix} · ${statusText}`;
   const detailNote = inv.note || `${pairLabel} 순서가 일반 기대와 반대입니다(정렬 기준: ${inv.rankingBasis || row.rankingBasis || "원문 확인 필요"}).`;
   return {
