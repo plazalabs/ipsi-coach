@@ -27,17 +27,13 @@ export function renderStrategyView(state, data) {
   return `
     <div class="stack">
       <div class="page-header">
-        <h1 class="page-title" tabindex="-1">입시 전략 참고 체크 (B/C 미검증 기준선 구분)</h1>
-        <p class="page-subtitle">설명회 경험 기준선(C)과 2028 탐구 책자 전사(B)를 원문 근거(A)와 분리해 참고용으로 점검해요.</p>
+        <h1 class="page-title" tabindex="-1">입시 전략 참고 체크</h1>
+        <p class="page-subtitle">설명회 경험 기준선(신뢰 C)과 2028 탐구 참고표(신뢰 B)를 공식 요강(신뢰 A)과 구분해 점검해요.</p>
       </div>
 
-      <div class="notice-bar notice-warn">
-        <div>
-          <strong>공식 전형 판단 대체 불가 안내 (근거 등급 분리)</strong><br />
-          ${escapeHtml(GLOSSARY.confidenceGrade.plain)}<br />
-          아래 항목은 <strong>미검증 참고 자료(B/C)</strong>이며 대학별 공식 지원자격·전형 판단을 대신하지 않아요. 최종 기준은 반드시 공식 시행계획과 모집요강(원문 근거 A)을 확인하세요.
-        </div>
-      </div>
+      <p class="quiet-note-line">
+        <strong>참고 안내:</strong> 아래 항목은 미검증 참고 자료(B/C)이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
+      </p>
 
       <section class="card" aria-label="최신 공식 계획 확인 링크">
         <h2 class="section-title no-margin">최신 공식 계획·요강 확인처 (원문 근거 A)</h2>
@@ -128,10 +124,14 @@ export function renderStrategyView(state, data) {
         }
       </section>
 
-      <div class="concept-box">
-        <strong>내신 1.5 기준선 (C · 미검증)</strong> — ${escapeHtml(GLOSSARY.threshold15.plain)}<br />
-        <strong>세특 · 수행평가</strong> — ${escapeHtml(GLOSSARY.seteuk.plain)} ${escapeHtml(GLOSSARY.performanceEval.plain)}
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>내신 1.5 기준선 · 세특 · 신뢰등급 뜻 보기</summary>
+        <div class="guide-disclosure-body">
+          <p class="no-margin"><strong>신뢰등급 (A/B/C)</strong> — ${escapeHtml(GLOSSARY.confidenceGrade.plain)}</p>
+          <p class="no-margin"><strong>내신 1.5 기준선 (C · 미검증)</strong> — ${escapeHtml(GLOSSARY.threshold15.plain)}</p>
+          <p class="no-margin"><strong>세특 · 수행평가</strong> — ${escapeHtml(GLOSSARY.seteuk.plain)} ${escapeHtml(GLOSSARY.performanceEval.plain)}</p>
+        </div>
+      </details>
 
       <section class="stack" aria-label="전략 참고 진단 결과">
         <h2 class="section-title no-margin">2. 전략 참고 진단 결과 (항목별 근거 등급 표시)</h2>
@@ -155,10 +155,10 @@ export function renderStrategyView(state, data) {
           ? renderPartialErrorCard("inquiry2028", "2028 탐구 참고표", loadStatus.inquiry2028?.error)
           : `<section class="card" aria-label="2028 탐구 반영 참고표">
               <h2 class="section-title">2028 수능 탐구(통사·통과) 반영 참고표 (서울 14개교 · 추정 B · 미검증)</h2>
-              <div class="concept-box mb-14">
+              <p class="quiet-note-line mb-14">
                 <strong>통합사회·통합과학 (통사·통과)</strong> — ${escapeHtml(GLOSSARY.integratedInquiry.plain)}<br />
                 <span class="source-caption">출처: ${escapeHtml(data.inquiry2028.source)} · <strong>[신뢰등급 B · 미검증]</strong> ${escapeHtml(data.inquiry2028.caveat)}</span>
-              </div>
+              </p>
 
               <div class="data-table-wrap">
                 <table class="data-table">

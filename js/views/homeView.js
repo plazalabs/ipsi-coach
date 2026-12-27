@@ -41,31 +41,25 @@ export function renderHomeLiveSection(state, data) {
   const convLabel = scale === "5" ? "9등급 추정 참고 폭 (비공식)" : "5등급 추정 참고 폭 (비공식)";
 
   return `
-    <section aria-label="입결 자료 비교 정책 안내">
-      <div class="notice-bar notice-info">
-        <span>${ICONS.alert}</span>
-        <div>
-          <strong>입결 자료 탐색 · 과거 지표 참고 원칙</strong><br />
-          대학 문서 원본에서 대조된 숫자에만 <strong>대학 원문 확인</strong> 라벨을 붙이고, 환산기준이 확인되지 않은 행은 <strong>직접 비교 불가 · 단순 참고</strong>로 원문 지표만 열람해요.
-        </div>
-      </div>
-    </section>
-
     <section class="card" aria-label="수시 입결 자료 현황">
       <div class="section-head-between">
-        <h2 class="section-title no-margin">수시 입결 자료 현황 (비교 가능 / 단순 참고 구분)</h2>
-        <span class="source-caption tabular">${escapeHtml(track)} 기준 · 수록 입결 ${susiAgg.counts.total.toLocaleString()}건 · 수시 수록 캠퍼스 ${susiCampusCount}곳</span>
+        <h2 class="section-title no-margin">수시 입결 자료 현황</h2>
+        <span class="source-caption tabular">${escapeHtml(track)} 기준 · 수록 ${susiAgg.counts.total.toLocaleString()}건 · 캠퍼스 ${susiCampusCount}곳</span>
       </div>
 
       <div class="tier-summary-grid">
-        <button type="button" class="tier-tile tier-tile-above" data-action="jump-susi-tier" data-tier="above">
-          <span class="tier-badge badge-above">● 과거 기준 위</span>
-          <span class="tier-count">${susiAgg.counts.above}건</span>
-        </button>
-        <button type="button" class="tier-tile tier-tile-near" data-action="jump-susi-tier" data-tier="near">
-          <span class="tier-badge badge-near">◆ 과거 기준 근처</span>
-          <span class="tier-count">${susiAgg.counts.near}건</span>
-        </button>
+        ${
+          susiAgg.counts.comparableTotal > 0
+            ? `<button type="button" class="tier-tile tier-tile-above" data-action="jump-susi-tier" data-tier="above">
+                <span class="tier-badge badge-above">● 과거 기준 위</span>
+                <span class="tier-count">${susiAgg.counts.above}건</span>
+              </button>
+              <button type="button" class="tier-tile tier-tile-near" data-action="jump-susi-tier" data-tier="near">
+                <span class="tier-badge badge-near">◆ 과거 기준 근처</span>
+                <span class="tier-count">${susiAgg.counts.near}건</span>
+              </button>`
+            : ""
+        }
         <button type="button" class="tier-tile tier-tile-uncomparable" data-action="jump-susi-tier" data-tier="uncomparable">
           <span class="tier-badge badge-uncomparable">○ 직접 비교 불가</span>
           <span class="tier-count">${susiAgg.counts.uncomparable.toLocaleString()}건</span>
@@ -75,8 +69,8 @@ export function renderHomeLiveSection(state, data) {
           <span class="tier-count">${susiAgg.counts.pending.toLocaleString()}건</span>
         </button>
       </div>
-      <p class="source-caption mt-10">
-        공시 척도와 대학별 환산공식이 모두 확인된 항목만 색 집계(${susiAgg.counts.comparableTotal}건)에 포함되며, 미확인 항목(${susiAgg.counts.uncomparable.toLocaleString()}건)은 원문 열람용 단순 참고로 분리됩니다.
+      <p class="source-caption mt-10 no-margin">
+        대학별 공식 환산식이 확인되지 않은 전형은 색깔 판정 없이 원문 지표만 보여드려요.
       </p>
     </section>
 
@@ -149,9 +143,9 @@ export function renderHomeLiveSection(state, data) {
             ${ICONS.chevronRight}
           </div>
           <div>
-            <div class="menu-metric menu-metric-blue">KST 유효기간</div>
+            <div class="menu-metric menu-metric-blue">한국 시간 기준</div>
             <h3 class="menu-title">학생부 달력 보기</h3>
-            <p class="menu-desc">학년별 색깔 겹침 달력 + 공식 확정·예정 일정 24건</p>
+            <p class="menu-desc">학년별 색깔 겹침 달력 · 공식 확정·예정 일정 24건</p>
           </div>
         </button>
 
@@ -172,7 +166,7 @@ export function renderHomeLiveSection(state, data) {
     <section>
       <button type="button" class="btn-primary" data-nav="summary">
         ${ICONS.report}
-        <span>요약·비교 카드 보기 (요약 ${getSummaryCompareCounts(state).savedCount} · 비교 ${getSummaryCompareCounts(state).effectiveCompareCount} · 인쇄/공유/CSV)</span>
+        <span>요약·비교 카드 보기 (요약 ${getSummaryCompareCounts(state).savedCount} · 비교 ${getSummaryCompareCounts(state).effectiveCompareCount} · 인쇄·공유·표 저장)</span>
       </button>
     </section>
   `;
@@ -272,10 +266,9 @@ export function renderHomeView(state, data) {
           </div>
         </div>
 
-        <div class="notice-bar notice-info notice-on-dark">
-          <span>${ICONS.alert}</span>
-          <span><strong>합격 보장·확률 아님 · 과거 지표 참고용</strong> — 대학별 환산공식과 필수 조건이 확인되지 않은 행은 직접 비교하지 않고 원문 지표만 열람합니다.</span>
-        </div>
+        <p class="quiet-note-line">
+          <strong>과거 지표 참고용:</strong> 합격 확률을 제시하지 않으며, 대학별 환산식이 확인되지 않은 전형은 원문 지표만 보여드려요.
+        </p>
       </section>
 
       <div id="home-dynamic-area" class="stack">

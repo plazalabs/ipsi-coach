@@ -185,18 +185,22 @@ export function renderJeongsiResultsSection(state, data) {
   ];
 
   return `
-    <div class="tier-summary-grid no-print" role="group" aria-label="정시 공식 확인 행 구간별 필터">
-      ${tileSpecs
-        .map(([k, label, cnt]) => {
-          const selected = jeongsiFilter.tier === k;
-          return `
-        <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="jeongsi-tier-btn" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
-          <span class="tier-badge badge-${k}">${label}</span>
-          <span class="tier-count">${cnt}건</span>
-        </button>`;
-        })
-        .join("")}
-    </div>
+    ${
+      tierCounts.comparableTotal > 0
+        ? `<div class="tier-summary-grid no-print" role="group" aria-label="정시 공식 확인 행 구간별 필터">
+            ${tileSpecs
+              .map(([k, label, cnt]) => {
+                const selected = jeongsiFilter.tier === k;
+                return `
+              <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="jeongsi-tier-btn" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
+                <span class="tier-badge badge-${k}">${label}</span>
+                <span class="tier-count">${cnt}건</span>
+              </button>`;
+              })
+              .join("")}
+          </div>`
+        : ""
+    }
 
     <div class="status-chips-row no-print" role="group" aria-label="정시 비교 불가·미공개 필터">
       <button type="button" class="link-btn ${jeongsiFilter.tier === "uncomparable" ? "is-active" : ""}" data-action="jeongsi-tier-btn" data-val="${jeongsiFilter.tier === "uncomparable" ? "전체" : "uncomparable"}">
@@ -255,8 +259,6 @@ export function renderJeongsiResultsSection(state, data) {
           : ""
       }
     </section>
-
-    ${renderResultCaveatFooter()}
 
     <section class="card" aria-label="정시 입결 미수록 대학 정보">
       <h2 class="section-title">정시 입결 미수록 대학 정보 (${pendingUnivs.length}개 캠퍼스)</h2>
@@ -319,15 +321,8 @@ export function renderJeongsiView(state, data) {
       <div class="page-header">
         <h1 class="page-title" tabindex="-1">정시 입결 자료 탐색 · 과거 지표 참고</h1>
         <p class="page-subtitle">
-          정시 입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스 구분) · 대학 문서 원본 대조 숫자에만 '대학 원문 확인' 라벨을 표시해요.
+          정시 입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳을 대학별 원문과 함께 살펴보세요.
         </p>
-        ${
-          withMetrics !== null
-            ? `<p class="source-caption no-margin tabular">
-                지표 보유 ${withMetrics.toLocaleString()}건 (70%컷 수치 보유 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
-              </p>`
-            : ""
-        }
       </div>
 
       <section class="filter-panel no-print" aria-label="정시 검색 및 필터">
@@ -442,11 +437,19 @@ export function renderJeongsiView(state, data) {
         </details>
       </details>
 
-      <div class="concept-box">
-        <strong>수능 백분위 &amp; 원척도 주의</strong> — ${escapeHtml(GLOSSARY.percentile.plain)}<br />
-        <strong>모집군 (가·나·다군 · 군외 예외)</strong> — ${escapeHtml(GLOSSARY.recruitmentGroup.plain)}<br />
-        <strong>비교 차단 원칙</strong> — 대학별 국·수·탐 가중치·탐구 과목 수·영어 환산표·가산점·필수 응시 조건이 확인되지 않은 행은 단순 평균 백분위와 직접 비교하지 않고 원문 지표만 열람해요.
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>수능 백분위 · 모집군 · 비교 원칙 보기</summary>
+        <div class="guide-disclosure-body">
+          <p class="no-margin"><strong>수능 백분위와 원척도 주의</strong> — ${escapeHtml(GLOSSARY.percentile.plain)}</p>
+          <p class="no-margin"><strong>모집군 (가·나·다군 · 군외 예외)</strong> — ${escapeHtml(GLOSSARY.recruitmentGroup.plain)}</p>
+          <p class="no-margin"><strong>비교 차단 원칙</strong> — 대학별 가중치·영어 환산·가산점이 확인되지 않은 행은 단순 평균 백분위와 직접 비교하지 않고 원문 지표만 보여드려요.</p>
+          ${
+            withMetrics !== null
+              ? `<p class="source-caption no-margin tabular">지표 보유 ${withMetrics.toLocaleString()}건 (70%컷 ${legacyCut70?.toLocaleString() || "-"}건) · 공식 환산 비교 가능 ${formulaVerified}건</p>`
+              : ""
+          }
+        </div>
+      </details>
 
       <div id="jeongsi-dynamic-area" class="stack">
         ${renderJeongsiResultsSection(state, data)}

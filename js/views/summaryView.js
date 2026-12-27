@@ -95,12 +95,9 @@ function renderComparisonSection(compareItems, univMap, hasExplicitCompare = fal
           <span class="source-caption">현재 ${compareItems.length}개 선택</span>
         </div>
         <p class="source-caption mt-8 no-margin">${emptyGuide}</p>
-        <div class="notice-bar notice-info mt-10">
-          <span>${ICONS.alert}</span>
-          <span>
-            <strong>비교 기능 이용 안내:</strong> 대학마다 내신·수능 계산법과 반영 과목이 달라 공식 계산식이 아직 확인되지 않은 전형은 자동 점수 우열 비교를 꺼 두고, 담은 대학들의 발표 자료를 따로 정리해 참고용으로 보여드려요.
-          </span>
-        </div>
+        <p class="quiet-note-line mt-10">
+          <strong>비교 안내:</strong> 대학마다 내신·수능 계산법과 반영 과목이 달라 공식 계산식이 아직 확인되지 않은 전형은 자동 점수 우열 비교를 꺼 두고, 담은 대학들의 발표 자료를 따로 정리해 참고용으로 보여드려요.
+        </p>
       </section>
     `;
   }
@@ -119,8 +116,8 @@ function renderComparisonSection(compareItems, univMap, hasExplicitCompare = fal
           <p class="source-caption mt-4 no-margin">대학별 계산식과 반영 과목 기준이 모두 확인된 경우에만 한 표로 비교하고, 아직 확인되지 않은 전형은 오해를 막기 위해 대학별 자료를 따로 보여드려요.</p>
         </div>
         <div class="inline-actions-wrap no-print">
-          <button type="button" class="link-btn" data-action="copy-compare-csv">CSV 복사</button>
-          <button type="button" class="link-btn" data-action="download-compare-csv">CSV 다운로드</button>
+          <button type="button" class="link-btn" data-action="copy-compare-csv">표 파일 복사</button>
+          <button type="button" class="link-btn" data-action="download-compare-csv">표 파일 저장</button>
           ${hasExplicitCompare ? `<button type="button" class="link-btn" data-action="clear-compare">비교 비우기</button>` : ""}
         </div>
       </div>
@@ -273,7 +270,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
     <div class="stack">
       <div class="page-header no-print">
         <h1 class="page-title" tabindex="-1">입결 자료 요약 · 비교 카드</h1>
-        <p class="page-subtitle">담아둔 대학의 입결 영수증과 2~4개 비교, 개인정보 보호 공유·복사·A4 인쇄를 지원해요(작성일 서울 KST ${escapeHtml(today)}).</p>
+        <p class="page-subtitle">담아둔 대학의 입결 영수증과 2~4개 비교, 안전한 공유·복사·A4 인쇄를 한곳에서 정리해요(작성일 ${escapeHtml(today)} · 한국 시간).</p>
       </div>
 
       ${
@@ -295,7 +292,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
                 }
                 <div class="empty-actions mt-10">
                   <button type="button" class="btn-secondary" data-action="apply-shared-to-local">이 관심 목록을 내 저장소에 반영</button>
-                  <button type="button" class="btn-secondary" data-action="exit-shared-preview">내 기존 저장 상태로 돌아가기 (URL 정리)</button>
+                  <button type="button" class="btn-secondary" data-action="exit-shared-preview">내 기존 저장 상태로 돌아가기 (주소 정리)</button>
                 </div>
               </div>
             </section>`
@@ -305,88 +302,91 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       ${
         state.storageBlocked
           ? `<div class="notice-bar notice-warn no-print" role="status">
-              <span>브라우저 저장 공간이 차단되어 있어 현재 탭에서만 임시 동작 중이에요. 페이지를 닫기 전 인쇄하거나 CSV로 저장해 주세요.</span>
+              <span>브라우저 저장 공간이 차단되어 있어 현재 탭에서만 임시 동작 중이에요. 페이지를 닫기 전 인쇄하거나 표 파일로 저장해 주세요.</span>
             </div>`
           : ""
       }
 
-      <!-- 상단 출력·공유·기록 관리 영역 (공유·텍스트·A4 인쇄 각각 포함 항목 분리 미리보기) -->
-      <section class="card no-print stack" aria-label="공유·텍스트·인쇄 개인정보 설정">
+      <!-- 상단 출력·공유·기록 관리 영역 (주요 버튼 우선 · 세부 개인정보 설정 접힘 구조) -->
+      <section class="card no-print stack" aria-label="공유·텍스트·인쇄 설정">
         <div class="action-bar">
           <button type="button" class="btn-primary" data-action="print-summary">
             ${ICONS.print}
-            <span>A4 인쇄 / PDF 저장 (분량에 따라 자동 쪽 나누기${shareOpts.includeSensitiveInPrint ? " · 성적 포함" : " · 성적 제외 기본"})</span>
+            <span>A4 인쇄 · 문서 저장 (분량에 따라 자동 쪽 나누기${shareOpts.includeSensitiveInPrint ? " · 성적 포함" : " · 성적 제외 기본"})</span>
           </button>
           ${
             !shareOpts.includeSensitiveProfile
               ? `<button type="button" class="btn-secondary" data-action="copy-share-url">
                   ${ICONS.link}
-                  <span>공유 링크 복사 (성적 제외 · 기본)</span>
+                  <span>공유 주소 복사 (성적 제외 · 기본)</span>
                 </button>`
               : `<button type="button" class="btn-secondary" data-action="confirm-copy-sensitive-share">
                   ${ICONS.link}
-                  <span>포함 항목·위험 확인 후 성적 포함 링크 복사</span>
+                  <span>포함 항목 확인 후 성적 포함 주소 복사</span>
                 </button>`
           }
           <button type="button" class="btn-secondary" data-action="copy-summary-text">
             ${ICONS.copy}
-            <span>요약·상담 텍스트 복사 (${shareOpts.includeSensitiveInText ? "성적 포함" : "성적 제외 기본"})</span>
+            <span>요약·상담 글 복사 (${shareOpts.includeSensitiveInText ? "성적 포함" : "성적 제외 기본"})</span>
           </button>
         </div>
 
-        <div class="share-privacy-box">
-          <div class="share-options-row">
-            <label class="checkbox-row">
-              <input type="checkbox" data-action="toggle-share-saved-ids" ${shareOpts.includeSavedIds ? "checked" : ""} />
-              <span>공유 링크에 관심 대학 목록 포함</span>
-            </label>
-            <label class="checkbox-row">
-              <input type="checkbox" data-action="toggle-share-sensitive" ${shareOpts.includeSensitiveProfile ? "checked" : ""} />
-              <span>공유 링크에 성적·학년·영어 포함 (기본 꺼짐)</span>
-            </label>
-            <label class="checkbox-row">
-              <input type="checkbox" data-action="toggle-text-sensitive" ${shareOpts.includeSensitiveInText ? "checked" : ""} />
-              <span>요약 텍스트에 성적·학년·영어 포함 (기본 꺼짐)</span>
-            </label>
-            <label class="checkbox-row">
-              <input type="checkbox" data-action="toggle-print-sensitive" ${shareOpts.includeSensitiveInPrint ? "checked" : ""} />
-              <span>A4 인쇄에 성적·학년·영어 포함 (기본 꺼짐)</span>
-            </label>
-          </div>
+        <details class="guide-disclosure">
+          <summary>공유 · 글 복사 · 인쇄에 포함할 항목 바꾸기 (기본: 성적 제외)</summary>
+          <div class="guide-disclosure-body">
+            <div class="share-options-row">
+              <label class="checkbox-row">
+                <input type="checkbox" data-action="toggle-share-saved-ids" ${shareOpts.includeSavedIds ? "checked" : ""} />
+                <span>공유 주소에 관심 대학 목록 포함</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" data-action="toggle-share-sensitive" ${shareOpts.includeSensitiveProfile ? "checked" : ""} />
+                <span>공유 주소에 성적·학년·영어 포함 (기본 꺼짐)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" data-action="toggle-text-sensitive" ${shareOpts.includeSensitiveInText ? "checked" : ""} />
+                <span>요약 글에 성적·학년·영어 포함 (기본 꺼짐)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" data-action="toggle-print-sensitive" ${shareOpts.includeSensitiveInPrint ? "checked" : ""} />
+                <span>A4 인쇄에 성적·학년·영어 포함 (기본 꺼짐)</span>
+              </label>
+            </div>
 
-          <div class="export-preview-grid" aria-label="채널별 출력 항목 미리보기">
-            <div class="export-preview-item" data-export-preview="share">
-              <strong>1. 공유 링크:</strong>
-              <span>${escapeHtml(exportPreviews.share.includedFields.join(", ") || "기본 화면 링크만")}</span>
-              ${exportPreviews.share.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.share.excludedNotice)})</span>` : ""}
+            <div class="export-preview-grid" aria-label="채널별 출력 항목 미리보기">
+              <div class="export-preview-item" data-export-preview="share">
+                <strong>1. 공유 주소:</strong>
+                <span>${escapeHtml(exportPreviews.share.includedFields.join(", ") || "기본 화면 주소만")}</span>
+                ${exportPreviews.share.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.share.excludedNotice)})</span>` : ""}
+              </div>
+              <div class="export-preview-item" data-export-preview="text">
+                <strong>2. 글 복사:</strong>
+                <span>${escapeHtml(exportPreviews.text.includedFields.join(", "))}</span>
+                ${exportPreviews.text.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.text.excludedNotice)})</span>` : ""}
+              </div>
+              <div class="export-preview-item" data-export-preview="print">
+                <strong>3. A4 인쇄:</strong>
+                <span>${escapeHtml(exportPreviews.print.includedFields.join(", "))}</span>
+                ${exportPreviews.print.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.print.excludedNotice)})</span>` : ""}
+              </div>
             </div>
-            <div class="export-preview-item" data-export-preview="text">
-              <strong>2. 텍스트 복사:</strong>
-              <span>${escapeHtml(exportPreviews.text.includedFields.join(", "))}</span>
-              ${exportPreviews.text.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.text.excludedNotice)})</span>` : ""}
-            </div>
-            <div class="export-preview-item" data-export-preview="print">
-              <strong>3. A4 인쇄:</strong>
-              <span>${escapeHtml(exportPreviews.print.includedFields.join(", "))}</span>
-              ${exportPreviews.print.excludedNotice ? `<span class="source-caption">(${escapeHtml(exportPreviews.print.excludedNotice)})</span>` : ""}
-            </div>
-          </div>
 
-          ${
-            shareOpts.includeSensitiveProfile
-              ? `<div class="notice-bar notice-warn mt-8">
-                  <span>${ICONS.alert}</span>
-                  <span><strong>민감 성적 포함 주의:</strong> ${escapeHtml(sharePreview.warning)} 위 포함 항목을 확인한 뒤 복사 버튼을 눌러 주세요.</span>
-                </div>`
-              : `<p class="source-caption mt-4 no-margin">기본 설정에서는 공유 링크, 요약 텍스트 복사, A4 인쇄 모두 내신·백분위·영어·학년·계열을 제외합니다.</p>`
-          }
-        </div>
+            ${
+              shareOpts.includeSensitiveProfile
+                ? `<div class="notice-bar notice-warn mt-8">
+                    <span>${ICONS.alert}</span>
+                    <span><strong>민감 성적 포함 주의:</strong> ${escapeHtml(sharePreview.warning)} 위 포함 항목을 확인한 뒤 복사 버튼을 눌러 주세요.</span>
+                  </div>`
+                : `<p class="source-caption mt-4 no-margin">기본 설정에서는 공유 주소, 요약 글 복사, A4 인쇄 모두 내신·백분위·영어·학년·계열을 제외해요.</p>`
+            }
+          </div>
+        </details>
 
         ${
           state.clipboardFallbackText
             ? `<div class="clipboard-fallback-box" role="region" aria-label="수동 복사 영역">
                 <div class="section-head-between">
-                  <strong>클립보드 자동 복사가 차단되었어요 — 아래 내용을 직접 선택해 복사하세요</strong>
+                  <strong>자동 복사가 차단되었어요 — 아래 내용을 직접 선택해 복사하세요</strong>
                   <button type="button" class="link-btn" data-action="dismiss-clipboard-fallback">닫기</button>
                 </div>
                 <textarea class="clipboard-fallback-textarea" readonly rows="3" aria-label="복사할 내용">${escapeHtml(state.clipboardFallbackText)}</textarea>
@@ -396,7 +396,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
 
         <div class="privacy-cleanup-bar">
           <div class="privacy-cleanup-copy">
-            <strong>공용 기기 안내:</strong> 학교·도서관·PC방 등 공용 기기에서는 사용 후 아래 버튼으로 성적과 기록을 지워 주세요. (기본 설정에서는 성적 숫자를 브라우저 영구 저장소에 남기지 않아요.)
+            <strong>공용 기기 안내:</strong> 학교·도서관·공용 컴퓨터에서는 사용 후 기록을 지워 주세요.
           </div>
           <div class="inline-actions-wrap">
             <label class="checkbox-row">
@@ -416,7 +416,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
         <header class="summary-sheet-header">
           <div>
             <h2 class="summary-sheet-title">입시코치 입결 자료 참고 요약</h2>
-            <div class="source-caption tabular">작성일: ${escapeHtml(today)} (서울 KST) · 입결 자료 탐색 · 과거 지표 참고 (합격 확률 제시 아님)</div>
+            <div class="source-caption tabular">작성일: ${escapeHtml(today)} (한국 시간) · 과거 지표 참고 (합격 확률 아님)</div>
           </div>
           <span class="tier-badge badge-near">과거 원문 기준 참고용</span>
         </header>
@@ -441,9 +441,9 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
                   <div class="metric-val">${hasPct ? `${state.pct.toFixed(1)}%` : "미입력"}${hasEng ? ` (영${state.engGrade})` : ""}</div>
                 </div>
               </div>`
-            : `<div class="notice-bar notice-info" data-print-sensitive-excluded="true">
-                <span><strong>개인정보 보호 기본 모드:</strong> 내신·백분위·영어·학년·계열을 제외하고 관심 대학·전형·원문 지표만 표시·인쇄합니다. (성적까지 함께 인쇄하려면 상단 'A4 인쇄에 성적·학년·영어 포함'을 선택하세요.)</span>
-              </div>`
+            : `<p class="quiet-note-line" data-print-sensitive-excluded="true">
+                <strong>성적 제외 기본 모드:</strong> 개인 성적·학년·계열 없이 관심 대학과 원문 지표만 깔끔하게 정리해요.
+              </p>`
         }
 
         <div>
@@ -570,9 +570,9 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
                     .join("")}
                 </div>
               </div>`
-            : `<div class="notice-bar notice-info" data-print-strategy-excluded="true">
-                <span><strong>전략 참고 문구 제외(성적 제외 기본):</strong> 내신·학년·계열에서 파생되는 전략 참고 문구는 기본 요약과 A4 인쇄/PDF에 포함하지 않습니다.</span>
-              </div>`
+            : `<p class="quiet-note-line" data-print-strategy-excluded="true">
+                <strong>전략 문구 제외:</strong> 성적 제외 기본 모드에서는 개인 성적 기반 전략 문구를 인쇄에 포함하지 않아요.
+              </p>`
         }
 
         <footer class="summary-sheet-footer">

@@ -1,57 +1,57 @@
 /* ==========================================================================
-   입시코치 Design System (Stitch 시안 색상·토큰 기반 + 자체 번들 CSS)
-   - 큰 글자(최소 14px, 본문 16px), 큰 버튼(최소 44~48px), 한 화면 한 가지
-   - 4색 판정(초록 안정/파랑 적정/주황 소신/빨강 상향) — 전 색상 WCAG AA(>=4.5:1) 충족
-   - 외부 CDN 의존 없음, 모바일 우선 + 데스크톱 반응형 + A4 인쇄 최적화
+   입시코치 Design System — 입시 모르는 사람도 바로 쓰는 쉬움 중심 개편
+   - 큰 글자(최소 15px, 본문 17px, 제목 23~38px), 큰 버튼(최소 48~64px)
+   - 한 화면 한 질문, 정보 빽빽함 해소, 경고문 반복 제거, 한국말 중심
+   - 외부 CDN 의존 없음, 모바일 우선(320/390px) + 데스크톱 + A4 인쇄 최적화
    ========================================================================== */
 
 :root {
-  --primary: #001840;
-  --primary-container: #162d59;
+  --primary: #102a4c;
+  --primary-container: #1b3b66;
   --on-primary: #ffffff;
-  --on-primary-container: #d9e2ff;
+  --on-primary-container: #dce8ff;
 
-  --surface: #f8f9ff;
-  --surface-low: #eff4ff;
+  --surface: #f7f8fa;
+  --surface-low: #eff3f8;
   --surface-card: #ffffff;
-  --on-surface: #0b1c30;
-  --on-surface-muted: #44464f;
-  --outline: #c5c6d0;
-  --outline-strong: #767885;
+  --on-surface: #111827;
+  --on-surface-muted: #475569;
+  --outline: #d5dde8;
+  --outline-strong: #8795a8;
 
-  /* 4색 판정 체계 (전 색상 흰 글자 대비 >= 6.0:1 WCAG AA 충족) */
+  /* 4색 상태 체계 (전 색상 WCAG AA >= 4.5:1 충족) */
   --safe: #006d30;
-  --safe-bg: #e6f9ec;
-  --safe-ink: #003916;
+  --safe-bg: #e7f6ec;
+  --safe-ink: #074220;
 
   --appropriate: #1d4ed8;
-  --appropriate-bg: #e8efff;
-  --appropriate-ink: #001551;
+  --appropriate-bg: #eaf1ff;
+  --appropriate-ink: #0f296b;
 
   --bold: #9a4e00;
-  --bold-bg: #fff1e0;
-  --bold-ink: #4d2600;
+  --bold-bg: #fff3e4;
+  --bold-ink: #572b00;
 
   --reach: #bf0715;
-  --reach-bg: #ffe8e8;
-  --reach-ink: #410002;
+  --reach-bg: #ffebeb;
+  --reach-ink: #5c060c;
 
-  --pending: #5a5d68;
-  --pending-bg: #eef0f6;
-  --pending-ink: #2c2f38;
+  --pending: #525b6a;
+  --pending-bg: #eef2f6;
+  --pending-ink: #2c3442;
 
-  /* 큰 글자 타이포그래피 체계 (최소 14px 엄수) */
-  --text-heading: 1.375rem;   /* 22px */
-  --text-body: 1rem;          /* 16px */
-  --text-sm: 0.875rem;        /* 14px — 모든 보조 문구 최소 크기 */
+  /* 큰 글자 타이포그래피 체계 (최소 15px, 본문 17px) */
+  --text-heading: 1.4375rem;  /* 23px */
+  --text-body: 1.0625rem;     /* 17px */
+  --text-sm: 0.9375rem;       /* 15px — 모든 보조 문구 최소 크기 */
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 24, 64, 0.06);
-  --shadow-md: 0 6px 20px rgba(0, 24, 64, 0.1);
+  --shadow-sm: 0 2px 10px rgba(16, 42, 76, 0.05);
+  --shadow-md: 0 8px 24px rgba(16, 42, 76, 0.09);
 }
 
 *, *::before, *::after {
@@ -70,7 +70,8 @@ body {
   color: var(--on-surface);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: var(--text-body);
-  line-height: 1.55;
+  line-height: 1.65;
+  word-break: keep-all;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   max-width: 100%;
@@ -7012,6 +7013,744 @@ button.tier-tile:hover {
 .off27-amend-box ul {
   margin: 6px 0 0;
   padding-left: 18px;
+}
+
+/* ==========================================================================
+   Ease-First Overall Redesign Layer (쉬움 중심 전체 디자인 개편)
+   - 밝고 고요한 상단 바 · 넉넉한 여백 · 큰 글자(17px/15px) · 큰 버튼(52~68px)
+   - 한 화면 한 질문 집중 · 경고문 반복 해소(접힘 안내) · 모바일 390px 단순화
+   ========================================================================== */
+
+/* 1. 밝고 정돈된 상단 네비게이션 바 */
+.top-nav {
+  background-color: rgba(255, 255, 255, 0.96);
+  color: var(--primary);
+  border-bottom: 1px solid var(--outline);
+  box-shadow: 0 1px 6px rgba(16, 42, 76, 0.04);
+}
+
+.top-nav :focus-visible {
+  outline: 3px solid var(--appropriate);
+  outline-offset: 2px;
+}
+
+.top-nav-inner {
+  max-width: 1160px;
+  padding: 10px 20px;
+  gap: 14px;
+}
+
+.brand-btn {
+  color: var(--primary);
+  min-height: 48px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: 0;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--primary);
+}
+
+.brand-sub {
+  color: var(--on-surface-muted);
+  font-weight: 600;
+}
+
+.nav-tab {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.nav-tab:hover {
+  background-color: var(--surface-low);
+  color: var(--primary);
+}
+
+.nav-tab.is-active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.nav-tab.is-active .saved-count-pill {
+  background-color: #ffffff;
+  color: var(--primary);
+}
+
+.mode-switch-btn,
+.help-btn {
+  min-height: 46px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.mode-switch-btn {
+  border: 1.5px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
+}
+
+.mode-switch-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+}
+
+.help-btn {
+  border: 1.5px solid #c3d6fb;
+  background-color: var(--appropriate-bg);
+  color: var(--appropriate-ink);
+}
+
+.help-btn:hover {
+  background-color: #dbe8ff;
+}
+
+/* 2. 넉넉한 여백과 큰 글자 리듬 */
+.app-main {
+  max-width: 1020px;
+  padding: 24px 18px 116px;
+}
+
+.mode-tree .app-main {
+  padding: 28px 18px 64px;
+}
+
+@media (min-width: 980px) {
+  .app-main {
+    padding: 32px 28px 64px;
+  }
+  .mode-tree .app-main {
+    padding: 40px 28px 72px;
+  }
+}
+
+.stack {
+  gap: 22px;
+}
+
+.tree-stage {
+  max-width: 880px;
+  gap: 26px;
+}
+
+.dual-entry-stage {
+  max-width: 960px;
+}
+
+.page-header {
+  gap: 8px;
+}
+
+.page-title {
+  font-size: clamp(1.625rem, 3.6vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.28;
+  color: var(--primary);
+}
+
+.page-subtitle {
+  font-size: var(--text-body);
+  color: var(--on-surface-muted);
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+.card {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.section-title {
+  font-size: var(--text-heading);
+  line-height: 1.32;
+  color: var(--primary);
+}
+
+/* 3. 큰 버튼 · 큰 입력창 */
+.btn-primary {
+  min-height: 58px;
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.btn-secondary {
+  min-height: 52px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  background-color: var(--surface-low);
+}
+
+.link-btn {
+  min-height: 46px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.link-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+.save-btn,
+.compare-btn {
+  min-height: 46px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.search-input-wrap {
+  min-height: 58px;
+  padding: 0 10px 0 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline-strong);
+  background-color: #ffffff;
+}
+
+.search-input {
+  min-height: 54px;
+  font-size: var(--text-body);
+}
+
+.bu-big-search {
+  min-height: 62px;
+  border-radius: var(--radius-lg);
+}
+
+.bu-big-search .search-input {
+  font-size: 1.125rem;
+}
+
+.filter-chip {
+  min-height: 48px;
+  padding: 10px 16px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.select-light {
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: var(--text-body);
+}
+
+.seg-btn {
+  min-height: 52px;
+  font-size: var(--text-body);
+}
+
+/* 4. 한 화면 한 질문 — 첫 화면 & 초심자 단계 집중 */
+.dual-entry-stage .tree-question-head {
+  gap: 10px;
+}
+
+.dual-entry-stage .tree-question-title {
+  font-size: clamp(1.85rem, 4.6vw, 2.5rem);
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+}
+
+.dual-entry-stage .tree-question-sub {
+  font-size: 1.125rem;
+  color: var(--on-surface-muted);
+  line-height: 1.55;
+}
+
+.dual-entry-grid {
+  gap: 20px;
+}
+
+.entry-card {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  gap: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.entry-card-direct {
+  border-top: 1px solid var(--outline);
+  background-color: var(--surface-card);
+}
+
+.entry-card-beginner {
+  border-top: 1px solid #cce3d4;
+  background-color: #f6fbf8;
+}
+
+.entry-card-title {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.entry-card-sub {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.55;
+}
+
+.beginner-choice-btn,
+.beginner-target-btn {
+  min-height: 66px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #cfd8e3;
+  background-color: #ffffff;
+  gap: 12px;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out, transform 140ms ease-out;
+}
+
+.beginner-choice-btn:hover,
+.beginner-target-btn:hover {
+  border-color: var(--primary);
+  background-color: var(--surface-low);
+  transform: translateY(-1px);
+}
+
+.beginner-choice-btn strong,
+.beginner-target-btn strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.35;
+}
+
+.beginner-choice-btn span,
+.beginner-target-btn span {
+  font-size: var(--text-sm);
+  color: var(--on-surface-muted);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+/* 초심자 후속 질문이 열리면 그 한 질문에 집중 (한 화면 한 질문) */
+.dual-entry-stage[data-beginner-active="true"] .dual-entry-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dual-entry-stage[data-beginner-active="true"] .entry-card-direct {
+  display: none;
+}
+
+.dual-entry-stage[data-beginner-active="true"] .mobile-first-entry-bar {
+  display: none;
+}
+
+.quick-chip-btn {
+  min-height: 46px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-low);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.quick-chip-btn:hover {
+  background-color: var(--appropriate-bg);
+  border-color: var(--appropriate);
+}
+
+.root-secondary-details {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-card);
+  padding: 14px 20px;
+}
+
+.root-secondary-summary {
+  min-height: 48px;
+  font-size: var(--text-body);
+}
+
+/* 5. 경고문 반복 해소 — 접힘 도움말 & 차분한 안내 줄 */
+.guide-disclosure {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  padding: 10px 16px;
+}
+
+.guide-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.guide-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-disclosure > summary::after {
+  content: "▾";
+  color: var(--on-surface-muted);
+  flex-shrink: 0;
+}
+
+.guide-disclosure[open] > summary::after {
+  content: "▴";
+}
+
+.guide-disclosure-body {
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--outline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--on-surface);
+  line-height: 1.6;
+}
+
+.quiet-note-line {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-low);
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.quiet-note-line strong {
+  color: var(--primary);
+}
+
+/* 6. 밝고 시원한 결과 배너 & 자유 탐색 입력 카드 (어두운 무거운 박스 해소) */
+.tree-result-banner {
+  background: var(--surface-card);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-xl);
+  padding: 24px 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tree-result-banner :focus-visible {
+  outline: 3px solid var(--appropriate);
+  outline-offset: 2px;
+}
+
+.tree-result-title {
+  font-size: clamp(1.5rem, 3.6vw, 1.95rem);
+  color: var(--primary);
+}
+
+.tree-result-summary {
+  color: var(--primary);
+}
+
+.tree-result-disclaimer,
+.bu-banner-univ {
+  color: var(--on-surface-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.tree-banner-btn {
+  min-height: 46px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--outline);
+  background-color: var(--surface);
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.tree-banner-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+  text-decoration: none;
+}
+
+.input-panel {
+  background-color: var(--surface-card);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.input-panel :focus-visible {
+  outline: 3px solid var(--appropriate);
+  outline-offset: 2px;
+}
+
+.input-panel-inner {
+  background-color: transparent;
+  padding: 0;
+  gap: 18px;
+}
+
+.input-panel .field-label {
+  color: var(--on-surface);
+  font-size: var(--text-sm);
+}
+
+.input-panel .segmented {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+}
+
+.input-panel .seg-btn {
+  color: var(--on-surface-muted);
+}
+
+.input-panel .seg-btn.is-active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.input-panel .stepper-btn {
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border: 1px solid var(--outline);
+}
+
+.input-panel .stepper-btn:hover {
+  background-color: #dce7f7;
+}
+
+.input-panel .big-input-wrap {
+  border: 1.5px solid var(--outline);
+}
+
+.input-panel .select-big {
+  background-color: #ffffff;
+  color: var(--on-surface);
+  border: 1.5px solid var(--outline);
+}
+
+.input-panel .input-reenter-hint {
+  color: var(--on-surface-muted);
+}
+
+/* 7. 입결 카드 & 2027 공식 요건 카드 빽빽함 해소 */
+.results-list {
+  gap: 18px;
+}
+
+.result-card {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  gap: 16px;
+}
+
+.result-dept {
+  font-size: 1.25rem;
+  line-height: 1.32;
+}
+
+.result-submeta {
+  gap: 6px 8px;
+  margin-top: 6px;
+}
+
+.verdict-box {
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.metrics-row {
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.metric-cell {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1px solid #e4eaf2;
+  gap: 5px;
+}
+
+.metric-val {
+  font-size: 1.1875rem;
+}
+
+.metric-receipt-toggle {
+  min-height: 44px;
+}
+
+.off27-card {
+  padding: 24px;
+  border-left-width: 5px;
+}
+
+.off27-track-title {
+  margin: 10px 0 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.off27-fact-grid {
+  gap: 12px;
+}
+
+.off27-fact-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1px solid #e2e8f0;
+  gap: 6px;
+}
+
+.off27-fact-line {
+  font-size: var(--text-sm);
+  line-height: 1.58;
+}
+
+.past-separate-notice {
+  border: 1px solid #f2cf9b;
+  border-left: 5px solid var(--bold);
+  background-color: #fffbf2;
+  padding: 20px 22px;
+}
+
+.tree-input-card {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  gap: 22px;
+}
+
+.summary-sheet {
+  border: 1.5px solid var(--outline-strong);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  gap: 22px;
+}
+
+/* 8. 모바일 첫 화면 단순화 (<= 819px · 390px/320px 무넘침 · 큰 터치 영역) */
+.mobile-first-entry-bar {
+  gap: 10px;
+}
+
+.mobile-entry-pill {
+  min-height: 54px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--outline);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+}
+
+.mobile-entry-pill-primary {
+  background-color: var(--safe-bg);
+  border-color: #7cc995;
+  color: var(--safe-ink);
+}
+
+@media (max-width: 819px) {
+  .top-nav-inner {
+    padding: 8px 14px;
+  }
+  .mode-tree .app-main {
+    padding: 18px 14px 48px;
+  }
+  .dual-entry-stage {
+    gap: 14px;
+  }
+  .dual-entry-stage .tree-question-title {
+    font-size: 1.55rem;
+    line-height: 1.25;
+  }
+  .dual-entry-stage .tree-question-sub {
+    font-size: var(--text-sm);
+  }
+  .dual-entry-stage .entry-card {
+    padding: 18px 16px;
+    gap: 12px;
+  }
+  .dual-entry-stage .entry-card-title {
+    font-size: 1.125rem;
+  }
+  .dual-entry-stage .beginner-choice-btn {
+    min-height: 58px;
+    padding: 14px 16px;
+  }
+  .dual-entry-stage .beginner-choice-btn div > span {
+    display: none;
+  }
+  .dual-entry-stage .quick-example-chips > :nth-child(n + 4) {
+    display: none;
+  }
+  .card,
+  .tree-input-card,
+  .result-card,
+  .off27-card,
+  .summary-sheet {
+    padding: 18px 16px;
+  }
+  .tree-result-banner {
+    padding: 18px 16px;
+  }
+}
+
+.site-footer {
+  margin-top: 32px;
+  border-top: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  padding: 20px 18px 96px;
+}
+
+@media (min-width: 820px) {
+  .site-footer {
+    padding: 22px 28px 32px;
+  }
 }
 
 /* ==========================================================================

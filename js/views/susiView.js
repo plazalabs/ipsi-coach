@@ -188,18 +188,22 @@ export function renderSusiResultsSection(state, data) {
   ];
 
   return `
-    <div class="tier-summary-grid no-print" role="group" aria-label="동일 공식 확인 행 구간별 필터">
-      ${tileSpecs
-        .map(([k, label, cnt]) => {
-          const selected = susiFilter.tier === k;
-          return `
-        <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="susi-tier-btn" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
-          <span class="tier-badge badge-${k}">${label}</span>
-          <span class="tier-count">${cnt}건</span>
-        </button>`;
-        })
-        .join("")}
-    </div>
+    ${
+      tierCounts.comparableTotal > 0
+        ? `<div class="tier-summary-grid no-print" role="group" aria-label="동일 공식 확인 행 구간별 필터">
+            ${tileSpecs
+              .map(([k, label, cnt]) => {
+                const selected = susiFilter.tier === k;
+                return `
+              <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="susi-tier-btn" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
+                <span class="tier-badge badge-${k}">${label}</span>
+                <span class="tier-count">${cnt}건</span>
+              </button>`;
+              })
+              .join("")}
+          </div>`
+        : ""
+    }
 
     <div class="status-chips-row no-print" role="group" aria-label="비교 보류·단순 참고 분류 필터">
       <button type="button" class="link-btn ${susiFilter.tier === "uncomparable" ? "is-active" : ""}" data-action="susi-tier-btn" data-val="${susiFilter.tier === "uncomparable" ? "전체" : "uncomparable"}">
@@ -282,8 +286,6 @@ export function renderSusiResultsSection(state, data) {
       }
     </section>
 
-    ${renderResultCaveatFooter()}
-
     <section class="card" aria-label="수시 입결 미수록 대학 정보">
       <h2 class="section-title">수시 입결 미수록 대학 정보 (${pendingUnivs.length}개 캠퍼스)</h2>
       <p class="source-caption mb-14">
@@ -346,15 +348,8 @@ export function renderSusiView(state, data) {
       <div class="page-header">
         <h1 class="page-title" tabindex="-1">수시 입결 자료 탐색 · 과거 지표 참고</h1>
         <p class="page-subtitle">
-          수시 입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳 (전체 대학 정보 ${(data.universities || []).length}개 캠퍼스 구분) · 대학 문서 원본 대조 숫자에만 '대학 원문 확인' 라벨을 표시해요.
+          수시 입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳을 대학별 원문과 함께 살펴보세요.
         </p>
-        ${
-          withMetrics !== null
-            ? `<p class="source-caption no-margin tabular">
-                지표 보유 ${withMetrics.toLocaleString()}건 (70%컷 수치 보유 ${legacyCut70?.toLocaleString() || "-"}건) · <strong>공식 환산 비교 가능 ${formulaVerified}건</strong> (전 행 원문 열람 참고)
-              </p>`
-            : ""
-        }
       </div>
 
       <section class="filter-panel no-print" aria-label="수시 검색 및 지역·전형 필터">
@@ -447,10 +442,18 @@ export function renderSusiView(state, data) {
         </div>
       </details>
 
-      <div class="concept-box">
-        <strong>비교 차단 원칙</strong> — ${escapeHtml(GLOSSARY.comparisonPolicy.plain)}<br />
-        <strong>70%컷 정의</strong> — ${escapeHtml(GLOSSARY.cut70.plain)}
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>70%컷 뜻과 비교 차단 원칙 보기</summary>
+        <div class="guide-disclosure-body">
+          <p class="no-margin"><strong>비교 차단 원칙</strong> — ${escapeHtml(GLOSSARY.comparisonPolicy.plain)}</p>
+          <p class="no-margin"><strong>70%컷 정의</strong> — ${escapeHtml(GLOSSARY.cut70.plain)}</p>
+          ${
+            withMetrics !== null
+              ? `<p class="source-caption no-margin tabular">지표 보유 ${withMetrics.toLocaleString()}건 (70%컷 ${legacyCut70?.toLocaleString() || "-"}건) · 공식 환산 비교 가능 ${formulaVerified}건</p>`
+              : ""
+          }
+        </div>
+      </details>
 
       <div id="susi-dynamic-area" class="stack">
         ${renderSusiResultsSection(state, data)}

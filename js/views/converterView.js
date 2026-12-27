@@ -255,13 +255,16 @@ export function renderConverterView(state) {
         <p class="page-subtitle">교육부 2026 고등학교 기재요령 기반 9등급·5등급 공식 석차 계산과 분포 가정 평균 추정(비공식)을 명확히 분리해 제공해요.</p>
       </div>
 
-      <div class="concept-box">
-        <strong>적용 학년 코호트 안내</strong> — ${escapeHtml(COHORT_SCALE_GUIDE)}<br />
-        <strong>석차 · 중간석차백분율</strong> — ${escapeHtml(GLOSSARY.rankPercentile.plain)}
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>학년별 내신 등급제와 중간석차백분율 뜻 보기</summary>
+        <div class="guide-disclosure-body">
+          <p class="no-margin"><strong>적용 학년 안내</strong> — ${escapeHtml(COHORT_SCALE_GUIDE)}</p>
+          <p class="no-margin"><strong>석차 · 중간석차백분율</strong> — ${escapeHtml(GLOSSARY.rankPercentile.plain)}</p>
+        </div>
+      </details>
 
       <section class="card no-print">
-        <span class="field-label-dark">모드 선택 (공식 석차 계산 vs 비공식 평균 추정 분리)</span>
+        <span class="field-label-dark">계산 방식 고르기 (공식 석차 계산과 비공식 평균 추정 분리)</span>
         <div class="segmented segmented-light segmented-3" role="group" aria-label="계산 모드 선택">
           <button type="button" class="seg-btn ${mode === "rank" ? "is-active" : ""}" data-action="conv-mode" data-val="rank" aria-pressed="${mode === "rank"}">공식 석차 계산 (9·5등급)</button>
           <button type="button" class="seg-btn ${mode === "5to9" ? "is-active" : ""}" data-action="conv-mode" data-val="5to9" aria-pressed="${mode === "5to9"}">5→9 평균 추정 (비공식)</button>

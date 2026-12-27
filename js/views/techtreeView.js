@@ -169,10 +169,9 @@ export function renderSusiTechTreeResultsOnly(state, data) {
 
       ${renderNewHighlightsButtons(result.customSummary.newHighlights, "susi")}
 
-      <div class="notice-bar notice-info">
-        <span>${ICONS.alert}</span>
-        <span><strong>미검증 시나리오 안내:</strong> ${escapeHtml(result.disclaimer)}</span>
-      </div>
+      <p class="quiet-note-line">
+        <strong>미검증 시나리오 안내:</strong> ${escapeHtml(result.disclaimer)}
+      </p>
 
       <div class="mt-8" aria-label="수시 가상 시나리오 단계">
         <div class="section-head-between mb-12">
@@ -231,13 +230,9 @@ function renderJeongsiTechTreeSection(state, data) {
   const extraMath = state.techtree?.extraMath || 0;
 
   return `
-    <div class="notice-bar notice-warn">
-      <span>${ICONS.alert}</span>
-      <div>
-        <strong>문제당 백분위 환산은 미검증 참고 시나리오예요 (지원 적격·합격 예측 아님).</strong><br />
-        ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)} (모델 ${escapeHtml(QUESTION_SCENARIO_MODEL.version)} · 국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)
-      </div>
-    </div>
+    <p class="quiet-note-line">
+      <strong>미검증 참고 시나리오 안내:</strong> 문제당 백분위 환산은 합격 예측이 아닌 참고용 가정(${escapeHtml(QUESTION_SCENARIO_MODEL.version)} · 국·수 각 최대 +${QUESTION_SCENARIO_MODEL.maxKor}문항)이에요. ${escapeHtml(QUESTION_SCENARIO_MODEL.assumptions)}
+    </p>
 
     <section class="tree-input-card" aria-label="정시 문항 시나리오 설정">
       <div class="input-grid-2">
@@ -387,9 +382,9 @@ function renderSaenggibuGuideSection(state, data) {
   const order = ["교과", "학종", "논술", "정시"];
   return `
     <section aria-label="전형별 생기부 쉬운 말 가이드" class="stack">
-      <div class="concept-box">
-        <strong>생기부(학교생활기록부)란?</strong> 고등학교 3년 동안 이수한 과목과 수업·탐구 기록이에요. 전형마다 반영 방식이 다르므로 목표 대학의 공식 모집요강과 아래 2027 학종 서류평가 요소(원문 근거 A)를 확인하세요.
-      </div>
+      <p class="quiet-note-line">
+        <strong>생기부(학교생활기록부)란?</strong> 고등학교 3년 동안 이수한 과목과 수업·탐구 기록이에요. 전형마다 반영 방식이 다르므로 목표 대학의 공식 모집요강과 아래 2027 학종 서류평가 요소를 확인하세요.
+      </p>
 
       <div class="tt-guide-grid">
         ${order

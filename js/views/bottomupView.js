@@ -239,12 +239,14 @@ function renderOfficial2027Section(profile, state) {
         </div>
       </div>
 
-      <div class="notice-bar notice-info">
-        <span>${ICONS.alert}</span>
-        <span>
-          <strong>전체 확인 vs 일부 확인 안내:</strong> <strong>전체 확인</strong>(9/9 항목 근거 확인 또는 해당없음)과 <strong>일부 확인</strong>(미확인 항목 포함)을 구분 표시합니다. ‘전체 확인’도 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 비고와 원문 모집요강을 함께 확인하세요.
-        </span>
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>전체 확인과 일부 확인의 차이 보기</summary>
+        <div class="guide-disclosure-body">
+          <p class="no-margin">
+            <strong>전체 확인</strong>은 9개 공식 항목의 근거가 확인되었거나 해당없음으로 정리된 전형이고, <strong>일부 확인</strong>은 미확인 항목이 남아 있는 전형이에요. 전체 확인 전형도 최신 변경공지나 예외 규정이 있을 수 있으니 지원 전 대학 입학처 모집요강을 꼭 확인해 주세요.
+          </p>
+        </div>
+      </details>
 
       <div class="off27-grid">
         ${items
@@ -334,7 +336,7 @@ function renderOfficial2027Section(profile, state) {
                 </div>
 
                 <details class="off27-details mt-10">
-                  <summary class="details-summary-btn">9개 공식 요건 항목·비고·PDF 쪽수 근거 전체 보기 (반영교과 · 필수응시과목·예외 · 감점 · 일정)</summary>
+                  <summary class="details-summary-btn">9개 공식 요건 항목·비고·원문 쪽수 근거 전체 보기 (반영교과 · 필수응시과목·예외 · 감점 · 일정)</summary>
                   <div class="off27-all-facts mt-10">
                     ${FACT_NAMES_2027.map((fk) => {
                       const f = item.facts[fk];
@@ -590,16 +592,14 @@ function renderSubjects2028Section(subjects2028, univ) {
 
       ${bodyHtml}
 
-      <div class="notice-bar notice-info mt-14">
-        <span>${ICONS.alert}</span>
-        <div>
-          <strong>필수 이수 기준(지원 자격)이 아닌 참고 자료예요.</strong> ${escapeHtml(notice)}<br />
-          <span class="source-caption">
-            출처: ${escapeHtml(source)}
-            ${sourceUrl ? ` · ${renderSafeExternalLink(sourceUrl, "공식 배포처 보기 ↗")}` : ""}
-          </span>
-        </div>
-      </div>
+      <p class="quiet-note-line mt-14">
+        <strong>참고 자료 안내:</strong> 필수 이수 기준(지원 자격)이 아니에요. ${escapeHtml(notice)}
+        <br />
+        <span>
+          출처: ${escapeHtml(source)}
+          ${sourceUrl ? ` · ${renderSafeExternalLink(sourceUrl, "공식 배포처 보기 ↗")}` : ""}
+        </span>
+      </p>
     </section>
   `;
 }
@@ -630,7 +630,7 @@ function renderBeginnerSummaryBanner(profile, state) {
 
   return `
     <section class="card beginner-first-card" data-beginner-summary="true" aria-label="처음인 학생을 위한 핵심 요약">
-      <div class="entry-eyebrow entry-eyebrow-beginner mb-8">처음인 학생 순서: 1. 2027 지원 조건 → 2. 과거 수치 뜻 → 3. 다음 행동</div>
+      <h2 class="section-title mb-10">처음이라면 이 3가지만 먼저 보세요</h2>
       <ol class="beginner-three-lines">
         <li><strong>지원 조건(2027):</strong> ${escapeHtml(line1)}</li>
         <li><strong>과거 입결 뜻:</strong> ${escapeHtml(line2)}</li>
@@ -687,12 +687,9 @@ function renderBeginnerNextActionsCard(profile) {
         </div>
       </div>
 
-      <div class="notice-bar notice-info mt-12">
-        <span>${ICONS.alert}</span>
-        <span>
-          <strong>공식 원서접수 구분 안내:</strong> 이 앱의 '요약 담기·비교함'은 후보 정리용이며 실제 원서 제출이 아닙니다. 실제 원서 접수는 대학별 접수 기간에 공식 원서접수 사이트(${renderSafeExternalLink("https://apply.jinhakapply.com", "진학어플라이 ↗")} · ${renderSafeExternalLink("https://www.uwayapply.com", "유웨이어플라이 ↗")})에서 진행합니다.
-        </span>
-      </div>
+      <p class="quiet-note-line mt-12">
+        <strong>원서 접수 안내:</strong> 이 앱의 저장·비교함은 후보 정리용이며 실제 원서 제출이 아니에요. 실제 원서는 접수 기간에 공식 원서접수 사이트(${renderSafeExternalLink("https://apply.jinhakapply.com", "진학어플라이 ↗")} · ${renderSafeExternalLink("https://www.uwayapply.com", "유웨이어플라이 ↗")})에서 접수하세요.
+      </p>
     </section>
   `;
 }
@@ -812,8 +809,6 @@ function renderSelectedTargetDetail(profile, state) {
         </div>
       </details>
 
-      ${renderResultCaveatFooter()}
-
       ${renderSubjects2028Section(profile.subjects2028, profile.univ)}
 
       ${renderBeginnerNextActionsCard(profile)}
@@ -881,10 +876,7 @@ export function renderBottomupCardsOnly(profile, state) {
     ? `
       <section id="bu-past-cutoff-section" class="stack" data-section-role="past-cutoff-results" aria-label="과거 입결 결과 및 입결 영수증">
         <div class="section-head-between">
-          <div>
-            <h2 class="section-title no-margin">과거 입결 결과 · 입결 영수증 (${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·") || "과거")})</h2>
-            <p class="source-caption mt-4 no-margin">작년 입결 자료와 위 2027학년도 지원 요건은 자동 연결하지 않고 각각 따로 보여드립니다.</p>
-          </div>
+          <h2 class="section-title no-margin">과거 입결 결과 · 입결 영수증 (${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·") || "과거")})</h2>
           <span class="source-caption">수록 범위: ${escapeHtml(profile.coveredTrackLabels.filter((x) => x.startsWith("과거")).join(" · ") || "미수록")}</span>
         </div>
         <div class="bu-tracks-grid bu-tracks-stack">

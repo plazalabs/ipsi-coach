@@ -401,9 +401,9 @@ function updateNavIndicators() {
 
   const modeBtn = document.getElementById("header-mode-btn");
   if (modeBtn) {
-    modeBtn.textContent = isTreeMode ? "자유 탐색" : "처음 화면";
+    modeBtn.textContent = isTreeMode ? "전체 메뉴" : "처음 화면";
     modeBtn.setAttribute("data-action", isTreeMode ? "enter-virtual-mode" : "tree-reset");
-    modeBtn.setAttribute("aria-label", isTreeMode ? "자유 탐색 모드로 전환" : "첫 화면(두 입구)으로 이동");
+    modeBtn.setAttribute("aria-label", isTreeMode ? "전체 메뉴 둘러보기로 전환" : "첫 화면으로 이동");
   }
 
   const counts = getSummaryCompareCounts(state);
@@ -1928,7 +1928,7 @@ function handleAction(target, eventType) {
       // P1-05: 구형 쿼리 공유(?...) URL 쿼리 파라미터 완전 제거!
       history.replaceState(null, "", `${window.location.pathname}#summary`);
       render();
-      showToast("공유 목록을 내 저장소에 반영하고 URL 쿼리를 정리했어요.");
+      showToast("공유 목록을 내 저장소에 반영하고 주소를 정리했어요.");
       break;
     }
     case "exit-shared-preview": {
@@ -1942,7 +1942,7 @@ function handleAction(target, eventType) {
       // P1-05: 미리보기 종료 시 구형 쿼리(?gpa=...)를 URL에서 제거!
       history.replaceState(null, "", `${window.location.pathname}#summary`);
       render({ focusHeading: true });
-      showToast("내 기존 저장 상태로 돌아왔고 URL 쿼리를 정리했어요.");
+      showToast("내 기존 저장 상태로 돌아왔고 주소를 정리했어요.");
       break;
     }
     case "dismiss-clipboard-fallback": {
@@ -2002,7 +2002,7 @@ function handleAction(target, eventType) {
     case "copy-compare-csv": {
       const items = getCompareEvaluatedItems(state, data, { includeScores: false });
       const csv = buildComparisonCsv(items, getOrBuildUnivMap(data.universities));
-      copyToClipboard(csv, "비교 결과 CSV를 복사했어요!");
+      copyToClipboard(csv, "비교 결과 표 파일을 복사했어요!");
       break;
     }
     case "download-compare-csv": {
@@ -2018,11 +2018,11 @@ function handleAction(target, eventType) {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast("비교 CSV 파일을 내려받았어요.");
+        showToast("비교 표 파일을 내려받았어요.");
       } catch {
         state.clipboardFallbackText = csv;
         render();
-        showToast("자동 다운로드가 차단되어 아래 복사 영역에 CSV를 표시했어요.");
+        showToast("자동 저장이 차단되어 아래 복사 영역에 표 내용을 표시했어요.");
       }
       break;
     }

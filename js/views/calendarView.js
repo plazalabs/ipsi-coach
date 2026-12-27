@@ -30,6 +30,10 @@ const COMMON_CAT_META = {
   school: { badge: "학사 시즌", cls: "cal-ev-school" },
 };
 
+function formatCalendarTextKo(text) {
+  return String(text || "").replace(/\s+vs\s+/g, " · ");
+}
+
 function renderEventChip(ev, monthNum) {
   const meta = COMMON_CAT_META[ev.category] || COMMON_CAT_META.school;
   const isConfirmed = ev.dateType === "confirmed";
@@ -106,7 +110,7 @@ function renderSemesterBoard(semester, visibleGrades, validity, selectedMonth) {
                           class="cal-cell cal-cell-${grade.id} ${isNow ? "is-current-month" : ""} ${isSelected ? "is-selected-month" : ""}"
                           data-action="cal-month"
                           data-month="${m.month}"
-                          aria-label="${escapeHtml(m.label)} ${escapeHtml(grade.label)}: ${escapeHtml(task.title)}"
+                          aria-label="${escapeHtml(m.label)} ${escapeHtml(grade.label)}: ${escapeHtml(formatCalendarTextKo(task.title))}"
                         >
                           <span class="cal-cell-pill cal-pill-${grade.id}">${escapeHtml(task.short)}</span>
                           <span class="cal-cell-kw">${escapeHtml(task.keyword)}</span>
@@ -183,10 +187,10 @@ export function renderCalendarDetailCard(calendarData, selectedMonth, validity, 
                   <span class="cal-grade-badge cal-badge-${grade.id}">${escapeHtml(grade.symbol)} ${escapeHtml(grade.fullLabel)}</span>
                   <span class="cal-grade-focus-tag">${escapeHtml(task.keyword)}</span>
                 </div>
-                <h3 class="cal-grade-detail-title">${escapeHtml(task.title)}</h3>
-                <p class="cal-grade-detail-desc">${escapeHtml(task.detail)}</p>
+                <h3 class="cal-grade-detail-title">${escapeHtml(formatCalendarTextKo(task.title))}</h3>
+                <p class="cal-grade-detail-desc">${escapeHtml(formatCalendarTextKo(task.detail))}</p>
                 <div class="cal-grade-tip">
-                  <strong>쉽게 챙기는 팁:</strong> ${escapeHtml(task.tip)}
+                  <strong>쉽게 챙기는 팁:</strong> ${escapeHtml(formatCalendarTextKo(task.tip))}
                 </div>
               </article>
             `;
@@ -529,7 +533,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
         <div class="cal-year-meta-row">
           <span class="cal-year-tag">학사연도: ${escapeHtml(validity.academicYearLabel)}</span>
           <span class="cal-year-tag">대입연도: ${escapeHtml(validity.admissionYearLabel)}</span>
-          <span class="cal-year-tag tabular">유효기간: ${escapeHtml(validity.validFrom)} ~ ${escapeHtml(validity.validUntil)} (서울 KST)</span>
+          <span class="cal-year-tag tabular">유효기간: ${escapeHtml(validity.validFrom)} ~ ${escapeHtml(validity.validUntil)} (한국 시간)</span>
         </div>
         <h1 class="tree-question-title" tabindex="-1">한눈에 보는 학생부 달력</h1>
         <p class="tree-question-sub">
@@ -542,7 +546,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
           ? `<section class="card cal-archived-banner" role="status" aria-label="보관 자료 만료 안내">
               <div class="cal-archived-head">
                 <span class="tier-badge badge-below_near">보관 자료 · 유효기간 만료</span>
-                <span class="source-caption tabular">서울(KST) 오늘: ${escapeHtml(validity.kstIsoDate)} (달력 유효기간 ${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)} 종료)</span>
+                <span class="source-caption tabular">한국 시간 오늘: ${escapeHtml(validity.kstIsoDate)} (달력 유효기간 ${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)} 종료)</span>
               </div>
               <p class="mt-8 no-margin">
                 이 달력은 <strong>2026~2027 학사력 보관 자료</strong>예요. 기간이 지난 달을 '지금 달'로 표시하지 않으며, 현재 연도의 최신 시험·원서 일정은 아래 공식 기관에서 확인해 주세요.
@@ -563,7 +567,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
                 <div class="cal-now-banner-main">
                   <span class="tier-badge badge-near">시작 예정 자료</span>
                   <div class="cal-now-banner-copy">
-                    <strong>서울(KST) ${escapeHtml(validity.kstIsoDate)} — 유효기간(${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)}) 시작 전이에요</strong>
+                    <strong>한국 시간 ${escapeHtml(validity.kstIsoDate)} — 유효기간(${escapeHtml(validity.validFrom)}~${escapeHtml(validity.validUntil)}) 시작 전이에요</strong>
                     <span>2026년 3월 학사 시작 시점부터 '지금 달'이 자동 표시돼요.</span>
                   </div>
                 </div>
@@ -572,7 +576,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
                 <div class="cal-now-banner-main">
                   <span class="cal-now-pill cal-now-pill-lg">★ 지금 달: ${validity.activeCurrentMonth}월</span>
                   <div class="cal-now-banner-copy">
-                    <strong>지금은 ${validity.activeCurrentMonth}월이에요! (서울 KST ${escapeHtml(validity.kstIsoDate)})</strong>
+                    <strong>지금은 ${validity.activeCurrentMonth}월이에요! (${escapeHtml(validity.kstIsoDate)} · 한국 시간)</strong>
                     <span>${escapeHtml(currentCommonSummary || "이 달의 할 일을 아래 달력에서 확인해요.")}</span>
                   </div>
                 </div>

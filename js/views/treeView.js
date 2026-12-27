@@ -66,8 +66,8 @@ const BEGINNER_INTEREST_EXAMPLES = Object.freeze({
   stem: {
     label: "자연·공학·물리",
     items: [
-      { univId: "u_135", dept: "물리학과", title: "연세대(서울) 물리학과", note: "2027 추천형 요건(학교장 추천 필수) · 2026 입결 분리 확인" },
-      { univId: "u_039", dept: "전자공학과", title: "광운대 전자공학과", note: "논술 PDF 6쪽 원문 대조 · 정시 70%컷 영수증" },
+      { univId: "u_135", dept: "물리학과", title: "연세대(서울) 물리학과", note: "2027 추천형 요건(학교장 추천 필수) · 2026 입결 따로 확인" },
+      { univId: "u_039", dept: "전자공학과", title: "광운대 전자공학과", note: "논술 원문 6쪽 대조 · 정시 70%컷 영수증" },
     ],
   },
   medical: {
@@ -78,17 +78,17 @@ const BEGINNER_INTEREST_EXAMPLES = Object.freeze({
     ],
   },
   it: {
-    label: "컴퓨터·AI",
+    label: "컴퓨터·인공지능",
     items: [
-      { univId: "u_002", dept: "컴퓨터학부(심화컴퓨팅전공)", title: "경북대 컴퓨터학부", note: "거점국립 교과·학종·정시 + 2028 권장과목" },
+      { univId: "u_002", dept: "컴퓨터학부(심화컴퓨팅전공)", title: "경북대 컴퓨터학부", note: "거점국립 교과·학종·정시 · 2028 권장과목" },
       { univId: "u_013", dept: "컴퓨터공학부", title: "건국대 컴퓨터공학부", note: "수도권 교과·학종·논술·정시 전형별 원문" },
     ],
   },
   humanities: {
     label: "경영·인문·교육",
     items: [
-      { univId: "u_013", dept: "경영학과", title: "건국대 경영학과", note: "교과·학종·논술·정시 전형별 원문 비교" },
-      { univId: "u_036", dept: "초등교육과", title: "광주교대 초등교육과", note: "대학 PDF(평균·80%) vs 2차 집계(70%) 출처 분리" },
+      { univId: "u_013", dept: "경영학과", title: "건국대 경영학과", note: "교과·학종·논술·정시 전형별 원문" },
+      { univId: "u_036", dept: "초등교육과", title: "광주교대 초등교육과", note: "대학 원문(평균·80%)과 2차 집계(70%) 출처 구분" },
     ],
   },
 });
@@ -396,6 +396,7 @@ function renderRootStep(state, data) {
   const jeongsiCampuses = data.cutoffsMeta?.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
   const univDirCount = (data.universities || []).length;
   const quickQuery = state.tree?.quickQuery || "";
+  const hasBeginnerIntent = Boolean(state.tree?.beginnerIntent);
   const off27Meta = data.officialRequirements2027?.meta || null;
   const off27Date = off27Meta?.verifiedAt || "2026-12-27";
   const cutoffsDate = data.cutoffsMeta?.verifiedAt || "2026-12-26";
@@ -404,15 +405,15 @@ function renderRootStep(state, data) {
     : "2027 공식 요건 · 과거 입결 분리";
 
   return `
-    <div class="tree-stage dual-entry-stage" data-mobile-simplified="true">
+    <div class="tree-stage dual-entry-stage" data-mobile-simplified="true" data-beginner-active="${hasBeginnerIntent ? "true" : "false"}">
       <div class="tree-question-head">
         <h1 class="tree-question-title" tabindex="-1">어떤 대학·학과가 궁금한가요?</h1>
         <p class="tree-question-sub">
-          바로 검색하거나, 처음이라면 <strong>지원 조건</strong>부터 확인해 보세요.
+          대학·학과를 바로 찾거나, 입시가 처음이라면 <strong>지원 조건</strong>부터 쉽게 시작해 보세요.
         </p>
       </div>
 
-      <!-- 390px 모바일 첫 화면 상단 초보자 '지원 조건' 즉시 진입 바 (스크롤 없이 첫 화면 노출) -->
+      <!-- 모바일 첫 화면 상단 빠른 시작 바 (스크롤 없이 첫 화면 노출) -->
       <div class="mobile-first-entry-bar" role="group" aria-label="처음인 학생 빠른 시작">
         <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
           <span>지원 조건 먼저 보기</span>
@@ -424,14 +425,13 @@ function renderRootStep(state, data) {
         </button>
       </div>
 
-      <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 단순화 1열) -->
+      <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 단순화 1열 · 후속 질문 선택 시 한 질문 집중) -->
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
         <!-- 입구 1: 아는 학생 - 바로 검색 -->
         <section class="entry-card entry-card-direct" data-entry-panel="direct" aria-label="바로 검색">
           <div class="entry-card-head">
-            <span class="entry-eyebrow">바로 검색</span>
             <h2 class="entry-card-title">대학·학과 바로 찾기</h2>
-            <p class="entry-card-sub">성적 입력·로그인 없이 2027 지원 조건과 작년 입결을 바로 확인하세요.</p>
+            <p class="entry-card-sub">성적이나 로그인 없이 2027 지원 조건과 입결을 바로 볼 수 있어요.</p>
           </div>
 
           <div class="search-input-wrap bu-big-search">
@@ -442,7 +442,7 @@ function renderRootStep(state, data) {
               id="root-quick-search"
               class="search-input"
               value="${escapeHtml(quickQuery)}"
-              placeholder="예: 연세대 물리학과 추천형, 광운대 전자공학"
+              placeholder="대학 이름이나 학과를 입력해 보세요 (예: 연세대 물리학과)"
               data-action="root-quick-search"
               autocomplete="off"
             />
@@ -457,9 +457,8 @@ function renderRootStep(state, data) {
         <!-- 입구 2: 처음인 학생 - 처음이라면 -->
         <section class="entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
           <div class="entry-card-head">
-            <span class="entry-eyebrow entry-eyebrow-beginner">처음이거나 헷갈린다면</span>
-            <h2 class="entry-card-title">처음이라면 여기서 시작해요</h2>
-            <p class="entry-card-sub">어려운 입시 숫자보다 <strong>지원 조건과 다음 할 일</strong>을 먼저 알려드려요.</p>
+            <h2 class="entry-card-title">입시가 처음이라면 여기서 시작해요</h2>
+            <p class="entry-card-sub">복잡한 숫자보다 <strong>지원 조건과 지금 할 일</strong>부터 쉽게 알려드려요.</p>
           </div>
 
           ${renderBeginnerStepBox(state.tree || {})}
@@ -525,7 +524,7 @@ function renderRootStep(state, data) {
                 <span class="tree-quick-icon">${ICONS.swap}</span>
                 <span class="tree-quick-copy">
                   <strong>공식 석차 계산 · 5↔9 추정</strong>
-                  <span>교육부 2026 기재요령 9·5등급 공식 석차(중간석차백분율)와 비공식 평균 추정 분리.</span>
+                  <span>교육부 2026 기재요령 9·5등급 공식 석차와 비공식 평균 추정을 따로 계산해요.</span>
                 </span>
                 <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
               </button>
@@ -534,7 +533,7 @@ function renderRootStep(state, data) {
                 <span class="tree-quick-icon">${ICONS.trendingUp}</span>
                 <span class="tree-quick-copy">
                   <strong>성적 올리기 테크트리</strong>
-                  <span>가상 성적 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소를 확인해요.</span>
+                  <span>가상 성적 시나리오 참고와 전형별 생기부·2027 학종 서류평가 요소를 확인해요.</span>
                 </span>
                 <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
               </button>
@@ -543,7 +542,7 @@ function renderRootStep(state, data) {
                 <span class="tree-quick-icon">${ICONS.calendar}</span>
                 <span class="tree-quick-copy">
                   <strong>학생부 달력 (고1·고2·고3)</strong>
-                  <span>서울(KST) 기준 유효기간·학년별 겹침 달력 + 공식 확정·예정 일정 24건.</span>
+                  <span>한국 시간 기준 학년별 겹침 달력과 공식 확정·예정 일정을 한눈에 봐요.</span>
                 </span>
                 <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
               </button>
@@ -560,12 +559,12 @@ function renderRootStep(state, data) {
               <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
             </button>
           </div>
+
+          <p class="tree-footnote">
+            ${escapeHtml(off27Summary)} · 대학 정보 ${univDirCount}개 캠퍼스 · 기준일 ${escapeHtml(off27Date)}(요건) / ${escapeHtml(cutoffsDate)}(입결)
+          </p>
         </div>
       </details>
-
-      <p class="tree-footnote">
-        ${escapeHtml(off27Summary)} · 대학 정보 ${univDirCount}개 캠퍼스 · 데이터 기준일 ${escapeHtml(off27Date)}(요건) / ${escapeHtml(cutoffsDate)}(입결) · 합격 확률 제시 안 함
-      </p>
     </div>
   `;
 }
@@ -1004,20 +1003,24 @@ export function renderTreeResultDynamicArea(state, data) {
       : "";
 
   return `
-    <div class="tier-summary-grid no-print" role="group" aria-label="동일 공식 확인 행 구간별 필터">
-      ${tileLabels
-        .map(([k, label]) => {
-          const cnt = res.tierCounts[k];
-          const selected = tree.tier === k;
-          return `
-            <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="tree-tier" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
-              <span class="tier-badge badge-${k}">${label}</span>
-              <span class="tier-count">${cnt}건</span>
-            </button>
-          `;
-        })
-        .join("")}
-    </div>
+    ${
+      res.tierCounts.comparableTotal > 0
+        ? `<div class="tier-summary-grid no-print" role="group" aria-label="동일 공식 확인 행 구간별 필터">
+            ${tileLabels
+              .map(([k, label]) => {
+                const cnt = res.tierCounts[k];
+                const selected = tree.tier === k;
+                return `
+                  <button type="button" class="tier-tile tier-tile-${k} ${selected ? "is-selected" : ""}" data-action="tree-tier" data-val="${selected ? "전체" : k}" aria-pressed="${selected}">
+                    <span class="tier-badge badge-${k}">${label}</span>
+                    <span class="tier-count">${cnt}건</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>`
+        : ""
+    }
 
     <div class="status-chips-row no-print" role="group" aria-label="비교 불가·경계 보류·컷 미공개 필터">
       <button type="button" class="link-btn ${tree.tier === "uncomparable" ? "is-active" : ""}" data-action="tree-tier" data-val="${tree.tier === "uncomparable" ? "전체" : "uncomparable"}">
@@ -1079,8 +1082,6 @@ export function renderTreeResultDynamicArea(state, data) {
           : ""
       }
     </section>
-
-    ${renderResultCaveatFooter()}
   `;
 }
 
@@ -1155,17 +1156,20 @@ function renderVerdictResultStep(state, data) {
           : ""
       }
 
-      <div class="concept-box">
-        ${
-          isHakjong
-            ? `<strong>학종 읽기 안내</strong> — 학종은 내신 숫자로 정량 비교하지 않고 <strong>교과 성적 참고</strong>로만 원문 지표를 표시해요. 아래 2027 학종 서류평가 요소·비율을 함께 확인하세요.`
-            : isNonsul
-              ? `<strong>논술 전형 참고 안내</strong> — 논술은 논술고사와 수능최저가 핵심이에요. 내신 컷은 <strong>단순 참고</strong>로 열람하고 컷이 빈 학과는 <strong>컷 미공개</strong>로 표시해요.`
-              : isSilgi
-                ? `<strong>실기·특기자 전형 참고 안내</strong> — 실기 비중이 매우 크므로 내신 컷은 <strong>단순 참고</strong>로만 열람하세요.`
-                : `<strong>입결 자료 읽기 안내</strong> — ${escapeHtml(GLOSSARY.comparisonPolicy.plain)}`
-        }
-      </div>
+      <details class="guide-disclosure no-print">
+        <summary>이 화면 입결 숫자 읽는 법 보기</summary>
+        <div class="guide-disclosure-body">
+          ${
+            isHakjong
+              ? `<p class="no-margin">학종은 내신 숫자로 정량 비교하지 않고 <strong>교과 성적 참고</strong>로만 원문 지표를 보여드려요. 아래 2027 학종 서류평가 요소·비율을 함께 확인하세요.</p>`
+              : isNonsul
+                ? `<p class="no-margin">논술은 논술고사와 수능최저가 핵심이에요. 내신 컷은 <strong>단순 참고</strong>로 열람하고 컷이 빈 학과는 <strong>컷 미공개</strong>로 표시해요.</p>`
+                : isSilgi
+                  ? `<p class="no-margin">실기·특기자 전형은 실기 비중이 매우 크므로 내신 컷은 <strong>단순 참고</strong>로만 확인해 주세요.</p>`
+                  : `<p class="no-margin">${escapeHtml(GLOSSARY.comparisonPolicy.plain)}</p>`
+          }
+        </div>
+      </details>
 
       <section class="filter-panel no-print" aria-label="결과 필터">
         <div class="search-input-wrap">

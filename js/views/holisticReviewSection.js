@@ -11,6 +11,13 @@ import {
 import { renderSafeExternalLink } from "../core/security.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
+function formatSourceNoteKo(note) {
+  return String(note || "")
+    .replace(/PDF\s*URL\s*\(404\)/g, "원문 문서 주소(오류)")
+    .replace(/직접 다운로드 URL/g, "직접 내려받기 주소")
+    .replace(/URL/g, "주소");
+}
+
 function renderHolisticSourceAction(u) {
   if (u.sourceLinkStatus === "reverify_needed") {
     const portalHtml = u.admissionPortalUrl
@@ -53,10 +60,7 @@ export function renderHolisticReviewSection(holisticData, selectedUnivLabel = "�
         </div>
       </div>
 
-      <div class="notice-bar notice-info my-12">
-        <span>${ICONS.alert}</span>
-        <span>${escapeHtml(meta.notice || "")}</span>
-      </div>
+      <p class="quiet-note-line my-12">${escapeHtml(meta.notice || "")}</p>
 
       <div class="region-scroll no-print mb-14" role="group" aria-label="서류평가 대학 선택">
         <button type="button" class="filter-chip ${activeFilter === "전체" ? "is-active" : ""}" data-action="holistic-univ" data-val="전체" aria-pressed="${activeFilter === "전체"}">전체 (${labels.length})</button>
@@ -86,7 +90,7 @@ export function renderHolisticReviewSection(holisticData, selectedUnivLabel = "�
               </div>
             </div>
 
-            ${u.sourceLinkStatus === "reverify_needed" && u.sourceLinkNote ? `<div class="notice-bar notice-warn mb-10"><span>${escapeHtml(u.sourceLinkNote)}</span></div>` : ""}
+            ${u.sourceLinkStatus === "reverify_needed" && u.sourceLinkNote ? `<p class="quiet-note-line mb-10">${escapeHtml(formatSourceNoteKo(u.sourceLinkNote))}</p>` : ""}
             ${u.note ? `<p class="holistic-univ-note">${escapeHtml(u.note)}</p>` : ""}
 
             <div class="data-table-wrap">
@@ -144,7 +148,7 @@ export function renderCompactUniversityHolisticBox(univObj) {
       </div>
       ${
         univObj.sourceLinkStatus === "reverify_needed" && univObj.sourceLinkNote
-          ? `<p class="source-caption my-4-8">${escapeHtml(univObj.sourceLinkNote)}</p>`
+          ? `<p class="source-caption my-4-8">${escapeHtml(formatSourceNoteKo(univObj.sourceLinkNote))}</p>`
           : ""
       }
       ${

@@ -64,7 +64,7 @@ export function renderMetricReceiptDetails(row, metric, evalObj) {
         className: "receipt-link",
         fallbackText: "출처 링크 미검증(직접 확인 · 정책상 링크 비활성화)",
       })
-    : `<span class="source-untrusted">출처 URL 미확인</span>`;
+    : `<span class="source-untrusted">출처 주소 미확인</span>`;
 
   const uncompReasons =
     evalObj && !evalObj.comparable && Array.isArray(evalObj.uncomparableReasons) && evalObj.uncomparableReasons.length > 0
