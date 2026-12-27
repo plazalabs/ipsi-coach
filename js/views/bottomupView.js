@@ -298,7 +298,7 @@ function renderOfficial2027Section(profile, state) {
       </div>
 
       <details class="doc-detail-cards-disclosure" data-detail-cards-collapse="official2027">
-        <summary class="details-summary-btn">전형별 2027 공식 요건 상세 카드 펼치기 (${items.length}개 전형 · 원문 근거 · 추천 조항 확인)</summary>
+        <summary class="details-summary-btn">전형별 2027 공식 요건 상세 카드 펼치기 (${items.length}개 전형 · 추천 조항 확인)</summary>
         <div class="off27-grid mt-12">
         ${items
           .map((item) => {
