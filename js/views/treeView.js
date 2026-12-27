@@ -2,7 +2,7 @@
  * 첫 화면 두 입구(바로 검색 / 처음이라면) 및 단계별 입시 트리 뷰
  * (P0-01 / P0-02 / P0-03 / P1-06 / P2-07 / P2-08 / 벤치마크24 P1)
  *
- * - 첫 화면 기본 제목: "어떤 대학·학과가 궁금한가요?"
+ * - 첫 화면 기본 제목: "무엇이든 물어보세요"
  * - 좌우(데스크톱) / 세로(모바일) 두 입구:
  *   1) 바로 검색 (아는 학생): 학년·성적·로그인·수시/정시 선선택 없이 즉시 검색 -> 통합 전형 상세로 진입
  *   2) 처음이라면 (처음인 학생): 갈 학과 찾기 / 지원 조건 알기 / 아직 모르겠어요 -> 쉬운 질문 1~2개 -> 같은 전형 상세로 수렴
@@ -996,7 +996,7 @@ function renderRootStep(state, data) {
                 id="root-quick-search"
                 class="search-input"
                 value="${escapeHtml(quickQuery)}"
-                placeholder="예: 부산대 기계공학부, 아주대 소프트웨어"
+                placeholder="나 안양대학교 어디과 가고 싶어 결과 알려줘"
                 data-action="root-quick-search"
                 autocomplete="off"
               />
@@ -1169,7 +1169,7 @@ function renderRootStep(state, data) {
       { id: "sec-paths", num: "04", label: "두 가지 길" },
     ],
     eyebrow: "입시 요강 안내",
-    title: "어떤 대학·학과가 궁금한가요?",
+    title: "무엇이든 물어보세요",
     subtitle: "대학 이름이나 학과를 입력하면 필요한 내신과 수능 기준을 바로 찾아드려요.",
     stageClass: "tree-stage dual-entry-stage",
     stageAttrs: `data-mobile-simplified="true" data-beginner-active="${hasBeginnerIntent ? "true" : "false"}"`,
