@@ -177,6 +177,7 @@ export function normalizeTextForSearch(str) {
   return String(str || "")
     .normalize("NFC")
     .toLowerCase()
+    .replace(/(나|저|는|은|가고 싶어|가고싶어|어디과|어느 과|결과 알려줘|알려줘|보여줘|궁금해|지원하고 싶어|입학하고 싶어)/g, " ")
     .replace(/[·ㆍ・･‧∙.,\-_/()[\]]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
