@@ -1,57 +1,73 @@
 /* ==========================================================================
-   입시코치 Design System — 입시 모르는 사람도 바로 쓰는 쉬움 중심 개편
-   - 큰 글자(최소 15px, 본문 17px, 제목 23~38px), 큰 버튼(최소 48~64px)
-   - 한 화면 한 질문, 정보 빽빽함 해소, 경고문 반복 제거, 한국말 중심
-   - 외부 CDN 의존 없음, 모바일 우선(320/390px) + 데스크톱 + A4 인쇄 최적화
+   입시코치 Stitch Editorial Design System — 한지 · 깊은 숲 · 테라코타
+   - design/stitch-node_*.html 8종 시안 기준 전면 교체 (따뜻한 종이 #FFF8F5 · 깊은 숲 #143529/#2B4C3F · 테라코타 #A23E18)
+   - 예술작품처럼 차분하고 실용적, AI 냄새 제거, 큰 글자(최소 15px, 본문 17px, 제목 23~40px), 큰 버튼(52~66px)
+   - 외부 CDN 의존 없음, 인라인 style 0건, 엄격 CSP · 모바일 우선(320/390px) + 데스크톱 + A4 인쇄 최적화
    ========================================================================== */
 
 :root {
-  --primary: #102a4c;
-  --primary-container: #1b3b66;
+  /* Stitch 핵심 팔레트: 깊은 숲(Primary) · 테라코타(Secondary) · 고요한 남색(Tertiary) */
+  --primary: #143529;
+  --primary-container: #2b4c3f;
   --on-primary: #ffffff;
-  --on-primary-container: #dce8ff;
+  --on-primary-container: #d4f9e7;
 
-  --surface: #f7f8fa;
-  --surface-low: #eff3f8;
+  --secondary: #a23e18;
+  --on-secondary: #ffffff;
+  --secondary-container: #ffede8;
+  --on-secondary-container: #5c1900;
+
+  --tertiary: #032d6a;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #edf0ff;
+  --on-tertiary-container: #001944;
+
+  /* Stitch 따뜻한 한지/린넨 표면 체계 */
+  --surface: #fff8f5;
+  --surface-low: #fcf2eb;
+  --surface-container: #f6ece6;
+  --surface-container-high: #f0e6e0;
+  --surface-dim: #e2d8d2;
   --surface-card: #ffffff;
-  --on-surface: #111827;
-  --on-surface-muted: #475569;
-  --outline: #d5dde8;
-  --outline-strong: #8795a8;
+  --on-surface: #1f1b17;
+  --on-surface-muted: #414844;
+  --outline: #c1c8c3;
+  --outline-strong: #717974;
 
-  /* 4색 상태 체계 (전 색상 WCAG AA >= 4.5:1 충족) */
-  --safe: #006d30;
-  --safe-bg: #e7f6ec;
-  --safe-ink: #074220;
+  /* 상태 색상 체계 (공식 환산 확인 행 전용 · 전 색상 WCAG AA >= 4.5:1 충족) */
+  --safe: #006d3a;
+  --safe-bg: #e6f9ec;
+  --safe-ink: #00210d;
 
-  --appropriate: #1d4ed8;
-  --appropriate-bg: #eaf1ff;
-  --appropriate-ink: #0f296b;
+  --appropriate: #0053db;
+  --appropriate-bg: #dbe1ff;
+  --appropriate-ink: #00174b;
 
   --bold: #9a4e00;
-  --bold-bg: #fff3e4;
-  --bold-ink: #572b00;
+  --bold-bg: #ffdcc3;
+  --bold-ink: #2f1500;
 
-  --reach: #bf0715;
-  --reach-bg: #ffebeb;
-  --reach-ink: #5c060c;
+  --reach: #b22a2c;
+  --reach-bg: #ffdad7;
+  --reach-ink: #410004;
 
-  --pending: #525b6a;
-  --pending-bg: #eef2f6;
-  --pending-ink: #2c3442;
+  --pending: #414844;
+  --pending-bg: #f6ece6;
+  --pending-ink: #1f1b17;
 
   /* 큰 글자 타이포그래피 체계 (최소 15px, 본문 17px) */
   --text-heading: 1.4375rem;  /* 23px */
   --text-body: 1.0625rem;     /* 17px */
   --text-sm: 0.9375rem;       /* 15px — 모든 보조 문구 최소 크기 */
+  --font-metric: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Noto Sans KR", monospace;
 
   --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 22px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  --shadow-sm: 0 2px 10px rgba(16, 42, 76, 0.05);
-  --shadow-md: 0 8px 24px rgba(16, 42, 76, 0.09);
+  --shadow-sm: 0 2px 10px rgba(31, 27, 23, 0.045);
+  --shadow-md: 0 10px 28px rgba(20, 53, 41, 0.085);
 }
 
 *, *::before, *::after {
@@ -7016,26 +7032,62 @@ button.tier-tile:hover {
 }
 
 /* ==========================================================================
-   Ease-First Overall Redesign Layer (쉬움 중심 전체 디자인 개편)
-   - 밝고 고요한 상단 바 · 넉넉한 여백 · 큰 글자(17px/15px) · 큰 버튼(52~68px)
-   - 한 화면 한 질문 집중 · 경고문 반복 해소(접힘 안내) · 모바일 390px 단순화
+   Stitch 8-Screen Editorial Design System Layer
+   (design/stitch-node_*.html 8종 시안 전면 적용)
+   - 따뜻한 한지(#FFF8F5) · 순백 코튼 카드(#FFFFFF) · 깊은 숲(#143529/#2B4C3F) · 테라코타(#A23E18)
+   - 섬세한 선화 SVG · 큰 글자(17px/15px) · 큰 버튼(52~66px) · AI 냄새 제거 · 엄격 CSP
    ========================================================================== */
 
-/* 1. 밝고 정돈된 상단 네비게이션 바 */
+body {
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-family: "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+a {
+  color: var(--secondary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* 섬세한 스티치 선화 SVG (장식 전용 · 포인터 이벤트 차단) */
+.stitch-art-svg {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+.stitch-art-botanical,
+.stitch-art-crest {
+  color: var(--on-primary-container);
+}
+
+.stitch-art-horizon {
+  color: var(--secondary);
+}
+
+/* 1. 고요한 한지 상단 네비게이션 바 */
 .top-nav {
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color: rgba(255, 248, 245, 0.96);
   color: var(--primary);
   border-bottom: 1px solid var(--outline);
-  box-shadow: 0 1px 6px rgba(16, 42, 76, 0.04);
+  box-shadow: 0 1px 8px rgba(31, 27, 23, 0.04);
 }
 
 .top-nav :focus-visible {
-  outline: 3px solid var(--appropriate);
+  outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 
 .top-nav-inner {
-  max-width: 1160px;
+  max-width: 1120px;
   padding: 10px 20px;
   gap: 14px;
 }
@@ -7046,12 +7098,13 @@ button.tier-tile:hover {
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background-color: var(--primary);
-  color: #ffffff;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
   border: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .brand-title {
@@ -7063,13 +7116,13 @@ button.tier-tile:hover {
 
 .brand-sub {
   color: var(--on-surface-muted);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav-tab {
   min-height: 46px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 999px;
   color: var(--on-surface-muted);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -7082,11 +7135,32 @@ button.tier-tile:hover {
 
 .nav-tab.is-active {
   background-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
+}
+
+.saved-count-pill {
+  background-color: var(--secondary);
+  color: var(--on-secondary);
 }
 
 .nav-tab.is-active .saved-count-pill {
-  background-color: #ffffff;
+  background-color: var(--surface-card);
+  color: var(--primary);
+}
+
+.nav-more-popover {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-more-item:hover {
+  background-color: var(--surface-low);
+}
+
+.nav-more-item.is-active {
+  background-color: var(--surface-low);
   color: var(--primary);
 }
 
@@ -7100,9 +7174,10 @@ button.tier-tile:hover {
 }
 
 .mode-switch-btn {
-  border: 1.5px solid var(--outline);
+  border: 1px solid var(--outline);
   background-color: var(--surface-card);
   color: var(--primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .mode-switch-btn:hover {
@@ -7111,16 +7186,43 @@ button.tier-tile:hover {
 }
 
 .help-btn {
-  border: 1.5px solid #c3d6fb;
-  background-color: var(--appropriate-bg);
-  color: var(--appropriate-ink);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-low);
+  color: var(--primary);
 }
 
 .help-btn:hover {
-  background-color: #dbe8ff;
+  background-color: var(--surface-container);
+  border-color: var(--outline-strong);
 }
 
-/* 2. 넉넉한 여백과 큰 글자 리듬 */
+/* 따뜻한 하단 고정 탭바 (Stitch Bottom Navigation) */
+.mobile-tabbar {
+  background-color: var(--surface-card);
+  border-top: 1px solid var(--outline);
+  box-shadow: 0 -2px 12px rgba(31, 27, 23, 0.05);
+}
+
+.tabbar-item {
+  color: var(--on-surface-muted);
+  border-radius: var(--radius-md);
+}
+
+.tabbar-item:hover {
+  color: var(--primary);
+}
+
+.tabbar-item.is-active {
+  color: var(--primary);
+  background-color: var(--surface-low);
+  font-weight: 800;
+}
+
+.mobile-count {
+  color: var(--secondary);
+}
+
+/* 2. 넉넉한 여백 · 한지 위 에디토리얼 조판 */
 .app-main {
   max-width: 1020px;
   padding: 24px 18px 116px;
@@ -7132,10 +7234,10 @@ button.tier-tile:hover {
 
 @media (min-width: 980px) {
   .app-main {
-    padding: 32px 28px 64px;
+    padding: 34px 28px 68px;
   }
   .mode-tree .app-main {
-    padding: 40px 28px 72px;
+    padding: 42px 28px 76px;
   }
 }
 
@@ -7157,10 +7259,10 @@ button.tier-tile:hover {
 }
 
 .page-title {
-  font-size: clamp(1.625rem, 3.6vw, 2.125rem);
+  font-size: clamp(1.7rem, 3.8vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.28;
+  line-height: 1.24;
   color: var(--primary);
 }
 
@@ -7172,8 +7274,9 @@ button.tier-tile:hover {
 }
 
 .card {
+  background-color: var(--surface-card);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 24px;
   box-shadow: var(--shadow-sm);
 }
@@ -7182,44 +7285,80 @@ button.tier-tile:hover {
   font-size: var(--text-heading);
   line-height: 1.32;
   color: var(--primary);
+  letter-spacing: -0.02em;
 }
 
-/* 3. 큰 버튼 · 큰 입력창 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. 큰 버튼 · 촉각적 입력 컨트롤 (Stitch Tactile Controls) */
 .btn-primary {
   min-height: 58px;
   padding: 14px 24px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
+  border: 0;
+  background-color: var(--primary);
+  color: var(--on-primary);
   font-size: var(--text-body);
   font-weight: 800;
   letter-spacing: -0.01em;
+  box-shadow: var(--shadow-sm);
+  transition: opacity 140ms ease-out, transform 120ms ease-out, background-color 140ms ease-out;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-container);
+  text-decoration: none;
+}
+
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+/* 정시·목표 역산 등 따뜻한 테라코타 강조 CTA */
+.btn-terracotta {
+  background-color: var(--secondary);
+  color: var(--on-secondary);
+}
+
+.btn-terracotta:hover {
+  background-color: #8b3312;
 }
 
 .btn-secondary {
   min-height: 52px;
   padding: 12px 20px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
   font-size: var(--text-body);
   font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
 }
 
 .btn-secondary:hover {
   border-color: var(--primary);
   background-color: var(--surface-low);
+  text-decoration: none;
 }
 
 .link-btn {
   min-height: 46px;
   padding: 9px 15px;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   border: 1px solid var(--outline);
   background-color: var(--surface-card);
   color: var(--primary);
   font-size: var(--text-sm);
   font-weight: 700;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
 
-.link-btn:hover {
+.link-btn:hover,
+.link-btn.is-active {
   background-color: var(--surface-low);
   border-color: var(--primary);
   text-decoration: none;
@@ -7229,22 +7368,76 @@ button.tier-tile:hover {
 .compare-btn {
   min-height: 46px;
   padding: 9px 16px;
-  border-radius: var(--radius-sm);
+  border-radius: 999px;
   font-size: var(--text-sm);
   font-weight: 700;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
+}
+
+.save-btn.is-saved {
+  background-color: var(--secondary-container);
+  border-color: var(--secondary);
+  color: var(--on-secondary-container);
+}
+
+.compare-btn.is-compared {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.tree-back-btn {
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
+.tree-back-btn:hover {
+  background-color: var(--surface-low);
+}
+
+.tree-reset-link {
+  color: var(--on-surface-muted);
+  font-weight: 700;
+}
+
+.tree-reset-link:hover {
+  color: var(--primary);
+}
+
+.tree-progress-track {
+  background-color: var(--surface-container-high);
+}
+
+.tree-progress-fill {
+  background-color: var(--primary);
 }
 
 .search-input-wrap {
   min-height: 58px;
-  padding: 0 10px 0 16px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--outline-strong);
-  background-color: #ffffff;
+  padding: 0 12px 0 18px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--outline);
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-input-wrap:focus-within {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(162, 62, 24, 0.14);
 }
 
 .search-input {
   min-height: 54px;
   font-size: var(--text-body);
+  color: var(--on-surface);
 }
 
 .bu-big-search {
@@ -7256,39 +7449,116 @@ button.tier-tile:hover {
   font-size: 1.125rem;
 }
 
+.filter-panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
 .filter-chip {
   min-height: 48px;
-  padding: 10px 16px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--on-surface);
   font-size: var(--text-sm);
   font-weight: 700;
+}
+
+.filter-chip:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+}
+
+.filter-chip.is-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .select-light {
   min-height: 52px;
   padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--on-surface);
   font-size: var(--text-body);
+}
+
+.segmented-light {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
 }
 
 .seg-btn {
   min-height: 52px;
   font-size: var(--text-body);
+  border-radius: var(--radius-sm);
 }
 
-/* 4. 한 화면 한 질문 — 첫 화면 & 초심자 단계 집중 */
+.segmented-light .seg-btn {
+  color: var(--on-surface-muted);
+}
+
+.segmented-light .seg-btn.is-active {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+/* 촉각적 원형 스텝퍼 버튼 (Stitch 정시 점수 입력 시안 기준) */
+.stepper-btn-light {
+  width: 54px;
+  min-width: 54px;
+  height: 54px;
+  min-height: 54px;
+  border-radius: 999px;
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border: 1px solid var(--outline);
+}
+
+.stepper-btn-light:hover {
+  background-color: var(--surface-container);
+  border-color: var(--primary);
+}
+
+.big-input-wrap-bordered {
+  border: 1.5px solid var(--outline);
+  background-color: var(--surface-card);
+  border-radius: var(--radius-md);
+}
+
+.big-input-wrap:focus-within {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(162, 62, 24, 0.14);
+}
+
+.big-number-input {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. 첫 화면 두 입구 — Stitch Two Entrances (따뜻한 코튼 + 깊은 숲 대비 + 섬세한 선화) */
 .dual-entry-stage .tree-question-head {
   gap: 10px;
 }
 
 .dual-entry-stage .tree-question-title {
-  font-size: clamp(1.85rem, 4.6vw, 2.5rem);
-  line-height: 1.24;
+  font-size: clamp(1.9rem, 4.6vw, 2.5rem);
+  line-height: 1.22;
   letter-spacing: -0.035em;
+  color: var(--primary);
 }
 
 .dual-entry-stage .tree-question-sub {
   font-size: 1.125rem;
   color: var(--on-surface-muted);
-  line-height: 1.55;
+  line-height: 1.58;
 }
 
 .dual-entry-grid {
@@ -7296,6 +7566,8 @@ button.tier-tile:hover {
 }
 
 .entry-card {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--outline);
   border-radius: var(--radius-xl);
   padding: 26px;
@@ -7303,21 +7575,76 @@ button.tier-tile:hover {
   box-shadow: var(--shadow-sm);
 }
 
+.entry-card > :not(.stitch-art-svg),
+.tree-hero-btn > :not(.stitch-art-svg) {
+  position: relative;
+  z-index: 1;
+}
+
 .entry-card-direct {
-  border-top: 1px solid var(--outline);
   background-color: var(--surface-card);
+  border-top: 1px solid var(--outline);
 }
 
 .entry-card-beginner {
-  border-top: 1px solid #cce3d4;
-  background-color: #f6fbf8;
+  background-color: var(--primary-container);
+  border-color: var(--primary-container);
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .entry-card-title {
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .entry-card-sub {
+  color: var(--on-primary-container);
+}
+
+.entry-card-beginner .entry-card-sub strong {
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .beginner-followup {
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .beginner-followup-head strong {
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .beginner-followup .source-caption {
+  color: var(--on-primary-container);
+}
+
+.entry-card-beginner .beginner-followup .link-btn {
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border-color: transparent;
+}
+
+.entry-card-beginner .filter-chip {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(212, 249, 231, 0.35);
+  color: var(--on-primary);
+}
+
+.entry-card-beginner .filter-chip.is-active {
+  background-color: var(--surface-card);
+  border-color: var(--surface-card);
+  color: var(--primary);
+}
+
+.entry-card-head {
+  position: relative;
+  z-index: 1;
 }
 
 .entry-card-title {
   margin: 0;
-  font-size: 1.3125rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--primary);
+  letter-spacing: -0.02em;
 }
 
 .entry-card-sub {
@@ -7328,18 +7655,22 @@ button.tier-tile:hover {
 
 .beginner-choice-btn,
 .beginner-target-btn {
+  position: relative;
+  z-index: 1;
   min-height: 66px;
   padding: 16px 18px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid #cfd8e3;
-  background-color: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: var(--surface-card);
+  color: var(--on-surface);
   gap: 12px;
-  transition: border-color 160ms ease-out, background-color 160ms ease-out, transform 140ms ease-out;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 140ms ease-out;
 }
 
 .beginner-choice-btn:hover,
 .beginner-target-btn:hover {
-  border-color: var(--primary);
+  border-color: var(--secondary);
   background-color: var(--surface-low);
   transform: translateY(-1px);
 }
@@ -7356,7 +7687,7 @@ button.tier-tile:hover {
 .beginner-target-btn span {
   font-size: var(--text-sm);
   color: var(--on-surface-muted);
-  line-height: 1.45;
+  line-height: 1.48;
   margin-top: 3px;
 }
 
@@ -7375,7 +7706,7 @@ button.tier-tile:hover {
 
 .quick-chip-btn {
   min-height: 46px;
-  padding: 10px 15px;
+  padding: 10px 16px;
   border-radius: 999px;
   border: 1px solid var(--outline);
   background-color: var(--surface-low);
@@ -7385,28 +7716,213 @@ button.tier-tile:hover {
 }
 
 .quick-chip-btn:hover {
+  background-color: var(--secondary-container);
+  border-color: var(--secondary);
+  color: var(--on-secondary-container);
+}
+
+.bu-search-item {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+}
+
+.bu-search-item:hover {
+  border-color: var(--primary);
+  background-color: var(--surface-low);
+}
+
+.bu-search-item-univ {
+  color: var(--secondary);
+}
+
+.bu-search-item-dept {
+  color: var(--primary);
+}
+
+/* Stitch 두 입구 대형 카드 (수시 깊은 숲 + 정시 따뜻한 아이보리) */
+.tree-hero-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: opacity 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, transform 140ms ease-out;
+}
+
+.tree-hero-susi {
+  background-color: var(--primary-container);
+  border: 1px solid var(--primary-container);
+  color: var(--on-primary);
+}
+
+.tree-hero-susi:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.tree-hero-susi .tree-hero-icon {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--on-primary);
+}
+
+.tree-hero-susi .tree-hero-name {
+  color: var(--on-primary);
+}
+
+.tree-hero-susi .tree-hero-tagline {
+  color: var(--on-primary-container);
+}
+
+.tree-hero-susi .tree-hero-hint {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.tree-hero-susi .tree-hero-foot {
+  border-top-color: rgba(212, 249, 231, 0.24);
+  color: var(--on-primary-container);
+}
+
+.tree-hero-susi .tree-hero-arrow {
+  background-color: var(--surface-card);
+  color: var(--primary);
+}
+
+.tree-hero-jeongsi {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  color: var(--on-surface);
+}
+
+.tree-hero-jeongsi:hover {
+  background-color: var(--surface-low);
+  border-color: var(--secondary);
+}
+
+.tree-hero-jeongsi .tree-hero-icon {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.tree-hero-jeongsi .tree-hero-name {
+  color: var(--primary);
+}
+
+.tree-hero-jeongsi .tree-hero-tagline {
+  color: var(--secondary);
+}
+
+.tree-hero-jeongsi .tree-hero-foot {
+  border-top-color: var(--outline);
+  color: var(--on-surface-muted);
+}
+
+.tree-hero-jeongsi .tree-hero-arrow {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+/* 수시 4가지 길 카드 (Stitch SusiTrackSelection 기준 4종 조화 틴트 아이콘) */
+.tree-subtype-btn {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tree-subtype-btn:hover {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+}
+
+.tree-subtype-name {
+  color: var(--primary);
+}
+
+.tree-subtype-icon {
+  border-radius: var(--radius-md);
+  background-color: var(--surface-low);
+  color: var(--primary);
+}
+
+.tree-subtype-btn[data-val="교과"] .tree-subtype-icon {
+  background-color: var(--safe-bg);
+  color: var(--safe-ink);
+}
+
+.tree-subtype-btn[data-val="학종"] .tree-subtype-icon {
   background-color: var(--appropriate-bg);
-  border-color: var(--appropriate);
+  color: var(--appropriate-ink);
+}
+
+.tree-subtype-btn[data-val="논술"] .tree-subtype-icon {
+  background-color: var(--bold-bg);
+  color: var(--bold-ink);
+}
+
+.tree-subtype-btn[data-val="실기·특기자"] .tree-subtype-icon {
+  background-color: var(--reach-bg);
+  color: var(--reach-ink);
+}
+
+.tree-escape-btn {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-low);
+  color: var(--primary);
+}
+
+.tree-escape-btn:hover {
+  background-color: var(--surface-container);
+  border-color: var(--primary);
+}
+
+.tree-escape-icon {
+  color: var(--secondary);
+}
+
+.tree-quick-btn {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+}
+
+.tree-quick-btn:hover {
+  border-color: var(--primary);
+  background-color: var(--surface-low);
+}
+
+.tree-quick-icon {
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border-radius: var(--radius-md);
+}
+
+.tree-quick-bottomup .tree-quick-icon {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 
 .root-secondary-details {
   border: 1px solid var(--outline);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-card);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-low);
   padding: 14px 20px;
 }
 
 .root-secondary-summary {
   min-height: 48px;
   font-size: var(--text-body);
+  color: var(--primary);
 }
 
 /* 5. 경고문 반복 해소 — 접힘 도움말 & 차분한 안내 줄 */
 .guide-disclosure {
   border: 1px solid var(--outline);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background-color: var(--surface-card);
-  padding: 10px 16px;
+  padding: 10px 18px;
 }
 
 .guide-disclosure > summary {
@@ -7437,20 +7953,20 @@ button.tier-tile:hover {
 }
 
 .guide-disclosure-body {
-  padding: 10px 0 6px;
+  padding: 12px 0 6px;
   border-top: 1px solid var(--outline);
   display: flex;
   flex-direction: column;
   gap: 8px;
   font-size: var(--text-sm);
   color: var(--on-surface);
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 .quiet-note-line {
   margin: 0;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--surface-low);
   color: var(--on-surface-muted);
   font-size: var(--text-sm);
@@ -7461,55 +7977,148 @@ button.tier-tile:hover {
   color: var(--primary);
 }
 
-/* 6. 밝고 시원한 결과 배너 & 자유 탐색 입력 카드 (어두운 무거운 박스 해소) */
+/* 6. Stitch 깊은 숲 히어로 배너 (대학 상세 · 결과 배너 · 실시간 요약 배너) */
 .tree-result-banner {
-  background: var(--surface-card);
-  color: var(--on-surface);
-  border: 1px solid var(--outline);
-  border-left: 6px solid var(--primary);
+  position: relative;
+  overflow: hidden;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  border: 1px solid var(--primary-container);
   border-radius: var(--radius-xl);
-  padding: 24px 26px;
+  padding: 26px 28px;
   box-shadow: var(--shadow-sm);
 }
 
 .tree-result-banner :focus-visible {
-  outline: 3px solid var(--appropriate);
+  outline: 3px solid #ffd166;
   outline-offset: 2px;
 }
 
+.tree-result-banner-main,
+.tree-result-banner-actions {
+  position: relative;
+  z-index: 1;
+}
+
 .tree-result-title {
-  font-size: clamp(1.5rem, 3.6vw, 1.95rem);
-  color: var(--primary);
+  font-size: clamp(1.55rem, 3.8vw, 2.05rem);
+  color: var(--on-primary);
+  letter-spacing: -0.025em;
 }
 
 .tree-result-summary {
-  color: var(--primary);
+  color: var(--on-primary-container);
 }
 
 .tree-result-disclaimer,
 .bu-banner-univ {
-  color: var(--on-surface-muted);
+  color: var(--on-primary-container);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tree-banner-btn {
   min-height: 46px;
   padding: 9px 16px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--outline);
-  background-color: var(--surface);
-  color: var(--primary);
+  border-radius: 999px;
+  border: 1px solid rgba(212, 249, 231, 0.35);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--on-primary);
   font-size: var(--text-sm);
   font-weight: 700;
 }
 
 .tree-banner-btn:hover {
-  background-color: var(--surface-low);
-  border-color: var(--primary);
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border-color: var(--surface-card);
   text-decoration: none;
 }
 
+/* 정시/수시 입력 실시간 요약 배너 (Stitch Deep Forest Banner) */
+.tree-live-hint {
+  border-radius: var(--radius-lg);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 16px 18px;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.tree-live-hint strong {
+  color: var(--on-primary);
+}
+
+/* 목표 역산 깊은 숲 피커 카드 (Stitch GoalRoadmap Target Picker) */
+.bu-search-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--primary-container);
+  border-color: var(--primary-container);
+  color: var(--on-primary);
+}
+
+.bu-search-card > :not(.stitch-art-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.bu-search-card .tree-field-label {
+  color: var(--on-primary-container);
+}
+
+.bu-search-card .bu-search-hint,
+.bu-search-card .bu-results-head .section-title,
+.bu-search-card .bu-results-head .source-caption {
+  color: var(--on-primary-container);
+}
+
+.bu-search-card .bu-search-hint strong,
+.bu-search-card .bu-results-head .section-title {
+  color: var(--on-primary);
+}
+
+.bu-search-card .empty-state-card {
+  color: var(--on-surface);
+}
+
+.bu-search-card .empty-state-card .source-caption {
+  color: var(--on-surface-muted);
+}
+
+.entry-card-beginner .btn-secondary {
+  background-color: var(--surface-card);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: var(--primary);
+}
+
+.entry-card-beginner .btn-secondary:hover {
+  background-color: var(--surface-low);
+}
+
+.bu-popular-btn {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.bu-popular-btn:hover {
+  border-color: var(--secondary);
+  background-color: var(--surface-low);
+}
+
+.bu-popular-tag {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+  border-radius: 999px;
+}
+
+.bu-popular-name {
+  color: var(--primary);
+}
+
+/* 자유 탐색 입력 카드 (밝은 코튼 카드 + 따뜻한 린넨 컨트롤) */
 .input-panel {
   background-color: var(--surface-card);
   color: var(--on-surface);
@@ -7520,7 +8129,7 @@ button.tier-tile:hover {
 }
 
 .input-panel :focus-visible {
-  outline: 3px solid var(--appropriate);
+  outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 
@@ -7535,6 +8144,17 @@ button.tier-tile:hover {
   font-size: var(--text-sm);
 }
 
+.input-panel .tree-banner-btn {
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border-color: var(--outline);
+}
+
+.input-panel .tree-banner-btn:hover {
+  background-color: var(--surface-container);
+  border-color: var(--primary);
+}
+
 .input-panel .segmented {
   background-color: var(--surface-low);
   border: 1px solid var(--outline);
@@ -7546,17 +8166,22 @@ button.tier-tile:hover {
 
 .input-panel .seg-btn.is-active {
   background-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .input-panel .stepper-btn {
+  width: 54px;
+  min-width: 54px;
+  height: 54px;
+  min-height: 54px;
+  border-radius: 999px;
   background-color: var(--surface-low);
   color: var(--primary);
   border: 1px solid var(--outline);
 }
 
 .input-panel .stepper-btn:hover {
-  background-color: #dce7f7;
+  background-color: var(--surface-container);
 }
 
 .input-panel .big-input-wrap {
@@ -7564,30 +8189,70 @@ button.tier-tile:hover {
 }
 
 .input-panel .select-big {
-  background-color: #ffffff;
+  background-color: var(--surface-card);
   color: var(--on-surface);
-  border: 1.5px solid var(--outline);
+  border: 1px solid var(--outline);
 }
 
 .input-panel .input-reenter-hint {
   color: var(--on-surface-muted);
 }
 
-/* 7. 입결 카드 & 2027 공식 요건 카드 빽빽함 해소 */
+.virtual-mode-bar {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+  color: var(--primary);
+}
+
+.menu-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.menu-card:hover {
+  border-color: var(--primary);
+  background-color: var(--surface-low);
+}
+
+.menu-icon-box {
+  background-color: var(--surface-low);
+  color: var(--primary);
+  border-radius: var(--radius-md);
+}
+
+.menu-title {
+  color: var(--primary);
+}
+
+.menu-metric-blue {
+  color: var(--secondary);
+}
+
+/* 7. 입결 카드 · 2027 공식 요건 카드 · 대학 상세 */
 .results-list {
   gap: 18px;
 }
 
 .result-card {
+  background-color: var(--surface-card);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: 22px;
   gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.result-univ {
+  color: var(--on-surface-muted);
 }
 
 .result-dept {
   font-size: 1.25rem;
   line-height: 1.32;
+  color: var(--primary);
 }
 
 .result-submeta {
@@ -7603,36 +8268,68 @@ button.tier-tile:hover {
   line-height: 1.6;
 }
 
+.verdict-uncomparable,
+.verdict-pending {
+  background-color: var(--surface-low);
+  color: var(--on-surface);
+  border: 1px solid var(--surface-dim);
+}
+
+.badge-uncomparable,
+.badge-pending {
+  background-color: var(--surface-container);
+  color: var(--on-surface-muted);
+}
+
 .metrics-row {
   gap: 12px;
   padding-top: 12px;
 }
 
 .metric-cell {
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background-color: var(--surface);
-  border: 1px solid #e4eaf2;
+  padding: 13px 15px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-low);
+  border: 1px solid var(--surface-dim);
   gap: 5px;
 }
 
 .metric-val {
-  font-size: 1.1875rem;
+  font-size: 1.22rem;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-receipt {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-md);
 }
 
 .metric-receipt-toggle {
   min-height: 44px;
+  color: var(--primary);
 }
 
 .off27-card {
   padding: 24px;
   border-left-width: 5px;
+  border-radius: var(--radius-xl);
+}
+
+.off27-card-complete {
+  border-left-color: var(--primary);
+}
+
+.off27-card-partial {
+  border-left-color: var(--secondary);
 }
 
 .off27-track-title {
   margin: 10px 0 0;
   font-size: 1.25rem;
   line-height: 1.35;
+  color: var(--primary);
 }
 
 .off27-fact-grid {
@@ -7641,10 +8338,15 @@ button.tier-tile:hover {
 
 .off27-fact-item {
   padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background-color: var(--surface);
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-low);
+  border: 1px solid var(--surface-dim);
   gap: 6px;
+}
+
+.off27-fact-unknown {
+  background-color: var(--secondary-container);
+  border-color: #ebb9a5;
 }
 
 .off27-fact-line {
@@ -7652,28 +8354,306 @@ button.tier-tile:hover {
   line-height: 1.58;
 }
 
+.split-tag-req {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.split-tag-past {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
 .past-separate-notice {
-  border: 1px solid #f2cf9b;
-  border-left: 5px solid var(--bold);
-  background-color: #fffbf2;
+  border: 1px solid #e6b8a2;
+  border-left: 5px solid var(--secondary);
+  background-color: var(--secondary-container);
   padding: 20px 22px;
+  border-radius: var(--radius-xl);
+}
+
+.past-separate-title {
+  color: var(--on-secondary-container);
+}
+
+.beginner-first-card {
+  background-color: var(--surface-low);
+  border: 1.5px solid var(--primary-container);
 }
 
 .tree-input-card {
+  background-color: var(--surface-card);
   border: 1px solid var(--outline);
   border-radius: var(--radius-xl);
   padding: 26px;
   gap: 22px;
+  box-shadow: var(--shadow-sm);
 }
 
-.summary-sheet {
-  border: 1.5px solid var(--outline-strong);
+/* 8. 테크트리 (Stitch Stepping-Stone Timeline Ladder) */
+.tt-sim-summary {
+  background-color: var(--primary-container);
+  color: var(--on-primary);
   border-radius: var(--radius-xl);
-  padding: 26px;
-  gap: 22px;
+  padding: 18px 20px;
 }
 
-/* 8. 모바일 첫 화면 단순화 (<= 819px · 390px/320px 무넘침 · 큰 터치 영역) */
+.tt-sim-metric span {
+  color: var(--on-primary-container);
+}
+
+.tt-sim-metric strong {
+  color: var(--on-primary);
+}
+
+.tt-node-dot {
+  background-color: var(--surface-container-high);
+  color: var(--primary);
+  border: 2px solid var(--outline);
+}
+
+.tt-node.is-current .tt-node-dot {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.tt-node.is-reached .tt-node-dot {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+  color: var(--on-secondary);
+}
+
+.tt-node-line {
+  background-color: var(--outline);
+}
+
+.tt-node-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.tt-node.is-current .tt-node-card {
+  background-color: var(--surface-low);
+  border-color: var(--primary);
+}
+
+.tt-node.is-reached .tt-node-card {
+  border: 2px solid var(--secondary);
+}
+
+.tt-node-title {
+  color: var(--primary);
+}
+
+/* 9. 학생부 달력 (Stitch SaenggibuCalendar Deep Forest Hero + Pill Tabs) */
+.cal-year-tag {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  color: var(--on-surface-muted);
+  border-radius: 999px;
+}
+
+.cal-now-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  border: 0;
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-now-banner > :not(.stitch-art-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.cal-now-banner-copy strong {
+  color: var(--on-primary);
+}
+
+.cal-now-banner-copy span {
+  color: var(--on-primary-container);
+}
+
+.cal-now-pill {
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border-radius: 999px;
+}
+
+.cal-now-banner-btn {
+  background-color: var(--surface-card);
+  color: var(--primary);
+  border-radius: 999px;
+  border: 0;
+  min-height: 46px;
+}
+
+.cal-now-banner-status {
+  color: var(--on-primary-container);
+}
+
+.cal-grade-btn {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+}
+
+.cal-grade-btn.is-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.cal-grade-btn.is-active .cal-btn-sub {
+  color: var(--on-primary-container);
+}
+
+.cal-semester-block {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.cal-semester-head {
+  background-color: var(--surface-low);
+  border-bottom: 1px solid var(--outline);
+}
+
+.cal-month-head.is-selected-month {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.cal-detail-card {
+  border: 1.5px solid var(--primary-container);
+}
+
+/* 10. 상담 요약 (Stitch Tactile One-Page Letter) & 대학 비교 */
+.summary-sheet {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 0 26px 26px;
+  overflow: hidden;
+  gap: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-sheet-header {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -26px;
+  padding: 22px 26px;
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  border-bottom: 0;
+}
+
+.summary-sheet-header > :not(.stitch-art-svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.summary-sheet-title {
+  color: var(--on-primary);
+}
+
+.summary-sheet-header .source-caption {
+  color: var(--on-primary-container);
+}
+
+.summary-sheet-header .tier-badge {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--on-primary);
+}
+
+.summary-kpi {
+  background-color: var(--surface-low);
+  border: 1px solid var(--surface-dim);
+  border-radius: var(--radius-lg);
+}
+
+.summary-mobile-card,
+.compare-sep-card,
+.compare-mobile-card {
+  background-color: var(--surface-low);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-lg);
+}
+
+.compare-panel {
+  border-radius: var(--radius-xl);
+}
+
+.compare-unavailable-box {
+  background-color: var(--secondary-container);
+  border: 1px solid #e6b8a2;
+  color: var(--on-secondary-container);
+  border-radius: var(--radius-lg);
+}
+
+/* 11. 석차 계산 · 전략 · 모달 · 토스트 */
+.conv-result-hero {
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  border: 0;
+}
+
+.conv-result-hero .source-caption,
+.conv-result-hero .conv-rule-detail {
+  color: var(--on-primary-container);
+}
+
+.conv-result-hero .conv-big-range {
+  color: var(--on-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.conv-result-hero a {
+  color: var(--on-primary);
+  text-decoration: underline;
+}
+
+.ruler-box {
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+}
+
+.decision-card {
+  border-radius: var(--radius-xl);
+  background-color: var(--surface-card);
+  border: 1px solid var(--outline);
+}
+
+.modal-sheet {
+  background-color: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+}
+
+.modal-header {
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+}
+
+.toast {
+  background-color: var(--primary-container);
+  color: var(--on-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* 12. 모바일 첫 화면 단순화 (<= 819px · 390px/320px 무넘침 · 큰 터치 영역) */
 .mobile-first-entry-bar {
   gap: 10px;
 }
@@ -7681,17 +8661,19 @@ button.tier-tile:hover {
 .mobile-entry-pill {
   min-height: 54px;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--outline);
+  background-color: var(--surface-card);
+  color: var(--primary);
   font-size: var(--text-sm);
   font-weight: 800;
   box-shadow: var(--shadow-sm);
 }
 
 .mobile-entry-pill-primary {
-  background-color: var(--safe-bg);
-  border-color: #7cc995;
-  color: var(--safe-ink);
+  background-color: var(--primary-container);
+  border-color: var(--primary-container);
+  color: var(--on-primary);
 }
 
 @media (max-width: 819px) {
@@ -7705,8 +8687,8 @@ button.tier-tile:hover {
     gap: 14px;
   }
   .dual-entry-stage .tree-question-title {
-    font-size: 1.55rem;
-    line-height: 1.25;
+    font-size: 1.65rem;
+    line-height: 1.24;
   }
   .dual-entry-stage .tree-question-sub {
     font-size: var(--text-sm);
@@ -7716,7 +8698,7 @@ button.tier-tile:hover {
     gap: 12px;
   }
   .dual-entry-stage .entry-card-title {
-    font-size: 1.125rem;
+    font-size: 1.15rem;
   }
   .dual-entry-stage .beginner-choice-btn {
     min-height: 58px;
@@ -7731,25 +8713,31 @@ button.tier-tile:hover {
   .card,
   .tree-input-card,
   .result-card,
-  .off27-card,
+  .off27-card {
+    padding: 18px 16px;
+  }
   .summary-sheet {
+    padding: 0 16px 18px;
+  }
+  .summary-sheet-header {
+    margin: 0 -16px;
     padding: 18px 16px;
   }
   .tree-result-banner {
-    padding: 18px 16px;
+    padding: 20px 18px;
   }
 }
 
 .site-footer {
-  margin-top: 32px;
+  margin-top: 36px;
   border-top: 1px solid var(--outline);
-  background-color: var(--surface-card);
-  padding: 20px 18px 96px;
+  background-color: var(--surface-low);
+  padding: 22px 18px 96px;
 }
 
 @media (min-width: 820px) {
   .site-footer {
-    padding: 22px 28px 32px;
+    padding: 24px 28px 36px;
   }
 }
 
@@ -7782,8 +8770,20 @@ button.tier-tile:hover {
   .compare-btn,
   .link-btn,
   .action-bar,
-  .metric-receipt {
+  .metric-receipt,
+  .stitch-art-svg {
     display: none !important;
+  }
+  .summary-sheet-header {
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    background-color: #ffffff;
+    color: #000000;
+    border-bottom: 1.5px solid #143529;
+  }
+  .summary-sheet-header .summary-sheet-title,
+  .summary-sheet-header .source-caption {
+    color: #000000;
   }
   .site-footer {
     padding: 8px 0 0;

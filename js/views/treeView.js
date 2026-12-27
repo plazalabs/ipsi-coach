@@ -429,9 +429,10 @@ function renderRootStep(state, data) {
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
         <!-- 입구 1: 아는 학생 - 바로 검색 -->
         <section class="entry-card entry-card-direct" data-entry-panel="direct" aria-label="바로 검색">
+          ${ICONS.artHorizon}
           <div class="entry-card-head">
             <h2 class="entry-card-title">대학·학과 바로 찾기</h2>
-            <p class="entry-card-sub">성적이나 로그인 없이 2027 지원 조건과 입결을 바로 볼 수 있어요.</p>
+            <p class="entry-card-sub">성적이나 로그인 없이 올해 지원 조건과 입결을 바로 볼 수 있어요.</p>
           </div>
 
           <div class="search-input-wrap bu-big-search">
@@ -456,9 +457,10 @@ function renderRootStep(state, data) {
 
         <!-- 입구 2: 처음인 학생 - 처음이라면 -->
         <section class="entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
+          ${ICONS.artBotanical}
           <div class="entry-card-head">
             <h2 class="entry-card-title">입시가 처음이라면 여기서 시작해요</h2>
-            <p class="entry-card-sub">복잡한 숫자보다 <strong>지원 조건과 지금 할 일</strong>부터 쉽게 알려드려요.</p>
+            <p class="entry-card-sub">복잡한 말은 빼고, <strong>지원 조건과 지금 할 일</strong>부터 천천히 살펴봐요.</p>
           </div>
 
           ${renderBeginnerStepBox(state.tree || {})}
@@ -480,6 +482,7 @@ function renderRootStep(state, data) {
             </div>
             <div class="tree-main-choices" role="group" aria-label="전형 선택">
               <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
+                ${ICONS.artBotanical}
                 <div class="tree-hero-top">
                   <span class="tree-hero-icon">${ICONS.book}</span>
                   <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -493,6 +496,7 @@ function renderRootStep(state, data) {
               </button>
 
               <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
+                ${ICONS.artHorizon}
                 <div class="tree-hero-top">
                   <span class="tree-hero-icon">${ICONS.examBig}</span>
                   <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -718,7 +722,7 @@ function renderInputStep(state, data) {
 
           <div id="tree-input-hint">${renderTreeInputHint(state)}</div>
 
-          <button type="button" class="btn-primary tree-submit-btn" data-action="tree-show-result">
+          <button type="button" class="btn-primary btn-terracotta tree-submit-btn" data-action="tree-show-result">
             <span>정시 입결 자료 탐색 결과 보기 (${(data.cutoffsMeta?.jeongsiTotal || (data.jeongsi || []).length).toLocaleString()}건)</span>
             ${ICONS.chevronRight}
           </button>
@@ -1124,6 +1128,7 @@ function renderVerdictResultStep(state, data) {
       ${renderProgressBar(tree)}
 
       <section class="tree-result-banner" aria-label="입력 요약">
+        ${ICONS.artCrest}
         <div class="tree-result-banner-main">
           <h1 class="tree-result-title" tabindex="-1">${escapeHtml(title)}</h1>
           <p class="tree-result-summary tabular">${escapeHtml(summaryLine)}</p>

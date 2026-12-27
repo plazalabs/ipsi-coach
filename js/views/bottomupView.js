@@ -721,6 +721,7 @@ function renderSelectedTargetDetail(profile, state) {
       </div>
 
       <section class="tree-result-banner bu-target-banner" aria-label="선택한 목표 대학 및 학과">
+        ${ICONS.artCrest}
         <div class="tree-result-banner-main">
           <div class="bu-banner-univ">${escapeHtml(profile.displayUniv)} · ${escapeHtml(profile.univ.region)}${profile.college ? ` · ${escapeHtml(profile.college)}` : ""}</div>
           <h1 class="tree-result-title" tabindex="-1">${escapeHtml(profile.dept)}</h1>
@@ -819,7 +820,7 @@ function renderSelectedTargetDetail(profile, state) {
         <button type="button" class="btn-secondary" data-action="bu-clear-target">
           <span>다른 대학·학과 검색하기</span>
         </button>
-        <button type="button" class="btn-primary" data-nav="summary">
+        <button type="button" class="btn-primary btn-terracotta" data-nav="summary">
           ${ICONS.report}
           <span id="bu-footer-summary-label">요약·비교함 보기 (저장 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})</span>
         </button>
@@ -971,6 +972,7 @@ export function renderBottomupView(state, data) {
       </div>
 
       <section class="tree-input-card bu-search-card" aria-label="목표 대학·학과 검색">
+        ${ICONS.artBotanical}
         <label class="tree-field-label" for="bu-search-input">대학명·캠퍼스·학과 복합 검색</label>
         <div class="search-input-wrap bu-big-search">
           ${ICONS.search}

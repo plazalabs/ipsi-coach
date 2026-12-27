@@ -414,6 +414,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       <!-- 인쇄/열람용 요약 시트 (320px 세로 카드 + 데스크톱 표 + 컴팩트 A4 인쇄 리스트) -->
       <section class="summary-sheet" aria-label="입결 자료 참고 요약 시트">
         <header class="summary-sheet-header">
+          ${ICONS.artBotanical}
           <div>
             <h2 class="summary-sheet-title">입시코치 입결 자료 참고 요약</h2>
             <div class="source-caption tabular">작성일: ${escapeHtml(today)} (한국 시간) · 과거 지표 참고 (합격 확률 아님)</div>

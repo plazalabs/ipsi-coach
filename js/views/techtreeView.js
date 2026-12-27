@@ -477,7 +477,7 @@ export function renderTechtreeView(state, data) {
       }
 
       <div class="tree-result-footer-actions no-print">
-        <button type="button" class="btn-primary" data-nav="bottomup">
+        <button type="button" class="btn-primary btn-terracotta" data-nav="bottomup">
           ${ICONS.target}
           <span>목표 대학·학과 공식 입결 탐색하기</span>
         </button>
