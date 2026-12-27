@@ -6,6 +6,7 @@ import {
   decodeShareState,
   buildSummaryMarkdown,
   buildConsultationCopyText,
+  getSummaryCompareCounts,
 } from "./core/summary.js";
 import { buildComparisonCsv, getComparisonCsvFilename } from "./core/compare.js";
 import { evaluateStrategy } from "./core/strategy.js";
@@ -25,7 +26,12 @@ import {
   retryCoreDataset,
   defaultFetchJson,
 } from "./core/dataLoader.js";
-import { buildTargetReverseProfile } from "./core/bottomup.js";
+import {
+  buildTargetReverseProfile,
+  buildDetailHash,
+  parseDetailHash,
+} from "./core/bottomup.js";
+import { createOfficial2027Loader } from "./core/officialRequirements2027.js";
 import {
   renderBottomupView,
   renderBottomupSearchResults,
@@ -99,6 +105,7 @@ const DEFAULT_STATE = {
     entryOrigin: "direct", // "direct" | "beginner"
     lastChangeNotice: "",
     recommendationClauseChoice: null,
+    pendingRowId: null,
     selectedRowIds: { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null },
   },
   techtree: {
@@ -205,9 +212,14 @@ let data = {
   recommendedSubjects: null,
   holisticReview: null,
   calendarSchedule: null,
+  officialRequirements2027: null,
+  officialRequirements2027Index: null,
+  _official2027ByMajor: new Map(),
+  _official2027LoadedChunks: new Set(),
   _loadStatus: loadStatus,
 };
 let chunkLoader = null;
+let official2027Loader = null;
 let isLoadingChunks = false;
 
 let toastTimer = null;
@@ -297,9 +309,17 @@ function loadInitialState() {
     }
   }
 
-  const hashView = rawHash.replace(/^#/, "");
-  if (VALID_VIEWS.includes(hashView)) {
-    merged.view = hashView;
+  const detailParsed = parseDetailHash(rawHash);
+  if (detailParsed) {
+    merged.view = "bottomup";
+    merged.bottomup.selectedTarget = detailParsed.target;
+    merged.bottomup.entryOrigin = detailParsed.origin;
+    merged.bottomup.pendingRowId = detailParsed.rowId;
+  } else {
+    const hashView = rawHash.replace(/^#/, "");
+    if (VALID_VIEWS.includes(hashView)) {
+      merged.view = hashView;
+    }
   }
 
   return merged;
@@ -386,10 +406,28 @@ function updateNavIndicators() {
     modeBtn.setAttribute("aria-label", isTreeMode ? "자유 탐색 모드로 전환" : "첫 화면(두 입구)으로 이동");
   }
 
+  const counts = getSummaryCompareCounts(state);
+  const countTooltip = `요약 ${counts.savedCount}건 · 비교 ${counts.effectiveCompareCount}건`;
   const navCount = document.getElementById("nav-saved-count");
   const mobileCount = document.getElementById("mobile-saved-count");
-  if (navCount) navCount.textContent = String(state.savedIds.length);
-  if (mobileCount) mobileCount.textContent = String(state.savedIds.length);
+  if (navCount) {
+    navCount.textContent = String(counts.badgeCount);
+    navCount.setAttribute("title", countTooltip);
+  }
+  if (mobileCount) {
+    mobileCount.textContent = String(counts.badgeCount);
+    mobileCount.setAttribute("title", countTooltip);
+  }
+  const buTopCompare = document.getElementById("bu-top-compare-count");
+  if (buTopCompare) buTopCompare.textContent = String(counts.effectiveCompareCount);
+  const buFooterLabel = document.getElementById("bu-footer-summary-label");
+  if (buFooterLabel) {
+    buFooterLabel.textContent = `요약·비교함 보기 (저장 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})`;
+  }
+  const treeSummarySpan = document.querySelector(".tree-result-footer-actions [data-nav='summary'] span");
+  if (treeSummarySpan && state.view === "tree") {
+    treeSummarySpan.textContent = `요약·비교 카드 보기 (요약 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})`;
+  }
 
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     const target = btn.getAttribute("data-nav");
@@ -496,7 +534,10 @@ function updateDynamicArea(options = {}) {
       const prepClearBtn = document.getElementById("tree-prep-search-clear");
       if (prepClearBtn) prepClearBtn.hidden = !state.tree.prepQuery;
       const summaryBtn = document.querySelector(".tree-result-footer-actions [data-nav='summary'] span");
-      if (summaryBtn) summaryBtn.textContent = `요약·비교 카드 보기 (담아둔 대학 ${state.savedIds.length}개)`;
+      if (summaryBtn) {
+        const counts = getSummaryCompareCounts(state);
+        summaryBtn.textContent = `요약·비교 카드 보기 (요약 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})`;
+      }
       const h2 = area?.querySelector("h2");
       if (h2) announceSr(h2.textContent || "");
     }
@@ -507,6 +548,12 @@ function updateDynamicArea(options = {}) {
         const profile = buildTargetReverseProfile(state.bottomup.selectedTarget, state, data);
         if (profile) area.innerHTML = renderBottomupCardsOnly(profile, state);
       }
+      document.querySelectorAll('[data-beginner-summary="true"] [data-action="toggle-compare"]').forEach((btn) => {
+        const bid = sanitizeRowId(btn.getAttribute("data-id"));
+        const on = Boolean(bid && state.compareIds.includes(bid));
+        btn.textContent = on ? "비교함에 담김 ✓" : "비교함에 담기";
+        btn.setAttribute("aria-pressed", String(on));
+      });
     } else {
       const area = document.getElementById("bottomup-search-results");
       if (area) {
@@ -624,8 +671,97 @@ function needsChunksForView() {
   return false;
 }
 
+function getActiveDetailRowId() {
+  const sel = state.bottomup?.selectedRowIds || {};
+  for (const k of ["gyogwa", "hakjong", "nonsul", "silgi", "jeongsi"]) {
+    if (sel[k]) return sel[k];
+  }
+  return state.bottomup?.pendingRowId || null;
+}
+
+function buildCurrentDetailHash() {
+  const t = state.bottomup?.selectedTarget;
+  const rowId = getActiveDetailRowId();
+  if (!t) {
+    return rowId ? buildDetailHash({ rowId }) : "#bottomup";
+  }
+  return buildDetailHash({
+    univId: t.univId,
+    dept: t.dept,
+    rowId,
+    origin: state.bottomup?.entryOrigin || "direct",
+  });
+}
+
+function syncDetailHash(replace = false) {
+  if (state.view !== "bottomup") return;
+  const targetHash = buildCurrentDetailHash();
+  if (window.location.hash !== targetHash) {
+    const url = `${window.location.pathname}${targetHash}`;
+    if (replace) history.replaceState(null, "", url);
+    else history.pushState(null, "", url);
+  }
+}
+
+function resolvePendingDeepLinkRow() {
+  const rowId = sanitizeRowId(state.bottomup?.pendingRowId);
+  if (!rowId) return false;
+  if ((data.susi?.length || 0) === 0 && (data.jeongsi?.length || 0) === 0) return false;
+
+  const susiRow = (data.susi || []).find((r) => r.id === rowId);
+  const jeongsiRow = susiRow ? null : (data.jeongsi || []).find((r) => r.id === rowId);
+  const found = susiRow || jeongsiRow;
+  if (!found) {
+    state.bottomup.pendingRowId = null;
+    return false;
+  }
+
+  const trackKind = jeongsiRow
+    ? "jeongsi"
+    : found.admissionType === "교과"
+      ? "gyogwa"
+      : found.admissionType === "학종"
+        ? "hakjong"
+        : found.admissionType === "논술"
+          ? "nonsul"
+          : "silgi";
+
+  const hadTarget = Boolean(state.bottomup.selectedTarget);
+  if (!hadTarget) {
+    state.bottomup.selectedTarget = { univId: found.univId, dept: found.dept };
+  }
+  if (!state.bottomup.selectedRowIds) {
+    state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+  }
+  state.bottomup.selectedRowIds[trackKind] = found.id;
+  state.bottomup.pendingRowId = null;
+  if (!hadTarget && state.view === "bottomup") {
+    syncDetailHash(true);
+  }
+  return true;
+}
+
 async function ensureDataForCurrentView() {
-  if (!chunkLoader || !needsChunksForView()) return;
+  const targetCampusId = state.view === "bottomup" ? state.bottomup?.selectedTarget?.univId : null;
+  const needOfficial2027 = Boolean(
+    targetCampusId && official2027Loader && !official2027Loader.isCampusReady(targetCampusId)
+  );
+
+  if (!chunkLoader || !needsChunksForView()) {
+    let updated = resolvePendingDeepLinkRow();
+    if (needOfficial2027) {
+      try {
+        await official2027Loader.ensureCampus(targetCampusId);
+        updated = true;
+      } catch {
+        // 2027 청크 실패 시에도 과거 입결·기타 화면 유지
+      }
+    }
+    if (updated && state.view === "bottomup") {
+      render({ focusHeading: true });
+    }
+    return;
+  }
   isLoadingChunks = true;
   render();
   try {
@@ -644,6 +780,11 @@ async function ensureDataForCurrentView() {
       state.savedIds = state.savedIds.filter((id) => validIds.has(id));
       state.compareIds = state.compareIds.filter((id) => validIds.has(id));
     }
+    resolvePendingDeepLinkRow();
+    const resolvedCampusId = state.view === "bottomup" ? state.bottomup?.selectedTarget?.univId : null;
+    if (resolvedCampusId && official2027Loader && !official2027Loader.isCampusReady(resolvedCampusId)) {
+      await official2027Loader.ensureCampus(resolvedCampusId).catch(() => {});
+    }
   } catch {
     // 부분 실패 상태는 loadStatus에 기록되고 해당 화면에 재시도 버튼 노출
   } finally {
@@ -656,8 +797,12 @@ function setView(viewName, syncHash = true) {
   closeNavMoreMenu();
   const next = VALID_VIEWS.includes(viewName) ? viewName : "tree";
   state.view = next;
-  if (syncHash && window.location.hash !== `#${next}`) {
-    history.pushState(null, "", `${window.location.pathname}#${next}`);
+  if (syncHash) {
+    if (next === "bottomup" && (state.bottomup?.selectedTarget || state.bottomup?.pendingRowId)) {
+      syncDetailHash(false);
+    } else if (window.location.hash !== `#${next}`) {
+      history.pushState(null, "", `${window.location.pathname}#${next}`);
+    }
   }
   render({ focusHeading: true });
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -722,12 +867,23 @@ async function handleRetryLoad(datasetKey) {
   render({ focusHeading: true });
 }
 
-function openTargetDetail(univId, dept, origin = "direct") {
+function openTargetDetail(univId, dept, origin = "direct", rowId = null, trackKind = null) {
+  const cleanRowId = sanitizeRowId(rowId);
+  const validKinds = new Set(["gyogwa", "hakjong", "nonsul", "silgi", "jeongsi"]);
   state.bottomup.selectedTarget = { univId, dept };
   state.bottomup.entryOrigin = origin === "beginner" ? "beginner" : "direct";
   state.bottomup.lastChangeNotice = "";
   state.bottomup.recommendationClauseChoice = null;
   state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+  state.bottomup.pendingRowId = null;
+  if (cleanRowId) {
+    if (trackKind && validKinds.has(trackKind)) {
+      state.bottomup.selectedRowIds[trackKind] = cleanRowId;
+    } else {
+      state.bottomup.pendingRowId = cleanRowId;
+      resolvePendingDeepLinkRow();
+    }
+  }
   setView("bottomup");
 }
 
@@ -785,6 +941,12 @@ function handleAction(target, eventType) {
           : `[data-action="beginner-intent"]`,
         srMessage: val ? "초심자 다음 질문을 열었어요." : "처음이라면 시작 질문으로 돌아왔어요.",
       });
+      if (val) {
+        const panel = document.querySelector(`[data-beginner-step="${val}"]`);
+        if (panel && typeof panel.scrollIntoView === "function") {
+          panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
       break;
     }
     case "beginner-interest": {
@@ -819,14 +981,28 @@ function handleAction(target, eventType) {
       const univId = target.getAttribute("data-univ-id");
       const dept = target.getAttribute("data-dept");
       const origin = target.getAttribute("data-origin") || "direct";
+      const rowId = sanitizeRowId(target.getAttribute("data-row-id"));
+      const trackKind = target.getAttribute("data-track-kind") || "";
+      const validKinds = new Set(["gyogwa", "hakjong", "nonsul", "silgi", "jeongsi"]);
       if (univId && dept) {
         state.bottomup.selectedTarget = { univId, dept };
         state.bottomup.entryOrigin = origin === "beginner" ? "beginner" : "direct";
         state.bottomup.lastChangeNotice = "";
         state.bottomup.recommendationClauseChoice = null;
         state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+        state.bottomup.pendingRowId = null;
+        if (rowId) {
+          if (validKinds.has(trackKind)) {
+            state.bottomup.selectedRowIds[trackKind] = rowId;
+          } else {
+            state.bottomup.pendingRowId = rowId;
+            resolvePendingDeepLinkRow();
+          }
+        }
+        syncDetailHash(false);
         render({ focusHeading: true });
         window.scrollTo({ top: 0, behavior: "instant" });
+        ensureDataForCurrentView();
       }
       break;
     }
@@ -840,11 +1016,18 @@ function handleAction(target, eventType) {
         state.bottomup.selectedRowIds[kind] = rowId;
         const selectedText = target.options?.[target.selectedIndex]?.textContent || rowId;
         state.bottomup.lastChangeNotice = `전형 선택이 변경되었어요: ${selectedText}`;
+        syncDetailHash(true);
         render({
           restoreFocusSelector: `#bu-track-select-${kind}`,
           srMessage: state.bottomup.lastChangeNotice,
         });
       }
+      break;
+    }
+    case "bu-copy-deeplink": {
+      const targetHash = buildCurrentDetailHash();
+      const url = `${window.location.origin}${window.location.pathname}${targetHash}`;
+      copyToClipboard(url, "개별 전형 상세 주소를 복사했어요! (성적 미포함)");
       break;
     }
     case "bu-rec-clause": {
@@ -872,8 +1055,10 @@ function handleAction(target, eventType) {
       const univId = target.getAttribute("data-univ-id");
       const dept = target.getAttribute("data-dept");
       const origin = target.getAttribute("data-origin") || "direct";
+      const rowId = target.getAttribute("data-row-id");
+      const trackKind = target.getAttribute("data-track-kind");
       if (univId && dept) {
-        openTargetDetail(univId, dept, origin);
+        openTargetDetail(univId, dept, origin, rowId, trackKind);
       }
       break;
     }
@@ -881,7 +1066,9 @@ function handleAction(target, eventType) {
       state.bottomup.selectedTarget = null;
       state.bottomup.lastChangeNotice = "";
       state.bottomup.recommendationClauseChoice = null;
+      state.bottomup.pendingRowId = null;
       state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+      syncDetailHash(false);
       render({ restoreFocusSelector: "#bu-search-input" });
       window.scrollTo({ top: 0, behavior: "instant" });
       break;
@@ -1669,6 +1856,12 @@ function handleAction(target, eventType) {
       showToast("담아둔 대학 목록을 비웠어요.");
       break;
     }
+    case "clear-compare": {
+      state.compareIds = [];
+      render();
+      showToast("비교 목록을 비웠어요.");
+      break;
+    }
     case "toggle-share-saved-ids": {
       state.shareOptions.includeSavedIds = Boolean(target.checked);
       render({ restoreFocusSelector: '[data-action="toggle-share-saved-ids"]' });
@@ -1771,39 +1964,42 @@ function handleAction(target, eventType) {
       break;
     }
     case "copy-summary-text": {
-      const savedItems = getSavedEvaluatedItems(state, data);
-      const strategyResult = evaluateStrategy(
-        {
-          scale: state.scale,
-          gpa: state.gpa,
-          gradeYear: state.gradeYear || "고2-2",
-          track: state.track || "이과",
-          ...state.strategy,
-        },
-        data.inquiry2028
-      );
+      const includeSensitive = state.shareOptions?.includeSensitiveInText === true;
+      const savedItems = getSavedEvaluatedItems(state, data, { includeScores: includeSensitive });
+      const strategyResult = includeSensitive
+        ? evaluateStrategy(
+            {
+              scale: state.scale,
+              gpa: state.gpa,
+              gradeYear: state.gradeYear || "",
+              track: state.track || "이과",
+              ...state.strategy,
+            },
+            data.inquiry2028
+          )
+        : null;
       const text = buildSummaryMarkdown({
-        profile: state,
+        profile: includeSensitive ? state : null,
         savedItems,
         strategyResult,
-        includeProfile: state.shareOptions?.includeSensitiveInText === true,
+        includeProfile: includeSensitive,
       });
       copyToClipboard(
         text,
-        state.shareOptions?.includeSensitiveInText === true
+        includeSensitive
           ? "성적이 포함된 요약 텍스트를 복사했어요."
           : "성적이 제외된 요약·상담 텍스트를 복사했어요!"
       );
       break;
     }
     case "copy-compare-csv": {
-      const items = getCompareEvaluatedItems(state, data);
+      const items = getCompareEvaluatedItems(state, data, { includeScores: false });
       const csv = buildComparisonCsv(items, getOrBuildUnivMap(data.universities));
       copyToClipboard(csv, "비교 결과 CSV를 복사했어요!");
       break;
     }
     case "download-compare-csv": {
-      const items = getCompareEvaluatedItems(state, data);
+      const items = getCompareEvaluatedItems(state, data, { includeScores: false });
       const csv = buildComparisonCsv(items, getOrBuildUnivMap(data.universities));
       try {
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1952,9 +2148,38 @@ function setupEvents() {
   window.addEventListener("hashchange", () => {
     const rawHash = window.location.hash || "";
     if (rawHash.startsWith("#share=")) return;
+    const detailParsed = parseDetailHash(rawHash);
+    if (detailParsed) {
+      state.view = "bottomup";
+      state.bottomup.selectedTarget = detailParsed.target;
+      state.bottomup.entryOrigin = detailParsed.origin;
+      state.bottomup.lastChangeNotice = "";
+      state.bottomup.recommendationClauseChoice = null;
+      state.bottomup.selectedRowIds = { gyogwa: null, hakjong: null, nonsul: null, silgi: null, jeongsi: null };
+      state.bottomup.pendingRowId = detailParsed.rowId;
+      resolvePendingDeepLinkRow();
+      render({ focusHeading: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      ensureDataForCurrentView();
+      return;
+    }
     const hashView = rawHash.replace(/^#/, "") || "tree";
     if (VALID_VIEWS.includes(hashView) && hashView !== state.view) {
       setView(hashView, false);
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (state.isSharedPreview || e.key !== STORAGE_KEY || !e.newValue) return;
+    try {
+      const parsed = JSON.parse(e.newValue);
+      const { state: clean } = sanitizeStoredState(parsed, DEFAULT_STATE);
+      state.savedIds = clean.savedIds;
+      state.compareIds = clean.compareIds;
+      if (state.view === "summary") render();
+      else updateNavIndicators();
+    } catch {
+      // ignore malformed cross-tab storage payload
     }
   });
 
@@ -2012,6 +2237,7 @@ async function init() {
 
   await loadCoreDatasets(data, loadStatus, defaultFetchJson);
   chunkLoader = createChunkLoader(data, defaultFetchJson, loadStatus);
+  official2027Loader = createOfficial2027Loader(data, defaultFetchJson, loadStatus);
 
   render();
   await ensureDataForCurrentView();

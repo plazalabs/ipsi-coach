@@ -4,6 +4,7 @@
 
 import { convert5To9Range, convert9To5Range, COHORT_SCALE_GUIDE } from "../core/converter.js";
 import { getFastRowTier, evaluateSusi, evaluateJeongsi } from "../core/evaluator.js";
+import { getSummaryCompareCounts } from "../core/summary.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 function fastSummarize(rows, kind, state) {
@@ -171,7 +172,7 @@ export function renderHomeLiveSection(state, data) {
     <section>
       <button type="button" class="btn-primary" data-nav="summary">
         ${ICONS.report}
-        <span>요약·비교 카드 보기 (담아둔 대학 ${state.savedIds.length}개 · 인쇄/공유/CSV)</span>
+        <span>요약·비교 카드 보기 (요약 ${getSummaryCompareCounts(state).savedCount} · 비교 ${getSummaryCompareCounts(state).effectiveCompareCount} · 인쇄/공유/CSV)</span>
       </button>
     </section>
   `;

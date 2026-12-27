@@ -268,10 +268,18 @@ export function formatMetricValue(metric) {
 
 /**
  * 학년도 · 기준집단 · 지표유형 결합 헤더 문자열 생성 (예: "2025학년도 · 최종등록자 75%컷")
+ * - 광운대 논술처럼 단순 70%컷이 아니라 '환산점수 70% 위치 학생부 등급' 등 구체 정의가 있는 경우 짧은 라벨에도 정의를 보존한다.
  */
 export function formatMetricDefinitionTitle(row, metric) {
   const ym = getDataYearMeta(row?.year);
   const cohort = metric?.cohort || row?.cohort || "기준 집단";
+  if (metric?.shortLabel) {
+    return `${ym.label} · ${cohort} ${metric.shortLabel}`;
+  }
+  if (typeof metric?.label === "string" && metric.label.includes("환산점수") && metric.label.includes("위치")) {
+    const trimmed = metric.label.startsWith(cohort) ? metric.label.slice(cohort.length).trim() : metric.label;
+    return `${ym.label} · ${cohort} ${trimmed}`;
+  }
   const kindLabel = STAT_KIND_LABELS[metric?.statKind] || metric?.label || "지표";
   return `${ym.label} · ${cohort} ${kindLabel}`;
 }
@@ -285,7 +293,12 @@ export function getCutMetricLabels(row, kind = "susi") {
   const secondary = metrics.find((m) => m !== primary) || null;
   const label50 = secondary ? secondary.label : (primary ? primary.label : "공개 지표 없음");
   const label70 = primary ? primary.label : "공개 지표 없음";
-  const shortCut70 = primary ? (STAT_KIND_LABELS[primary.statKind] || primary.label) : "미공개";
+  const shortCut70 = primary
+    ? (primary.shortLabel ||
+        (typeof primary.label === "string" && primary.label.includes("환산점수") && primary.label.includes("위치")
+          ? "환산점수 70% 위치 학생부 등급"
+          : (STAT_KIND_LABELS[primary.statKind] || primary.label)))
+    : "미공개";
   return { label50, label70, shortCut70, metrics };
 }
 

@@ -30,7 +30,8 @@ import {
   searchTargetCatalog,
 } from "../core/bottomup.js";
 import { highlightSearchMatches } from "../core/search.js";
-import { renderSafeExternalLink, sanitizeUnivId } from "../core/security.js";
+import { getSummaryCompareCounts } from "../core/summary.js";
+import { renderSafeExternalLink, sanitizeRowId, sanitizeUnivId } from "../core/security.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderHolisticReviewSection } from "./holisticReviewSection.js";
@@ -48,7 +49,11 @@ let cachedRootCatalogLen = -1;
 let cachedRootCatalog = [];
 
 function getRootCatalog(data) {
-  const curLen = (data?.susi?.length || 0) + (data?.jeongsi?.length || 0) + (data?.recommendedSubjects?.entries?.length || 0);
+  const curLen =
+    (data?.susi?.length || 0) +
+    (data?.jeongsi?.length || 0) +
+    (data?.recommendedSubjects?.entries?.length || 0) +
+    (data?.officialRequirements2027Index?.totalKeys || 0);
   if (cachedRootCatalogRef !== data || cachedRootCatalogLen !== curLen) {
     cachedRootCatalog = buildTargetCatalog(data);
     cachedRootCatalogRef = data;
@@ -180,13 +185,28 @@ export function renderRootQuickSearchResults(state, data) {
     `;
   }
 
+  const isLoadingCutoffs =
+    (data?.susi?.length || 0) === 0 &&
+    (data?.jeongsi?.length || 0) === 0 &&
+    (data?._loadStatus?.susi?.status === "loading" || data?._loadStatus?.jeongsi?.status === "loading");
+
+  if (isLoadingCutoffs) {
+    return `
+      <div class="quick-empty-box" role="status">
+        <p class="source-caption no-margin">
+          전국 대학·전형 입결 데이터를 불러오는 중이에요… 잠시만 기다려 주세요.
+        </p>
+      </div>
+    `;
+  }
+
   const catalog = getRootCatalog(data);
   const hits = searchTargetCatalog(catalog, query, 12);
   if (hits.length === 0) {
     return `
       <div class="quick-empty-box">
         <p class="source-caption no-margin">
-          "${escapeHtml(query)}"에 맞는 모집단위를 찾지 못했어요. 대학명과 학과를 띄어 써 보세요(예: 연세대 물리학과, 광운대 전자공학).
+          "${escapeHtml(query)}"에 맞는 모집단위를 찾지 못했어요. 대학명·학과·전형명을 띄어 써 보세요(예: 연세대 물리학과 추천형, 광운대 전자공학 논술).
         </p>
         <button type="button" class="link-btn mt-8" data-action="root-quick-clear">검색어 지우기</button>
       </div>
@@ -201,6 +221,12 @@ export function renderRootQuickSearchResults(state, data) {
       ${hits
         .map((item) => {
           const trackBits = [];
+          if (item.official2027Total > 0) {
+            const parts = [];
+            if (item.official2027Complete > 0) parts.push(`전체 확인 ${item.official2027Complete}`);
+            if (item.official2027Partial > 0) parts.push(`일부 확인 ${item.official2027Partial}`);
+            trackBits.push(`2027 요건(${parts.join(" · ")})`);
+          }
           if (item.hasGyogwa) trackBits.push("교과");
           if (item.hasHakjong) trackBits.push("학종");
           if (item.hasNonsul) trackBits.push("논술");
@@ -208,11 +234,21 @@ export function renderRootQuickSearchResults(state, data) {
           if (item.hasJeongsi) trackBits.push("정시");
           if (item.hasSubjects2028) trackBits.push("2028 과목");
           const safeUid = sanitizeUnivId(item.univId) || item.univId;
+          const matchedRowId = item.matchedRow ? sanitizeRowId(item.matchedRow.id) || "" : "";
+          const matchedTrackKind = item.matchedRow?.trackKind || "";
+          const rowAttrs = matchedRowId
+            ? ` data-row-id="${escapeHtml(matchedRowId)}" data-track-kind="${escapeHtml(matchedTrackKind)}"`
+            : "";
           return `
-            <button type="button" class="bu-search-item" data-action="bu-jump-target" data-origin="direct" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}">
+            <button type="button" class="bu-search-item" data-action="bu-jump-target" data-origin="direct" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}"${rowAttrs}>
               <div class="bu-search-item-main">
                 <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, query)} · ${escapeHtml(item.region)}</div>
                 <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, query)}</div>
+                ${
+                  item.matchedRow
+                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, query)}</div>`
+                    : ""
+                }
                 <div class="bu-search-item-meta">${escapeHtml(trackBits.join(" · ") || "입학처 안내")}</div>
               </div>
               <span class="bu-search-item-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -231,24 +267,24 @@ function renderBeginnerStepBox(tree) {
   if (!intent) {
     return `
       <div class="beginner-intent-list" role="group" aria-label="처음인 학생 시작 질문">
-        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="find_major">
-          <div>
-            <strong>갈 학과를 찾고 싶어요</strong>
-            <span>관심 분야나 예시 학과를 골라 어떤 전형과 과목이 있는지 쉽게 봐요.</span>
-          </div>
-          <span aria-hidden="true">${ICONS.chevronRight}</span>
-        </button>
-        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="check_eligibility">
+        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="check_eligibility" data-beginner-entry="check_eligibility">
           <div>
             <strong>지원 조건을 알고 싶어요</strong>
-            <span>학교장 추천 필요 여부·수시/정시 지원 조건을 과거 입결보다 먼저 확인해요.</span>
+            <span>추천 필요 여부·지원 자격을 과거 입결보다 먼저 확인해요.</span>
           </div>
           <span aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
-        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="not_sure">
+        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="find_major" data-beginner-entry="find_major">
+          <div>
+            <strong>갈 학과를 찾고 싶어요</strong>
+            <span>관심 분야 예시 학과로 전형과 과목을 쉽게 봐요.</span>
+          </div>
+          <span aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
+        <button type="button" class="beginner-choice-btn" data-action="beginner-intent" data-val="not_sure" data-beginner-entry="not_sure">
           <div>
             <strong>아직 모르겠어요</strong>
-            <span>내 점수 없이 예시 학과 1개를 먼저 눌러 보거나, 수시·정시 단계별 안내로 가요.</span>
+            <span>점수 없이 예시 학과 1개를 먼저 눌러 감을 잡아요.</span>
           </div>
           <span aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
@@ -303,7 +339,7 @@ function renderBeginnerStepBox(tree) {
           과거 컷 숫자보다 <strong>올해 지원 자격(예: 학교장 추천 필요 여부·졸업연도·전형 유형)</strong>을 먼저 확인해야 안전해요.
         </p>
         <div class="beginner-target-list">
-          <button type="button" class="beginner-target-btn" data-action="bu-jump-target" data-origin="beginner" data-univ-id="u_135" data-dept="물리학과">
+          <button type="button" class="beginner-target-btn" data-action="bu-jump-target" data-origin="beginner" data-univ-id="u_135" data-dept="물리학과" data-row-id="susi_17035" data-track-kind="gyogwa">
             <div>
               <strong>예시: 연세대(서울) 물리학과 (2027 추천형 요건 확인)</strong>
               <span>첫 줄에서 '학교장 추천 필요' 여부와 학교에 물어볼 질문을 먼저 확인해요.</span>
@@ -360,14 +396,30 @@ function renderRootStep(state, data) {
   const jeongsiCampuses = data.cutoffsMeta?.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
   const univDirCount = (data.universities || []).length;
   const quickQuery = state.tree?.quickQuery || "";
+  const off27Meta = data.officialRequirements2027?.meta || null;
+  const off27Summary = off27Meta
+    ? `2027 공식 요건 ${off27Meta.totalKeys.toLocaleString()}키(전체 확인 ${off27Meta.completeKeys.toLocaleString()} · 일부 확인 ${off27Meta.partialKeys.toLocaleString()}) · ${off27Meta.totalCampuses}캠퍼스`
+    : "2027 공식 요건 · 과거 입결 분리";
 
   return `
     <div class="tree-stage dual-entry-stage">
       <div class="tree-question-head">
         <h1 class="tree-question-title" tabindex="-1">어떤 대학·학과가 궁금한가요?</h1>
         <p class="tree-question-sub">
-          입시를 안다면 <strong>바로 검색</strong>하고, 처음이라면 <strong>쉬운 질문</strong>부터 시작하세요. 두 길 모두 <strong>같은 전형 상세와 입결 영수증</strong>으로 연결돼요.
+          입시를 안다면 <strong>바로 검색</strong>하고, 처음이라면 <strong>지원 조건</strong>부터 확인하세요. 두 길 모두 <strong>같은 전형 상세</strong>로 연결돼요.
         </p>
+      </div>
+
+      <!-- 390px 모바일 첫 화면 상단 초보자 '지원 조건' 즉시 진입 바 (스크롤 없이 첫 화면 노출) -->
+      <div class="mobile-first-entry-bar" role="group" aria-label="처음인 학생 빠른 시작">
+        <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
+          <span>지원 조건 먼저 보기</span>
+          <span aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
+        <button type="button" class="mobile-entry-pill" data-action="beginner-intent" data-val="find_major">
+          <span>갈 학과 찾기</span>
+          <span aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
       </div>
 
       <!-- 두 입구 (데스크톱 좌우 2열 / 모바일 세로) -->
@@ -388,7 +440,7 @@ function renderRootStep(state, data) {
               id="root-quick-search"
               class="search-input"
               value="${escapeHtml(quickQuery)}"
-              placeholder="예: 연세대 물리학과, 상명대 천안, 광운대 전자공학"
+              placeholder="예: 연세대 물리학과 추천형, 상명대 천안, 광운대 전자공학"
               data-action="root-quick-search"
               autocomplete="off"
             />
@@ -499,7 +551,7 @@ function renderRootStep(state, data) {
           <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
         <p class="tree-footnote">
-          입결 자료 탐색 · 과거 지표 참고 도구 | 대학 정보 ${univDirCount}개 캠퍼스(입결 미수록 포함) · 수시 수록 ${susiCampuses}곳 · 정시 수록 ${jeongsiCampuses}곳 · 합격 확률 제시 안 함
+          입결 자료 탐색 · 과거 지표 참고 도구 | ${escapeHtml(off27Summary)} | 대학 정보 ${univDirCount}개 캠퍼스 · 수시 ${susiCampuses}곳 · 정시 ${jeongsiCampuses}곳 · 합격 확률 제시 안 함
         </p>
       </div>
     </div>
@@ -1172,7 +1224,7 @@ function renderVerdictResultStep(state, data) {
         </button>
         <button type="button" class="btn-primary" data-nav="summary">
           ${ICONS.report}
-          <span>요약·비교 카드 보기 (담아둔 대학 ${state.savedIds.length}개)</span>
+          <span>요약·비교 카드 보기 (요약 ${getSummaryCompareCounts(state).savedCount} · 비교 ${getSummaryCompareCounts(state).effectiveCompareCount})</span>
         </button>
       </div>
     </div>

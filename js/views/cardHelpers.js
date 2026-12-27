@@ -54,7 +54,10 @@ export function getMetricVerificationBadge(metric) {
 export function renderMetricReceiptDetails(row, metric, evalObj) {
   const yearMeta = getDataYearMeta(row?.year);
   const badge = getMetricVerificationBadge(metric);
-  const statLabel = STAT_KIND_LABELS[metric.statKind] || metric.statKind || "지표";
+  const statLabel =
+    typeof metric.label === "string" && metric.label.includes("환산점수") && metric.label.includes("위치")
+      ? metric.label
+      : (STAT_KIND_LABELS[metric.statKind] || metric.statKind || "지표");
   const metricUrl = metric.sourceUrl || "";
   const linkHtml = metricUrl
     ? renderSafeExternalLink(metricUrl, metric.verifiedPrimary ? "대학 원문 바로가기 ↗" : "참고 출처 보기 ↗", {
@@ -262,7 +265,7 @@ export function renderCutoffCard({ row, eval: ev }, state, kind = "susi", query 
         <div class="card-footer-actions">
           ${
             safeUid
-              ? `<button type="button" class="link-btn" data-action="bu-jump-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(row.dept)}">전형 상세</button>`
+              ? `<button type="button" class="link-btn" data-action="bu-jump-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(row.dept)}"${safeId ? ` data-row-id="${escapeHtml(safeId)}"` : ""}>전형 상세</button>`
               : ""
           }
           ${safeLinkHtml}

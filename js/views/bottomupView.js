@@ -17,9 +17,15 @@ import {
   buildTargetReverseProfile,
   evaluateRecommendationClause,
 } from "../core/bottomup.js";
+import {
+  FACT_NAMES_2027,
+  FACT_LABELS_2027,
+  NO_AUTO_LINK_POLICY,
+} from "../core/officialRequirements2027.js";
 import { formatConfidenceGrade, getDataYearMeta } from "../core/evaluator.js";
 import { renderSafeExternalLink, sanitizeRowId, sanitizeUnivId } from "../core/security.js";
 import { highlightSearchMatches, getEligibilityInfo } from "../core/search.js";
+import { getSummaryCompareCounts } from "../core/summary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderCompactUniversityHolisticBox } from "./holisticReviewSection.js";
 import { clampPctClass, formatGroupBadge, renderMetricsCells, renderResultCaveatFooter } from "./cardHelpers.js";
@@ -30,7 +36,11 @@ let cachedCatalogLen = -1;
 let cachedCatalog = [];
 
 function getCatalog(data) {
-  const curLen = (data?.susi?.length || 0) + (data?.jeongsi?.length || 0) + (data?.recommendedSubjects?.entries?.length || 0);
+  const curLen =
+    (data?.susi?.length || 0) +
+    (data?.jeongsi?.length || 0) +
+    (data?.recommendedSubjects?.entries?.length || 0) +
+    (data?.officialRequirements2027Index?.totalKeys || 0);
   if (cachedCatalogRef !== data || cachedCatalogLen !== curLen) {
     cachedCatalog = buildTargetCatalog(data);
     cachedCatalogRef = data;
@@ -49,6 +59,20 @@ export function renderBottomupSearchResults(state, data) {
     `;
   }
 
+  const isLoadingCutoffs =
+    (data?.susi?.length || 0) === 0 &&
+    (data?.jeongsi?.length || 0) === 0 &&
+    (data?._loadStatus?.susi?.status === "loading" || data?._loadStatus?.jeongsi?.status === "loading");
+
+  if (isLoadingCutoffs) {
+    return `
+      <div class="card empty-state-card" role="status">
+        <p class="empty-state-title">전국 대학·전형 입결 데이터를 불러오는 중이에요…</p>
+        <p class="source-caption no-margin">잠시 후 검색 결과가 자동으로 표시됩니다.</p>
+      </div>
+    `;
+  }
+
   const catalog = getCatalog(data);
   const hits = searchTargetCatalog(catalog, query, 24);
 
@@ -56,7 +80,7 @@ export function renderBottomupSearchResults(state, data) {
     return `
       <div class="card empty-state-card">
         <p class="empty-state-title">"${escapeHtml(query)}"에 맞는 대학·학과를 찾지 못했어요.</p>
-        <p class="source-caption no-margin">대학 이름과 학과 키워드를 띄어 써 보거나(예: 연세대 물리학과, 광운대 전자공학) 아래 인기 목표 버튼을 눌러 보세요.</p>
+        <p class="source-caption no-margin">대학 이름·학과·전형명을 띄어 써 보거나(예: 연세대 물리학과 추천형, 광운대 전자공학 논술) 아래 인기 목표 버튼을 눌러 보세요.</p>
         <div class="empty-actions">
           <button type="button" class="btn-secondary" data-action="bu-clear-search">검색어 지우기</button>
         </div>
@@ -73,6 +97,12 @@ export function renderBottomupSearchResults(state, data) {
       ${hits
         .map((item) => {
           const trackBits = [];
+          if (item.official2027Total > 0) {
+            const parts = [];
+            if (item.official2027Complete > 0) parts.push(`전체 확인 ${item.official2027Complete}`);
+            if (item.official2027Partial > 0) parts.push(`일부 확인 ${item.official2027Partial}`);
+            trackBits.push(`2027 공식 요건(${parts.join(" · ")})`);
+          }
           if (item.hasGyogwa) trackBits.push("교과 입결");
           if (item.hasHakjong) trackBits.push("학종 입결");
           if (item.hasNonsul) trackBits.push("논술 입결");
@@ -80,11 +110,21 @@ export function renderBottomupSearchResults(state, data) {
           if (item.hasJeongsi) trackBits.push("정시 입결");
           if (item.hasSubjects2028) trackBits.push("2028 권장과목");
           const safeUid = sanitizeUnivId(item.univId) || item.univId;
+          const matchedRowId = item.matchedRow ? sanitizeRowId(item.matchedRow.id) || "" : "";
+          const matchedTrackKind = item.matchedRow?.trackKind || "";
+          const rowAttrs = matchedRowId
+            ? ` data-row-id="${escapeHtml(matchedRowId)}" data-track-kind="${escapeHtml(matchedTrackKind)}"`
+            : "";
           return `
-            <button type="button" class="bu-search-item" data-action="bu-select-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}">
+            <button type="button" class="bu-search-item" data-action="bu-select-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}"${rowAttrs}>
               <div class="bu-search-item-main">
                 <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, query)} · ${escapeHtml(item.region)}</div>
                 <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, query)}</div>
+                ${
+                  item.matchedRow
+                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, query)}</div>`
+                    : ""
+                }
                 <div class="bu-search-item-meta">${escapeHtml(trackBits.join(" · ") || "입학처 안내")}</div>
               </div>
               <span class="bu-search-item-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -121,71 +161,231 @@ function renderTrackSelector(card, trackKind) {
   `;
 }
 
+function renderOfficial2027SourceLinks(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) {
+    return `<span class="source-caption">근거 출처 미확인</span>`;
+  }
+  return sources
+    .slice(0, 3)
+    .map((s) => {
+      const locText = s.locatorText ? ` (${s.locatorText})` : "";
+      const linkHtml = s.officialUrl
+        ? renderSafeExternalLink(s.officialUrl, `${s.title || s.publisher || "2027 공식 요강"} ↗`, {
+            className: "receipt-link",
+            fallbackText: `${s.title || "공식 문서"} (HTTP/비보안 링크 · 원문 직접 확인)`,
+          })
+        : `<span>${escapeHtml(s.title || s.publisher || "공식 요강")}</span>`;
+      return `<span class="off27-source-chip">${linkHtml}${escapeHtml(locText)}</span>`;
+    })
+    .join(" ");
+}
+
 /**
- * [벤치마크24 P0] 카드 1장: 2027 지원 요건 (올해 조건 — 과거 입결 카드와 엄격 분리)
+ * [F01 2027 공식 전형 요건 독립 섹션 — 6,323키 · 136캠퍼스]
+ * - 2026 등 과거 입결(row.id)과 절대 자동 연결하지 않고 독립 섹션으로 표시한다.
+ * - 전체 확인(verified_complete)과 일부 확인(verified_some) 키를 명확히 구분한다.
  */
-function renderCurrentYearRequirementCard(card, state) {
-  const req = card.currentYearRequirement;
-  if (!req) return "";
+function renderOfficial2027Section(profile, state) {
+  const off27 = profile.official2027;
   const recChoice = state.bottomup?.recommendationClauseChoice || null;
-  const clauseEval = req.requiresRecommendation ? evaluateRecommendationClause(recChoice) : null;
 
-  return `
-    <div class="split-card split-card-req ${req.verified ? "is-verified-req" : "is-unknown-req"}" data-card-role="current-year-requirement" data-eligibility-status="${escapeHtml(req.eligibilityStatus)}">
-      <div class="split-card-head">
-        <span class="split-card-tag split-tag-req">2027 지원 요건 (올해 조건)</span>
-        <span class="elig-pill elig-pill-${req.verified ? "required" : "unknown"}">
-          ${req.verified ? escapeHtml(req.category) : "지원자격 미확인 · 요강 확인"}
-        </span>
-      </div>
-
-      <div class="split-req-headline">${escapeHtml(req.headline)}</div>
-      <p class="split-req-summary">${escapeHtml(req.summary)}</p>
-
-      ${
-        req.disqualificationNotice
-          ? `<div class="notice-bar notice-warn mt-8">
-              <span>${ICONS.alert}</span>
-              <span><strong>요강 명시 주의:</strong> ${escapeHtml(req.disqualificationNotice)}</span>
-            </div>`
-          : ""
-      }
-
-      ${
-        req.requiresRecommendation
-          ? `<div class="rec-clause-box no-print" data-rec-clause-box="true">
-              <div class="rec-clause-title">소속 고교장 추천 조항 단독 확인 (전체 적격·합격 판정 아님)</div>
-              <div class="rec-clause-btns" role="group" aria-label="고교장 추천 가능 여부 선택">
-                <button type="button" class="rec-clause-btn ${recChoice === "yes" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="yes" aria-pressed="${recChoice === "yes"}">예 (추천 가능)</button>
-                <button type="button" class="rec-clause-btn ${recChoice === "no" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="no" aria-pressed="${recChoice === "no"}">아니오 (추천 불가)</button>
-                <button type="button" class="rec-clause-btn ${recChoice === "unknown" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="unknown" aria-pressed="${recChoice === "unknown"}">모름 (학교 문의 필요)</button>
-              </div>
-              <div class="rec-clause-result rec-clause-${escapeHtml(clauseEval.clauseStatus)}">
-                <strong>${escapeHtml(clauseEval.badge)}</strong> — ${escapeHtml(clauseEval.message)}
-              </div>
-            </div>`
-          : ""
-      }
-
-      <div class="split-req-meta">
-        <span class="source-caption">
-          근거: ${escapeHtml(req.source)}${req.sourceLocator ? ` · ${escapeHtml(req.sourceLocator)}` : ""}
-        </span>
+  if (!off27 || off27.status === "not_covered") {
+    return `
+      <section class="card off27-section off27-empty-card" data-section-role="official-requirements-2027" data-card-role="current-year-requirement" aria-label="2027학년도 공식 전형 요건">
+        <div class="split-card-head">
+          <span class="split-card-tag split-tag-req">2027 지원 요건 (올해 조건)</span>
+          <span class="elig-pill elig-pill-unknown">2027 공식 요건 미수록 · 미확인</span>
+        </div>
+        <h2 class="section-title mt-8 mb-8">2027학년도 공식 전형 요건이 아직 수록되지 않았어요</h2>
+        <p class="source-caption no-margin">
+          이 모집단위(${escapeHtml(profile.key)})는 현재 반영된 2027 공식 요건(136캠퍼스·6,323키)에 수록되지 않아 <strong>미확인</strong> 상태로 유지합니다. 다른 캠퍼스나 2026 입결에서 임의로 복사·추정하지 않으므로 대학 입학처 2027 최종 모집요강을 직접 확인하세요.
+        </p>
         ${
-          req.sourceUrl
-            ? renderSafeExternalLink(req.sourceUrl, req.verified ? "2027 모집요강 PDF ↗" : "대학 입학처 요강 확인 ↗", {
-                className: "link-btn",
-              })
+          profile.univ?.admissionUrl
+            ? `<div class="mt-10">${renderSafeExternalLink(profile.univ.admissionUrl, `${profile.displayUniv} 입학처 요강 확인 ↗`, { className: "link-btn" })}</div>`
             : ""
         }
+      </section>
+    `;
+  }
+
+  if (off27.status === "chunk_pending") {
+    return `
+      <section class="card off27-section" data-section-role="official-requirements-2027" data-card-role="current-year-requirement" aria-label="2027학년도 공식 전형 요건 불러오는 중">
+        <div class="split-card-head">
+          <span class="split-card-tag split-tag-req">2027 지원 요건 (올해 조건)</span>
+          <span class="off27-status-pill off27-pill-complete">전체 확인 ${off27.completeCount}건</span>
+          ${off27.partialCount > 0 ? `<span class="off27-status-pill off27-pill-partial">일부 확인 ${off27.partialCount}건</span>` : ""}
+        </div>
+        <p class="source-caption mt-8 no-margin" role="status">
+          2027 공식 전형 요건 ${off27.totalCount}건의 상세 근거를 불러오고 있어요…
+        </p>
+      </section>
+    `;
+  }
+
+  const items = off27.items || [];
+
+  return `
+    <section class="off27-section stack" data-section-role="official-requirements-2027" data-card-role="current-year-requirement" aria-label="2027학년도 공식 전형 요건">
+      <div class="section-head-between">
+        <div>
+          <h2 class="section-title no-margin">2027 지원 요건 (올해 조건) · 공식 요강 ${off27.totalCount}개 전형</h2>
+          <p class="source-caption mt-4 no-margin">${escapeHtml(NO_AUTO_LINK_POLICY)}</p>
+        </div>
+        <div class="off27-summary-pills">
+          <span class="off27-status-pill off27-pill-complete" data-complete-count="${off27.completeCount}">전체 확인 ${off27.completeCount}건</span>
+          <span class="off27-status-pill off27-pill-partial" data-partial-count="${off27.partialCount}">일부 확인 ${off27.partialCount}건</span>
+        </div>
       </div>
-      <p class="source-caption mt-4 no-margin">${escapeHtml(req.separationNote)}</p>
-    </div>
+
+      <div class="notice-bar notice-info">
+        <span>${ICONS.alert}</span>
+        <span>
+          <strong>전체 확인 vs 일부 확인 안내:</strong> <strong>전체 확인</strong>(9/9 항목 근거 확인 또는 해당없음)과 <strong>일부 확인</strong>(미확인 항목 포함)을 구분 표시합니다. ‘전체 확인’도 모든 예외·최신 변경공지·지원 적격·합격 보장을 뜻하지 않으므로 비고(note)와 원문 PDF를 확인하세요.
+        </span>
+      </div>
+
+      <div class="off27-grid">
+        ${items
+          .map((item) => {
+            const seasonLabel = item.key.season === "jeongsi"
+              ? `정시 · ${item.key.group === "정시" ? "정시" : `${item.key.group}군`}`
+              : "수시";
+            const statusCls = item.isComplete ? "off27-card-complete" : "off27-card-partial";
+            const pillCls = item.isComplete ? "off27-pill-complete" : "off27-pill-partial";
+            const statusText = item.isComplete
+              ? `전체 확인 (${item.factCounts.verified}확인 · ${item.factCounts.notApplicable}해당없음)`
+              : `일부 확인 (미확인 ${item.factCounts.unknown}개 포함)`;
+
+            const clauseEval = item.requiresRecommendation
+              ? evaluateRecommendationClause(recChoice, {
+                  univName: profile.displayUniv,
+                  trackName: item.key.trackId,
+                  recommendationLimit: item.recommendationLimit,
+                })
+              : null;
+
+            const highlightKeys = ["eligibility", "recommendation", "selectionMethod", "csatMinimum", "quota"];
+            const unknownLabels = item.unknownFields.map((fk) => FACT_LABELS_2027[fk] || fk);
+
+            return `
+              <article
+                class="card off27-card ${statusCls}"
+                data-card-role="official-requirement-2027"
+                data-catalog-status="${escapeHtml(item.catalogStatus)}"
+                data-track-id="${escapeHtml(item.key.trackId)}"
+                data-season="${escapeHtml(item.key.season)}"
+                data-group="${escapeHtml(item.key.group)}"
+                data-auto-linked-past="false"
+              >
+                <div class="split-card-head">
+                  <div class="off27-head-badges">
+                    <span class="split-card-tag split-tag-req">2027 ${escapeHtml(seasonLabel)}</span>
+                    <span class="off27-status-pill ${pillCls}" data-key-verification="${escapeHtml(item.catalogStatus)}">${escapeHtml(statusText)}</span>
+                    ${item.requiresRecommendation ? `<span class="elig-pill elig-pill-required">학교장 추천 필요</span>` : ""}
+                  </div>
+                </div>
+
+                <h3 class="off27-track-title">${escapeHtml(item.key.trackId)}</h3>
+
+                ${
+                  !item.isComplete && unknownLabels.length > 0
+                    ? `<div class="notice-bar notice-warn mt-8" data-partial-warning="true">
+                        <span>${ICONS.alert}</span>
+                        <span><strong>일부 확인 키 — 미확인 항목(${unknownLabels.length}개):</strong> ${escapeHtml(unknownLabels.join(", "))}. 미확인 항목은 임의로 추정하지 말고 대학 입학처 2027 모집요강을 직접 확인하세요.</span>
+                      </div>`
+                    : ""
+                }
+
+                ${
+                  item.requiresRecommendation && clauseEval
+                    ? `<div class="rec-clause-box no-print mt-10" data-rec-clause-box="true">
+                        <div class="rec-clause-title">소속 고교장 추천 조항 단독 확인 — ${escapeHtml(item.key.trackId)} (전체 적격·합격 판정 아님)</div>
+                        <div class="rec-clause-btns" role="group" aria-label="고교장 추천 가능 여부 선택">
+                          <button type="button" class="rec-clause-btn ${recChoice === "yes" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="yes" aria-pressed="${recChoice === "yes"}">예 (추천 가능)</button>
+                          <button type="button" class="rec-clause-btn ${recChoice === "no" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="no" aria-pressed="${recChoice === "no"}">아니오 (추천 불가)</button>
+                          <button type="button" class="rec-clause-btn ${recChoice === "unknown" ? "is-active" : ""}" data-action="bu-rec-clause" data-val="unknown" aria-pressed="${recChoice === "unknown"}">모름 (학교 문의 필요)</button>
+                        </div>
+                        <div class="rec-clause-result rec-clause-${escapeHtml(clauseEval.clauseStatus)}">
+                          <strong>${escapeHtml(clauseEval.badge)}</strong> — ${escapeHtml(clauseEval.message)}
+                        </div>
+                      </div>`
+                    : ""
+                }
+
+                <div class="off27-fact-grid mt-10">
+                  ${highlightKeys
+                    .map((fk) => {
+                      const f = item.facts[fk];
+                      return `
+                        <div class="off27-fact-item off27-fact-${escapeHtml(f.statusMeta.tone)}" data-fact-key="${escapeHtml(fk)}" data-fact-status="${escapeHtml(f.status)}">
+                          <div class="off27-fact-head">
+                            <strong>${escapeHtml(f.label)}</strong>
+                            <span class="off27-fact-pill off27-fact-pill-${escapeHtml(f.statusMeta.tone)}">${escapeHtml(f.statusMeta.badge)}</span>
+                          </div>
+                          <div class="off27-fact-body">
+                            ${f.summaryLines.slice(0, 3).map((ln) => `<p class="off27-fact-line">${escapeHtml(ln)}</p>`).join("")}
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>
+
+                <details class="off27-details mt-10">
+                  <summary class="details-summary-btn">9개 공식 요건 항목·비고·PDF 쪽수 근거 전체 보기 (반영교과 · 필수응시과목·예외 · 감점 · 일정)</summary>
+                  <div class="off27-all-facts mt-10">
+                    ${FACT_NAMES_2027.map((fk) => {
+                      const f = item.facts[fk];
+                      return `
+                        <div class="off27-detail-row" data-detail-fact="${escapeHtml(fk)}" data-fact-status="${escapeHtml(f.status)}">
+                          <div class="off27-fact-head">
+                            <strong>${escapeHtml(f.label)}</strong>
+                            <span class="off27-fact-pill off27-fact-pill-${escapeHtml(f.statusMeta.tone)}">${escapeHtml(f.statusMeta.badge)}</span>
+                          </div>
+                          <ul class="off27-detail-lines">
+                            ${f.summaryLines.map((ln) => `<li>${escapeHtml(ln)}</li>`).join("")}
+                          </ul>
+                          <div class="off27-sources-list">${renderOfficial2027SourceLinks(f.sources)}</div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </details>
+
+                ${
+                  item.amendments.length > 0
+                    ? `<div class="off27-amend-box mt-10" data-amendments-count="${item.amendments.length}">
+                        <strong>2027 요건 개정 이력 (${item.amendments.length}건)</strong>
+                        <ul>
+                          ${item.amendments
+                            .map(
+                              (am) =>
+                                `<li><strong>${escapeHtml(FACT_LABELS_2027[am.field] || am.field)}</strong> (${escapeHtml(am.verifiedAt || "")}): ${escapeHtml(am.reason || "공식 정정 공지 반영")}</li>`
+                            )
+                            .join("")}
+                        </ul>
+                      </div>`
+                    : ""
+                }
+
+                <div class="split-req-meta mt-10">
+                  <div class="off27-sources-list">
+                    <span class="source-caption">주요 근거:</span> ${renderOfficial2027SourceLinks(item.facts.eligibility?.sources?.length ? item.facts.eligibility.sources : item.sourcesList)}
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("")}
+      </div>
+    </section>
   `;
 }
 
 /**
- * [벤치마크24 P0] 카드 2장: 과거 입결 결과 & 입결 영수증 (올해 요건 카드와 엄격 분리)
+ * [벤치마크24 P0] 과거 입결 결과 & 입결 영수증 카드 (2027 공식 전형 ID와 자동 연결 안 함)
  */
 function renderPastResultCard(card, state, kind = "susi", extraBodyHtml = "") {
   const { row, eval: ev, gapSentence } = card;
@@ -197,7 +397,7 @@ function renderPastResultCard(card, state, kind = "susi", extraBodyHtml = "") {
   const pastElig = getEligibilityInfo(row);
 
   return `
-    <div class="split-card split-card-past" data-card-role="past-cutoff-result" data-row-id="${escapeHtml(safeId)}" data-result-year="${escapeHtml(String(row.year))}">
+    <div class="split-card split-card-past" data-card-role="past-cutoff-result" data-row-id="${escapeHtml(safeId)}" data-result-year="${escapeHtml(String(row.year))}" data-auto-linked-2027="false">
       <div class="split-card-head">
         <span class="split-card-tag split-tag-past">${escapeHtml(yearMeta.label)} 과거 결과 · 입결 영수증</span>
         <span class="tier-badge badge-${escapeHtml(ev.tier)}">${ev.tierMeta.symbol} ${escapeHtml(ev.tierMeta.label)}</span>
@@ -276,7 +476,7 @@ function renderUnifiedTrackSection(card, state, trackMeta) {
             <div class="bu-track-type">${escapeHtml(headerLabel)}</div>
             <h3 class="bu-track-title">${escapeHtml(emptyTitle)}</h3>
           </div>
-          <span class="tier-badge badge-pending">입결 미수록</span>
+          <span class="tier-badge badge-pending">과거 입결 미수록</span>
         </div>
         <p class="bu-track-empty-msg">${escapeHtml(card?.reason || "현재 데이터에 수록되지 않았어요.")}</p>
         ${extraPastHtml}
@@ -308,10 +508,7 @@ function renderUnifiedTrackSection(card, state, trackMeta) {
 
       ${renderTrackSelector(card, trackKind)}
 
-      <div class="year-split-grid">
-        ${renderCurrentYearRequirementCard(card, state)}
-        ${renderPastResultCard(card, state, kind, extraPastHtml)}
-      </div>
+      ${renderPastResultCard(card, state, kind, extraPastHtml)}
     </article>
   `;
 }
@@ -409,17 +606,23 @@ function renderSubjects2028Section(subjects2028, univ) {
 
 function renderBeginnerSummaryBanner(profile, state) {
   const hi = profile.highlightedTrack;
-  const req = hi?.currentYearRequirement;
   const past = hi?.pastResult;
   const primaryMetric = past?.metrics?.[0] || null;
   const safeId = hi?.row ? sanitizeRowId(hi.row.id) || "" : "";
   const isCompared = safeId && Array.isArray(state.compareIds) && state.compareIds.includes(safeId);
 
-  const line1 = req
-    ? req.verified
-      ? `${req.headline} (${req.sourceLocator || req.source})`
-      : `${req.headline}`
-    : "지원자격 미확인 · 대학 2027 모집요강 확인 필요";
+  const off27 = profile.official2027;
+  const recItem = (off27?.items || []).find((x) => x.requiresRecommendation);
+  const firstOff = (off27?.items || [])[0] || null;
+  const guideUrl = recItem?.primarySource?.officialUrl || firstOff?.primarySource?.officialUrl || profile.univ.admissionUrl;
+
+  let line1 = "지원자격 미확인 · 대학 2027 모집요강 확인 필요";
+  if (recItem) {
+    const lim = recItem.recommendationLimit ? ` (${recItem.recommendationLimit})` : "";
+    line1 = `${recItem.key.trackId}: 학교장 추천 필요${lim} — 아래 2027 공식 전형 요건 ${off27.totalCount}건(전체 확인 ${off27.completeCount} · 일부 확인 ${off27.partialCount})을 확인하세요.`;
+  } else if (off27 && off27.totalCount > 0) {
+    line1 = `2027 공식 전형 요건 ${off27.totalCount}건 수록 (전체 확인 ${off27.completeCount} · 일부 확인 ${off27.partialCount}) — 2026 입결과 별도로 아래에서 확인하세요.`;
+  }
 
   const line2 = primaryMetric
     ? `${past.admissionYear}학년도 ${primaryMetric.cohort} ${primaryMetric.label}: ${primaryMetric.value}${primaryMetric.unit} (과거 참고 수치이며 올해 합격을 보장하지 않아요)`
@@ -427,7 +630,7 @@ function renderBeginnerSummaryBanner(profile, state) {
 
   return `
     <section class="card beginner-first-card" data-beginner-summary="true" aria-label="처음인 학생을 위한 핵심 요약">
-      <div class="entry-eyebrow entry-eyebrow-beginner mb-8">처음인 학생 순서: 1. 지원 조건 → 2. 과거 수치 뜻 → 3. 다음 행동</div>
+      <div class="entry-eyebrow entry-eyebrow-beginner mb-8">처음인 학생 순서: 1. 2027 지원 조건 → 2. 과거 수치 뜻 → 3. 다음 행동</div>
       <ol class="beginner-three-lines">
         <li><strong>지원 조건(2027):</strong> ${escapeHtml(line1)}</li>
         <li><strong>과거 입결 뜻:</strong> ${escapeHtml(line2)}</li>
@@ -436,8 +639,8 @@ function renderBeginnerSummaryBanner(profile, state) {
       <div class="action-bar mt-10 no-print">
         <button type="button" class="btn-primary" data-action="bu-copy-consult">상담용 질문·원문 복사 (성적 제외)</button>
         ${
-          req?.sourceUrl || profile.univ.admissionUrl
-            ? renderSafeExternalLink(req?.sourceUrl || profile.univ.admissionUrl, "대학 모집요강 보기 ↗", { className: "btn-secondary" })
+          guideUrl
+            ? renderSafeExternalLink(guideUrl, "대학 모집요강 보기 ↗", { className: "btn-secondary" })
             : ""
         }
         ${
@@ -502,6 +705,7 @@ function renderSelectedTargetDetail(profile, state) {
   const hasEng = typeof engGrade === "number" && Number.isFinite(engGrade);
   const entryOrigin = state.bottomup?.entryOrigin === "beginner" ? "beginner" : "direct";
   const changeNotice = state.bottomup?.lastChangeNotice || "";
+  const counts = getSummaryCompareCounts(state);
 
   return `
     <div class="tree-stage" data-detail-key="${escapeHtml(profile.key)}" data-entry-origin="${escapeHtml(entryOrigin)}" data-primary-track-id="${escapeHtml(profile.primaryKey?.trackId || "")}">
@@ -514,7 +718,7 @@ function renderSelectedTargetDetail(profile, state) {
           <div class="tree-trail">
             <button type="button" class="tree-reset-link" data-action="tree-reset">처음 화면</button>
             <span class="tree-trail-sep" aria-hidden="true">·</span>
-            <button type="button" class="tree-reset-link" data-nav="summary">비교함(${(state.compareIds || []).length})</button>
+            <button type="button" class="tree-reset-link" data-nav="summary">비교함(<span id="bu-top-compare-count">${counts.effectiveCompareCount}</span>)</button>
           </div>
         </div>
       </div>
@@ -535,6 +739,7 @@ function renderSelectedTargetDetail(profile, state) {
               ? renderSafeExternalLink(profile.univ.admissionUrl, "대학 입학처 ↗", { className: "tree-banner-btn" })
               : ""
           }
+          <button type="button" class="tree-banner-btn" data-action="bu-copy-deeplink">상세 주소 복사</button>
           <button type="button" class="tree-banner-btn" data-action="bu-copy-consult">상담용 복사 (성적 제외)</button>
         </div>
       </section>
@@ -549,15 +754,9 @@ function renderSelectedTargetDetail(profile, state) {
 
       ${entryOrigin === "beginner" ? renderBeginnerSummaryBanner(profile, state) : ""}
 
-      <section aria-label="전형별 올해 요건과 과거 입결 영수증">
-        <div class="section-head-between mb-10">
-          <h2 class="section-title no-margin">전형별 2027 지원 요건 &amp; 과거 입결 영수증</h2>
-          <span class="source-caption">수록 범위: ${escapeHtml(profile.coveredTrackLabels.join(" · ") || "입학처 직접 확인")}</span>
-        </div>
-        <div id="bottomup-cards-dynamic" class="bu-tracks-grid bu-tracks-stack">
-          ${renderBottomupCardsOnly(profile, state)}
-        </div>
-      </section>
+      <div id="bottomup-cards-dynamic" class="stack">
+        ${renderBottomupCardsOnly(profile, state)}
+      </div>
 
       <!-- 선택적 성적 입력 (기본 공란 · 예시 점수 별도 분리) -->
       <details class="card bu-my-score-strip no-print">
@@ -627,7 +826,7 @@ function renderSelectedTargetDetail(profile, state) {
         </button>
         <button type="button" class="btn-primary" data-nav="summary">
           ${ICONS.report}
-          <span>요약·비교함 보기 (저장 ${state.savedIds.length} · 비교 ${(state.compareIds || []).length})</span>
+          <span id="bu-footer-summary-label">요약·비교함 보기 (저장 ${counts.savedCount} · 비교 ${counts.effectiveCompareCount})</span>
         </button>
       </div>
     </div>
@@ -649,43 +848,71 @@ export function renderBottomupCardsOnly(profile, state) {
     }
   `;
 
+  const pastSectionHtml = profile.hasAnyPastResult
+    ? `
+      <section class="stack" data-section-role="past-cutoff-results" aria-label="과거 입결 결과 및 입결 영수증">
+        <div class="section-head-between">
+          <div>
+            <h2 class="section-title no-margin">과거 입결 결과 · 입결 영수증 (${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·") || "과거")})</h2>
+            <p class="source-caption mt-4 no-margin">과거 입결 행(row.id)은 위 2027 공식 전형 ID(trackId)와 자동 연결하지 않고 독립 표시합니다.</p>
+          </div>
+          <span class="source-caption">수록 범위: ${escapeHtml(profile.coveredTrackLabels.filter((x) => x.startsWith("과거")).join(" · ") || "미수록")}</span>
+        </div>
+        <div class="bu-tracks-grid bu-tracks-stack">
+          ${renderUnifiedTrackSection(profile.cards.gyogwa, state, {
+            trackKind: "gyogwa",
+            headerLabel: "수시 · 학생부교과 (과거 입결)",
+            kind: "susi",
+            showWhenEmpty: true,
+            emptyTitle: "학생부교과 과거 입결 미수록",
+          })}
+          ${renderUnifiedTrackSection(profile.cards.hakjong, state, {
+            trackKind: "hakjong",
+            headerLabel: "수시 · 학생부종합 (과거 입결 · 교과 성적 참고)",
+            kind: "susi",
+            showWhenEmpty: true,
+            emptyTitle: "학생부종합 과거 입결 미수록",
+            extraPastHtml: hakjongExtra,
+          })}
+          ${renderUnifiedTrackSection(profile.cards.nonsul, state, {
+            trackKind: "nonsul",
+            headerLabel: "수시 · 논술 (과거 입결)",
+            kind: "susi",
+            showWhenEmpty: false,
+            emptyTitle: "수시 논술 과거 입결 미수록",
+          })}
+          ${renderUnifiedTrackSection(profile.cards.silgi, state, {
+            trackKind: "silgi",
+            headerLabel: "수시 · 실기·특기자 (과거 입결)",
+            kind: "susi",
+            showWhenEmpty: false,
+            emptyTitle: "수시 실기·특기자 과거 입결 미수록",
+          })}
+          ${renderUnifiedTrackSection(profile.cards.jeongsi, state, {
+            trackKind: "jeongsi",
+            headerLabel: "정시 · 수능 위주 (과거 입결)",
+            kind: "jeongsi",
+            showWhenEmpty: true,
+            emptyTitle: "정시 과거 입결 미수록",
+          })}
+        </div>
+      </section>
+    `
+    : `
+      <section class="card" data-section-role="past-cutoff-results" aria-label="과거 입결 미수록 안내">
+        <div class="split-card-head">
+          <span class="split-card-tag split-tag-past">과거 입결 결과 · 입결 영수증</span>
+          <span class="tier-badge badge-pending">과거 입결 미수록</span>
+        </div>
+        <p class="source-caption mt-8 no-margin">
+          이 모집단위(${escapeHtml(profile.key)})는 2027 신규 모집단위이거나 별도 캠퍼스 키로 분리되어 있어 수록된 과거(2026 등) 입결 행이 없습니다. 다른 학과나 본교 캠퍼스의 과거 입결을 자동 상속하지 않습니다.
+        </p>
+      </section>
+    `;
+
   return `
-    ${renderUnifiedTrackSection(profile.cards.gyogwa, state, {
-      trackKind: "gyogwa",
-      headerLabel: "수시 · 학생부교과",
-      kind: "susi",
-      showWhenEmpty: true,
-      emptyTitle: "학생부교과 입결 미수록",
-    })}
-    ${renderUnifiedTrackSection(profile.cards.hakjong, state, {
-      trackKind: "hakjong",
-      headerLabel: "수시 · 학생부종합 (학종 · 교과 성적 참고)",
-      kind: "susi",
-      showWhenEmpty: true,
-      emptyTitle: "학생부종합 입결 미수록",
-      extraPastHtml: hakjongExtra,
-    })}
-    ${renderUnifiedTrackSection(profile.cards.nonsul, state, {
-      trackKind: "nonsul",
-      headerLabel: "수시 · 논술",
-      kind: "susi",
-      showWhenEmpty: false,
-      emptyTitle: "수시 논술 입결 미수록",
-    })}
-    ${renderUnifiedTrackSection(profile.cards.silgi, state, {
-      trackKind: "silgi",
-      headerLabel: "수시 · 실기·특기자",
-      kind: "susi",
-      showWhenEmpty: false,
-      emptyTitle: "수시 실기·특기자 입결 미수록",
-    })}
-    ${renderUnifiedTrackSection(profile.cards.jeongsi, state, {
-      trackKind: "jeongsi",
-      headerLabel: "정시 · 수능 위주",
-      kind: "jeongsi",
-      showWhenEmpty: true,
-      emptyTitle: "정시 입결 미수록",
-    })}
+    ${renderOfficial2027Section(profile, state)}
+    ${pastSectionHtml}
   `;
 }
 
@@ -730,7 +957,7 @@ export function renderBottomupView(state, data) {
             id="bu-search-input"
             class="search-input"
             value="${escapeHtml(bu.query || "")}"
-            placeholder="예: 연세대 물리학과, 상명대 천안, 광운대 전자공학, 서울대 의대"
+            placeholder="예: 연세대 물리학과 추천형, 상명대 천안, 광운대 전자공학, 서울대 의대"
             data-action="bu-search"
             autocomplete="off"
           />

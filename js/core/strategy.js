@@ -43,24 +43,27 @@ export function verifyInquiryCounts(inquiryData) {
 }
 
 export function evaluateStrategy(profile, inquiryData) {
-  const scale = String(profile.scale || "5");
-  const rawGpa = typeof profile.gpa === "number" && Number.isFinite(profile.gpa) ? profile.gpa : 2.5;
-  const grade5Equiv = scale === "5" ? rawGpa : convert9To5Range(rawGpa).mid;
-  const gradeYear = profile.gradeYear || "고2-2";
-  const track = profile.track || "이과";
-  const targetZone = profile.targetZone || "지방·전국";
-  const mockBetter = Boolean(profile.mockBetterThanGpa);
-  const jeongsiRoute = profile.jeongsiRoute || "keep_open";
+  const scale = String(profile?.scale || "5");
+  const hasGpa = typeof profile?.gpa === "number" && Number.isFinite(profile.gpa);
+  const grade5Equiv = hasGpa ? (scale === "5" ? profile.gpa : convert9To5Range(profile.gpa).mid) : null;
+  const gradeYear = typeof profile?.gradeYear === "string" ? profile.gradeYear.trim() : "";
+  const track = profile?.track || "이과";
+  const targetZone = profile?.targetZone || "지방·전국";
+  const mockBetter = Boolean(profile?.mockBetterThanGpa);
+  const jeongsiRoute = profile?.jeongsiRoute || "keep_open";
 
   const results = [];
 
-  // 결정 1: 내신 1.5 기준선 & 모고 대조 (R1, R2 — C 미검증)
-  let d1Status = "above";
-  let d1Headline = "설명회 기준선(1.5) 이내 구간 참고";
-  let d1Body = "";
+  // 결정 1: 내신 1.5 기준선 & 모고 대조 (R1, R2 — C 미검증 · 내신 미입력 시 가상 내신 생성 금지!)
+  let d1Status = "near";
+  let d1Headline = "내신 미입력 — 성적 없이 공식 입결 원문 탐색 가능";
+  let d1Body =
+    "평균 내신이 입력되지 않아 설명회 1.5 경험 기준선 대조를 생략했어요. 성적을 입력하지 않아도 대학별 공식 입결 원문과 2027 지원 요건을 먼저 확인할 수 있어요.";
   const d1Rules = [];
 
-  if (grade5Equiv > 1.5) {
+  if (!hasGpa) {
+    d1Rules.push("내신 미입력");
+  } else if (grade5Equiv > 1.5) {
     d1Rules.push("R1");
     if (targetZone === "수도권·인서울") {
       d1Status = "below_near";
@@ -74,11 +77,12 @@ export function evaluateStrategy(profile, inquiryData) {
         "수도권 최상위 설명회 기준선(1.5)과 별개로, 지방 거점국립대·주요 대학은 다양한 등급대의 공식 입결이 공개되어 있어요. 공식 입결 탐색 화면에서 대학별 원문 기준을 확인하세요.";
     }
   } else {
+    d1Status = "above";
     d1Headline = `5등급 추정 ${grade5Equiv.toFixed(2)}등급 — 설명회 1.5 경험 기준선 이내`;
     d1Body = "설명회 경험 기준선(C · 미검증) 이내 구간이에요. 다만 대학별 반영교과·수능최저 조건은 공식 모집요강으로 확인해야 해요.";
   }
 
-  if (mockBetter && grade5Equiv >= 1.3) {
+  if (hasGpa && mockBetter && grade5Equiv >= 1.3) {
     d1Rules.push("R2");
     d1Status = "below_near";
     d1Headline += " · 모의고사 우위 시 정시 병행 검토";
@@ -99,13 +103,18 @@ export function evaluateStrategy(profile, inquiryData) {
     badgeText: "추정 C · 현장 설명회 기준선 (미검증 · 전형 판단 대체 불가)",
   });
 
-  // 결정 2: 정시 결정 시점 & 논술 병행 (R3, R4, R5 — C 미검증)
+  // 결정 2: 정시 결정 시점 & 논술 병행 (R3, R4, R5 — C 미검증 · 학년 미선택 시 임의 학년 가정 금지)
   let d2Status = "near";
   let d2Headline = "";
   let d2Body = "";
   const d2Rules = [];
 
-  if (gradeYear === "중3" || gradeYear === "고1") {
+  if (!gradeYear) {
+    d2Status = "near";
+    d2Headline = "학년 미선택 — 입시 달력과 대학별 2027 모집요강 일정 참고";
+    d2Body =
+      "현재 학년이 선택되지 않아 시기별 경험 기준선 판별을 생략했어요. 학생부 달력과 대학별 공식 모집요강에서 본인 학년에 맞는 일정을 확인하세요.";
+  } else if (gradeYear === "중3" || gradeYear === "고1") {
     d2Status = "above";
     d2Headline = "기초 내신·교과 이수 관리 시기 참고";
     d2Body =

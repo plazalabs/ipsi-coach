@@ -18,6 +18,7 @@ import {
   describeSharePayload,
   describeExportPayloads,
   getKstTodayIso,
+  getSummaryCompareCounts,
 } from "../core/summary.js";
 import { buildComparisonModel, resolveCampusLabel } from "../core/compare.js";
 import { getOrBuildUnivMap, getEligibilityInfo } from "../core/search.js";
@@ -25,7 +26,11 @@ import { renderSafeExternalLink, sanitizeRowId } from "../core/security.js";
 import { getMetricVerificationBadge } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
-export function getSavedEvaluatedItems(state, data) {
+export function getSavedEvaluatedItems(state, data, options = {}) {
+  const includeScores = options.includeScores !== false;
+  const gpa = includeScores ? state.gpa : null;
+  const pct = includeScores ? state.pct : null;
+  const engGrade = includeScores ? state.engGrade : null;
   const susiMap = new Map((data.susi || []).map((r) => [r.id, r]));
   const jeongsiMap = new Map((data.jeongsi || []).map((r) => [r.id, r]));
   const items = [];
@@ -33,16 +38,20 @@ export function getSavedEvaluatedItems(state, data) {
   for (const id of state.savedIds || []) {
     if (susiMap.has(id)) {
       const row = susiMap.get(id);
-      items.push({ kind: "susi", row, eval: evaluateSusi(state.gpa, state.scale, row) });
+      items.push({ kind: "susi", row, eval: evaluateSusi(gpa, state.scale, row) });
     } else if (jeongsiMap.has(id)) {
       const row = jeongsiMap.get(id);
-      items.push({ kind: "jeongsi", row, eval: evaluateJeongsi(state.pct, state.engGrade, row) });
+      items.push({ kind: "jeongsi", row, eval: evaluateJeongsi(pct, engGrade, row) });
     }
   }
   return items;
 }
 
-export function getCompareEvaluatedItems(state, data) {
+export function getCompareEvaluatedItems(state, data, options = {}) {
+  const includeScores = options.includeScores !== false;
+  const gpa = includeScores ? state.gpa : null;
+  const pct = includeScores ? state.pct : null;
+  const engGrade = includeScores ? state.engGrade : null;
   const ids = Array.isArray(state.compareIds) && state.compareIds.length > 0
     ? state.compareIds
     : (state.savedIds || []).slice(0, 4);
@@ -53,10 +62,10 @@ export function getCompareEvaluatedItems(state, data) {
   for (const id of ids.slice(0, 4)) {
     if (susiMap.has(id)) {
       const row = susiMap.get(id);
-      items.push({ kind: "susi", row, eval: evaluateSusi(state.gpa, state.scale, row) });
+      items.push({ kind: "susi", row, eval: evaluateSusi(gpa, state.scale, row) });
     } else if (jeongsiMap.has(id)) {
       const row = jeongsiMap.get(id);
-      items.push({ kind: "jeongsi", row, eval: evaluateJeongsi(state.pct, state.engGrade, row) });
+      items.push({ kind: "jeongsi", row, eval: evaluateJeongsi(pct, engGrade, row) });
     }
   }
   return items;
@@ -73,7 +82,7 @@ function renderMetricsSummaryHtml(item) {
     .join("");
 }
 
-function renderComparisonSection(compareItems, univMap) {
+function renderComparisonSection(compareItems, univMap, hasExplicitCompare = false) {
   if (compareItems.length < 2) {
     return `
       <section class="card" aria-label="2~4개 대학·학과 비교">
@@ -100,6 +109,7 @@ function renderComparisonSection(compareItems, univMap) {
         <div class="inline-actions-wrap no-print">
           <button type="button" class="link-btn" data-action="copy-compare-csv">CSV 복사</button>
           <button type="button" class="link-btn" data-action="download-compare-csv">CSV 다운로드</button>
+          ${hasExplicitCompare ? `<button type="button" class="link-btn" data-action="clear-compare">비교 비우기</button>` : ""}
         </div>
       </div>
 
@@ -179,9 +189,13 @@ function renderComparisonSection(compareItems, univMap) {
                   .map((it) => {
                     const campus = resolveCampusLabel(it.row, univMap);
                     const elig = getEligibilityInfo(it.row);
+                    const safeId = sanitizeRowId(it.row.id) || "";
                     return `
                   <article class="compare-sep-card">
-                    <span class="tier-badge badge-uncomparable">개별 패널 · 직접 비교 불가</span>
+                    <div class="section-head-between">
+                      <span class="tier-badge badge-uncomparable">개별 패널 · 직접 비교 불가</span>
+                      ${hasExplicitCompare && safeId ? `<button type="button" class="link-btn no-print" data-action="toggle-compare" data-id="${escapeHtml(safeId)}">비교 빼기</button>` : ""}
+                    </div>
                     <div class="compare-mobile-title mt-8">${escapeHtml(it.row.univName)} (${escapeHtml(campus)}) · ${escapeHtml(it.row.dept)}</div>
                     <div class="source-caption">${it.row.year}학년도 · ${escapeHtml(it.row.admissionName)} · ${escapeHtml(elig.shortBadge)}</div>
                     <div class="mt-8">${renderMetricsSummaryHtml(it)}</div>
@@ -202,8 +216,16 @@ function renderComparisonSection(compareItems, univMap) {
 export function renderSummaryView(state, data, nowDate = new Date()) {
   const today = getKstTodayIso(nowDate);
   const univMap = getOrBuildUnivMap(data.universities);
-  const savedItems = getSavedEvaluatedItems(state, data);
-  const compareItems = getCompareEvaluatedItems(state, data);
+  const shareOpts = {
+    includeSavedIds: state.shareOptions?.includeSavedIds !== false,
+    includeSensitiveProfile: state.shareOptions?.includeSensitiveProfile === true,
+    includeSensitiveInShare: state.shareOptions?.includeSensitiveProfile === true,
+    includeSensitiveInText: state.shareOptions?.includeSensitiveInText === true,
+    includeSensitiveInPrint: state.shareOptions?.includeSensitiveInPrint === true,
+  };
+  const counts = getSummaryCompareCounts(state);
+  const savedItems = getSavedEvaluatedItems(state, data, { includeScores: shareOpts.includeSensitiveInPrint });
+  const compareItems = getCompareEvaluatedItems(state, data, { includeScores: shareOpts.includeSensitiveInPrint });
   const hasGpa = typeof state.gpa === "number" && Number.isFinite(state.gpa);
   const hasPct = typeof state.pct === "number" && Number.isFinite(state.pct);
   const hasEng = typeof state.engGrade === "number" && Number.isFinite(state.engGrade);
@@ -214,24 +236,20 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       : `5등급 추정 ${conv.low.toFixed(2)}~${conv.high.toFixed(2)} (비공식 · ${conv.modelVersion})`
     : "미입력";
 
-  const strategyResult = evaluateStrategy(
-    {
-      scale: state.scale,
-      gpa: state.gpa,
-      gradeYear: state.gradeYear || "고2-2",
-      track: state.track || "이과",
-      ...state.strategy,
-    },
-    data.inquiry2028
-  );
+  // P0 차단: '성적 제외' 기본값에서는 성적·학년·계열 파생 전략 문구를 요약 시트/A4 인쇄에 절대 계산·출력하지 않음!
+  const strategyResult = shareOpts.includeSensitiveInPrint
+    ? evaluateStrategy(
+        {
+          scale: state.scale,
+          gpa: state.gpa,
+          gradeYear: state.gradeYear || "",
+          track: state.track || "이과",
+          ...state.strategy,
+        },
+        data.inquiry2028
+      )
+    : null;
 
-  const shareOpts = {
-    includeSavedIds: state.shareOptions?.includeSavedIds !== false,
-    includeSensitiveProfile: state.shareOptions?.includeSensitiveProfile === true,
-    includeSensitiveInShare: state.shareOptions?.includeSensitiveProfile === true,
-    includeSensitiveInText: state.shareOptions?.includeSensitiveInText === true,
-    includeSensitiveInPrint: state.shareOptions?.includeSensitiveInPrint === true,
-  };
   const sharePreview = describeSharePayload(state, shareOpts);
   const exportPreviews = describeExportPayloads(state, shareOpts);
   const exampleBadge = state.isExampleScoreMode ? " [예시 값]" : "";
@@ -376,7 +394,7 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
       </section>
 
       <!-- 2~4개 대학·학과 비교 섹션 -->
-      ${renderComparisonSection(compareItems, univMap)}
+      ${renderComparisonSection(compareItems, univMap, counts.compareCount > 0)}
 
       <!-- 인쇄/열람용 요약 시트 (320px 세로 카드 + 데스크톱 표 + 컴팩트 A4 인쇄 리스트) -->
       <section class="summary-sheet" aria-label="입결 자료 참고 요약 시트">
@@ -521,20 +539,26 @@ export function renderSummaryView(state, data, nowDate = new Date()) {
           }
         </div>
 
-        <div>
-          <h3 class="summary-sub-title mb-10">전략 참고 요약 (추정 B/C · 미검증 기준선 구분)</h3>
-          <div class="summary-strategy-list">
-            ${strategyResult.decisions
-              .map(
-                (d) => `
-              <div class="summary-strategy-item summary-strategy-${escapeHtml(d.status)}">
-                <div class="summary-strategy-title">${escapeHtml(d.title)} · <span class="summary-strategy-badge">${escapeHtml(d.badgeText)}</span></div>
-                <div class="summary-strategy-headline">${escapeHtml(d.headline)}</div>
+        ${
+          shareOpts.includeSensitiveInPrint && strategyResult
+            ? `<div data-print-strategy-included="true">
+                <h3 class="summary-sub-title mb-10">전략 참고 요약 (추정 B/C · 미검증 기준선 구분 · 선택 포함)</h3>
+                <div class="summary-strategy-list">
+                  ${strategyResult.decisions
+                    .map(
+                      (d) => `
+                    <div class="summary-strategy-item summary-strategy-${escapeHtml(d.status)}">
+                      <div class="summary-strategy-title">${escapeHtml(d.title)} · <span class="summary-strategy-badge">${escapeHtml(d.badgeText)}</span></div>
+                      <div class="summary-strategy-headline">${escapeHtml(d.headline)}</div>
+                    </div>`
+                    )
+                    .join("")}
+                </div>
               </div>`
-              )
-              .join("")}
-          </div>
-        </div>
+            : `<div class="notice-bar notice-info" data-print-strategy-excluded="true">
+                <span><strong>전략 참고 문구 제외(성적 제외 기본):</strong> 내신·학년·계열에서 파생되는 전략 참고 문구는 기본 요약과 A4 인쇄/PDF에 포함하지 않습니다.</span>
+              </div>`
+        }
 
         <footer class="summary-sheet-footer">
           <div><strong>신뢰등급 및 검증 라벨 안내</strong>: '대학 원문 확인' = 대학 입학처 발표 문서 원본 대조 숫자 · '2차 집계 참고' = 공개 자료 집계(개별 원문 미확인) · 등급 C = 현장 설명회 경험 기준선(미검증 · 전형 판단 대체 불가)</div>

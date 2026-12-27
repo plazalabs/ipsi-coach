@@ -29,6 +29,9 @@ const TRUSTED_EXACT_OR_SUBDOMAINS = [
   "jinhak.esteacher.kr",
   "jinhakapply.com",
   "uwayapply.com",
+  "iphak.jcoresystem.kr",
+  "www.namseoul.net",
+  "ibsi.hnu.kr",
 ];
 
 const BLOCKED_HOSTS = new Set([
@@ -131,7 +134,7 @@ export function sanitizeRowId(id) {
 
 export function sanitizeUnivId(id) {
   const s = String(id || "").trim();
-  return /^u_[A-Za-z0-9_-]{1,20}$/.test(s) ? s : null;
+  return /^u_[A-Za-z0-9_~-]{1,32}$/.test(s) ? s : null;
 }
 
 export function sanitizeFiniteNumber(val, min, max, fallback = null) {
@@ -580,6 +583,104 @@ export function validateDatasetSchema(datasetKey, payload, options = {}) {
         const m = payload.months[i];
         if (!m || typeof m !== "object" || typeof m.month !== "number" || !m.tasks || !Array.isArray(m.commonEvents)) {
           return { valid: false, error: `calendarSchedule.months[${i}]: 월별 필수 구조 누락` };
+        }
+      }
+      return { valid: true };
+    }
+
+    case "officialRequirements2027": {
+      if (!payload.meta || typeof payload.meta !== "object") {
+        return { valid: false, error: "officialRequirements2027: meta 구조가 누락되었습니다." };
+      }
+      if (!Array.isArray(payload.chunks) || payload.chunks.length === 0) {
+        return { valid: false, error: "officialRequirements2027: chunks 매니페스트가 누락되었습니다." };
+      }
+      if (!payload.sources || typeof payload.sources !== "object" || Array.isArray(payload.sources)) {
+        return { valid: false, error: "officialRequirements2027: sources 사전이 누락되었습니다." };
+      }
+      if (!payload.campusToChunk || typeof payload.campusToChunk !== "object") {
+        return { valid: false, error: "officialRequirements2027: campusToChunk 매핑이 누락되었습니다." };
+      }
+      if (payload.meta.admissionYear !== 2027 || typeof payload.meta.totalKeys !== "number" || payload.meta.totalKeys <= 0) {
+        return { valid: false, error: "officialRequirements2027: admissionYear/totalKeys 메타가 올바르지 않습니다." };
+      }
+      let sumKeys = 0;
+      for (let i = 0; i < payload.chunks.length; i++) {
+        const c = payload.chunks[i];
+        if (!c || typeof c !== "object" || typeof c.file !== "string" || !c.file.startsWith("./data/")) {
+          return { valid: false, error: `officialRequirements2027.chunks[${i}]: 유효하지 않은 file 경로` };
+        }
+        if (typeof c.keys !== "number" || !Number.isInteger(c.keys) || c.keys <= 0) {
+          return { valid: false, error: `officialRequirements2027.chunks[${i}]: keys가 양의 정수가 아닙니다.` };
+        }
+        if (typeof c.bytes !== "number" || !Number.isInteger(c.bytes) || c.bytes <= 0) {
+          return { valid: false, error: `officialRequirements2027.chunks[${i}]: bytes가 양의 정수가 아닙니다.` };
+        }
+        if (c.sha256 !== undefined && (typeof c.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(c.sha256))) {
+          return { valid: false, error: `officialRequirements2027.chunks[${i}]: sha256 형식이 올바르지 않습니다.` };
+        }
+        sumKeys += c.keys;
+      }
+      if (sumKeys !== payload.meta.totalKeys) {
+        return { valid: false, error: `officialRequirements2027: 청크 키 합계(${sumKeys})와 meta.totalKeys(${payload.meta.totalKeys}) 불일치` };
+      }
+      return { valid: true };
+    }
+
+    case "officialRequirements2027Index": {
+      if (payload.admissionYear !== 2027 || !Array.isArray(payload.majors) || payload.majors.length === 0) {
+        return { valid: false, error: "officialRequirements2027Index: majors 배열이 누락되었습니다." };
+      }
+      const validCat = new Set(["verified_complete", "verified_some"]);
+      for (let i = 0; i < payload.majors.length; i++) {
+        const m = payload.majors[i];
+        if (!Array.isArray(m) || m.length < 5) {
+          return { valid: false, error: `officialRequirements2027Index.majors[${i}]: 배열 구조 오류` };
+        }
+        if (!sanitizeUnivId(m[0]) || typeof m[1] !== "string" || !m[1].trim() || !Array.isArray(m[4])) {
+          return { valid: false, error: `officialRequirements2027Index.majors[${i}]: campusId/dept/tracks 오류` };
+        }
+        for (let j = 0; j < m[4].length; j++) {
+          const t = m[4][j];
+          if (!Array.isArray(t) || t.length < 4 || !validCat.has(t[3])) {
+            return { valid: false, error: `officialRequirements2027Index.majors[${i}].tracks[${j}]: catalogStatus 오류` };
+          }
+        }
+      }
+      return { valid: true };
+    }
+
+    case "officialRequirements2027Chunk": {
+      if (payload.admissionYear !== 2027 || !Array.isArray(payload.factNames) || !Array.isArray(payload.factPool) || !Array.isArray(payload.records)) {
+        return { valid: false, error: "officialRequirements2027Chunk: 필수 구조(factNames/factPool/records) 누락" };
+      }
+      const validCat = new Set(["verified_complete", "verified_some"]);
+      const validFactSt = new Set(["verified", "not_applicable", "unknown"]);
+      for (let i = 0; i < payload.factPool.length; i++) {
+        const fp = payload.factPool[i];
+        if (!fp || typeof fp !== "object" || !validFactSt.has(fp.s)) {
+          return { valid: false, error: `officialRequirements2027Chunk.factPool[${i}]: 잘못된 fact status` };
+        }
+      }
+      const seenKeys = new Set();
+      for (let i = 0; i < payload.records.length; i++) {
+        const r = payload.records[i];
+        if (!r || !Array.isArray(r.k) || r.k.length !== 6 || !Array.isArray(r.f) || r.f.length !== payload.factNames.length) {
+          return { valid: false, error: `officialRequirements2027Chunk.records[${i}]: 키/팩트 배열 길이 오류` };
+        }
+        if (!sanitizeUnivId(r.k[0]) || r.k[3] !== 2027 || !validCat.has(r.cs)) {
+          return { valid: false, error: `officialRequirements2027Chunk.records[${i}]: campusId/year/catalogStatus 오류` };
+        }
+        const kStr = r.k.join("|");
+        if (seenKeys.has(kStr)) {
+          return { valid: false, error: `officialRequirements2027Chunk.records[${i}]: 중복 6-튜플 키(${kStr})` };
+        }
+        seenKeys.add(kStr);
+        for (let j = 0; j < r.f.length; j++) {
+          const idx = r.f[j];
+          if (!Number.isInteger(idx) || idx < 0 || idx >= payload.factPool.length) {
+            return { valid: false, error: `officialRequirements2027Chunk.records[${i}]: factPool 인덱스 범위 초과` };
+          }
         }
       }
       return { valid: true };
