@@ -1082,7 +1082,7 @@ function renderSelectedTargetDetail(profile, state) {
             <span>다른 대학·학과 찾기</span>
           </button>
           <div class="tree-trail">
-            <button type="button" class="tree-reset-link" data-action="tree-reset">처음 화면</button>
+            <button type="button" class="tree-reset-link" data-action="tree-reset">성적 대조표·환산기</button>
             <span class="tree-trail-sep" aria-hidden="true">·</span>
             <button type="button" class="tree-reset-link" data-nav="summary">비교함(<span id="bu-top-compare-count">${counts.effectiveCompareCount}</span>)</button>
           </div>
@@ -1384,7 +1384,7 @@ export function renderBottomupView(state, data) {
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="tree-reset">
             ${ICONS.arrowLeft}
-            <span>처음 화면</span>
+            <span>성적 대조표·환산기</span>
           </button>
           <button type="button" class="tree-reset-link" data-nav="ai">성적 대조표 →</button>
         </div>

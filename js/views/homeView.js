@@ -192,13 +192,6 @@ export function renderHomeView(state, data) {
   const susiCampusCount = data.cutoffsMeta?.susiCampusCount || new Set((data.susi || []).map((r) => r.univId)).size;
   const jeongsiCampusCount = data.cutoffsMeta?.jeongsiCampusCount || new Set((data.jeongsi || []).map((r) => r.univId)).size;
 
-  const homeTopBar = `
-      <div class="virtual-mode-bar no-print">
-        <span><strong>자유 탐색 모드</strong> — 전국 대학 입결 자료와 과거 지표를 자유롭게 탐색하는 화면이에요.</span>
-        <button type="button" class="link-btn" data-action="tree-reset">처음 화면(두 입구)으로</button>
-      </div>
-  `;
-
   const homeBody = `
       <!-- 01. 대학·학과 바로 찾기 -->
       <section id="sec-home-quick" class="doc-section card no-print" aria-label="바로 전형 상세 검색">
@@ -296,7 +289,6 @@ export function renderHomeView(state, data) {
       { id: "sec-home-score", num: "02", label: "참고 성적" },
       { id: "sec-home-menus", num: "03", label: "전체 메뉴" },
     ],
-    topBarHtml: homeTopBar,
     eyebrow: "전체 메뉴 문서",
     title: "전국 대학 입결 자료 탐색 · 과거 지표 참고",
     subtitle: `대학 정보 ${(data.universities || []).length}개 캠퍼스(입결 미수록 포함) · 수시 입결 수록 ${susiCampusCount}곳 / 정시 입결 수록 ${jeongsiCampusCount}곳의 과거 지표를 출처·기준과 함께 열람해요.`,

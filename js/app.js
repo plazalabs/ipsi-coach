@@ -1,5 +1,11 @@
 import { GLOSSARY } from "./core/glossary.js";
-import { switchGradeScale, validateRankInputs, validateAverageGradeInput } from "./core/converter.js";
+import {
+  switchGradeScale,
+  validateRankInputs,
+  validateAverageGradeInput,
+  convert5To9Range,
+  convert9To5Range,
+} from "./core/converter.js";
 import { matchUnifiedSearch, getOrBuildUnivMap, parseNaturalQuery } from "./core/search.js";
 import {
   buildShareUrl,
@@ -18,6 +24,7 @@ import {
   renderMuGradeHint,
   renderTreeResultDynamicArea,
   renderRootQuickSearchResults,
+  renderRootQuickConverterResult,
 } from "./views/treeView.js";
 import { hasTreeDataForSusiType, buildGradeGuideRecommendation } from "./core/tree.js";
 import {
@@ -84,6 +91,8 @@ const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
 const VALID_VIEWS = ["tree", "ai", "bottomup", "english", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
+  "root-conv-input-9",
+  "root-conv-input-5",
   "st-query",
   "st-gpa",
   "st-pct",
@@ -144,6 +153,11 @@ const DEFAULT_STATE = {
     year: "2026",
     includeRestricted: false,
     limit: 60,
+  },
+  quickConv: {
+    direction: null,
+    input9: "",
+    input5: "",
   },
   bottomup: {
     query: "",
@@ -439,25 +453,13 @@ function focusViewHeading() {
 }
 
 function closeNavMoreMenu() {
-  const more = document.getElementById("nav-more-menu");
-  if (more && more.open) more.open = false;
+  for (const id of ["nav-more-menu", "mobile-more-menu"]) {
+    const more = document.getElementById(id);
+    if (more && more.open) more.open = false;
+  }
 }
 
 function updateNavIndicators() {
-  const isTreeMode = state.view === "tree" && state.tree?.step === "root" && !state.tree?.beginnerIntent;
-  const shell = document.getElementById("app-shell");
-  if (shell) {
-    shell.classList.toggle("mode-tree", isTreeMode);
-    shell.classList.toggle("mode-virtual", !isTreeMode);
-  }
-
-  const modeBtn = document.getElementById("header-mode-btn");
-  if (modeBtn) {
-    modeBtn.textContent = isTreeMode ? "전체 메뉴" : "처음 화면";
-    modeBtn.setAttribute("data-action", isTreeMode ? "enter-virtual-mode" : "tree-reset");
-    modeBtn.setAttribute("aria-label", isTreeMode ? "전체 메뉴 둘러보기로 전환" : "첫 화면으로 이동");
-  }
-
   const counts = getSummaryCompareCounts(state);
   const countTooltip = `요약 ${counts.savedCount}건 · 비교 ${counts.effectiveCompareCount}건`;
   const navCount = document.getElementById("nav-saved-count");
@@ -577,6 +579,7 @@ function updateDynamicArea(options = {}) {
 
   if (state.view === "tree") {
     if (state.tree.step === "root") {
+      syncRootQuickConverterDom();
       const stArea = document.getElementById("root-score-table");
       if (stArea) stArea.innerHTML = renderScoreComparisonTableSection(state, data);
       const quickArea = document.getElementById("root-quick-results");
@@ -893,6 +896,9 @@ async function ensureDataForCurrentView() {
 function setView(viewName, syncHash = true) {
   closeNavMoreMenu();
   const next = VALID_VIEWS.includes(viewName) ? viewName : "tree";
+  if (next === "tree") {
+    state.tree = structuredClone(DEFAULT_TREE_STATE);
+  }
   state.view = next;
   if (syncHash) {
     if (next === "bottomup" && (state.bottomup?.selectedTarget || state.bottomup?.pendingRowId)) {
@@ -984,11 +990,98 @@ function openTargetDetail(univId, dept, origin = "direct", rowId = null, trackKi
   setView("bottomup");
 }
 
+function syncRootQuickConverterDom(forceInputs = false) {
+  const qc = state.quickConv || { direction: null, input9: "", input5: "" };
+  const resultEl = document.getElementById("root-conv-result");
+  if (resultEl) {
+    resultEl.innerHTML = renderRootQuickConverterResult(state);
+  }
+  const el9 = document.getElementById("root-conv-9");
+  const el5 = document.getElementById("root-conv-5");
+  if (el9 && (forceInputs || document.activeElement !== el9) && el9.value !== qc.input9) {
+    el9.value = qc.input9;
+  }
+  if (el5 && (forceInputs || document.activeElement !== el5) && el5.value !== qc.input5) {
+    el5.value = qc.input5;
+  }
+  const f9 = document.getElementById("root-conv-field-9");
+  const f5 = document.getElementById("root-conv-field-5");
+  if (f9) {
+    f9.classList.toggle("is-source", qc.direction === "9to5");
+    f9.classList.toggle("is-derived", qc.direction === "5to9");
+  }
+  if (f5) {
+    f5.classList.toggle("is-source", qc.direction === "5to9");
+    f5.classList.toggle("is-derived", qc.direction === "9to5");
+  }
+  const clearBtn = document.getElementById("root-conv-clear");
+  if (clearBtn) {
+    clearBtn.hidden = !(String(qc.input9 || "").trim() || String(qc.input5 || "").trim());
+  }
+}
+
 function handleAction(target, eventType) {
   const action = target.getAttribute("data-action");
   if (!action) return;
 
   switch (action) {
+    case "root-conv-input-9": {
+      if (eventType === "change") return;
+      if (!state.quickConv) state.quickConv = { direction: null, input9: "", input5: "" };
+      const raw = target.value;
+      state.quickConv.input9 = raw;
+      if (String(raw).trim() === "") {
+        state.quickConv.direction = null;
+        state.quickConv.input5 = "";
+      } else {
+        state.quickConv.direction = "9to5";
+        const check = validateAverageGradeInput(raw, "9");
+        state.quickConv.input5 = check.valid ? convert9To5Range(check.value).mid.toFixed(2) : "";
+      }
+      syncRootQuickConverterDom(false);
+      break;
+    }
+    case "root-conv-input-5": {
+      if (eventType === "change") return;
+      if (!state.quickConv) state.quickConv = { direction: null, input9: "", input5: "" };
+      const raw = target.value;
+      state.quickConv.input5 = raw;
+      if (String(raw).trim() === "") {
+        state.quickConv.direction = null;
+        state.quickConv.input9 = "";
+      } else {
+        state.quickConv.direction = "5to9";
+        const check = validateAverageGradeInput(raw, "5");
+        state.quickConv.input9 = check.valid ? convert5To9Range(check.value).mid.toFixed(2) : "";
+      }
+      syncRootQuickConverterDom(false);
+      break;
+    }
+    case "root-conv-preset": {
+      if (!state.quickConv) state.quickConv = { direction: null, input9: "", input5: "" };
+      const scale = target.getAttribute("data-scale") === "5" ? "5" : "9";
+      const val = target.getAttribute("data-val") || "";
+      if (scale === "9") {
+        state.quickConv.direction = "9to5";
+        state.quickConv.input9 = val;
+        const check = validateAverageGradeInput(val, "9");
+        state.quickConv.input5 = check.valid ? convert9To5Range(check.value).mid.toFixed(2) : "";
+      } else {
+        state.quickConv.direction = "5to9";
+        state.quickConv.input5 = val;
+        const check = validateAverageGradeInput(val, "5");
+        state.quickConv.input9 = check.valid ? convert5To9Range(check.value).mid.toFixed(2) : "";
+      }
+      syncRootQuickConverterDom(true);
+      break;
+    }
+    case "root-conv-clear": {
+      state.quickConv = { direction: null, input9: "", input5: "" };
+      syncRootQuickConverterDom(true);
+      const el9 = document.getElementById("root-conv-9");
+      if (el9) el9.focus();
+      break;
+    }
     case "ai-search": {
       if (eventType === "change") return;
       const nextQ = target.value;
@@ -1457,7 +1550,7 @@ function handleAction(target, eventType) {
         state.tree.beginnerStep = 1;
         render({
           focusHeading: true,
-          srMessage: "첫 화면(문서형)으로 돌아왔어요.",
+          srMessage: "성적 대조표·환산기 화면으로 돌아왔어요.",
         });
       }
       break;
@@ -2888,9 +2981,11 @@ function setupEvents() {
   });
 
   document.addEventListener("click", (e) => {
-    const moreMenu = document.getElementById("nav-more-menu");
-    if (moreMenu && moreMenu.open && !moreMenu.contains(e.target)) {
-      moreMenu.open = false;
+    for (const id of ["nav-more-menu", "mobile-more-menu"]) {
+      const moreMenu = document.getElementById(id);
+      if (moreMenu && moreMenu.open && !moreMenu.contains(e.target)) {
+        moreMenu.open = false;
+      }
     }
     const navEl = e.target.closest("[data-nav]");
     if (navEl) {

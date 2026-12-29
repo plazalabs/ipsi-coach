@@ -487,7 +487,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
           <div class="tree-top-row">
             <button type="button" class="tree-back-btn" data-action="tree-reset">
               ${ICONS.arrowLeft}
-              <span>입시 트리 처음</span>
+              <span>성적 대조표·환산기</span>
             </button>
           </div>
         </div>
@@ -518,7 +518,7 @@ export function renderCalendarView(state, data, nowDate = new Date()) {
         <div class="tree-top-row">
           <button type="button" class="tree-back-btn" data-action="tree-reset">
             ${ICONS.arrowLeft}
-            <span>입시 트리 처음</span>
+            <span>성적 대조표·환산기</span>
           </button>
           <div class="tree-trail">
             <button type="button" class="tree-reset-link" data-nav="bottomup">목표 역산</button>

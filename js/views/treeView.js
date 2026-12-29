@@ -10,7 +10,13 @@
  * - 인라인 style 속성 0건 (엄격 CSP)
  */
 
-import { convert5To9Range, COHORT_SCALE_GUIDE } from "../core/converter.js";
+import {
+  convert5To9Range,
+  convert9To5Range,
+  validateAverageGradeInput,
+  ESTIMATE_MODEL_INFO,
+  COHORT_SCALE_GUIDE,
+} from "../core/converter.js";
 import { getDataYearMeta } from "../core/evaluator.js";
 import {
   TREE_REGIONS,
@@ -417,7 +423,7 @@ function renderBeginnerGuideStep(state) {
       </button>
       <div class="mu-sub-links">
         <button type="button" class="link-btn" data-action="grade-guide-open">내 등급으로 찾기 (1/3 단계)</button>
-        <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로 돌아가기</button>
+        <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로 돌아가기</button>
       </div>
     `;
   } else if (step === 2) {
@@ -524,7 +530,7 @@ function renderBeginnerGuideStep(state) {
       </button>
       <div class="mu-sub-links">
         <button type="button" class="link-btn" data-action="open-doc-search">직접 검색 문서형으로 이동</button>
-        <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로</button>
+        <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로</button>
       </div>
     `;
   } else {
@@ -575,7 +581,7 @@ function renderBeginnerGuideStep(state) {
       </button>
       <div class="mu-sub-links">
         <button type="button" class="link-btn" data-action="beginner-step" data-step="1">1단계 질문부터 다시</button>
-        <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로</button>
+        <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로</button>
       </div>
     `;
   }
@@ -755,7 +761,7 @@ function renderGradeGuideStep(state, data) {
       }
       <div class="mu-sub-links">
         <button type="button" class="link-btn" data-action="beginner-guide-open">처음이라면 단계 안내 (1/3)</button>
-        <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로 돌아가기</button>
+        <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로 돌아가기</button>
       </div>
     `;
   } else if (step === 2) {
@@ -811,7 +817,7 @@ function renderGradeGuideStep(state, data) {
       </button>
       <div class="mu-sub-links">
         <button type="button" class="link-btn" data-action="open-doc-search">대학·학과 검색 문서형으로 바로 가기</button>
-        <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로</button>
+        <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로</button>
       </div>
     `;
   } else {
@@ -866,7 +872,7 @@ function renderGradeGuideStep(state, data) {
       <div class="mu-bridge-box mt-12" data-doc-search-bridge="true">
         <strong>원하는 대학·학과를 이름으로 직접 찾고 싶다면</strong>
         <p class="source-caption no-margin">
-          첫 화면 성적 대조표나 검색 문서형에서 대학명·학과명을 입력해 2027 지원 요건과 과거 입결을 바로 대조할 수 있어요.
+          성적 대조표나 검색 문서형에서 대학명·학과명을 입력해 2027 지원 요건과 과거 입결을 바로 대조할 수 있어요.
         </p>
         <div class="mu-bridge-actions">
           <button type="button" class="btn-secondary" data-action="open-doc-search">대학·학과 검색 문서형으로 이동 →</button>
@@ -886,7 +892,7 @@ function renderGradeGuideStep(state, data) {
         <div class="mu-sub-links">
           <button type="button" class="link-btn" data-action="grade-guide-step" data-step="2">← 전형·지역 다시 고르기 (2/3)</button>
           <button type="button" class="link-btn" data-action="grade-guide-step" data-step="1">← 등급 다시 입력 (1/3)</button>
-          <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로</button>
+          <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로</button>
         </div>
       `
       : `
@@ -899,7 +905,7 @@ function renderGradeGuideStep(state, data) {
         </button>
         <div class="mu-sub-links">
           <button type="button" class="link-btn" data-action="grade-guide-step" data-step="1">← 등급 다시 입력 (1/3)</button>
-          <button type="button" class="link-btn" data-action="tree-reset">첫 화면(문서형)으로</button>
+          <button type="button" class="link-btn" data-action="tree-reset">성적 대조표·환산기로</button>
         </div>
       `;
   }
@@ -983,6 +989,170 @@ export function renderMuGradeHint(state) {
   return `9등급제 ${state.gpa.toFixed(2)}등급 참고 입력 (대학별 환산식은 요강 문서에서 확인)`;
 }
 
+/**
+ * 첫 화면 맨 앞 9등급↔5등급 즉시 양방향 환산 결과 렌더러
+ * - 기존 converter.js 함수(convert9To5Range, convert5To9Range, validateAverageGradeInput)만 재사용
+ * - 숫자 지어내기 금지, 추정 모델(ESTIMATE_MODEL_INFO)임을 항상 명시
+ */
+export function renderRootQuickConverterResult(state) {
+  const qc = state?.quickConv || {};
+  const dir = qc.direction === "5to9" ? "5to9" : qc.direction === "9to5" ? "9to5" : null;
+  const raw9 = qc.input9 != null ? String(qc.input9).trim() : "";
+  const raw5 = qc.input5 != null ? String(qc.input5).trim() : "";
+
+  if (!dir || (dir === "9to5" && !raw9) || (dir === "5to9" && !raw5)) {
+    return `
+      <div class="quick-conv-result is-empty" data-quick-conv-state="empty">
+        <p class="quick-conv-placeholder">
+          9등급(1.00~9.00) 또는 5등급(1.00~5.00) 평균 내신을 입력하면 즉시 반대 등급의 <strong>대표값</strong>과 <strong>추정 범위</strong>를 보여드려요.
+        </p>
+        <p class="quick-conv-notice">
+          <span class="quick-conv-model-badge">${escapeHtml(ESTIMATE_MODEL_INFO.officialNotice)} · 추정 모델 ${escapeHtml(ESTIMATE_MODEL_INFO.version)}</span>
+          <span>${escapeHtml(ESTIMATE_MODEL_INFO.limitations)}</span>
+        </p>
+      </div>
+    `;
+  }
+
+  if (dir === "9to5") {
+    const check = validateAverageGradeInput(raw9, "9");
+    if (!check.valid) {
+      return `
+        <div class="quick-conv-result is-error" role="alert" data-quick-conv-state="error">
+          <strong>입력값을 확인해 주세요</strong>
+          <p class="no-margin">${escapeHtml(check.message)}</p>
+        </div>
+      `;
+    }
+    const res = convert9To5Range(check.value);
+    return `
+      <div class="quick-conv-result is-calculated" data-quick-conv-state="calculated" data-quick-conv-dir="9to5" data-model-version="${escapeHtml(res.modelVersion)}">
+        <div class="quick-conv-main tabular">
+          <span class="quick-conv-from">9등급 ${res.inputGrade9.toFixed(2)}</span>
+          <span class="quick-conv-sep" aria-hidden="true">→</span>
+          <strong class="quick-conv-to">5등급 약 ${res.mid.toFixed(2)} (${res.low.toFixed(2)}~${res.high.toFixed(2)})</strong>
+        </div>
+        <div class="quick-conv-metrics tabular">
+          <span class="quick-conv-metric-pill">대표값 <strong>약 ${res.mid.toFixed(2)}등급</strong></span>
+          <span class="quick-conv-metric-pill">추정 범위 <strong>${res.low.toFixed(2)} ~ ${res.high.toFixed(2)}등급</strong></span>
+          <span class="quick-conv-metric-pill">추정 상위 <strong>${res.pctMid}% (${res.pctLow}%~${res.pctHigh}%)</strong></span>
+        </div>
+        <p class="quick-conv-notice">
+          <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)} · 추정 모델 ${escapeHtml(res.modelVersion)}</span>
+          <span>${escapeHtml(res.limitations)}</span>
+        </p>
+      </div>
+    `;
+  }
+
+  const check = validateAverageGradeInput(raw5, "5");
+  if (!check.valid) {
+    return `
+      <div class="quick-conv-result is-error" role="alert" data-quick-conv-state="error">
+        <strong>입력값을 확인해 주세요</strong>
+        <p class="no-margin">${escapeHtml(check.message)}</p>
+      </div>
+    `;
+  }
+  const res = convert5To9Range(check.value);
+  return `
+    <div class="quick-conv-result is-calculated" data-quick-conv-state="calculated" data-quick-conv-dir="5to9" data-model-version="${escapeHtml(res.modelVersion)}">
+      <div class="quick-conv-main tabular">
+        <span class="quick-conv-from">5등급 ${res.inputGrade5.toFixed(2)}</span>
+        <span class="quick-conv-sep" aria-hidden="true">→</span>
+        <strong class="quick-conv-to">9등급 약 ${res.mid.toFixed(2)} (${res.low.toFixed(2)}~${res.high.toFixed(2)})</strong>
+      </div>
+      <div class="quick-conv-metrics tabular">
+        <span class="quick-conv-metric-pill">대표값 <strong>약 ${res.mid.toFixed(2)}등급</strong></span>
+        <span class="quick-conv-metric-pill">추정 범위 <strong>${res.low.toFixed(2)} ~ ${res.high.toFixed(2)}등급</strong></span>
+        <span class="quick-conv-metric-pill">추정 상위 <strong>${res.pctMid}% (${res.pctLow}%~${res.pctHigh}%)</strong></span>
+      </div>
+      <p class="quick-conv-notice">
+        <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)} · 추정 모델 ${escapeHtml(res.modelVersion)}</span>
+        <span>${escapeHtml(res.limitations)}</span>
+      </p>
+    </div>
+  `;
+}
+
+function renderRootQuickConverter(state) {
+  const qc = state?.quickConv || {};
+  const input9 = qc.input9 != null ? String(qc.input9) : "";
+  const input5 = qc.input5 != null ? String(qc.input5) : "";
+  const hasAny = Boolean(input9.trim() || input5.trim());
+  const dir = qc.direction;
+
+  return `
+      <!-- 01. 첫 화면 맨 앞: 9등급↔5등급 즉시 양방향 환산기 (기존 converter.js 재사용 · 추정 모델 명시) -->
+      <section id="sec-quick-converter" class="doc-section card stack quick-conv-card" data-quick-converter="true" aria-label="9등급 5등급 양방향 환산기">
+        ${renderDocSectionHead(
+          "01",
+          "9등급 ↔ 5등급 환산기",
+          `<button type="button" class="link-btn" data-nav="converter">공식 석차 계산·눈금자 →</button>`
+        )}
+
+        <div class="quick-conv-grid">
+          <div class="quick-conv-field ${dir === "9to5" ? "is-source" : dir === "5to9" ? "is-derived" : ""}" id="root-conv-field-9">
+            <label class="quick-conv-label" for="root-conv-9">9등급제 평균 <span class="quick-conv-range-hint">(1.00~9.00)</span></label>
+            <div class="quick-conv-input-wrap">
+              <input
+                id="root-conv-9"
+                class="quick-conv-input tabular"
+                type="number"
+                step="0.01"
+                min="1.00"
+                max="9.00"
+                inputmode="decimal"
+                value="${escapeHtml(input9)}"
+                placeholder="1.00~9.00"
+                data-action="root-conv-input-9"
+                data-qa="quick-conv-9"
+                autocomplete="off"
+              />
+              <span class="quick-conv-unit">등급</span>
+            </div>
+          </div>
+
+          <div class="quick-conv-arrow" aria-hidden="true">↔</div>
+
+          <div class="quick-conv-field ${dir === "5to9" ? "is-source" : dir === "9to5" ? "is-derived" : ""}" id="root-conv-field-5">
+            <label class="quick-conv-label" for="root-conv-5">5등급제 평균 <span class="quick-conv-range-hint">(1.00~5.00)</span></label>
+            <div class="quick-conv-input-wrap">
+              <input
+                id="root-conv-5"
+                class="quick-conv-input tabular"
+                type="number"
+                step="0.01"
+                min="1.00"
+                max="5.00"
+                inputmode="decimal"
+                value="${escapeHtml(input5)}"
+                placeholder="1.00~5.00"
+                data-action="root-conv-input-5"
+                data-qa="quick-conv-5"
+                autocomplete="off"
+              />
+              <span class="quick-conv-unit">등급</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="root-conv-result" aria-live="polite">
+          ${renderRootQuickConverterResult(state)}
+        </div>
+
+        <div class="quick-conv-presets no-print" aria-label="빠른 예시 입력">
+          <span class="source-caption">예시 입력:</span>
+          <button type="button" class="quick-chip-btn quick-conv-chip" data-action="root-conv-preset" data-scale="9" data-val="2.45">9등급 2.45</button>
+          <button type="button" class="quick-chip-btn quick-conv-chip" data-action="root-conv-preset" data-scale="9" data-val="3.00">9등급 3.00</button>
+          <button type="button" class="quick-chip-btn quick-conv-chip" data-action="root-conv-preset" data-scale="5" data-val="1.50">5등급 1.50</button>
+          <button type="button" class="quick-chip-btn quick-conv-chip" data-action="root-conv-preset" data-scale="5" data-val="2.00">5등급 2.00</button>
+          <button type="button" id="root-conv-clear" class="link-btn" data-action="root-conv-clear" ${hasAny ? "" : "hidden"}>초기화</button>
+        </div>
+      </section>
+  `;
+}
+
 function renderRootStep(state, data) {
   if (state.tree?.beginnerIntent) {
     return renderBeginnerGuideStep(state);
@@ -1002,22 +1172,12 @@ function renderRootStep(state, data) {
     : "2027 공식 요건 · 과거 입결 분리";
 
   const rootBody = `
-      <!-- 모바일 첫 화면 상단 빠른 시작 바 (스크롤 없이 첫 화면 노출) -->
-      <div class="mobile-first-entry-bar" role="group" aria-label="빠른 시작">
-        <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-nav="ai" data-mobile-ai-entry="true">
-          <span>성적 대조표 전체 보기</span>
-          <span aria-hidden="true">${ICONS.chevronRight}</span>
-        </button>
-        <button type="button" class="mobile-entry-pill" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
-          <span>지원 조건 먼저 보기</span>
-          <span aria-hidden="true">${ICONS.chevronRight}</span>
-        </button>
-      </div>
+      ${renderRootQuickConverter(state)}
 
-      <!-- 첫 화면 중심: 성적 대조표 (한 줄 입력 -> 작년 50%·70%컷 차이 + 올해 2027 요강 상태) -->
+      <!-- 중심: 성적 대조표 (한 줄 입력 -> 작년 50%·70%컷 차이 + 올해 2027 요강 상태) -->
       <section id="sec-score-table" class="doc-section card stack score-table-centerpiece" data-ai-home-entry="true" aria-label="성적 대조표">
         ${renderDocSectionHead(
-          "01",
+          "02",
           "성적 대조표",
           `<button type="button" class="link-btn" data-nav="ai">수능최저·상세 화면 열기 →</button>`
         )}
@@ -1027,11 +1187,11 @@ function renderRootStep(state, data) {
         </div>
       </section>
 
-      <!-- 보조 입구: 학과 바로 찾기 + 예시 학과 4곳 + 처음이라면 -->
+      <!-- 학과 바로 찾기 + 예시 학과 4곳 + 처음이라면 -->
       <div class="dual-entry-grid" role="region" aria-label="학과 찾기 및 처음이라면">
-        <!-- 02. 대학·학과 검색 -->
+        <!-- 03. 대학·학과 검색 -->
         <section id="sec-search" class="doc-section entry-card entry-card-direct" data-entry-panel="direct" aria-label="대학 학과 검색">
-          ${renderDocSectionHead("02", "학과 요강 바로 찾기")}
+          ${renderDocSectionHead("03", "학과 요강 바로 찾기")}
           <div class="doc-home-search-form">
             <div class="search-input-wrap bu-big-search">
               ${ICONS.search}
@@ -1055,9 +1215,9 @@ function renderRootStep(state, data) {
           </div>
         </section>
 
-        <!-- 02. 많이 찾아보는 예시 학과 4곳 (평면 헤어라인 행) -->
+        <!-- 04. 많이 찾아보는 예시 학과 4곳 (평면 헤어라인 행) -->
         <section id="sec-examples" class="doc-section doc-editorial-section" data-home-examples="true" aria-label="예시 학과">
-          ${renderDocSectionHead("02", "많이 찾아보는 예시 학과")}
+          ${renderDocSectionHead("04", "많이 찾아보는 예시 학과")}
           <div class="doc-example-list">
             ${HOME_EXAMPLE_DEPARTMENTS.map(
               (t) => `
@@ -1069,150 +1229,165 @@ function renderRootStep(state, data) {
           </div>
         </section>
 
-        <!-- 03. 처음이라면 3버튼 + 내 등급으로 찾기 (1/3 단계 진입) -->
+        <!-- 05. 처음이라면 3버튼 + 내 등급으로 찾기 (1/3 단계 진입) -->
         <section id="sec-beginner" class="doc-section entry-card entry-card-beginner" data-entry-panel="beginner" aria-label="처음이라면">
-          ${renderDocSectionHead("03", "처음이라면", `<button type="button" class="link-btn" data-action="beginner-guide-open">1/3 단계부터 시작 →</button>`)}
+          ${renderDocSectionHead("05", "처음이라면", `<button type="button" class="link-btn" data-action="beginner-guide-open">1/3 단계부터 시작 →</button>`)}
           <p class="entry-card-sub">어려운 용어 없이, <strong>한 화면 한 질문(1/3 단계)</strong>으로 지원 조건과 내 등급 참고 대학을 차분하게 찾아보세요.</p>
 
           ${renderBeginnerStepBox()}
         </section>
       </div>
 
-      <!-- 보조 탐색·도구 (첫 방문자 집중을 위해 접힘 구조로 단순화 · 필요 시 펼치기) -->
-      <div id="sec-paths" class="doc-section">
-      <details class="root-secondary-details" data-root-secondary="true">
-        <summary class="root-secondary-summary">
-          <span>04 · 두 가지 길(수시·정시) 표 · 보조 도구 더 보기</span>
-          <span class="root-secondary-hint">석차 계산 · 시나리오 · 달력</span>
-        </summary>
-        <div class="root-secondary-body stack">
-          <!-- 문서형 두 가지 길 정리 표 (실데이터 건수만 표시) -->
-          <section class="doc-section" aria-label="두 가지 길 정리 표">
-            ${renderDocSectionHead("04", "두 가지 길 — 어떤 전형으로 가나요?")}
-            <div class="doc-table-card">
-              <table class="doc-table">
-                <thead>
-                  <tr>
-                    <th scope="col">길</th>
-                    <th scope="col">중요한 것</th>
-                    <th scope="col" class="doc-col-num">지원 횟수 · 수록 자료</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row" class="doc-row-key">수시</th>
-                    <td>학교 내신·생기부 · 일반 4년제 최대 6회(과기원 등 특별법·산업대·전문대 예외)</td>
-                    <td class="doc-col-num tabular">6회 · ${susiTotal.toLocaleString()}건 (${susiCampuses}곳)</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" class="doc-row-key doc-key-accent">정시</th>
-                    <td>11월 수능 점수 · 가·나·다군 각 1곳 총 3회(군외 특별법·산업대·전문대 예외)</td>
-                    <td class="doc-col-num tabular">3회 · ${jeongsiTotal.toLocaleString()}건 (${jeongsiCampuses}곳)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+      <!-- 06. 전체 메뉴 · 보조 도구 (접힘 없이 바로 열람) -->
+      <section id="sec-paths" class="doc-section stack" aria-label="전체 메뉴 및 입시 도구">
+        ${renderDocSectionHead("06", "전체 메뉴 · 입시 도구")}
 
-          <!-- 전형별 단계 탐색 (수시/정시 6회·3회 예외 안내 유지) -->
-          <section class="root-path-strip" aria-label="전형별 단계 탐색">
-            <div class="tree-main-choices" role="group" aria-label="전형 선택">
-              <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
-                <div class="tree-hero-top">
-                  <span class="tree-hero-icon">${ICONS.book}</span>
-                  <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-                </div>
-                <div class="tree-hero-body">
-                  <span class="tree-hero-name">수시</span>
-                  <span class="tree-hero-tagline">내신+생기부로 가는 길</span>
-                  <span class="tree-hero-hint">일반 4년제 기준 최대 6회 지원(과기원 등 특별법 대학·산업대·전문대는 예외, 대교협 요강 확인).</span>
-                </div>
-                <div class="tree-hero-foot tabular">입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳</div>
-              </button>
-
-              <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
-                <div class="tree-hero-top">
-                  <span class="tree-hero-icon">${ICONS.examBig}</span>
-                  <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-                </div>
-                <div class="tree-hero-body">
-                  <span class="tree-hero-name">정시</span>
-                  <span class="tree-hero-tagline">수능 점수로 가는 길</span>
-                  <span class="tree-hero-hint">일반 4년제 가·나·다군 각 1곳 총 3회 지원(군외 특별법 대학·산업대·전문대는 예외).</span>
-                </div>
-                <div class="tree-hero-foot tabular">입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳</div>
-              </button>
-            </div>
-          </section>
-
-          <!-- 보조 도구 모음 -->
-          <section id="sec-links" class="doc-section root-aux-tools" aria-label="보조 입시 도구">
-            <h3 class="doc-section-title">바로 가기 · 보조 도구</h3>
-            <div class="tree-quick-grid" role="group" aria-label="보조 도구 바로가기">
-              <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
-                <span class="tree-quick-icon">${ICONS.target}</span>
-                <span class="tree-quick-copy">
-                  <strong>목표 대학·학과 역산</strong>
-                  <span>희망 학과의 2027 요건 · 과거 입결 · 2028 권장과목을 한 화면에서 봐요.</span>
-                </span>
-                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </button>
-
-              <button type="button" class="tree-quick-btn" data-nav="converter">
-                <span class="tree-quick-icon">${ICONS.swap}</span>
-                <span class="tree-quick-copy">
-                  <strong>공식 석차 계산 · 5↔9 추정</strong>
-                  <span>교육부 2026 기재요령 9·5등급 공식 석차와 비공식 평균 추정을 따로 계산해요.</span>
-                </span>
-                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </button>
-
-              <button type="button" class="tree-quick-btn" data-nav="english">
-                <span class="tree-quick-icon">${ICONS.trendingUp}</span>
-                <span class="tree-quick-copy">
-                  <strong>영어 한 등급의 값</strong>
-                  <span>과목별 등급과 이수단위를 넣어 대학 방식 평균과 영어 1등급 상승 시 변화를 계산해요.</span>
-                </span>
-                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </button>
-
-              <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
-                <span class="tree-quick-icon">${ICONS.calendar}</span>
-                <span class="tree-quick-copy">
-                  <strong>학생부 달력 (고1·고2·고3)</strong>
-                  <span>한국 시간 기준 학년별 겹침 달력과 공식 확정·예정 일정을 한눈에 봐요.</span>
-                </span>
-                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </button>
-            </div>
-          </section>
-
-          <div class="tree-escape-wrap">
-            <button type="button" class="tree-escape-btn" data-action="enter-virtual-mode">
-              <span class="tree-escape-icon">${ICONS.compass}</span>
-              <span class="tree-escape-text">
-                <strong>잘 모르겠어요 — 그냥 내 등급으로 대학 찾기</strong>
-                <span>수시·정시 입결 목록, 2~4개 비교함, 공식 석차 계산기, 전략 참고를 자유롭게 둘러봐요.</span>
+        <!-- 전체 기능 바로가기 -->
+        <div id="sec-links" class="root-aux-tools" role="region" aria-label="전체 기능 바로가기">
+          <div class="tree-quick-grid" role="group" aria-label="전체 입시 도구 바로가기">
+            <button type="button" class="tree-quick-btn" data-nav="susi">
+              <span class="tree-quick-icon">${ICONS.university}</span>
+              <span class="tree-quick-copy">
+                <strong>수시 입결 자료 탐색</strong>
+                <span>수시 ${susiTotal.toLocaleString()}건 · ${susiCampuses}개 캠퍼스 원문 입결·필터</span>
               </span>
-              <span class="tree-escape-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn" data-nav="jeongsi">
+              <span class="tree-quick-icon">${ICONS.exam}</span>
+              <span class="tree-quick-copy">
+                <strong>정시 입결 자료 탐색</strong>
+                <span>정시 ${jeongsiTotal.toLocaleString()}건 · ${jeongsiCampuses}개 캠퍼스 군별·원척도</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn tree-quick-bottomup" data-nav="bottomup">
+              <span class="tree-quick-icon">${ICONS.target}</span>
+              <span class="tree-quick-copy">
+                <strong>목표 대학·학과 역산</strong>
+                <span>희망 학과의 2027 요건 · 과거 입결 · 2028 권장과목을 한 화면에서 봐요.</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn" data-nav="ai">
+              <span class="tree-quick-icon">${ICONS.checklist}</span>
+              <span class="tree-quick-copy">
+                <strong>수능최저·단일 학과 상세</strong>
+                <span>과목별 수능 등급으로 2027 수능최저 계산·외부 AI 복사</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn" data-nav="converter">
+              <span class="tree-quick-icon">${ICONS.swap}</span>
+              <span class="tree-quick-copy">
+                <strong>공식 석차 계산 · 5↔9 추정</strong>
+                <span>교육부 2026 기재요령 9·5등급 공식 석차와 비공식 평균 추정을 따로 계산해요.</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn" data-nav="english">
+              <span class="tree-quick-icon">${ICONS.trendingUp}</span>
+              <span class="tree-quick-copy">
+                <strong>영어 한 등급의 값</strong>
+                <span>과목별 등급과 이수단위를 넣어 대학 방식 평균과 영어 1등급 상승 시 변화를 계산해요.</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
+              <span class="tree-quick-icon">${ICONS.calendar}</span>
+              <span class="tree-quick-copy">
+                <strong>학생부 달력 (고1·고2·고3)</strong>
+                <span>한국 시간 기준 학년별 겹침 달력과 공식 확정·예정 일정을 한눈에 봐요.</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+
+            <button type="button" class="tree-quick-btn" data-nav="strategy">
+              <span class="tree-quick-icon">${ICONS.compass}</span>
+              <span class="tree-quick-copy">
+                <strong>입시 전략 참고 · 비교·요약</strong>
+                <span>일반 참고 체크리스트와 공식 시행계획 확인 링크를 살펴봐요.</span>
+              </span>
+              <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
             </button>
           </div>
-
-          <p class="tree-footnote">
-            ${escapeHtml(off27Summary)} · 대학 정보 ${univDirCount}개 캠퍼스 · 기준일 ${escapeHtml(off27Date)}(요건) / ${escapeHtml(cutoffsDate)}(입결)
-          </p>
         </div>
-      </details>
-      </div>
+
+        <!-- 두 가지 길 (수시·정시 단계 탐색 유지) -->
+        <div class="doc-table-card">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th scope="col">길</th>
+                <th scope="col">중요한 것</th>
+                <th scope="col" class="doc-col-num">지원 횟수 · 수록 자료</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="doc-row-key">수시</th>
+                <td>학교 내신·생기부 · 일반 4년제 최대 6회(과기원 등 특별법·산업대·전문대 예외)</td>
+                <td class="doc-col-num tabular">6회 · ${susiTotal.toLocaleString()}건 (${susiCampuses}곳)</td>
+              </tr>
+              <tr>
+                <th scope="row" class="doc-row-key doc-key-accent">정시</th>
+                <td>11월 수능 점수 · 가·나·다군 각 1곳 총 3회(군외 특별법·산업대·전문대 예외)</td>
+                <td class="doc-col-num tabular">3회 · ${jeongsiTotal.toLocaleString()}건 (${jeongsiCampuses}곳)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="root-path-strip" aria-label="전형별 단계 탐색">
+          <div class="tree-main-choices" role="group" aria-label="전형 선택">
+            <button type="button" class="tree-hero-btn tree-hero-susi" data-action="tree-choose-path" data-val="susi">
+              <div class="tree-hero-top">
+                <span class="tree-hero-icon">${ICONS.book}</span>
+                <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </div>
+              <div class="tree-hero-body">
+                <span class="tree-hero-name">수시 단계 탐색</span>
+                <span class="tree-hero-tagline">내신+생기부로 가는 길</span>
+                <span class="tree-hero-hint">일반 4년제 기준 최대 6회 지원(과기원 등 특별법 대학·산업대·전문대는 예외, 대교협 요강 확인).</span>
+              </div>
+              <div class="tree-hero-foot tabular">입결 자료 ${susiTotal.toLocaleString()}건 · 수록 캠퍼스 ${susiCampuses}곳</div>
+            </button>
+
+            <button type="button" class="tree-hero-btn tree-hero-jeongsi" data-action="tree-choose-path" data-val="jeongsi">
+              <div class="tree-hero-top">
+                <span class="tree-hero-icon">${ICONS.examBig}</span>
+                <span class="tree-hero-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </div>
+              <div class="tree-hero-body">
+                <span class="tree-hero-name">정시 단계 탐색</span>
+                <span class="tree-hero-tagline">수능 점수로 가는 길</span>
+                <span class="tree-hero-hint">일반 4년제 가·나·다군 각 1곳 총 3회 지원(군외 특별법 대학·산업대·전문대는 예외).</span>
+              </div>
+              <div class="tree-hero-foot tabular">입결 자료 ${jeongsiTotal.toLocaleString()}건 · 수록 캠퍼스 ${jeongsiCampuses}곳</div>
+            </button>
+          </div>
+        </section>
+
+        <p class="tree-footnote">
+          ${escapeHtml(off27Summary)} · 대학 정보 ${univDirCount}개 캠퍼스 · 기준일 ${escapeHtml(off27Date)}(요건) / ${escapeHtml(cutoffsDate)}(입결)
+        </p>
+      </section>
   `;
 
   return renderDocShell({
     tocItems: [
-      { id: "sec-score-table", num: "01", label: "성적 대조표" },
-      { id: "sec-search", num: "02", label: "학과 찾기" },
-      { id: "sec-examples", num: "03", label: "예시 학과" },
-      { id: "sec-beginner", num: "04", label: "처음이라면" },
-      { id: "sec-paths", num: "05", label: "두 가지 길" },
+      { id: "sec-quick-converter", num: "01", label: "9↔5등급 환산" },
+      { id: "sec-score-table", num: "02", label: "성적 대조표" },
+      { id: "sec-search", num: "03", label: "학과 찾기" },
+      { id: "sec-examples", num: "04", label: "예시 학과" },
+      { id: "sec-beginner", num: "05", label: "처음이라면" },
+      { id: "sec-paths", num: "06", label: "전체 메뉴" },
     ],
     eyebrow: "입시코치 · 성적 대조표",
     title: "성적 대조표",
