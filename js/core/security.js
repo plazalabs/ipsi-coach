@@ -159,7 +159,7 @@ export function sanitizeStoredState(raw, defaultState) {
 
   let recovered = false;
 
-  if (raw.scale === "5" || raw.scale === "9") {
+  if (raw.scale === "5" || raw.scale === "9" || raw.scale === null) {
     out.scale = raw.scale;
   } else if (raw.scale !== undefined) {
     recovered = true;
@@ -189,7 +189,7 @@ export function sanitizeStoredState(raw, defaultState) {
     recovered = true;
   }
   out.gpaByScale = { "5": g5, "9": g9 };
-  out.gpa = out.scale === "5" ? g5 : g9;
+  out.gpa = out.scale === "5" ? g5 : out.scale === "9" ? g9 : null;
 
   if (raw.pct !== undefined && raw.pct !== null && raw.pct !== "") {
     const pctVal = sanitizeFiniteNumber(raw.pct, 0, 100, null);

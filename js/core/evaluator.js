@@ -631,18 +631,41 @@ export function evaluateSusi(studentGrade, scale, row) {
     };
   }
 
-  // 3) 학생 내신 미입력(예: 등급제 전환 직후 재입력 대기)
+  // 3) 등급제 미선택 또는 학생 내신 미입력
+  const validScale = String(scale) === "5" || String(scale) === "9" ? String(scale) : null;
+  if (!validScale) {
+    return {
+      tier: "uncomparable",
+      tierMeta: { ...TIER_META.uncomparable, label: "등급제 선택 필요 · 계산 대기" },
+      comparable: false,
+      uncomparableReasons: ["5등급제인지 9등급제인지 먼저 선택해야 계산할 수 있어요"],
+      metrics,
+      diffFromCut70: null,
+      diffUnit: null,
+      diffText: "5등급제인지 9등급제인지 먼저 선택해 주세요.",
+      extraNote: "",
+      isComprehensive,
+      noSafeAllowed: true,
+      isUnjudgable: true,
+      isBoundary: false,
+      boundaryHold: false,
+      dataYear: yearMeta.year,
+      isOlderYear: yearMeta.isOlder,
+      barPct: null,
+    };
+  }
+
   const numGrade = studentGrade === null || studentGrade === undefined || studentGrade === "" ? NaN : Number(studentGrade);
   if (!Number.isFinite(numGrade)) {
     return {
       tier: "uncomparable",
       tierMeta: { ...TIER_META.uncomparable, label: "내신 입력 필요 · 단순 참고" },
       comparable: false,
-      uncomparableReasons: [`${scale}등급제 내신 점수가 입력되지 않았어요`],
+      uncomparableReasons: [`${validScale}등급제 내신 점수가 입력되지 않았어요`],
       metrics,
       diffFromCut70: null,
       diffUnit: null,
-      diffText: `${scale}등급제 평균 내신을 입력하면 공시 척도 일치 항목의 과거 지표 위치를 확인할 수 있어요.`,
+      diffText: `${validScale}등급제 평균 내신을 입력하면 공시 척도 일치 항목의 과거 지표 위치를 확인할 수 있어요.`,
       extraNote: "",
       isComprehensive,
       noSafeAllowed: true,

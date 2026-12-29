@@ -24,7 +24,7 @@ import {
 } from "../core/officialRequirements2027.js";
 import { formatConfidenceGrade, getDataYearMeta, formatMetricValue, formatMetricDefinitionTitle } from "../core/evaluator.js";
 import { renderSafeExternalLink, sanitizeRowId, sanitizeUnivId } from "../core/security.js";
-import { highlightSearchMatches, getEligibilityInfo } from "../core/search.js";
+import { highlightSearchMatches, getEligibilityInfo, parseNaturalQuery } from "../core/search.js";
 import { getSummaryCompareCounts } from "../core/summary.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
 import { renderCompactUniversityHolisticBox } from "./holisticReviewSection.js";
@@ -82,10 +82,16 @@ export function renderBottomupSearchResults(state, data) {
     `;
   }
 
+  const parsed = parseNaturalQuery(query, data?.universities || []);
+  const effectiveQuery = parsed.searchQuery || query;
   const catalog = getCatalog(data);
-  const hits = searchTargetCatalog(catalog, query, 24);
+  const allHits = searchTargetCatalog(catalog, effectiveQuery, Infinity);
+  const showAll = parsed.isUnivOnly;
+  const limit = showAll ? allHits.length : Math.max(24, state.bottomup?.searchLimit || 24);
+  const hits = allHits.slice(0, limit);
+  const remaining = allHits.length - hits.length;
 
-  if (hits.length === 0) {
+  if (allHits.length === 0) {
     return `
       <div class="card empty-state-card" data-empty-bridge="doc-search">
         <p class="empty-state-title">"${escapeHtml(query)}"에 맞는 대학·학과를 찾지 못했어요.</p>
@@ -109,7 +115,7 @@ export function renderBottomupSearchResults(state, data) {
 
   return `
     <div class="bu-results-head">
-      <h2 class="section-title no-margin">검색 결과 (${hits.length}개${hits.length >= 24 ? "+" : ""})</h2>
+      <h2 class="section-title no-margin">검색 결과 (${allHits.length}개${showAll ? " · 대학 전체 학과" : ""})</h2>
       <span class="source-caption">학과를 한 번 누르면 수록된 학년도·전형·군별 요건과 입결 자료가 열려요.</span>
     </div>
     <div class="bu-search-list" role="list" aria-label="목표 대학·학과 검색 결과">
@@ -137,11 +143,11 @@ export function renderBottomupSearchResults(state, data) {
           return `
             <button type="button" class="bu-search-item" data-action="bu-select-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}"${rowAttrs}>
               <div class="bu-search-item-main">
-                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, query)} · ${escapeHtml(item.region)}</div>
-                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, query)}</div>
+                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, effectiveQuery)} · ${escapeHtml(item.region)}</div>
+                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, effectiveQuery)}</div>
                 ${
                   item.matchedRow
-                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, query)}</div>`
+                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, effectiveQuery)}</div>`
                     : ""
                 }
                 <div class="bu-search-item-meta">${escapeHtml(trackBits.join(" · ") || "입학처 안내")}</div>
@@ -152,6 +158,13 @@ export function renderBottomupSearchResults(state, data) {
         })
         .join("")}
     </div>
+    ${
+      remaining > 0
+        ? `<div class="mt-10 no-print">
+            <button type="button" class="btn-secondary full-width" data-action="bu-search-more">더 보기 (${remaining}건 더 있음)</button>
+          </div>`
+        : ""
+    }
   `;
 }
 

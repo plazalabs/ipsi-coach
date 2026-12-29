@@ -1,6 +1,6 @@
 import { GLOSSARY } from "./core/glossary.js";
 import { switchGradeScale, validateRankInputs, validateAverageGradeInput } from "./core/converter.js";
-import { matchUnifiedSearch, getOrBuildUnivMap } from "./core/search.js";
+import { matchUnifiedSearch, getOrBuildUnivMap, parseNaturalQuery } from "./core/search.js";
 import {
   buildShareUrl,
   decodeShareState,
@@ -94,6 +94,7 @@ const DEFAULT_TREE_STATE = {
   susiType: null,
   hakjongStrengths: [],
   quickQuery: "",
+  quickLimit: 12,
   beginnerIntent: "",
   beginnerInterest: "stem",
   beginnerStep: 1,
@@ -122,12 +123,14 @@ const DEFAULT_STATE = {
   tree: structuredClone(DEFAULT_TREE_STATE),
   ai: {
     query: "",
+    searchLimit: 12,
     selectedTarget: null,
     csatGrades: { kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null },
     exportFallbackText: "",
   },
   bottomup: {
     query: "",
+    searchLimit: 24,
     selectedTarget: null,
     entryOrigin: "direct", // "direct" | "beginner"
     lastChangeNotice: "",
@@ -146,8 +149,8 @@ const DEFAULT_STATE = {
     selectedMonth: getCurrentMonth(),
   },
   holisticUnivFilter: "전체",
-  // P1-05 & 벤치마크24: 초기 예시 성적을 사용자 실제 성적처럼 기본 채우지 않음 (공란 기본, 명시적 예시 토글 분리)
-  scale: "5",
+  // P1-05 & 벤치마크24 & 2단계: 등급제·성적을 임의 기본값(5등급제 등)으로 채우지 않고 null로 둔다.
+  scale: null,
   gradeYear: "",
   track: "",
   gpa: null,
@@ -963,7 +966,45 @@ function handleAction(target, eventType) {
       const nextQ = target.value;
       if (state.ai.query === nextQ) return;
       state.ai.query = nextQ;
+      state.ai.searchLimit = 12;
+      const parsed = parseNaturalQuery(nextQ, data.universities || []);
+      if (parsed.scale) state.scale = parsed.scale;
+      if (parsed.gpa !== null && (parsed.scale || state.scale)) {
+        const sc = parsed.scale || state.scale;
+        state.gpa = clampGpa(parsed.gpa, sc);
+        state.gpaByScale[sc] = state.gpa;
+      }
       updateDynamicArea();
+      break;
+    }
+    case "ai-search-more": {
+      state.ai.searchLimit = (state.ai.searchLimit || 12) + 24;
+      updateDynamicArea();
+      break;
+    }
+    case "bu-search-more": {
+      state.bottomup.searchLimit = (state.bottomup.searchLimit || 24) + 24;
+      updateDynamicArea();
+      break;
+    }
+    case "root-quick-more": {
+      state.tree.quickLimit = (state.tree.quickLimit || 12) + 24;
+      updateDynamicArea();
+      break;
+    }
+    case "choose-query-scale": {
+      const val = target.getAttribute("data-val") === "9" ? "9" : "5";
+      const q = target.getAttribute("data-query") || state.tree.quickQuery || state.ai.query || "";
+      state.scale = val;
+      const parsed = parseNaturalQuery(q, data.universities || []);
+      if (parsed.gpa !== null) {
+        state.gpa = clampGpa(parsed.gpa, val);
+        state.gpaByScale[val] = state.gpa;
+      }
+      if (parsed.pct !== null) {
+        state.pct = parsed.pct;
+      }
+      render({ srMessage: `${val}등급제를 선택했어요.` });
       break;
     }
     case "ai-clear-search": {
@@ -1132,6 +1173,18 @@ function handleAction(target, eventType) {
       const nextQ = target.value;
       if (state.tree.quickQuery === nextQ) return;
       state.tree.quickQuery = nextQ;
+      state.tree.quickLimit = 12;
+      const parsed = parseNaturalQuery(nextQ, data.universities || []);
+      if (parsed.scale) {
+        state.scale = parsed.scale;
+      } else if (parsed.needsScaleChoice) {
+        // 등급제가 문장에 없으면 임의로 기존/기본값을 덮어쓰지 않고 선택 대기
+      }
+      if (parsed.gpa !== null && (parsed.scale || state.scale)) {
+        const sc = parsed.scale || state.scale;
+        state.gpa = clampGpa(parsed.gpa, sc);
+        state.gpaByScale[sc] = state.gpa;
+      }
       if (chunkLoader && nextQ.trim() && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
         chunkLoader.ensureAll().then(() => {
           if (state.view === "tree" && state.tree.step === "root") {

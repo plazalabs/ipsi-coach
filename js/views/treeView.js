@@ -31,7 +31,7 @@ import {
   buildTargetCatalog,
   searchTargetCatalog,
 } from "../core/bottomup.js";
-import { highlightSearchMatches } from "../core/search.js";
+import { highlightSearchMatches, parseNaturalQuery } from "../core/search.js";
 import { getSummaryCompareCounts } from "../core/summary.js";
 import { renderSafeExternalLink, sanitizeRowId, sanitizeUnivId } from "../core/security.js";
 import { GLOSSARY } from "../core/glossary.js";
@@ -200,9 +200,31 @@ export function renderRootQuickSearchResults(state, data) {
     `;
   }
 
+  const parsed = parseNaturalQuery(query, data?.universities || []);
+  const activeScale = parsed.scale || (state.scale === "5" || state.scale === "9" ? state.scale : null);
+
+  // 문장에 등급은 있는데 등급제가 없고 아직 선택하지 않았으면 반드시 먼저 물어보고 계산을 멈춘다.
+  if (parsed.needsScaleChoice && !activeScale) {
+    const univLabel = parsed.univ ? parsed.univ.name : parsed.region || "선택 대학";
+    return `
+      <div class="quick-scale-prompt card" role="region" aria-label="등급제 선택 필요" data-scale-prompt="true">
+        <p class="quick-scale-question"><strong>5등급제인가요, 9등급제인가요?</strong></p>
+        <p class="source-caption no-margin">
+          "${escapeHtml(univLabel)}" 내신 ${parsed.gpa.toFixed(2)}등급을 대조하려면 등급제를 먼저 골라야 해요. (기본값으로 5등급제를 추측하지 않아요.)
+        </p>
+        <div class="quick-scale-actions mt-10">
+          <button type="button" class="btn-primary" data-action="choose-query-scale" data-val="5" data-qa="scale-5" data-query="${escapeHtml(query)}">5등급제</button>
+          <button type="button" class="btn-primary" data-action="choose-query-scale" data-val="9" data-qa="scale-9" data-query="${escapeHtml(query)}">9등급제</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const effectiveQuery = parsed.searchQuery || query;
   const catalog = getRootCatalog(data);
-  const hits = searchTargetCatalog(catalog, query, 12);
-  if (hits.length === 0) {
+  const allHits = searchTargetCatalog(catalog, effectiveQuery, Infinity);
+
+  if (allHits.length === 0) {
     return `
       <div class="quick-empty-box" data-empty-bridge="doc-search">
         <p class="source-caption no-margin">
@@ -222,9 +244,22 @@ export function renderRootQuickSearchResults(state, data) {
     `;
   }
 
+  // 대학 이름만 치면 12개에서 자르지 말고 그 대학 학과를 전부 표시
+  const showAll = parsed.isUnivOnly;
+  const limit = showAll ? allHits.length : Math.max(12, state.tree?.quickLimit || 12);
+  const hits = allHits.slice(0, limit);
+  const remaining = allHits.length - hits.length;
+
   return `
     <div class="quick-hits-head">
-      <span class="source-caption">검색 결과 ${hits.length}건 (한 번 누르면 캠퍼스·학년도·전형 상세로 바로 열려요)</span>
+      <span class="source-caption">
+        검색 결과 ${allHits.length}건${showAll ? " (대학 전체 학과 표시)" : ` 중 ${hits.length}건 표시`} — 누르면 캠퍼스·학년도·전형 상세로 열려요
+      </span>
+      ${
+        parsed.univ && activeScale && parsed.gpa !== null
+          ? `<span class="source-caption"> · ${escapeHtml(activeScale)}등급제 ${parsed.gpa.toFixed(2)}등급 확인됨</span>`
+          : ""
+      }
     </div>
     <div class="bu-search-list quick-search-list" role="list" aria-label="바로 검색 결과">
       ${hits
@@ -251,11 +286,11 @@ export function renderRootQuickSearchResults(state, data) {
           return `
             <button type="button" class="bu-search-item" data-action="bu-jump-target" data-origin="direct" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}"${rowAttrs}>
               <div class="bu-search-item-main">
-                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, query)} · ${escapeHtml(item.region)}</div>
-                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, query)}</div>
+                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, effectiveQuery)} · ${escapeHtml(item.region)}</div>
+                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, effectiveQuery)}</div>
                 ${
                   item.matchedRow
-                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, query)}</div>`
+                    ? `<div class="bu-search-item-match">일치 전형: ${highlightSearchMatches(item.matchedRow.admissionName, effectiveQuery)}</div>`
                     : ""
                 }
                 <div class="bu-search-item-meta">${escapeHtml(trackBits.join(" · ") || "입학처 안내")}</div>
@@ -266,6 +301,13 @@ export function renderRootQuickSearchResults(state, data) {
         })
         .join("")}
     </div>
+    ${
+      remaining > 0
+        ? `<div class="mt-10 no-print">
+            <button type="button" class="btn-secondary full-width" data-action="root-quick-more">더 보기 (${remaining}건 더 있음)</button>
+          </div>`
+        : ""
+    }
   `;
 }
 

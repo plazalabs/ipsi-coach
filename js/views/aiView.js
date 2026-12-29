@@ -17,7 +17,7 @@ import {
   COHORT_SCALE_GUIDE,
 } from "../core/aiJudge.js";
 import { buildTargetCatalog, searchTargetCatalog } from "../core/bottomup.js";
-import { highlightSearchMatches } from "../core/search.js";
+import { highlightSearchMatches, parseNaturalQuery } from "../core/search.js";
 import { sanitizeUnivId, renderSafeExternalLink } from "../core/security.js";
 import {
   renderDocShell,
@@ -78,8 +78,9 @@ function getStanceToneClass(tone) {
 export function buildAiStudentInputFromState(state) {
   const ai = state?.ai || {};
   const cg = ai.csatGrades || {};
+  const validScale = state?.scale === "5" || state?.scale === "9" ? state.scale : null;
   return {
-    scale: state?.scale || "5",
+    scale: validScale,
     gpa: state?.gpa ?? null,
     pct: state?.pct ?? null,
     engGrade: cg.eng ?? state?.engGrade ?? null,
@@ -109,9 +110,27 @@ export function renderAiSearchResults(state, data) {
     return `<div class="quick-empty-box" role="status"><p class="source-caption no-margin">전국 대학·학과 데이터를 불러오는 중이에요…</p></div>`;
   }
 
+  const parsed = parseNaturalQuery(query, data?.universities || []);
+  const activeScale = parsed.scale || (state.scale === "5" || state.scale === "9" ? state.scale : null);
+  if (parsed.needsScaleChoice && !activeScale) {
+    return `
+      <div class="quick-scale-prompt card" role="region" aria-label="등급제 선택 필요" data-scale-prompt="true">
+        <p class="quick-scale-question"><strong>5등급제인가요, 9등급제인가요?</strong></p>
+        <p class="source-caption no-margin">
+          내신 ${parsed.gpa.toFixed(2)}등급을 대조하려면 등급제를 먼저 골라야 해요.
+        </p>
+        <div class="quick-scale-actions mt-10">
+          <button type="button" class="btn-primary" data-action="choose-query-scale" data-val="5" data-qa="scale-5" data-query="${escapeHtml(query)}">5등급제</button>
+          <button type="button" class="btn-primary" data-action="choose-query-scale" data-val="9" data-qa="scale-9" data-query="${escapeHtml(query)}">9등급제</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const effectiveQuery = parsed.searchQuery || query;
   const catalog = getAiCatalog(data);
-  const hits = searchTargetCatalog(catalog, query, 12);
-  if (hits.length === 0) {
+  const allHits = searchTargetCatalog(catalog, effectiveQuery, Infinity);
+  if (allHits.length === 0) {
     return `
       <div class="quick-empty-box" data-empty-bridge="doc-search">
         <p class="source-caption no-margin">
@@ -125,11 +144,16 @@ export function renderAiSearchResults(state, data) {
     `;
   }
 
+  const showAll = parsed.isUnivOnly;
+  const limit = showAll ? allHits.length : Math.max(12, state.ai?.searchLimit || 12);
+  const hits = allHits.slice(0, limit);
+  const remaining = allHits.length - hits.length;
+
   return `
     <div class="quick-hits-head">
-      <span class="source-caption">검색 결과 ${hits.length}건 — 선택하면 2027 요강·과거 입결을 계산해 판단해요</span>
+      <span class="source-caption">검색 결과 ${allHits.length}건${showAll ? " (대학 전체 학과 표시)" : ` 중 ${hits.length}건 표시`}</span>
     </div>
-    <div class="bu-search-list quick-search-list" role="list" aria-label="AI 판단 대상 대학·학과 검색 결과">
+    <div class="bu-search-list quick-search-list" role="list" aria-label="성적 대조 대상 대학·학과 검색 결과">
       ${hits
         .map((item) => {
           const bits = [];
@@ -143,8 +167,8 @@ export function renderAiSearchResults(state, data) {
           return `
             <button type="button" class="bu-search-item" data-action="ai-select-target" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(item.dept)}">
               <div class="bu-search-item-main">
-                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, query)} · ${escapeHtml(item.region)}</div>
-                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, query)}</div>
+                <div class="bu-search-item-univ">${highlightSearchMatches(item.displayUniv, effectiveQuery)} · ${escapeHtml(item.region)}</div>
+                <div class="bu-search-item-dept">${highlightSearchMatches(item.dept, effectiveQuery)}</div>
                 <div class="bu-search-item-meta">${escapeHtml(bits.join(" · ") || "입학처 안내")}</div>
               </div>
               <span class="bu-search-item-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
@@ -153,6 +177,13 @@ export function renderAiSearchResults(state, data) {
         })
         .join("")}
     </div>
+    ${
+      remaining > 0
+        ? `<div class="mt-10 no-print">
+            <button type="button" class="btn-secondary full-width" data-action="ai-search-more">더 보기 (${remaining}건 더 있음)</button>
+          </div>`
+        : ""
+    }
   `;
 }
 

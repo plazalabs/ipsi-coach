@@ -55,13 +55,17 @@ function parseOptionalGrade(raw) {
 }
 
 function sanitizeStudentInput(raw = {}) {
-  const scale = String(raw.scale) === "9" ? "9" : "5";
+  const rawScale =
+    raw.scale === null || raw.scale === undefined || raw.scale === "" ? null : String(raw.scale).trim();
+  const scale = rawScale === "5" || rawScale === "9" ? rawScale : null;
   const maxGpa = scale === "5" ? 5.0 : 9.0;
   const rawGpa = raw.gpa === null || raw.gpa === undefined || raw.gpa === "" ? null : Number(raw.gpa);
-  const gpa = rawGpa !== null && Number.isFinite(rawGpa) && rawGpa >= 1.0 && rawGpa <= maxGpa ? round2(rawGpa) : null;
+  const gpa =
+    rawGpa !== null && Number.isFinite(rawGpa) && rawGpa >= 1.0 && rawGpa <= maxGpa ? round2(rawGpa) : null;
 
   const rawPct = raw.pct === null || raw.pct === undefined || raw.pct === "" ? null : Number(raw.pct);
-  const pct = rawPct !== null && Number.isFinite(rawPct) && rawPct >= 0 && rawPct <= 100 ? Math.round(rawPct * 10) / 10 : null;
+  const pct =
+    rawPct !== null && Number.isFinite(rawPct) && rawPct >= 0 && rawPct <= 100 ? Math.round(rawPct * 10) / 10 : null;
 
   const cg = raw.csatGrades && typeof raw.csatGrades === "object" ? raw.csatGrades : {};
   const eng = parseOptionalGrade(cg.eng ?? raw.engGrade);
@@ -78,6 +82,7 @@ function sanitizeStudentInput(raw = {}) {
     scale,
     gpa,
     gpa9Estimate: gpa !== null && scale === "5" ? convert5To9Range(gpa) : null,
+    needsScaleChoice: gpa !== null && scale === null,
     pct,
     engGrade: eng,
     csatGrades,
@@ -1223,29 +1228,34 @@ function summarizeOfficial2027Track(item, csatGrades) {
 }
 
 function evaluateCutoffRowForAi(row, kind, student) {
+  const missingScale = kind === "susi" && student.scale !== "5" && student.scale !== "9";
   const evalResult =
     kind === "jeongsi"
       ? evaluateJeongsi(student.pct, student.engGrade, row)
-      : evaluateSusi(student.gpa, student.scale, row);
+      : evaluateSusi(missingScale ? null : student.gpa, student.scale, row);
 
   const metrics = getRowMetrics(row, kind);
   const formulaVerified = row.formulaVerified === true && row.comparability?.formulaVerified === true;
-  // 엄격 불변식: formulaVerified가 true가 아니면 어떤 경로로도 비교 가능/컷 차이를 열지 않는다!
-  const comparable = formulaVerified && evalResult.comparable === true;
+  // 엄격 불변식: formulaVerified가 true가 아니거나 등급제 미선택이면 컷 차이를 열지 않는다!
+  const comparable = !missingScale && formulaVerified && evalResult.comparable === true;
   const cutDiff = comparable ? evalResult.diffFromCut70 : null;
   const cutDiffUnit = comparable ? evalResult.diffUnit : null;
-  const effectiveTier = !formulaVerified
-    ? metrics.length > 0
-      ? "uncomparable"
-      : "pending"
-    : evalResult.tier;
+  const effectiveTier = missingScale
+    ? "need_scale"
+    : !formulaVerified
+      ? metrics.length > 0
+        ? "uncomparable"
+        : "pending"
+      : evalResult.tier;
 
   const yearMeta = getDataYearMeta(row.year);
   const eligInfo = getEligibilityInfo(row);
   const inversion = formatInversionSummary(row);
 
   let cutDiffText = "";
-  if (effectiveTier === "pending") {
+  if (missingScale) {
+    cutDiffText = "등급제 미선택 (5등급제/9등급제를 먼저 선택해 주세요)";
+  } else if (effectiveTier === "pending") {
     cutDiffText = "컷 미공개 (수치 비교 불가)";
   } else if (!formulaVerified) {
     cutDiffText = "비교 불가 (대학별 공식 환산식 미확인 · formulaVerified=false)";

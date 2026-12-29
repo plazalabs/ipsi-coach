@@ -451,6 +451,12 @@ export function buildTargetCatalog(data) {
       item.searchBlob = `${item.searchBlob} ${Array.from(item._extraTokens).join(" ")}`;
     }
     item._indexed = expandTargetSearchBlob(item.searchBlob, item.univId);
+    item._normDept = normalizeKey(item.dept);
+    item._normUniv = normalizeKey(item.displayUniv);
+    item._normUnivShort = normalizeKey(normalizeUnivShort(item.univName));
+    item._normUnivNoNat = item._normUnivShort.replace(/^국립/, "").replace(/국립대$/, "대");
+    item._aliasWords = (CAMPUS_SEARCH_ALIASES[item.univId] || "").toLowerCase().split(/\s+/).filter(Boolean);
+    item._normAdm = normalizeKey([...(item.admissionNames || []), ...(item.official2027TrackNames || [])].join(" "));
     delete item._admSet;
     delete item._extraTokens;
   }
@@ -494,6 +500,17 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
   const tokens = tokenizeQuery(query);
   if (tokens.length === 0) return [];
 
+  const fullQueryCompact = tokens.map((t) => t.compact).join("");
+  const nonUnivTokens = tokens.filter(
+    (t) =>
+      !(
+        t.compact.length >= 2 &&
+        /(?:대학교|여대|교대|과기대|과기원|외대|공대|대)$/.test(t.compact) &&
+        !["의대", "치대", "약대", "수의대", "한의대", "간호대", "경영대", "사범대", "공대"].includes(t.compact)
+      )
+  );
+  const nonUnivJoined = nonUnivTokens.map((t) => t.compact).join("");
+
   const matched = [];
   for (const item of catalog) {
     const ok = item._indexed
@@ -509,22 +526,33 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
     if (item.hasNonsul) score += 1;
     if (item.hasSubjects2028) score += 1;
 
-    const normDept = normalizeKey(item.dept);
-    const normUniv = normalizeKey(item.displayUniv);
-    const normUnivShort = normalizeKey(normalizeUnivShort(item.univName));
-    const normUnivNoNat = normUnivShort.replace(/^국립/, "").replace(/국립대$/, "대");
-    const aliasWords = (CAMPUS_SEARCH_ALIASES[item.univId] || "").toLowerCase().split(/\s+/).filter(Boolean);
-    const normAdm = normalizeKey([...(item.admissionNames || []), ...(item.official2027TrackNames || [])].join(" "));
+    const normDept = item._normDept ?? normalizeKey(item.dept);
+    const normUniv = item._normUniv ?? normalizeKey(item.displayUniv);
+    const normUnivShort = item._normUnivShort ?? normalizeKey(normalizeUnivShort(item.univName));
+    const normUnivNoNat = item._normUnivNoNat ?? normUnivShort.replace(/^국립/, "").replace(/국립대$/, "대");
+    const aliasWords = item._aliasWords ?? (CAMPUS_SEARCH_ALIASES[item.univId] || "").toLowerCase().split(/\s+/).filter(Boolean);
+    const normAdm = item._normAdm ?? normalizeKey([...(item.admissionNames || []), ...(item.official2027TrackNames || [])].join(" "));
     if (item.campus === "본교") score += 4;
+
+    if (nonUnivJoined && normDept === nonUnivJoined) {
+      score += 120;
+    } else if (nonUnivJoined && normDept.startsWith(nonUnivJoined)) {
+      score += 40;
+    }
+    if (fullQueryCompact && `${normUnivShort}${normDept}` === fullQueryCompact) {
+      score += 150;
+    }
+
     for (const tok of tokens) {
       const nt = tok.compact;
       const rawNt = normalizeKey(tok.raw || "");
       const alts = Array.isArray(tok.alts) && tok.alts.length > 0 ? tok.alts : [nt];
-      if (normDept === nt) score += 20;
-      else if (normDept.startsWith(nt)) score += 14;
+      if (normDept === nt) score += 45;
+      else if (normDept.startsWith(nt)) score += 18;
       else if (normDept.includes(nt)) score += 10;
-      else if (alts.some((a) => normDept === a || normDept.startsWith(a))) score += 8;
-      else if (alts.some((a) => normDept.includes(a))) score += 4;
+      else if (alts.some((a) => normDept === a)) score += 30;
+      else if (alts.some((a) => normDept.startsWith(a))) score += 12;
+      else if (alts.some((a) => normDept.includes(a))) score += 5;
 
       if (
         normUnivShort === nt ||
@@ -532,10 +560,10 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
         aliasWords.includes(nt) ||
         (rawNt && aliasWords.includes(rawNt))
       ) {
-        score += 22;
-      } else if (normUniv.startsWith(nt)) score += 14;
-      else if (normUniv.includes(nt)) score += 3;
-      else if (alts.some((a) => normUnivShort === a || normUnivNoNat === a || normUniv.startsWith(a) || aliasWords.includes(a))) score += 12;
+        score += 36;
+      } else if (normUniv.startsWith(nt)) score += 16;
+      else if (normUniv.includes(nt)) score += 4;
+      else if (alts.some((a) => normUnivShort === a || normUnivNoNat === a || normUniv.startsWith(a) || aliasWords.includes(a))) score += 14;
 
       if (normAdm && alts.some((a) => normAdm.includes(a))) score += 5;
     }
@@ -551,6 +579,9 @@ export function searchTargetCatalog(catalog, query, limit = 24) {
     return `${a.item.displayUniv} ${a.item.dept}`.localeCompare(`${b.item.displayUniv} ${b.item.dept}`, "ko");
   });
 
+  if (limit === null || limit === Infinity || limit <= 0) {
+    return matched.map((m) => m.item);
+  }
   return matched.slice(0, limit).map((m) => m.item);
 }
 

@@ -80,30 +80,67 @@ export const CAMPUS_SEARCH_ALIASES = Object.freeze({
   u_194: "진주교대",
 });
 
-// 대학·학과 일상 약칭 보정 (단일 문자열 치환)
-const QUERY_SYNONYMS = [
-  [/의대/g, "의예"],
-  [/치대/g, "치의예"],
-  [/약대/g, "약학"],
-  [/수의대/g, "수의예"],
-  [/한의대/g, "한의예"],
-  [/컴공/g, "컴퓨터"],
-  [/전전/g, "전기전자"],
-  [/기공/g, "기계공"],
-  [/산공/g, "산업공"],
-  [/화공/g, "화학공"],
-  [/생공/g, "생명공"],
-  [/국문/g, "국어국문"],
-  [/영문/g, "영어영문"],
-  [/간호대/g, "간호"],
-  [/경영대/g, "경영"],
-  [/한교대/g, "한국교원대"],
-  [/교대/g, "교육대"],
-  [/외대/g, "외국어대"],
-  [/과기대/g, "과학기술대"],
-  [/과기원/g, "과학기술원"],
-  [/여대/g, "여자대"],
+// 학과·전공 일상 줄임말 풀이 사전 (원래 검색어는 항상 후보로 남기고, 일치하는 줄임말만 추가 후보로 확장)
+export const DEPT_ABBREVIATION_MAP = Object.freeze({
+  의대: ["의예", "의학"],
+  치대: ["치의예", "치의학"],
+  약대: ["약학"],
+  수의대: ["수의예", "수의학"],
+  한의대: ["한의예", "한의학"],
+  컴공: ["컴퓨터공학", "컴퓨터"],
+  전전: ["전기전자", "전자전기"],
+  기공: ["기계공", "기계공학"],
+  산공: ["산업공", "산업공학"],
+  화공: ["화학공", "화학공학", "화공생명"],
+  생공: ["생명공", "생명공학"],
+  국문: ["국어국문"],
+  영문: ["영어영문"],
+  간호대: ["간호"],
+  경영대: ["경영"],
+  유교과: ["유아교육"],
+  유교: ["유아교육"],
+  체교: ["체육교육"],
+  물치: ["물리치료"],
+  임병: ["임상병리"],
+  전기과: ["전기공학", "전기"],
+  영교: ["영어교육"],
+  국교: ["국어교육"],
+  수교: ["수학교육"],
+  컴교: ["컴퓨터교육"],
+  사복: ["사회복지"],
+  간호: ["간호학", "간호학과", "간호학부"],
+  경행: ["경찰행정"],
+});
+
+// 대학 유형 약칭 접미사 확장 (대학 이름 내부 글자는 바꾸지 않고 추가 후보로만 사용)
+const UNIV_SUFFIX_EXPANSIONS = [
+  [/^한교대$/, "한국교원대"],
+  [/교대$/, "교육대"],
+  [/외대$/, "외국어대"],
+  [/과기대$/, "과학기술대"],
+  [/과기원$/, "과학기술원"],
+  [/여대$/, "여자대"],
 ];
+
+const STANDALONE_MAJOR_COLLEGE_ABBRS = new Set([
+  "의대",
+  "치대",
+  "약대",
+  "수의대",
+  "한의대",
+  "간호대",
+  "경영대",
+  "사범대",
+  "공대",
+]);
+
+function isLikelyUniversityToken(compact) {
+  if (!compact || STANDALONE_MAJOR_COLLEGE_ABBRS.has(compact)) return false;
+  return (
+    compact.length >= 2 &&
+    /(?:대학교|여대|교대|과기대|과기원|외대|공대|대)$/.test(compact)
+  );
+}
 
 // 학과·계열 유의어 OR 그룹 (학과명 변형: 의예/의학, 컴퓨터공학/컴퓨터과학/컴퓨터소프트웨어 등)
 const TOKEN_ALT_GROUPS = [
@@ -121,6 +158,16 @@ const TOKEN_ALT_GROUPS = [
   ["sw", "소프트웨어"],
   ["사범대", "교육"],
   ["공대", "공과대", "공학대", "공학"],
+  ["유아교육", "유교과"],
+  ["체육교육", "체교"],
+  ["물리치료", "물치"],
+  ["임상병리", "임병"],
+  ["영어교육", "영교"],
+  ["국어교육", "국교"],
+  ["수학교육", "수교"],
+  ["컴퓨터교육", "컴교"],
+  ["사회복지", "사복"],
+  ["경찰행정", "경행"],
 ];
 
 const CAMPUS_TAIL_GUARD = /^(학교|학|캠퍼스|입학|서울|미래|천안|죽전|세종|글로컬|에리카|와이즈|상주|여수|삼척|글로벌|메디컬)/;
@@ -135,8 +182,23 @@ function splitSpacelessCompoundToken(tok) {
   return [head, tail];
 }
 
-function buildTokenAlternatives(compact) {
-  const alts = new Set([compact]);
+function buildTokenAlternatives(rawCompact, compact) {
+  const alts = new Set();
+  if (rawCompact) alts.add(rawCompact);
+  if (compact) alts.add(compact);
+
+  const isUnivTok = isLikelyUniversityToken(compact);
+
+  if (isUnivTok) {
+    // 대학 이름 내부 글자는 바꾸지 않고, 표준 대학 약칭 접미사 풀이만 추가 후보로 등록
+    for (const [re, rep] of UNIV_SUFFIX_EXPANSIONS) {
+      if (re.test(compact)) {
+        alts.add(compact.replace(re, rep));
+      }
+    }
+    return Array.from(alts);
+  }
+
   // 1) 과/부 단독 어미 제거: 컴퓨터공학과->컴퓨터공학, 약학과->약학, 수학과->수학, 약학부->약학
   const strippedSingle = compact.replace(/(과|부)$/, "");
   if (strippedSingle !== compact && strippedSingle.length >= 2) {
@@ -147,7 +209,15 @@ function buildTokenAlternatives(compact) {
   if (strippedMajor !== compact && strippedMajor.length >= 2) {
     alts.add(strippedMajor);
   }
-  // 3) 유의어 OR 그룹 확장
+  // 3) 줄임말 풀이는 원래 검색어를 덮어쓰지 않고 추가 후보로만 추가 (정확히 일치하는 어근만)
+  const baseCandidates = Array.from(alts);
+  for (const cand of baseCandidates) {
+    const expansions = DEPT_ABBREVIATION_MAP[cand];
+    if (expansions) {
+      for (const exp of expansions) alts.add(exp);
+    }
+  }
+  // 4) 유의어 OR 그룹 확장
   const snapshot = Array.from(alts);
   for (const cand of snapshot) {
     for (const grp of TOKEN_ALT_GROUPS) {
@@ -174,13 +244,20 @@ export function extractChosung(str) {
 }
 
 export function normalizeTextForSearch(str) {
-  return String(str || "")
+  let s = String(str || "")
     .normalize("NFC")
     .toLowerCase()
-    .replace(/(나|저|는|은|가고 싶어|가고싶어|어디과|어느 과|결과 알려줘|알려줘|보여줘|궁금해|지원하고 싶어|입학하고 싶어)/g, " ")
-    .replace(/[·ㆍ・･‧∙.,\-_/()[\]]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/[·ㆍ・･‧∙.,\-_/()[\]?!,~]+/g, " ")
+    .replace(
+      /(?:^|\s)(?:가고\s*싶어(?:요)?|어디\s*과|어느\s*과|결과\s*알려줘(?:요)?|알려줘(?:요)?|보여줘(?:요)?|궁금해(?:요)?|지원하고\s*싶어(?:요)?|입학하고\s*싶어(?:요)?)(?=\s|$)/g,
+      " "
+    );
+  // 한 글자 조사(나, 저, 는, 은)는 단어 전체가 그 한 글자일 때만 제거한다.
+  s = s
+    .split(/\s+/)
+    .filter((w) => w && w !== "나" && w !== "저" && w !== "는" && w !== "은")
+    .join(" ");
+  return s.trim();
 }
 
 export function canonicalizeDeptName(dept) {
@@ -231,16 +308,212 @@ export function tokenizeQuery(query) {
   const pieces = raw.split(/\s+/).flatMap(splitSpacelessCompoundToken);
   return pieces
     .map((tok) => {
-      let expanded = tok.replace(/대학교/g, "대");
-      for (const [re, rep] of QUERY_SYNONYMS) {
-        expanded = expanded.replace(re, rep);
-      }
-      const compact = expanded.replace(/\s+/g, "");
+      const rawCompact = tok.replace(/\s+/g, "");
+      const compact = rawCompact.replace(/대학교/g, "대");
       const isChosung = /^[ㄱ-ㅎ]+$/.test(compact);
-      const alts = isChosung ? [compact] : buildTokenAlternatives(compact);
+      const alts = isChosung ? [compact] : buildTokenAlternatives(rawCompact, compact);
       return { raw: tok, compact, isChosung, alts };
     })
     .filter((t) => t.compact.length > 0);
+}
+
+const REGION_QUERY_PATTERNS = [
+  { pattern: /(?:경기\s*[·/]?\s*인천|인천\s*[·/]?\s*경기|경인)/, region: "경기·인천" },
+  { pattern: /(?:부산\s*[·/]?\s*울산\s*[·/]?\s*경남|부울경)/, region: "부산·울산·경남" },
+  { pattern: /(?:대구\s*[·/]?\s*경북|대경)/, region: "대구·경북" },
+  { pattern: /(?:대전\s*[·/]?\s*세종\s*[·/]?\s*충남|충남|대전|세종)/, region: "대전·세종·충남" },
+  { pattern: /(?:광주\s*[·/]?\s*전남|전남|광주)/, region: "광주·전남" },
+  { pattern: /(?:^|\s)서울(?:시|특별시|권)?(?=\s|$)/, region: "서울" },
+  { pattern: /(?:^|\s)(?:경기|경기도|인천|인천시|인천광역시)(?=\s|$)/, region: "경기·인천" },
+  { pattern: /(?:^|\s)(?:부산|울산|경남|경상남도)(?=\s|$)/, region: "부산·울산·경남" },
+  { pattern: /(?:^|\s)(?:대구|경북|경상북도)(?=\s|$)/, region: "대구·경북" },
+  { pattern: /(?:^|\s)(?:충북|충청북도)(?=\s|$)/, region: "충북" },
+  { pattern: /(?:^|\s)(?:전북|전라북도|전북특별자치도)(?=\s|$)/, region: "전북" },
+  { pattern: /(?:^|\s)(?:강원|강원도|강원특별자치도)(?=\s|$)/, region: "강원" },
+  { pattern: /(?:^|\s)(?:제주|제주도|제주특별자치도)(?=\s|$)/, region: "제주" },
+];
+
+/**
+ * 자연어 검색 문장에서 대학, 학과, 지역, 등급제, 등급, 백분위, 전형을 구조적으로 추출한다.
+ * - 등급제가 문장에 없으면 scale은 반드시 null로 둔다(5등급제를 기본값으로 가정하지 않음).
+ */
+export function parseNaturalQuery(rawQuery, universities = []) {
+  const original = String(rawQuery || "").normalize("NFC").trim();
+  if (!original) {
+    return {
+      raw: "",
+      univ: null,
+      univQuery: "",
+      dept: "",
+      region: null,
+      scale: null,
+      gpa: null,
+      pct: null,
+      admissionType: null,
+      searchQuery: "",
+      needsScaleChoice: false,
+      isUnivOnly: false,
+      isDeptOnly: false,
+    };
+  }
+
+  let working = original;
+
+  // 1) 등급제 추출 (5등급제 / 9등급제) — 없으면 절대 추측하지 않고 null 유지
+  let scale = null;
+  if (/(?:5\s*등급제|5\s*제)/.test(working)) {
+    scale = "5";
+    working = working.replace(/(?:5\s*등급제|5\s*제)/g, " ");
+  } else if (/(?:9\s*등급제|9\s*제)/.test(working)) {
+    scale = "9";
+    working = working.replace(/(?:9\s*등급제|9\s*제)/g, " ");
+  }
+
+  // 2) 전형 유형 추출
+  let admissionType = null;
+  if (/학생부\s*교과|교과전형|(?:^|\s)교과(?=\s|$)/.test(working)) {
+    admissionType = "교과";
+    working = working.replace(/학생부\s*교과|교과전형|(?:^|\s)교과(?=\s|$)/g, " ");
+  } else if (/학생부\s*종합|학종/.test(working)) {
+    admissionType = "학종";
+    working = working.replace(/학생부\s*종합|학종/g, " ");
+  } else if (/논술(?:전형)?/.test(working)) {
+    admissionType = "논술";
+    working = working.replace(/논술(?:전형)?/g, " ");
+  } else if (/실기(?:전형)?/.test(working)) {
+    admissionType = "실기";
+    working = working.replace(/실기(?:전형)?/g, " ");
+  } else if (/(?:^|\s)(?:정시|수능)(?=\s|$)/.test(working)) {
+    admissionType = "정시";
+    working = working.replace(/(?:^|\s)(?:정시|수능)(?=\s|$)/g, " ");
+  }
+
+  // 3) 백분위 추출 (예: 백분위 85, 85%)
+  let pct = null;
+  const pctMatch = working.match(/(?:백분위\s*([0-9]{1,3}(?:\.[0-9]+)?)\s*%?|([0-9]{2,3}(?:\.[0-9]+)?)\s*%)/);
+  if (pctMatch) {
+    const val = Number(pctMatch[1] ?? pctMatch[2]);
+    if (Number.isFinite(val) && val >= 0 && val <= 100) {
+      pct = Math.round(val * 10) / 10;
+      working = working.replace(pctMatch[0], " ");
+    }
+  }
+
+  // 4) 내신 등급 추출 (예: 내신 2.5등급, 2.5등급, 내신 2.5, 또는 등급제와 함께 쓰인 2.5)
+  let gpa = null;
+  const gpaExplicitMatch = working.match(
+    /(?:내신|평균|등급)\s*([1-9](?:\.[0-9]{1,2})?)\s*(?:등급)?|([1-9](?:\.[0-9]{1,2})?)\s*등급/
+  );
+  if (gpaExplicitMatch) {
+    const val = Number(gpaExplicitMatch[1] ?? gpaExplicitMatch[2]);
+    if (Number.isFinite(val) && val >= 1.0 && val <= 9.0) {
+      gpa = Math.round(val * 100) / 100;
+      working = working.replace(gpaExplicitMatch[0], " ");
+    }
+  } else if (scale !== null) {
+    // 등급제가 명시된 상태에서 단독 숫자 (예: "안양대 9등급제 2.5")
+    const bareNum = working.match(/(?:^|\s)([1-9](?:\.[0-9]{1,2})?)(?=\s|$)/);
+    if (bareNum) {
+      const val = Number(bareNum[1]);
+      const maxAllow = scale === "5" ? 5.0 : 9.0;
+      if (Number.isFinite(val) && val >= 1.0 && val <= maxAllow) {
+        gpa = Math.round(val * 100) / 100;
+        working = working.replace(bareNum[0], " ");
+      }
+    }
+  }
+  working = working.replace(/(?:^|\s)내신(?=\s|$)/g, " ");
+
+  // 5) 대학 매칭 (대학 목록 기반 최장 일치 우선; 대학명이 아닌 일반 지역 단어와 혼동 방지)
+  let matchedUniv = null;
+  let matchedUnivText = "";
+  const univList = Array.isArray(universities) ? universities : [];
+  if (univList.length > 0) {
+    const cleanWorking = normalizeTextForSearch(working);
+    const workTokens = cleanWorking ? cleanWorking.split(/\s+/).flatMap(splitSpacelessCompoundToken) : [];
+    const candidates = [];
+    for (const u of univList) {
+      if (!u || !u.name) continue;
+      const fullName = String(u.name).toLowerCase();
+      const shortName = fullName.replace(/대학교/g, "대");
+      const noNatFull = fullName.replace(/^국립/, "");
+      const noNatShort = shortName.replace(/^국립/, "");
+      const kindShort = shortName
+        .replace(/여자대/g, "여대")
+        .replace(/교육대/g, "교대")
+        .replace(/과학기술대/g, "과기대")
+        .replace(/외국어대/g, "외대")
+        .replace(/공과대/g, "공대")
+        .replace(/공학대/g, "공대");
+      const names = Array.from(new Set([fullName, shortName, noNatFull, noNatShort, kindShort])).filter(
+        (n) => n.length >= 2
+      );
+      for (const nm of names) {
+        for (const tok of workTokens) {
+          const tokShort = tok.replace(/대학교/g, "대");
+          if (tok === nm || tokShort === nm) {
+            candidates.push({ univ: u, token: tok, len: nm.length, isMain: u.campus === "본교" ? 1 : 0 });
+          }
+        }
+      }
+    }
+    if (candidates.length > 0) {
+      candidates.sort((a, b) => b.len - a.len || b.isMain - a.isMain);
+      matchedUniv = candidates[0].univ;
+      matchedUnivText = candidates[0].token;
+    }
+  }
+
+  // 6) 지역 추출 (단, 대학명이 매칭된 토큰 자체는 지역으로 오인하지 않음)
+  let region = null;
+  const workingWithoutUniv = matchedUnivText
+    ? normalizeTextForSearch(working)
+        .split(/\s+/)
+        .flatMap(splitSpacelessCompoundToken)
+        .filter((t) => t !== matchedUnivText)
+        .join(" ")
+    : normalizeTextForSearch(working);
+
+  for (const rp of REGION_QUERY_PATTERNS) {
+    if (rp.pattern.test(workingWithoutUniv)) {
+      region = rp.region;
+      break;
+    }
+  }
+
+  // 7) 학과/잔여 검색어 정리
+  let deptText = workingWithoutUniv;
+  if (region) {
+    for (const rp of REGION_QUERY_PATTERNS) {
+      if (rp.region === region) {
+        deptText = deptText.replace(rp.pattern, " ");
+      }
+    }
+  }
+  deptText = deptText.replace(/\s+/g, " ").trim();
+
+  const univShortQuery = matchedUniv ? String(matchedUniv.name).replace(/대학교/g, "대") : "";
+  const searchQuery = [univShortQuery, deptText].filter(Boolean).join(" ").trim() || normalizeTextForSearch(working);
+
+  const hasGradeOnlyWithoutScale = gpa !== null && scale === null;
+  const isUnivOnly = Boolean(matchedUniv) && !deptText;
+  const isDeptOnly = !matchedUniv && !region && Boolean(deptText);
+
+  return {
+    raw: original,
+    univ: matchedUniv,
+    univQuery: univShortQuery,
+    dept: deptText,
+    region,
+    scale,
+    gpa,
+    pct,
+    admissionType,
+    searchQuery,
+    needsScaleChoice: hasGradeOnlyWithoutScale,
+    isUnivOnly,
+    isDeptOnly,
+  };
 }
 
 /**
