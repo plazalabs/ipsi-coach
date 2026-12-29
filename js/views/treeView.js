@@ -32,6 +32,10 @@ import {
   searchTargetCatalog,
 } from "../core/bottomup.js";
 import { highlightSearchMatches, parseNaturalQuery } from "../core/search.js";
+import {
+  renderScoreTableControls,
+  renderScoreComparisonTableSection,
+} from "./scoreTableView.js";
 import { getSummaryCompareCounts } from "../core/summary.js";
 import { renderSafeExternalLink, sanitizeRowId, sanitizeUnivId } from "../core/security.js";
 import { GLOSSARY } from "../core/glossary.js";
@@ -812,17 +816,27 @@ function renderGradeGuideStep(state, data) {
     `;
   } else {
     const rec = buildGradeGuideRecommendation(state, data);
-    const heading = rec.canAnswerByGrade
-      ? "이 구간 근처의 공개 입결<br />학과부터 열어보세요"
-      : rec.route === "susi_nonsul"
-        ? "논술·실기는 검색 문서형에서<br />요강부터 바로 확인해요"
-        : rec.route === "susi_hakjong"
-          ? "학생부종합은 내신 숫자 대신<br />문서형 요강으로 연결해요"
-          : "빈 결과 없이 바로 찾도록<br />검색 문서형으로 연결해요";
-
-    const desc = rec.canAnswerByGrade
-      ? `대학마다 내신·수능 반영 방식이 달라 합격 여부를 단정하지 않아요. 입력하신 구간(${rec.referenceSummary}) 근처의 과거 공개 입결 학과를 눌러 2027 요강과 원문 출처를 확인해 보세요.`
-      : rec.bridgeReason;
+    const gradeGuideAdmissionType =
+      routeId === "jeongsi"
+        ? "정시"
+        : routeId === "susi_hakjong"
+          ? "학종"
+          : routeId === "susi_nonsul"
+            ? "논술"
+            : "교과";
+    const gradeGuideParams = {
+      query: "",
+      region,
+      scale: state.scale,
+      gpa: state.gpa,
+      pct: state.pct,
+      admissionType: gradeGuideAdmissionType,
+      year: state.scoreTable?.year || "2026",
+      includeRestricted: Boolean(state.scoreTable?.includeRestricted),
+    };
+    const heading = "입력한 성적으로 본<br />성적 대조표예요";
+    const desc =
+      "전과목 평균 기준 가계산 표예요. 농어촌·기회균형·지역인재 등 자격 제한 전형은 기본으로 제외되어 있으며 아래 스위치로 켜서 볼 수 있어요.";
 
     cardHtml = `
       <div class="mu-card-head">
@@ -831,57 +845,33 @@ function renderGradeGuideStep(state, data) {
         <p class="mu-question-desc">${escapeHtml(desc)}</p>
       </div>
 
-      ${
-        !rec.canAnswerByGrade
-          ? `<div class="mu-bridge-box" data-doc-search-bridge="true">
-              <strong>답을 단정할 수 없는 길은 검색 문서형으로 바로 이어 드려요</strong>
-              <p class="source-caption no-margin">
-                관심 있는 대학·학과 이름을 검색하면 2027 지원 조건, 작년 입결 출처, 2028 권장과목을 한 문서에 정리해 보여드려요.
-              </p>
-              <div class="mu-bridge-actions">
-                <button type="button" class="btn-primary" data-action="open-doc-search">대학·학과 검색 문서형 열기 →</button>
-                <button type="button" class="btn-secondary" data-action="grade-guide-open-list">문서형 입결 목록 전체 보기</button>
-              </div>
-            </div>`
-          : ""
-      }
-
-      <div class="mu-quick-section">
-        <span class="mu-quick-label">
-          ${rec.canAnswerByGrade ? "입력 구간 근처 과거 공개 입결 참고 학과 (합격 판단 아님)" : "먼저 열어볼 수 있는 대표 학과 문서"}
-        </span>
-        <div class="mu-target-list" role="list" aria-label="연결된 대학 학과 문서 목록">
-          ${rec.suggestions
-            .map((item) => {
-              const rowAttrs = item.rowId
-                ? ` data-row-id="${escapeHtml(item.rowId)}" data-track-kind="${escapeHtml(item.trackKind || "")}"`
-                : "";
-              return `
-                <button type="button" class="mu-target-row" data-action="bu-jump-target" data-origin="direct" data-univ-id="${escapeHtml(item.univId)}" data-dept="${escapeHtml(item.dept)}"${rowAttrs}>
-                  <div class="mu-target-copy">
-                    <strong>${escapeHtml(item.displayUniv)} · ${escapeHtml(item.dept)}</strong>
-                    <span>${escapeHtml(sanitizeDisplayText(item.admissionName))}${item.region ? ` · ${escapeHtml(item.region)}` : ""} · ${escapeHtml(sanitizeDisplayText(item.metricText))}</span>
-                  </div>
-                  <span class="mu-target-cta">요강 보기 →</span>
-                </button>`;
-            })
-            .join("")}
-        </div>
+      <div class="score-bar-subrow mt-10">
+        <label class="score-restricted-switch">
+          <input
+            type="checkbox"
+            data-action="st-toggle-restricted"
+            ${state.scoreTable?.includeRestricted ? "checked" : ""}
+          />
+          <span>자격 제한 전형 보기 (농어촌·기회균형·지역인재 등)</span>
+        </label>
       </div>
 
-      ${
-        rec.canAnswerByGrade
-          ? `<div class="mu-bridge-box" data-doc-search-bridge="true">
-              <strong>원하는 대학·학과를 이름으로 직접 찾고 싶다면</strong>
-              <p class="source-caption no-margin">
-                검색 문서형에서 대학명·학과명·전형명을 입력해 2027 지원 요건과 과거 입결을 바로 대조할 수 있어요.
-              </p>
-              <div class="mu-bridge-actions">
-                <button type="button" class="btn-secondary" data-action="open-doc-search">대학·학과 검색 문서형으로 이동 →</button>
-              </div>
-            </div>`
-          : ""
-      }
+      <div id="grade-guide-score-table" class="mt-10">
+        ${renderScoreComparisonTableSection(state, data, gradeGuideParams, {
+          allowEmptyScope: true,
+          includeDataQa: false,
+        })}
+      </div>
+
+      <div class="mu-bridge-box mt-12" data-doc-search-bridge="true">
+        <strong>원하는 대학·학과를 이름으로 직접 찾고 싶다면</strong>
+        <p class="source-caption no-margin">
+          첫 화면 성적 대조표나 검색 문서형에서 대학명·학과명을 입력해 2027 지원 요건과 과거 입결을 바로 대조할 수 있어요.
+        </p>
+        <div class="mu-bridge-actions">
+          <button type="button" class="btn-secondary" data-action="open-doc-search">대학·학과 검색 문서형으로 이동 →</button>
+        </div>
+      </div>
     `;
 
     footerHtml = rec.canAnswerByGrade
@@ -1013,9 +1003,9 @@ function renderRootStep(state, data) {
 
   const rootBody = `
       <!-- 모바일 첫 화면 상단 빠른 시작 바 (스크롤 없이 첫 화면 노출) -->
-      <div class="mobile-first-entry-bar" role="group" aria-label="처음인 학생 빠른 시작">
+      <div class="mobile-first-entry-bar" role="group" aria-label="빠른 시작">
         <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-nav="ai" data-mobile-ai-entry="true">
-          <span>AI 입시 판단</span>
+          <span>성적 대조표 전체 보기</span>
           <span aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
         <button type="button" class="mobile-entry-pill" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
@@ -1024,37 +1014,24 @@ function renderRootStep(state, data) {
         </button>
       </div>
 
-      <!-- 첫 화면 바로 보이는 AI 판단 진입 카드 -->
-      <section class="ai-home-callout" data-ai-home-entry="true" aria-label="AI 입시 판단 바로 시작">
-        <div class="ai-home-callout-main">
-          <div class="ai-home-callout-copy">
-            <span class="ai-home-eyebrow">AI 판단 · 2027 요강 + 2026 입결 직접 계산</span>
-            <h2 class="ai-home-title">내 성적과 대학·학과로 AI 입시 판단 받기</h2>
-            <p class="ai-home-desc">
-              내신 등급·백분위를 입력하고 대학·학과를 고르면 코드가 2027 요강(모집인원·수능최저)과 과거 입결(경쟁률·컷)을 계산해 판단 근거·조심할 점·다음 확인할 것을 정리하고, NotebookLM·클로드용 프롬프트와 JSON으로 내보낼 수 있어요.
-            </p>
-          </div>
-          <div class="ai-home-callout-cta">
-            <button type="button" class="btn-primary ai-home-open-btn" data-nav="ai">
-              <span>AI 판단 시작하기</span>
-              <span aria-hidden="true">${ICONS.chevronRight}</span>
-            </button>
-          </div>
-        </div>
-        <div class="ai-home-quick-row" aria-label="AI 판단 빠른 예시">
-          <span class="ai-home-quick-label">바로 판단해 보기</span>
-          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_135" data-dept="물리학과">연세대(서울) 물리학과</button>
-          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_078" data-dept="기계공학부">부산대 기계공학부</button>
-          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_002" data-dept="컴퓨터학부(심화컴퓨팅전공)">경북대 컴퓨터학부</button>
-          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_039" data-dept="전자공학과">광운대 전자공학과</button>
+      <!-- 첫 화면 중심: 성적 대조표 (한 줄 입력 -> 작년 50%·70%컷 차이 + 올해 2027 요강 상태) -->
+      <section id="sec-score-table" class="doc-section card stack score-table-centerpiece" data-ai-home-entry="true" aria-label="성적 대조표">
+        ${renderDocSectionHead(
+          "01",
+          "성적 대조표",
+          `<button type="button" class="link-btn" data-nav="ai">수능최저·상세 화면 열기 →</button>`
+        )}
+        ${renderScoreTableControls(state, { idPrefix: "root-st", includeDataQa: true })}
+        <div id="root-score-table" class="stack">
+          ${renderScoreComparisonTableSection(state, data)}
         </div>
       </section>
 
-      <!-- 확정 문서형 첫 화면: 검색 1칸 + 예시 학과 4곳 헤어라인 목록 + 처음이라면 3버튼 -->
-      <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">
-        <!-- 01. 대학·학과 검색 -->
+      <!-- 보조 입구: 학과 바로 찾기 + 예시 학과 4곳 + 처음이라면 -->
+      <div class="dual-entry-grid" role="region" aria-label="학과 찾기 및 처음이라면">
+        <!-- 02. 대학·학과 검색 -->
         <section id="sec-search" class="doc-section entry-card entry-card-direct" data-entry-panel="direct" aria-label="대학 학과 검색">
-          ${renderDocSectionHead("01", "학과 찾기")}
+          ${renderDocSectionHead("02", "학과 요강 바로 찾기")}
           <div class="doc-home-search-form">
             <div class="search-input-wrap bu-big-search">
               ${ICONS.search}
@@ -1231,14 +1208,15 @@ function renderRootStep(state, data) {
 
   return renderDocShell({
     tocItems: [
-      { id: "sec-search", num: "01", label: "학과 찾기" },
-      { id: "sec-examples", num: "02", label: "예시 학과" },
-      { id: "sec-beginner", num: "03", label: "처음이라면" },
-      { id: "sec-paths", num: "04", label: "두 가지 길" },
+      { id: "sec-score-table", num: "01", label: "성적 대조표" },
+      { id: "sec-search", num: "02", label: "학과 찾기" },
+      { id: "sec-examples", num: "03", label: "예시 학과" },
+      { id: "sec-beginner", num: "04", label: "처음이라면" },
+      { id: "sec-paths", num: "05", label: "두 가지 길" },
     ],
-    eyebrow: "입시 요강 안내",
-    title: "무엇이든 물어보세요",
-    subtitle: "대학 이름이나 학과를 입력하면 필요한 내신과 수능 기준을 바로 찾아드려요.",
+    eyebrow: "입시코치 · 성적 대조표",
+    title: "성적 대조표",
+    subtitle: "대학·지역과 내신 등급을 넣으면 작년(2026) 50%·70%컷 차이와 올해(2027) 요강 상태를 한 화면에 정리해 드려요.",
     stageClass: "tree-stage dual-entry-stage",
     stageAttrs: `data-mobile-simplified="true" data-beginner-active="${hasBeginnerIntent ? "true" : "false"}"`,
     bodyHtml: rootBody,

@@ -60,6 +60,7 @@ import {
   renderAiAnalysisDynamic,
   buildAiStudentInputFromState,
 } from "./views/aiView.js";
+import { renderScoreComparisonTableSection } from "./views/scoreTableView.js";
 import {
   computeAdmissionMetrics,
   generateJudgmentSync,
@@ -78,6 +79,9 @@ const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
 const VALID_VIEWS = ["tree", "ai", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
+  "st-query",
+  "st-gpa",
+  "st-pct",
   "ai-search",
   "bu-search",
   "root-quick-search",
@@ -127,6 +131,14 @@ const DEFAULT_STATE = {
     selectedTarget: null,
     csatGrades: { kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null },
     exportFallbackText: "",
+  },
+  scoreTable: {
+    query: "",
+    region: "전체",
+    admissionType: "교과",
+    year: "2026",
+    includeRestricted: false,
+    limit: 60,
   },
   bottomup: {
     query: "",
@@ -553,6 +565,8 @@ function updateDynamicArea(options = {}) {
 
   if (state.view === "tree") {
     if (state.tree.step === "root") {
+      const stArea = document.getElementById("root-score-table");
+      if (stArea) stArea.innerHTML = renderScoreComparisonTableSection(state, data);
       const quickArea = document.getElementById("root-quick-results");
       if (quickArea) quickArea.innerHTML = renderRootQuickSearchResults(state, data);
       const qClear = document.getElementById("root-quick-clear");
@@ -579,6 +593,8 @@ function updateDynamicArea(options = {}) {
       if (h2) announceSr(h2.textContent || "");
     }
   } else if (state.view === "ai") {
+    const stArea = document.getElementById("ai-score-table");
+    if (stArea) stArea.innerHTML = renderScoreComparisonTableSection(state, data);
     const searchArea = document.getElementById("ai-search-results");
     if (searchArea) searchArea.innerHTML = renderAiSearchResults(state, data);
     const clearBtn = document.getElementById("ai-search-clear");
@@ -992,10 +1008,158 @@ function handleAction(target, eventType) {
       updateDynamicArea();
       break;
     }
+    case "st-query": {
+      if (eventType === "change") return;
+      const nextQ = target.value;
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      if (state.scoreTable.query === nextQ) return;
+      state.scoreTable.query = nextQ;
+      state.scoreTable.limit = 60;
+      const parsed = parseNaturalQuery(nextQ, data.universities || []);
+      if (parsed.scale) state.scale = parsed.scale;
+      if (parsed.gpa !== null && (parsed.scale || state.scale)) {
+        const sc = parsed.scale || state.scale;
+        state.gpa = clampGpa(parsed.gpa, sc);
+        state.gpaByScale[sc] = state.gpa;
+      }
+      if (parsed.pct !== null) state.pct = parsed.pct;
+      if (parsed.admissionType) state.scoreTable.admissionType = parsed.admissionType;
+      if (parsed.region) state.scoreTable.region = parsed.region;
+      if (chunkLoader && nextQ.trim() && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        chunkLoader.ensureAll().then(() => updateDynamicArea()).catch(() => {});
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "st-scale": {
+      const val = target.getAttribute("data-val") === "9" ? "9" : "5";
+      state.scale = val;
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      const parsed = parseNaturalQuery(state.scoreTable.query || "", data.universities || []);
+      if (parsed.gpa !== null) {
+        state.gpa = clampGpa(parsed.gpa, val);
+        state.gpaByScale[val] = state.gpa;
+      } else if (state.gpaByScale?.[val] != null) {
+        state.gpa = state.gpaByScale[val];
+      } else if (typeof state.gpa === "number" && Number.isFinite(state.gpa)) {
+        state.gpa = clampGpa(state.gpa, val);
+        state.gpaByScale[val] = state.gpa;
+      }
+      render({ srMessage: `${val}등급제로 성적 대조표를 계산했어요.` });
+      break;
+    }
+    case "st-gpa": {
+      if (eventType === "change") return;
+      const raw = target.value.trim();
+      if (raw === "") {
+        state.gpa = null;
+        if (state.scale) state.gpaByScale[state.scale] = null;
+      } else {
+        const v = Number(raw);
+        if (Number.isFinite(v) && v >= 1.0 && v <= 9.0) {
+          const maxG = state.scale === "5" ? 5.0 : 9.0;
+          state.gpa = Math.round(Math.min(maxG, Math.max(1.0, v)) * 100) / 100;
+          if (state.scale) state.gpaByScale[state.scale] = state.gpa;
+        }
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "st-pct": {
+      if (eventType === "change") return;
+      const raw = target.value.trim();
+      if (raw === "") {
+        state.pct = null;
+      } else {
+        const v = Number(raw);
+        if (Number.isFinite(v) && v >= 0 && v <= 100) {
+          state.pct = Math.round(v * 10) / 10;
+        }
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "st-admission": {
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.admissionType = target.value || "교과";
+      state.scoreTable.limit = 60;
+      if (chunkLoader && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        chunkLoader.ensureAll().then(() => render()).catch(() => {});
+      }
+      render();
+      break;
+    }
+    case "st-eng": {
+      const val = target.value === "" ? null : Number(target.value);
+      const clean = Number.isFinite(val) && val >= 1 && val <= 9 ? Math.round(val) : null;
+      state.engGrade = clean;
+      if (state.ai?.csatGrades) state.ai.csatGrades.eng = clean;
+      updateDynamicArea();
+      break;
+    }
+    case "st-region": {
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.region = target.value || "전체";
+      state.scoreTable.limit = 60;
+      if (chunkLoader && state.scoreTable.region !== "전체" && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        chunkLoader.ensureAll().then(() => updateDynamicArea()).catch(() => {});
+      }
+      render();
+      break;
+    }
+    case "st-year": {
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.year = target.value || "2026";
+      state.scoreTable.limit = 60;
+      render();
+      break;
+    }
+    case "st-toggle-restricted": {
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.includeRestricted = Boolean(target.checked);
+      render();
+      break;
+    }
+    case "st-preset": {
+      const q = target.getAttribute("data-query") || "";
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.query = q;
+      state.scoreTable.region = "전체";
+      state.scoreTable.admissionType = "교과";
+      state.scoreTable.year = "2026";
+      state.scoreTable.limit = 60;
+      const parsed = parseNaturalQuery(q, data.universities || []);
+      if (parsed.scale) state.scale = parsed.scale;
+      if (parsed.gpa !== null && (parsed.scale || state.scale)) {
+        const sc = parsed.scale || state.scale;
+        state.gpa = clampGpa(parsed.gpa, sc);
+        state.gpaByScale[sc] = state.gpa;
+      }
+      if (parsed.region) state.scoreTable.region = parsed.region;
+      if (chunkLoader && (!chunkLoader.isAllSusiReady() || !chunkLoader.isJeongsiReady())) {
+        chunkLoader.ensureAll().then(() => render()).catch(() => {});
+      }
+      render({ srMessage: `${q} 성적 대조표를 열었어요.` });
+      break;
+    }
+    case "st-reset": {
+      state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.gpa = null;
+      state.pct = null;
+      render({ srMessage: "성적 대조표 입력을 초기화했어요." });
+      break;
+    }
+    case "st-load-more": {
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
+      state.scoreTable.limit = (state.scoreTable.limit || 60) + 60;
+      updateDynamicArea();
+      break;
+    }
     case "choose-query-scale": {
       const val = target.getAttribute("data-val") === "9" ? "9" : "5";
       const q = target.getAttribute("data-query") || state.tree.quickQuery || state.ai.query || "";
       state.scale = val;
+      if (!state.scoreTable) state.scoreTable = structuredClone(DEFAULT_STATE.scoreTable);
       const parsed = parseNaturalQuery(q, data.universities || []);
       if (parsed.gpa !== null) {
         state.gpa = clampGpa(parsed.gpa, val);
@@ -1003,6 +1167,11 @@ function handleAction(target, eventType) {
       }
       if (parsed.pct !== null) {
         state.pct = parsed.pct;
+      }
+      if (parsed.univ || parsed.region) {
+        state.scoreTable.query = parsed.univQuery || q;
+        if (parsed.region) state.scoreTable.region = parsed.region;
+        if (parsed.admissionType) state.scoreTable.admissionType = parsed.admissionType;
       }
       render({ srMessage: `${val}등급제를 선택했어요.` });
       break;

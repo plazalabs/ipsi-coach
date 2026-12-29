@@ -18,6 +18,10 @@ import {
 } from "../core/aiJudge.js";
 import { buildTargetCatalog, searchTargetCatalog } from "../core/bottomup.js";
 import { highlightSearchMatches, parseNaturalQuery } from "../core/search.js";
+import {
+  renderScoreTableControls,
+  renderScoreComparisonTableSection,
+} from "./scoreTableView.js";
 import { sanitizeUnivId, renderSafeExternalLink } from "../core/security.js";
 import {
   renderDocShell,
@@ -544,7 +548,7 @@ export function renderAiAnalysisDynamic(state, data) {
 }
 
 export function renderAiView(state, data) {
-  const scale = state.scale === "9" ? "9" : "5";
+  const scale = state.scale === "5" || state.scale === "9" ? state.scale : null;
   const maxGpa = scale === "5" ? 5.0 : 9.0;
   const hasGpa = typeof state.gpa === "number" && Number.isFinite(state.gpa);
   const hasPct = typeof state.pct === "number" && Number.isFinite(state.pct);
@@ -554,9 +558,18 @@ export function renderAiView(state, data) {
   const hasAnyCsat = CSAT_GRADE_FIELDS.some((f) => (f.key === "eng" ? effEng : cg[f.key]) != null);
 
   const bodyHtml = `
-    <!-- 01. 수치 입력 (내신 등급, 백분위, 과목별 수능 등급) -->
-    <section id="sec-ai-input" class="doc-section card stack" aria-label="성적 수치 입력">
-      ${renderDocSectionHead("01", "내 성적 수치 입력")}
+    <!-- 01. 한 줄 성적 대조표 (대학·지역별 50%·70%컷 차이 + 올해 2027 요강 상태) -->
+    <section id="sec-ai-table" class="doc-section card stack" aria-label="성적 대조표">
+      ${renderDocSectionHead("01", "성적 대조표 (대학·지역별 한눈에 비교)")}
+      ${renderScoreTableControls(state, { idPrefix: "ai-st", includeDataQa: true })}
+      <div id="ai-score-table" class="stack">
+        ${renderScoreComparisonTableSection(state, data)}
+      </div>
+    </section>
+
+    <!-- 02. 세부 수능최저·단일 학과 상세 입력 -->
+    <section id="sec-ai-input" class="doc-section card stack" aria-label="세부 성적 및 수능최저 입력">
+      ${renderDocSectionHead("02", "2027 수능최저 계산용 과목별 등급")}
 
       <div class="input-grid-2">
         <div class="stack">
@@ -569,7 +582,7 @@ export function renderAiView(state, data) {
           </div>
 
           <div>
-            <label class="tree-field-label" for="ai-gpa-input">내신 평균 등급 (${scale}등급제, 1.00~${maxGpa.toFixed(2)})</label>
+            <label class="tree-field-label" for="ai-gpa-input">내신 평균 등급 (${scale ? `${scale}등급제` : "등급제 미선택"}, 1.00~${maxGpa.toFixed(2)})</label>
             <div class="big-number-row">
               <button type="button" class="stepper-btn stepper-btn-light" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 낮추기">−</button>
               <div class="big-input-wrap big-input-wrap-bordered">
@@ -595,7 +608,7 @@ export function renderAiView(state, data) {
           </div>
 
           <p class="source-caption no-margin">
-            수치를 비워 두어도 대학·학과의 2027 요강·과거 입결 원문을 볼 수 있어요. 환산식이 확인되지 않은 행은 비교를 차단해요.
+            과목별 수능 등급을 넣으면 아래 단일 학과 상세에서 2027 수능최저 충족 여부를 계산해요.
           </p>
         </div>
       </div>
@@ -629,9 +642,9 @@ export function renderAiView(state, data) {
       </div>
     </section>
 
-    <!-- 02. 대학·학과 검색 -->
-    <section id="sec-ai-search" class="doc-section card stack no-print" aria-label="대학 학과 검색">
-      ${renderDocSectionHead("02", "대학·학과 검색")}
+    <!-- 03. 단일 학과 2027 요강·수능최저 상세 검색 -->
+    <section id="sec-ai-search" class="doc-section card stack no-print" aria-label="단일 학과 2027 요강 검색">
+      ${renderDocSectionHead("03", "단일 학과 2027 요강 · 수능최저 상세 확인")}
       <div class="search-input-wrap bu-big-search">
         ${ICONS.search}
         <label class="sr-only" for="ai-search-input">대학명 또는 학과명 검색</label>
@@ -659,7 +672,7 @@ export function renderAiView(state, data) {
       </div>
     </section>
 
-    <!-- 03~05 동적 결과 영역 -->
+    <!-- 04~05 동적 결과 영역 -->
     <div id="ai-analysis-dynamic" class="stack">
       ${renderAiAnalysisDynamic(state, data)}
     </div>
@@ -667,15 +680,15 @@ export function renderAiView(state, data) {
 
   return renderDocShell({
     tocItems: [
-      { id: "sec-ai-input", num: "01", label: "성적 입력" },
-      { id: "sec-ai-search", num: "02", label: "대학·학과" },
-      { id: "sec-ai-metrics", num: "03", label: "수치 결과" },
-      { id: "sec-ai-judgment", num: "04", label: "AI 판단" },
+      { id: "sec-ai-table", num: "01", label: "성적 대조표" },
+      { id: "sec-ai-input", num: "02", label: "수능최저 입력" },
+      { id: "sec-ai-search", num: "03", label: "단일 학과" },
+      { id: "sec-ai-metrics", num: "04", label: "2027 요강" },
       { id: "sec-ai-export", num: "05", label: "내보내기" },
     ],
-    eyebrow: "AI 입시 판단 · 데이터 기반 분석",
-    title: "AI 입시 판단",
-    subtitle: "내신 등급·백분위와 대학·학과를 넣으면 코드가 2027 요강·과거 입결을 직접 계산하고, 비교 불가 차단을 지키며 판단 근거와 다음 확인할 것을 정리해 드려요.",
+    eyebrow: "성적 대조표 · 2026 입결 가계산 · 2027 요강 분리",
+    title: "성적 대조표",
+    subtitle: "대학·지역과 내신·백분위를 입력하면 작년 50%·70%컷과의 가계산 차이와 올해(2027) 요강 상태를 한 표로 비교해 드려요.",
     stageClass: "ai-stage",
     bodyHtml,
   });

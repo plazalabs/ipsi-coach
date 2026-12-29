@@ -943,16 +943,17 @@ function renderSeparatedCutoffSummaryTables(profile) {
                   <tbody>
                     ${susiCards
                       .map(([, card]) => {
-                        const m = card.metrics[0];
-                        const valStr = typeof m.value === "number" ? m.value.toFixed(2) : String(m.value);
-                        const defTitle = sanitizeDisplayText(formatMetricDefinitionTitle(card.row, m));
+                        const metricHtml = card.metrics
+                          .map((m) => {
+                            const valStr = typeof m.value === "number" ? m.value.toFixed(2) : String(m.value);
+                            const defTitle = sanitizeDisplayText(formatMetricDefinitionTitle(card.row, m));
+                            return `<div class="doc-metric-line"><span class="doc-metric-val">${escapeHtml(valStr)}</span> <span class="doc-metric-unit">${escapeHtml(m.unit)} · ${escapeHtml(defTitle)}</span></div>`;
+                          })
+                          .join("");
                         return `
                           <tr>
-                            <td class="doc-row-key">${escapeHtml(card.row.admissionName)}</td>
-                            <td>
-                              <span class="doc-metric-val">${escapeHtml(valStr)}</span>
-                              <span class="doc-metric-unit">${escapeHtml(m.unit)} · ${escapeHtml(defTitle)}</span>
-                            </td>
+                            <td class="doc-row-key">${escapeHtml(card.row.admissionName)} <span class="source-caption">(${escapeHtml(String(card.row.year || ""))}학년도)</span></td>
+                            <td>${metricHtml}</td>
                           </tr>
                         `;
                       })
@@ -976,27 +977,23 @@ function renderSeparatedCutoffSummaryTables(profile) {
                     </tr>
                   </thead>
                   <tbody>
-                    ${jeongsiCard.metrics
-                      .slice(0, 2)
-                      .map((m) => {
-                        const valStr =
-                          m.unit === "%"
-                            ? m.value.toFixed(1)
-                            : m.unit === "점" && m.scaleMax
-                              ? `${m.value.toFixed(2)}/${m.scaleMax}`
-                              : String(m.value);
-                        const defTitle = sanitizeDisplayText(formatMetricDefinitionTitle(jeongsiCard.row, m));
-                        return `
-                          <tr>
-                            <td class="doc-row-key">${escapeHtml(jeongsiCard.row.admissionName)} (${escapeHtml(formatGroupBadge(jeongsiCard.row.group))})</td>
-                            <td>
-                              <span class="doc-metric-val doc-metric-val-accent">${escapeHtml(valStr)}</span>
-                              <span class="doc-metric-unit">${escapeHtml(m.unit)} · ${escapeHtml(defTitle)}</span>
-                            </td>
-                          </tr>
-                        `;
-                      })
-                      .join("")}
+                    <tr>
+                      <td class="doc-row-key">${escapeHtml(jeongsiCard.row.admissionName)} (${escapeHtml(formatGroupBadge(jeongsiCard.row.group))}) <span class="source-caption">(${escapeHtml(String(jeongsiCard.row.year || ""))}학년도)</span></td>
+                      <td>
+                        ${jeongsiCard.metrics
+                          .map((m) => {
+                            const valStr =
+                              m.unit === "%"
+                                ? m.value.toFixed(1)
+                                : m.unit === "점" && m.scaleMax
+                                  ? `${m.value.toFixed(2)}/${m.scaleMax}`
+                                  : String(m.value);
+                            const defTitle = sanitizeDisplayText(formatMetricDefinitionTitle(jeongsiCard.row, m));
+                            return `<div class="doc-metric-line"><span class="doc-metric-val doc-metric-val-accent">${escapeHtml(valStr)}</span> <span class="doc-metric-unit">${escapeHtml(m.unit)} · ${escapeHtml(defTitle)}</span></div>`;
+                          })
+                          .join("")}
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>

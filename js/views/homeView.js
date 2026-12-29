@@ -84,9 +84,9 @@ export function renderHomeLiveSection(state, data) {
             ${ICONS.chevronRight}
           </div>
           <div>
-            <div class="menu-metric menu-metric-blue">규칙 엔진 · JSON/프롬프트</div>
-            <h3 class="menu-title">AI 입시 판단</h3>
-            <p class="menu-desc">내신·백분위 입력 → 2027 요강·입결 수치 계산 → 판단 근거·조심할 점·내보내기</p>
+            <div class="menu-metric menu-metric-blue">한 줄 입력 · 50%·70%컷 대조</div>
+            <h3 class="menu-title">성적 대조표</h3>
+            <p class="menu-desc">대학·지역과 내신·백분위 입력 → 2026 50%·70%컷 차이·2027 요강 상태 한 표 정리</p>
           </div>
         </button>
 
