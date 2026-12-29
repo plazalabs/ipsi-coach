@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-29T03:45:04.531Z",
-  "commit": "7c0d23c",
+  "generatedAt": "2026-12-29T04:17:43.732Z",
+  "commit": "bfb2649",
   "summary": {
-    "total": 49,
-    "passed": 49,
+    "total": 73,
+    "passed": 73,
     "failed": 0,
     "allPassed": true
   },
@@ -410,6 +410,194 @@
         "cohortFixedTotal": 28572,
         "officialToSecondaryMetricsTotal": 35663
       },
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "각 묶음 내 0에 가까운 학과 우선 정렬",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "'갈림'을 '비슷(±0.10)'과 별도 묶음으로 분리",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "저소득·장애학생·교육기회배려자·서해5도·농어산촌·사회기여/배려 등 자격제한 누출 0행",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "지역균형·학교장추천 숨기지 않고 '추천 필요 여부 확인' 부여",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "'도시정보공학과(야)' -> '도시정보공학과(야간)' 2027 요강 연결",
+      "expected": "도시정보공학과(야간)",
+      "actual": "도시정보공학과(야간)",
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "복수 캠퍼스 포함 및 캠퍼스명 표기(안양대 강화캠퍼스 3학과 포함)",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-A",
+      "name": "PC 1280 표 잘림 0 · PC 1040 입력칸/9등급제 잘림 0 · 폰 390 카드형",
+      "expected": {
+        "ok1280": true,
+        "ok1040": true,
+        "ok390": true
+      },
+      "actual": {
+        "ok1280": true,
+        "ok1040": true,
+        "ok390": true
+      },
+      "passed": true
+    },
+    {
+      "stage": "2차-B",
+      "name": "6개 금지 문장 x 4개 필드(비교불가·가능 모두) 누출 0건",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "stage": "2차-B",
+      "name": "비교가 막힌 학과는 외부 문장 모두 버리고 코드 문장만 반환",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-B",
+      "name": "가장 유리한 전형 '대표 위치' 선택 제거",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "반영 과목 자연어 문장화(안양대 국어국문학과)",
+      "expected": "국어·수학·영어·사회 중 잘 본 12과목, 고3 1학기까지, 학년별 비중 없음",
+      "actual": "국어·수학·영어·사회 중 잘 본 12과목, 고3 1학기까지, 학년별 비중 없음",
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "모집인원 내부 메모 0건 및 전형 모집인원·학과 입학정원 모순 해결",
+      "expected": {
+        "memoLeaks": 0,
+        "noConflict": true
+      },
+      "actual": {
+        "memoLeaks": 0,
+        "noConflict": true
+      },
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "학과 상세 상단 4줄 요약 및 나머지 접기(<details>)",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "성적 시나리오 화면 메뉴에서 제거",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "수시·정시 목록 20개씩 '더 보기' 표시",
+      "expected": {
+        "susi": 20,
+        "jeongsi": 20
+      },
+      "actual": {
+        "susi": 20,
+        "jeongsi": 20
+      },
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "외부 AI 복사 글에 반영 과목 및 PDF 쪽수 포함",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "설명회 책자 표 및 강사 이름 공개 파일·화면에서 제거",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-C",
+      "name": "하단 푸터 'WONSUMMER STUDIO' 및 버전(커밋 7자리, 날짜) 표시",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "시험값 전과목 평균 변화",
+      "expected": "3.23 → 3.04",
+      "actual": "3.23 → 3.04",
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "시험값 안양대 국영수과 상위 12과목 변화",
+      "expected": "3.08 → 2.75",
+      "actual": "3.08 → 2.75",
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "시험값 안양대 국영수사 상위 12과목 변화",
+      "expected": "2.92 → 2.67",
+      "actual": "2.92 → 2.67",
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "학생 기준 변화 문구('이 학생은 0.33등급 움직입니다')",
+      "expected": "이 학생은 0.33등급 움직입니다",
+      "actual": "이 학생은 0.33등급 움직입니다",
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "규칙을 못 읽으면 자동 계산 거부",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "stage": "2차-D",
+      "name": "'영어 한 등급의 값' 화면 렌더링 및 시험값 결과 표시",
+      "expected": true,
+      "actual": true,
       "passed": true
     }
   ]
