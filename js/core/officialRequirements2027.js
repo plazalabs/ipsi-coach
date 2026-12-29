@@ -512,13 +512,19 @@ function sortOfficial2027Items(items) {
  * 특정 모집단위(majorId = "campusId||dept")의 2027 공식 전형 요건 조회
  * - 정확히 일치하는 majorId만 조회하며, 다른 캠퍼스나 2026 행에서 상속·자동 연결하지 않는다.
  */
+function normalizeDeptFor2027Match(name) {
+  return canonicalizeDeptName(name)
+    .replace(/\(야\)/g, "(야간)")
+    .replace(/\(주\)/g, "(주간)");
+}
+
 export function getOfficial2027ForMajor(majorId, data) {
   const manifest = data?.officialRequirements2027 || null;
   const indexData = data?.officialRequirements2027Index || null;
   const byMajor = data?._official2027ByMajor instanceof Map ? data._official2027ByMajor : null;
   const campusId = typeof majorId === "string" && majorId.includes("||") ? majorId.split("||")[0] : "";
   const rawDept = typeof majorId === "string" && majorId.includes("||") ? majorId.split("||").slice(1).join("||") : "";
-  const canonDept = canonicalizeDeptName(rawDept);
+  const canonDept = normalizeDeptFor2027Match(rawDept);
 
   let loadedItems = byMajor?.get?.(majorId) || null;
   if ((!loadedItems || loadedItems.length === 0) && byMajor && campusId && canonDept) {
@@ -527,7 +533,7 @@ export function getOfficial2027ForMajor(majorId, data) {
     const prefix = `${campusId}||`;
     for (const [k, list] of byMajor.entries()) {
       if (!k.startsWith(prefix)) continue;
-      if (canonicalizeDeptName(k.slice(prefix.length)) !== canonDept) continue;
+      if (normalizeDeptFor2027Match(k.slice(prefix.length)) !== canonDept) continue;
       for (const it of list || []) {
         if (!seenKeys.has(it.keyString)) {
           seenKeys.add(it.keyString);
@@ -563,7 +569,7 @@ export function getOfficial2027ForMajor(majorId, data) {
     indexMatch =
       indexData.majors.find((m) => m[0] === campusId && m[1] === rawDept) ||
       (canonDept
-        ? indexData.majors.find((m) => m[0] === campusId && canonicalizeDeptName(m[1]) === canonDept)
+        ? indexData.majors.find((m) => m[0] === campusId && normalizeDeptFor2027Match(m[1]) === canonDept)
         : null) ||
       null;
   }

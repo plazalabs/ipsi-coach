@@ -36,6 +36,28 @@ export const CAMPUS_SEARCH_ALIASES = Object.freeze({
   u_219: "서울 서울캠 한국외대서울 외대",
   u_234: "상주 상주캠 경북대상주",
   u_002: "대구 본교 경북대대구",
+  u_136: "강화 강화캠 강화캠퍼스 안양대강화",
+  u_137: "안양 본교 안양캠 안양캠퍼스 안양대안양",
+  u_008: "서울 서울캠 경기대서울",
+  u_009: "수원 본교 수원캠 경기대수원",
+  u_085: "서울 인문 인문캠 명지대서울 명지대인문",
+  u_086: "용인 자연 자연캠 명지대용인 명지대자연",
+  u_165: "의정부 의정부캠 을지대의정부",
+  u_166: "성남 성남캠 을지대성남",
+  u_167: "대전 본교 대전캠 을지대대전",
+  u_032: "원주 원주캠 강릉원주대원주",
+  u_033: "강릉 본교 강릉캠 강릉원주대강릉",
+  u_010: "대전 메디컬 메디컬캠 건양대대전 건양대메디컬",
+  u_011: "논산 글로컬 글로컬캠 건양대논산 건양대글로컬",
+  u_019: "성신 성신캠 가톨릭대성신",
+  u_020: "성의 성의캠 가톨릭대성의",
+  u_021: "성심 부천 성심캠 가톨릭대성심",
+  u_130: "해운대 해운대캠 영산대해운대",
+  u_131: "양산 양산캠 영산대양산",
+  u_160: "송도 송도국제 송도캠 인천가톨릭대송도",
+  u_161: "강화 강화캠 인천가톨릭대강화",
+  u_003: "메트로폴 양주 경동대메트로폴",
+  u_005: "메디컬 원주 경동대메디컬",
   u_116: "서울대 설대 snu 관악",
   u_106: "성대 성균관대 skku",
   u_121: "서강대 서강",
@@ -424,9 +446,11 @@ export function parseNaturalQuery(rawQuery, universities = []) {
   }
   working = working.replace(/(?:^|\s)내신(?=\s|$)/g, " ");
 
-  // 5) 대학 매칭 (대학 목록 기반 최장 일치 우선; 대학명이 아닌 일반 지역 단어와 혼동 방지)
+  // 5) 대학 매칭 (대학 목록 기반 최장 일치 우선; 여러 캠퍼스가 있으면 모두 포함하고 특정 캠퍼스 단어가 있을 때만 좁힘)
   let matchedUniv = null;
+  let matchedUnivs = [];
   let matchedUnivText = "";
+  let matchedCampusToken = "";
   const univList = Array.isArray(universities) ? universities : [];
   if (univList.length > 0) {
     const cleanWorking = normalizeTextForSearch(working);
@@ -435,42 +459,92 @@ export function parseNaturalQuery(rawQuery, universities = []) {
     for (const u of univList) {
       if (!u || !u.name) continue;
       const fullName = String(u.name).toLowerCase();
+      const baseName = fullName.replace(/\s*\([^)]*\)\s*$/, "").trim();
       const shortName = fullName.replace(/대학교/g, "대");
+      const baseShort = baseName.replace(/대학교/g, "대");
       const noNatFull = fullName.replace(/^국립/, "");
+      const noNatBase = baseName.replace(/^국립/, "");
       const noNatShort = shortName.replace(/^국립/, "");
-      const kindShort = shortName
+      const noNatBaseShort = baseShort.replace(/^국립/, "");
+      const kindShort = baseShort
         .replace(/여자대/g, "여대")
         .replace(/교육대/g, "교대")
         .replace(/과학기술대/g, "과기대")
         .replace(/외국어대/g, "외대")
         .replace(/공과대/g, "공대")
         .replace(/공학대/g, "공대");
-      const names = Array.from(new Set([fullName, shortName, noNatFull, noNatShort, kindShort])).filter(
-        (n) => n.length >= 2
-      );
+      const names = Array.from(
+        new Set([fullName, baseName, shortName, baseShort, noNatFull, noNatBase, noNatShort, noNatBaseShort, kindShort])
+      ).filter((n) => n.length >= 2);
       for (const nm of names) {
         for (const tok of workTokens) {
           const tokShort = tok.replace(/대학교/g, "대");
           if (tok === nm || tokShort === nm) {
-            candidates.push({ univ: u, token: tok, len: nm.length, isMain: u.campus === "본교" ? 1 : 0 });
+            const exactFull = nm === fullName || nm === shortName ? 1 : 0;
+            candidates.push({ univ: u, token: tok, len: nm.length, exactFull, isMain: u.campus === "본교" ? 1 : 0 });
           }
         }
       }
     }
     if (candidates.length > 0) {
-      candidates.sort((a, b) => b.len - a.len || b.isMain - a.isMain);
-      matchedUniv = candidates[0].univ;
-      matchedUnivText = candidates[0].token;
+      candidates.sort((a, b) => b.len - a.len || b.exactFull - a.exactFull || b.isMain - a.isMain);
+      const bestLen = candidates[0].len;
+      const bestToken = candidates[0].token;
+      const seenIds = new Set();
+      const topCandidates = [];
+      for (const c of candidates) {
+        if (c.len === bestLen && c.token === bestToken && !seenIds.has(c.univ.id)) {
+          seenIds.add(c.univ.id);
+          topCandidates.push(c.univ);
+        }
+      }
+      // 같은 기본 대학명(예: 안양대학교 본교 + 제2캠퍼스, 연세대학교 + 연세대학교(미래))의 모든 캠퍼스 수집
+      const baseNameSet = new Set(
+        topCandidates.map((u) => String(u.name).toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim())
+      );
+      const allGroupUnivs = univList
+        .filter((u) => baseNameSet.has(String(u.name || "").toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").trim()))
+        .sort((a, b) => (b.campus === "본교" ? 1 : 0) - (a.campus === "본교" ? 1 : 0));
+
+      // 사용자가 특정 캠퍼스를 명시했는지 확인 (예: "안양대 강화", "연세대 미래", "단국대 천안")
+      const otherTokens = workTokens.filter((t) => t !== bestToken);
+      let narrowed = null;
+      if (allGroupUnivs.length > 1 && otherTokens.length > 0) {
+        for (const tok of otherTokens) {
+          if (tok.length < 2) continue;
+          const matchingCampuses = allGroupUnivs.filter((u) => {
+            const aliasStr = String(CAMPUS_SEARCH_ALIASES[u.id] || "").toLowerCase();
+            const parenMatch = String(u.name || "").match(/\(([^)]+)\)/);
+            const parenName = parenMatch ? parenMatch[1].toLowerCase() : "";
+            const campName = String(u.campus || "").toLowerCase();
+            const aliasWords = aliasStr.split(/\s+/).filter(Boolean);
+            return (
+              aliasWords.includes(tok) ||
+              (parenName && (tok === parenName || tok === `${parenName}캠` || tok === `${parenName}캠퍼스`)) ||
+              (campName && campName !== "본교" && tok === campName)
+            );
+          });
+          if (matchingCampuses.length > 0 && matchingCampuses.length < allGroupUnivs.length) {
+            narrowed = matchingCampuses;
+            matchedCampusToken = tok;
+            break;
+          }
+        }
+      }
+
+      matchedUnivs = narrowed || allGroupUnivs;
+      matchedUniv = matchedUnivs[0] || topCandidates[0];
+      matchedUnivText = bestToken;
     }
   }
 
-  // 6) 지역 추출 (단, 대학명이 매칭된 토큰 자체는 지역으로 오인하지 않음)
+  // 6) 지역 추출 (단, 대학명·캠퍼스가 매칭된 토큰 자체는 지역으로 오인하지 않음)
   let region = null;
   const workingWithoutUniv = matchedUnivText
     ? normalizeTextForSearch(working)
         .split(/\s+/)
         .flatMap(splitSpacelessCompoundToken)
-        .filter((t) => t !== matchedUnivText)
+        .filter((t) => t !== matchedUnivText && t !== matchedCampusToken)
         .join(" ")
     : normalizeTextForSearch(working);
 
@@ -502,6 +576,8 @@ export function parseNaturalQuery(rawQuery, universities = []) {
   return {
     raw: original,
     univ: matchedUniv,
+    univs: matchedUnivs,
+    univIds: matchedUnivs.map((u) => u.id),
     univQuery: univShortQuery,
     dept: deptText,
     region,

@@ -83,7 +83,9 @@ function formatDiffCell(diffInfo) {
       ? "st-diff-better"
       : diffInfo.group === "worse"
         ? "st-diff-worse"
-        : "st-diff-near";
+        : diffInfo.group === "split"
+          ? "st-diff-split"
+          : "st-diff-near";
   const splitTag = diffInfo.isSplit ? ` <span class="st-badge st-badge-split">갈림</span>` : "";
   const cleanRange = diffInfo.displayText.replace(/\s*\(갈림\)$/, "");
   return `<strong class="tabular ${toneClass}">${escapeHtml(cleanRange)}</strong>${splitTag}`;
@@ -267,6 +269,14 @@ function renderGroupedRowsHtml(tableResult, limit, showUnivCol) {
         items: groups.near,
       });
     }
+    if (groups.split && groups.split.length > 0) {
+      sections.push({
+        key: "split",
+        title: `갈림 · 환산 구간이 0을 걸침 (${groups.split.length}건)`,
+        tone: "split",
+        items: groups.split,
+      });
+    }
     if (groups.worse.length > 0) {
       sections.push({
         key: "worse",
@@ -301,27 +311,36 @@ function renderGroupedRowsHtml(tableResult, limit, showUnivCol) {
       const r = item.row;
       const safeUid = sanitizeUnivId(r.univId) || r.univId;
       const safeRowId = sanitizeRowId(r.id) || "";
-      const univTag = showUnivCol ? `<span class="st-univ-sub">${escapeHtml(r.univName)}</span>` : "";
+      const campusBadge = item.campusLabel
+        ? `<span class="st-campus-tag">${escapeHtml(item.campusLabel)}</span>`
+        : "";
+      const univTag = showUnivCol
+        ? `<span class="st-univ-sub">${escapeHtml(r.univName)} ${campusBadge}</span>`
+        : campusBadge;
       const restrTag = item.restricted ? ` <span class="st-badge st-badge-restr">자격제한</span>` : "";
+      const recTag = item.recommendationCheck
+        ? ` <span class="st-badge st-badge-rec">추천 필요 여부 확인</span>`
+        : "";
+      const cutYearLabel = r.year ? String(r.year) : "과거";
       html += `
-        <tr class="score-data-row" data-row-id="${escapeHtml(safeRowId)}" data-dept="${escapeHtml(r.dept)}">
+        <tr class="score-data-row" data-row-id="${escapeHtml(safeRowId)}" data-dept="${escapeHtml(r.dept)}" data-campus="${escapeHtml(item.campusLabel || "")}">
           <th scope="row" class="st-col-dept">
             <button type="button" class="st-dept-link" data-action="bu-jump-target" data-origin="direct" data-univ-id="${escapeHtml(safeUid)}" data-dept="${escapeHtml(r.dept)}" data-row-id="${escapeHtml(safeRowId)}">
               ${univTag}
               <span class="st-dept-name">${escapeHtml(r.dept)}</span>
             </button>
           </th>
-          <td class="st-col-adm">
-            <span>${escapeHtml(r.admissionName || r.admissionType || "미확인")}</span>${restrTag}
+          <td class="st-col-adm" data-label="전형">
+            <span>${escapeHtml(r.admissionName || r.admissionType || "미확인")}</span>${restrTag}${recTag}
             <span class="st-year-caption">${escapeHtml(String(r.year || ""))}학년도</span>
           </td>
-          <td class="doc-col-num">${formatCutCell(item.diffInfo.cut50, item.diffInfo.cut50Unit, r.year)}</td>
-          <td class="doc-col-num">${formatCutCell(item.diffInfo.cut70, item.diffInfo.cut70Unit, r.year)}</td>
-          <td class="doc-col-num st-col-diff">${formatDiffCell(item.diffInfo)}</td>
-          <td class="doc-col-num">${formatCompCell(r)}</td>
-          <td class="doc-col-num">${formatQuotaCell(r, item.smallQuota)}</td>
-          <td class="doc-col-num">${formatWaitlistCell(r)}</td>
-          <td class="st-col-off27">${formatOfficial2027Cell(item.official2027Status)}</td>
+          <td class="doc-col-num" data-label="${escapeHtml(cutYearLabel)} 50%컷">${formatCutCell(item.diffInfo.cut50, item.diffInfo.cut50Unit, r.year)}</td>
+          <td class="doc-col-num" data-label="${escapeHtml(cutYearLabel)} 70%컷">${formatCutCell(item.diffInfo.cut70, item.diffInfo.cut70Unit, r.year)}</td>
+          <td class="doc-col-num st-col-diff" data-label="가계산 차이">${formatDiffCell(item.diffInfo)}</td>
+          <td class="doc-col-num" data-label="경쟁률">${formatCompCell(r)}</td>
+          <td class="doc-col-num" data-label="모집인원">${formatQuotaCell(r, item.smallQuota)}</td>
+          <td class="doc-col-num" data-label="충원">${formatWaitlistCell(r)}</td>
+          <td class="st-col-off27" data-label="올해 요강 상태 (2027)">${formatOfficial2027Cell(item.official2027Status)}</td>
         </tr>
       `;
       renderedCount += 1;
@@ -432,6 +451,11 @@ export function renderScoreComparisonTableSection(state, data, overrideParams = 
             !result.effective.isNonRankTrack
               ? `<span class="st-pill st-pill-better">컷보다 좋은 쪽 ${result.groups.better.length}</span>
                  <span class="st-pill st-pill-near">비슷(±0.10) ${result.groups.near.length}</span>
+                 ${
+                   (result.groups.split?.length || 0) > 0 || result.effective.scale === "5"
+                     ? `<span class="st-pill st-pill-split">갈림 ${result.groups.split?.length || 0}</span>`
+                     : ""
+                 }
                  <span class="st-pill st-pill-worse">컷보다 나쁜 쪽 ${result.groups.worse.length}</span>`
               : `<span class="st-pill st-pill-ref">학종·논술·실기: 차이 줄세우기 안 함 (숫자 참고)</span>`
           }

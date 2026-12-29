@@ -22,7 +22,68 @@ import {
 export const SCORE_TABLE_DISCLAIMER = "전과목 평균으로 본 가계산입니다. 판정이 아닙니다.";
 
 export const RESTRICTED_ELIGIBILITY_RE =
-  /(농어촌|농·어촌|기회균형|기회균등|고른기회|특성화고|특성화|지역인재|지역균형인재|지역기회|기초생활|차상위|사회배려|사회통합|국가보훈|보훈|만학도|성인학습자|재직자|장애인|특수교육|서해5도|출가자|정원외|다문화|도서벽지|자립지원|한부모|다자녀)/;
+  /(농어촌|농·어촌|농어산촌|기회균형|기회균등|고른기회|특성화고|특성화|지역인재|지역균형인재|지역기회|기초생활|차상위|저소득|사회배려|사회적배려|사회기여|사회공헌|사회다양성|사회통합|교육기회배려|경제배려|배려대상자|배려자|국가보훈|보훈|만학도|성인학습자|평생학습|재직자|장애인|장애학생|특수교육|서해5도|출가자|정원외|다문화|도서벽지|자립지원|자립준비|한부모|다자녀|군인자녀|북한이탈|탈북|의사상자|국가유공|유공자|선취업)/;
+
+export const RECOMMENDATION_CHECK_RE =
+  /(지역균형(?!인재)|학교장추천|고교장추천|고교추천|학교추천)/;
+
+export const MULTI_CAMPUS_DISPLAY_LABELS = Object.freeze({
+  u_137: "안양(본교)",
+  u_136: "강화",
+  u_135: "서울",
+  u_134: "미래",
+  u_044: "서울",
+  u_043: "세종",
+  u_205: "서울",
+  u_204: "ERICA",
+  u_013: "서울",
+  u_012: "글로컬",
+  u_096: "서울",
+  u_095: "WISE",
+  u_198: "서울",
+  u_197: "다빈치",
+  u_219: "서울",
+  u_233: "글로벌",
+  u_227: "서울",
+  u_226: "세종",
+  u_124: "서울",
+  u_123: "천안",
+  u_059: "죽전",
+  u_058: "천안",
+  u_015: "춘천",
+  u_014: "삼척",
+  u_156: "광주",
+  u_155: "여수",
+  u_002: "대구",
+  u_234: "상주",
+  u_009: "수원",
+  u_008: "서울",
+  u_086: "용인",
+  u_085: "서울(인문)",
+  u_033: "강릉",
+  u_032: "원주",
+  u_167: "대전",
+  u_166: "성남",
+  u_165: "의정부",
+  u_021: "성심",
+  u_020: "성의",
+  u_019: "성신",
+  u_011: "글로컬(논산)",
+  u_010: "메디컬(대전)",
+  u_131: "양산",
+  u_130: "해운대",
+  u_161: "강화",
+  u_160: "송도국제",
+  u_049: "인천",
+  u_048: "경기",
+  u_073: "창원(본교)",
+  u_072: "거창",
+  u_071: "남해",
+  u_006: "고성(본교)",
+  u_005: "메디컬",
+  u_004: "설악",
+  u_003: "메트로폴",
+});
 
 // 2027 공식 요강 청크(sharedAcrossListedMajors)에서 추출한 통합·묶음 모집단위 사전
 // (청크가 아직 지연 로딩되기 전에도 첫 화면에서 즉시 'OO학부로 묶어 모집'을 표시하기 위해 사용)
@@ -81,6 +142,8 @@ function normalizeDeptStem(name) {
 function normalizeDeptExact(name) {
   return canonicalizeDeptName(name)
     .toLowerCase()
+    .replace(/\(야\)/g, "(야간)")
+    .replace(/\(주\)/g, "(주간)")
     .replace(/[·.,\-_/\s]+/g, "");
 }
 
@@ -89,8 +152,55 @@ export function isRestrictedEligibilityTrack(row) {
   const adm = String(row.admissionName || "");
   if (RESTRICTED_ELIGIBILITY_RE.test(adm)) return true;
   const note = String(row.note || "");
-  if (/(정원외|농어촌|기회균형|특성화고)/.test(note)) return true;
+  if (/(정원외|농어촌|농어산촌|기회균형|특성화고|저소득|장애학생|서해5도)/.test(note)) return true;
   return false;
+}
+
+export function needsRecommendationCheck(row) {
+  if (!row) return false;
+  if (isRestrictedEligibilityTrack(row)) return false;
+  const adm = String(row.admissionName || "");
+  return RECOMMENDATION_CHECK_RE.test(adm);
+}
+
+const MULTI_CAMPUS_SET_CACHE = new WeakMap();
+
+function getMultiCampusUnivIds(universities) {
+  if (!Array.isArray(universities)) return new Set();
+  const cached = MULTI_CAMPUS_SET_CACHE.get(universities);
+  if (cached && cached.length === universities.length) return cached.ids;
+  const byBase = new Map();
+  for (const u of universities) {
+    if (!u || !u.name) continue;
+    const base = String(u.name).replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (!byBase.has(base)) byBase.set(base, []);
+    byBase.get(base).push(u.id);
+  }
+  const ids = new Set();
+  for (const arr of byBase.values()) {
+    if (arr.length > 1) {
+      for (const id of arr) ids.add(id);
+    }
+  }
+  MULTI_CAMPUS_SET_CACHE.set(universities, { length: universities.length, ids });
+  return ids;
+}
+
+export function getCampusDisplayLabel(row, univMap = null, multiCampusIds = null) {
+  if (!row) return "";
+  const isMulti = multiCampusIds ? multiCampusIds.has(row.univId) : Boolean(MULTI_CAMPUS_DISPLAY_LABELS[row.univId]);
+  if (!isMulti) return "";
+  if (MULTI_CAMPUS_DISPLAY_LABELS[row.univId]) {
+    return MULTI_CAMPUS_DISPLAY_LABELS[row.univId];
+  }
+  const rawRowCampus = String(row.campus || "").trim();
+  if (rawRowCampus && !/^(본교|분교|제\d캠퍼스|미표기)$/.test(rawRowCampus)) {
+    return rawRowCampus;
+  }
+  const u = univMap?.get?.(row.univId);
+  const parenMatch = String(u?.name || row.univName || "").match(/\(([^)]+)\)/);
+  if (parenMatch) return parenMatch[1];
+  return rawRowCampus || String(u?.campus || "");
 }
 
 export function isSmallQuotaRow(row) {
@@ -176,12 +286,13 @@ export function getOfficial2027DeptStatus(univId, dept, data) {
   const targetExact = normalizeDeptExact(dept);
   const targetStem = normalizeDeptStem(dept);
 
-  // 1) 같은 이름 있음
+  // 1) 같은 이름 있음 ((야) ↔ (야간), (주) ↔ (주간) 정규화 연결 포함)
   const exactMatch = majors2027.find((m) => normalizeDeptExact(m) === targetExact);
   if (exactMatch) {
+    const isNightExpanded = /\(야\)/.test(String(dept || "")) && /\(야간\)/.test(String(exactMatch));
     return {
       code: "exact",
-      label: "같은 이름 있음",
+      label: isNightExpanded ? `같은 이름 있음 (${exactMatch})` : "같은 이름 있음",
       matchedMajor: exactMatch,
       tone: "ok",
     };
@@ -418,7 +529,7 @@ export function computeProvisionalDiff(row, kind, student = {}) {
 
   let group = "near";
   if (isSplit) {
-    group = "near";
+    group = "split";
   } else if (diffLow > SIMILAR_NEAR_THRESHOLD + 1e-9) {
     group = "better";
   } else if (diffHigh < -SIMILAR_NEAR_THRESHOLD - 1e-9) {
@@ -503,6 +614,16 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
   const tokens = tokenizeQuery(searchQuery);
   const searchIndex = tokens.length > 0 ? getOrBuildRowSearchIndex(sourceRows) : null;
 
+  const univList = data?.universities || [];
+  const univMap = new Map(univList.map((u) => [u.id, u]));
+  const multiCampusIds = getMultiCampusUnivIds(univList);
+  const parsedUnivIds =
+    Array.isArray(parsed.univIds) && parsed.univIds.length > 0
+      ? new Set(parsed.univIds)
+      : parsed.univ
+        ? new Set([parsed.univ.id])
+        : null;
+
   const matchedRows = [];
   let hiddenRestrictedCount = 0;
 
@@ -512,14 +633,14 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
     if (effectiveRegion !== "전체" && row.region !== effectiveRegion) continue;
     if (yearFilter !== "전체" && String(row.year) !== yearFilter) continue;
 
-    if (parsed.univ && row.univId !== parsed.univ.id) {
-      // 정확히 대학이 추출된 경우 그 대학 ID로 일치 필터 (동일 이름 타 대학 혼입 방지)
+    if (parsedUnivIds && !parsedUnivIds.has(row.univId)) {
+      // 정확히 대학이 추출된 경우 그 대학(모든 캠퍼스 포함, 캠퍼스 지정 시 해당 캠퍼스)으로 일치 필터
       continue;
-    } else if (!parsed.univ && searchIndex && !matchIndexedBlob(searchIndex[i], tokens)) {
+    } else if (!parsedUnivIds && searchIndex && !matchIndexedBlob(searchIndex[i], tokens)) {
       continue;
     }
 
-    if (parsed.univ && parsed.dept && searchIndex && !matchIndexedBlob(searchIndex[i], tokenizeQuery(parsed.dept))) {
+    if (parsedUnivIds && parsed.dept && searchIndex && !matchIndexedBlob(searchIndex[i], tokenizeQuery(parsed.dept))) {
       continue;
     }
 
@@ -532,11 +653,15 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
     const diffInfo = computeProvisionalDiff(row, kind, { scale, gpa, pct });
     const official2027Status = getOfficial2027DeptStatus(row.univId, row.dept, data);
     const smallQuota = isSmallQuotaRow(row);
+    const recommendationCheck = needsRecommendationCheck(row);
+    const campusLabel = getCampusDisplayLabel(row, univMap, multiCampusIds);
 
     matchedRows.push({
       row,
       kind,
       restricted,
+      recommendationCheck,
+      campusLabel,
       smallQuota,
       diffInfo,
       official2027Status,
@@ -549,6 +674,7 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
   const groups = {
     better: [],
     near: [],
+    split: [],
     worse: [],
     reference_only: [],
     need_score: [],
@@ -561,12 +687,17 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
     else groups.reference_only.push(item);
   }
 
-  const byDiffDesc = (a, b) => {
-    const sa = a.diffInfo.sortKey ?? -9999;
-    const sb = b.diffInfo.sortKey ?? -9999;
-    if (sb !== sa) return sb - sa;
+  // 각 묶음 안에서 차이가 0에 가까운 학과부터 표시
+  const byClosestToZero = (a, b) => {
+    const sa = a.diffInfo.sortKey ?? 9999;
+    const sb = b.diffInfo.sortKey ?? 9999;
+    const absA = Math.abs(sa);
+    const absB = Math.abs(sb);
+    if (Math.abs(absA - absB) > 1e-9) return absA - absB;
+    if (Math.abs(sb - sa) > 1e-9) return sb - sa;
     if (a.row.univName !== b.row.univName) return a.row.univName.localeCompare(b.row.univName, "ko");
-    return a.row.dept.localeCompare(b.row.dept, "ko");
+    if (a.row.dept !== b.row.dept) return a.row.dept.localeCompare(b.row.dept, "ko");
+    return (a.row.admissionName || "").localeCompare(b.row.admissionName || "", "ko");
   };
 
   const byAlpha = (a, b) => {
@@ -576,9 +707,10 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
   };
 
   if (!isNonRankTrack) {
-    groups.better.sort(byDiffDesc);
-    groups.near.sort(byDiffDesc);
-    groups.worse.sort(byDiffDesc);
+    groups.better.sort(byClosestToZero);
+    groups.near.sort(byClosestToZero);
+    groups.split.sort(byClosestToZero);
+    groups.worse.sort(byClosestToZero);
   }
   groups.reference_only.sort(byAlpha);
   groups.need_score.sort(byAlpha);
@@ -587,6 +719,7 @@ export function buildScoreComparisonTable(params = {}, data = {}) {
   const orderedRows = [
     ...groups.better,
     ...groups.near,
+    ...groups.split,
     ...groups.worse,
     ...groups.reference_only,
     ...groups.need_score,
