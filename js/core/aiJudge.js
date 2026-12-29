@@ -103,9 +103,299 @@ const AREA_KO = Object.freeze({
   hist: "한국사",
 });
 
-function extractCsatSpec(v) {
-  if (!v || typeof v !== "object") return null;
+// (가) 수능최저 계산에 직접 사용하는 항목 허용 목록
+export const CSAT_CALCULATION_KEYS = new Set([
+  // 영역 목록
+  "areas",
+  "eligibleDomains",
+  "scoringAreas",
+  "availableAreas",
+  "eligiblePool",
+  "eligibleAreas",
+  "domains",
+  "pool",
+  "allRequiredGradeSumAreas",
+  "choiceDomains",
+  "fixedDomains",
+  // 선택 영역 수
+  "chooseCount",
+  "pick",
+  "bestCount",
+  "areaCount",
+  "numberCounted",
+  "selectAreas",
+  "requiredAreaCount",
+  "bestAreaCount",
+  "requiredBestAreas",
+  "requiredCount",
+  "bestDomains",
+  "bestDomainsIncludingRequired",
+  "selectCount",
+  // 등급 합 / 각 영역 상한
+  "maxGradeSum",
+  "maxSum",
+  "gradeSumMax",
+  "sumGradesMax",
+  "sumAtMost",
+  "requiredTop2SumMax",
+  "requiredTop3SumMax",
+  "sumGradeMax",
+  "eachMaxGrade",
+  "maxGradeEach",
+  "maxGradePerIncludedArea",
+  "atLeastOneAreaMaxGrade",
+  "maxGrade",
+  "gradeMax",
+  // 필수 포함 / 최소 1개 포함 / 최대 1개 포함 / 복합 OR 조건
+  "mustIncludeArea",
+  "mustIncludeAreas",
+  "requiredInSum",
+  "requiredInCount",
+  "mustCountAreas",
+  "requiredWithinCount",
+  "requiredIncludedAreas",
+  "mandatoryAmongSelected",
+  "requiredDomains",
+  "inquiryRequiredInSum",
+  "scienceInquiryMustBeAmongThree",
+  "requiredAtLeastOneOf",
+  "atMostOneOfAreas",
+  "anyOf",
+  // 영어 / 한국사 별도 기준 및 영어 환산
+  "englishGradeMax",
+  "englishGradeConversion",
+  "englishNote",
+  "englishCountsAsGradeOne",
+  "koreanHistoryMaxGrade",
+  "koreanHistoryGradeMax",
+  "historyMaxGrade",
+  "koreanHistorySeparateCutoff",
+  "koreanHistoryGradeCutoff",
+  // 탐구 과목 수 / 산정 방식
+  "inquiryCountApplied",
+  "inquiryCount",
+  "inquiryScoredCount",
+  "inquiryGradeAverageSubjectCount",
+  "inquiryChooseBestCount",
+  "inquiryAppliedCount",
+  "inquiryTopSubjectCount",
+  "inquirySubjectsCount",
+  "inquirySubjectCount",
+  "inquirySubjectCountIfSelected",
+  "inquirySubjectsIfUsed",
+  "scienceInquiryScoredCount",
+  "inquiryAverageFloor",
+  "truncateDecimals",
+  "inquiryGradesCountIndividually",
+  "inquirySubjectsCannotCountAsSeparateAreas",
+  "inquiryAggregation",
+  "inquiryRule",
+  "inquiryScoring",
+  "inquirySelection",
+  "inquiry",
+  "scienceInquiry",
+  "scienceInquiryAggregation",
+  // 표준 문장 패턴 (엄격 검증)
+  "standard",
+  // 수학·탐구 선택과목별 등급 조정 규칙 (자동 계산 불가 시 명시적 manual_check 처리)
+  "mathematicsRule",
+  "inquiryAdjustmentRule",
+  // 적용 여부
+  "applicable",
+]);
 
+// (나) 등급 합/각 등급 판정 수치와 무관하다고 확인한 메타·미반영·안내 항목 허용 목록
+export const CSAT_NON_AFFECTING_KEYS = new Set([
+  "year",
+  "kind",
+  "type",
+  "required",
+  "note",
+  "koreanHistoryNotCounted",
+  "koreanHistoryRequired",
+  "koreanHistoryScored",
+  "koreanHistoryGradeUsedInThreshold",
+  "koreanHistoryAttendanceRequired",
+  "koreanHistoryTreatment",
+  "koreanHistorySeparateFromSum",
+  "koreanHistoryRole",
+  "koreanHistorySitRequired",
+  "historyIncluded",
+  "koreanHistoryReflected",
+  "secondForeignLanguageSubstitution",
+  "secondForeignLanguageOrClassicalChineseSubstitution",
+  "secondForeignNotApplied",
+  "excludedSubjects",
+  "excludedInquiryAlternates",
+  "excludedInquiryOptions",
+  "disallowedSubstitutions",
+  "inquiryAreas",
+  "inquiryChoiceAreas",
+  "inquiryOptions",
+  "inquiryAllowedTypes",
+  "inquiryTypes",
+  "inquiryArea",
+  "inquiryAreaChoices",
+  "allowedInquiryCombinations",
+  "mathOptions",
+  "mathChoices",
+  "mathSelectionRestricted",
+  "mathematicsAllowedIfCounted",
+  "requiredMathChoices",
+  "noPrescribedMathOrInquiryElective",
+  "koreanChooseOne",
+  "mathChooseOne",
+  "missingRequiredAreaGrade",
+  "mathGradeBoost",
+]);
+
+export const ALLOWED_CSAT_KEYS = new Set([
+  ...CSAT_CALCULATION_KEYS,
+  ...CSAT_NON_AFFECTING_KEYS,
+]);
+
+const ALLOWED_INQUIRY_OBJ_KEYS = new Set([
+  "allowed",
+  "count",
+  "aggregate",
+  "aggregation",
+  "rounding",
+  "excluded",
+  "restriction",
+  "eligibleStreams",
+  "selectedSubjectCount",
+  "subjectsRequiredIfCounted",
+  "singleSubjectNotCounted",
+  "requiredAttendanceCount",
+]);
+
+function extractSingleCsatSpec(v, inherited = null) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) {
+    return { ok: false, reason: "수능최저 구조가 객체 형식이 아니어 자동 계산 불가" };
+  }
+
+  const keys = Object.keys(v);
+  if (keys.length === 0) {
+    return { ok: false, reason: "수능최저 항목이 비어 있어 자동 계산 불가" };
+  }
+
+  // 1) 허용목록 외 항목이 하나라도 있으면 즉시 manual_check
+  const unknownKeys = keys.filter((k) => !ALLOWED_CSAT_KEYS.has(k));
+  if (unknownKeys.length > 0) {
+    return {
+      ok: false,
+      reason: `허용목록 외 항목(${unknownKeys.join(", ")}) 포함 — 요강 직접 확인 필요`,
+    };
+  }
+
+  // 2) applicable === false (해당없음 명시)
+  if (v.applicable === false) {
+    const onlyAppNote = keys.every((k) => k === "applicable" || k === "note");
+    if (onlyAppNote) {
+      return { ok: true, notApplicable: true, note: v.note || "수능최저학력기준 미적용" };
+    }
+    return { ok: false, reason: "applicable=false와 복합 항목이 혼재되어 직접 확인 필요" };
+  }
+  if (v.applicable !== undefined && v.applicable !== true) {
+    return { ok: false, reason: "applicable 값 형식 미지원" };
+  }
+
+  // 3) 메타/미반영 플래그 안전성 검증 및 선택과목별 등급 조정 규칙 처리
+  if (v.required === false) return { ok: false, reason: "required=false 예외 조건 직접 확인 필요" };
+  if (v.koreanHistoryNotCounted === false) return { ok: false, reason: "한국사 합산 예외(koreanHistoryNotCounted=false) 직접 확인 필요" };
+  if (v.koreanHistorySeparateFromSum === false) return { ok: false, reason: "한국사 합산 예외(koreanHistorySeparateFromSum=false) 직접 확인 필요" };
+  if (v.koreanHistoryScored === true) return { ok: false, reason: "한국사 합산 반영(koreanHistoryScored=true) 직접 확인 필요" };
+  if (v.koreanHistoryGradeUsedInThreshold === true) return { ok: false, reason: "한국사 최저 합산(koreanHistoryGradeUsedInThreshold=true) 직접 확인 필요" };
+  if (v.historyIncluded === true) return { ok: false, reason: "한국사 포함(historyIncluded=true) 직접 확인 필요" };
+  if (v.koreanHistoryReflected === true) return { ok: false, reason: "한국사 반영(koreanHistoryReflected=true) 직접 확인 필요" };
+  if (v.secondForeignLanguageSubstitution === true) return { ok: false, reason: "제2외국어·한문 탐구 대체 허용 — 직접 확인 필요" };
+  if (v.secondForeignLanguageOrClassicalChineseSubstitution === true) return { ok: false, reason: "제2외국어·한문 대체 허용 — 직접 확인 필요" };
+  if (v.secondForeignNotApplied === false) return { ok: false, reason: "제2외국어·한문 반영 예외 — 직접 확인 필요" };
+  if (v.mathGradeBoost === true) return { ok: false, reason: "수학 선택과목 등급 상향(mathGradeBoost=true) — 직접 확인 필요" };
+  if (v.mathSelectionRestricted === true) return { ok: false, reason: "수학 선택과목 제한(mathSelectionRestricted=true) — 직접 확인 필요" };
+  if (v.mathematicsRule !== undefined && v.mathematicsRule !== null) {
+    return { ok: false, reason: "수학 선택과목별 등급 조정(mathematicsRule) 자동 계산 불가 — 요강 직접 확인 필요" };
+  }
+  if (v.inquiryAdjustmentRule !== undefined && v.inquiryAdjustmentRule !== null) {
+    return { ok: false, reason: "탐구 계열별 등급 조정(inquiryAdjustmentRule) 자동 계산 불가 — 요강 직접 확인 필요" };
+  }
+
+  if (v.koreanHistorySeparateCutoff !== undefined && v.koreanHistorySeparateCutoff !== null && typeof v.koreanHistorySeparateCutoff !== "number") {
+    return { ok: false, reason: "한국사 별도 기준 형식 미지원" };
+  }
+  if (v.koreanHistoryGradeCutoff !== undefined && v.koreanHistoryGradeCutoff !== null && typeof v.koreanHistoryGradeCutoff !== "number") {
+    return { ok: false, reason: "한국사 등급 기준 형식 미지원" };
+  }
+
+  // 4) inquiry / scienceInquiry 하위 객체 허용목록 검증
+  for (const subKey of ["inquiry", "scienceInquiry"]) {
+    const sub = v[subKey];
+    if (sub && typeof sub === "object" && !Array.isArray(sub)) {
+      const badSub = Object.keys(sub).filter((sk) => !ALLOWED_INQUIRY_OBJ_KEYS.has(sk));
+      if (badSub.length > 0) {
+        return {
+          ok: false,
+          reason: `${subKey} 하위 미지원 항목(${badSub.join(", ")}) 포함 — 요강 직접 확인 필요`,
+        };
+      }
+    }
+  }
+
+  // 5) 별도 한국사/영어 기준
+  let koreanHistoryMaxGrade =
+    v.koreanHistoryMaxGrade ??
+    v.koreanHistoryGradeMax ??
+    v.historyMaxGrade ??
+    (typeof v.koreanHistorySeparateCutoff === "number" ? v.koreanHistorySeparateCutoff : null) ??
+    (typeof v.koreanHistoryGradeCutoff === "number" ? v.koreanHistoryGradeCutoff : null) ??
+    null;
+
+  let englishGradeMax = typeof v.englishGradeMax === "number" ? v.englishGradeMax : null;
+
+  // 6) anyOf 복합 OR 분기 처리 (각 분기도 동일 허용목록 통과 필수)
+  if (v.anyOf !== undefined) {
+    if (!Array.isArray(v.anyOf) || v.anyOf.length === 0) {
+      return { ok: false, reason: "anyOf 분기 목록이 비어 있어 직접 확인 필요" };
+    }
+    const inheritedCtx = {
+      inquiryRule: v.inquiryRule ?? inherited?.inquiryRule,
+      inquiryAggregation: v.inquiryAggregation ?? inherited?.inquiryAggregation,
+      inquiryScoring: v.inquiryScoring ?? inherited?.inquiryScoring,
+      inquirySelection: v.inquirySelection ?? inherited?.inquirySelection,
+      inquiryCount:
+        v.inquiryCountApplied ??
+        v.inquiryCount ??
+        v.inquiryScoredCount ??
+        inherited?.inquiryCount ??
+        null,
+      inquiryGradesCountIndividually:
+        v.inquiryGradesCountIndividually ?? inherited?.inquiryGradesCountIndividually ?? false,
+    };
+    const branches = [];
+    for (let i = 0; i < v.anyOf.length; i++) {
+      const bRes = extractSingleCsatSpec(v.anyOf[i], inheritedCtx);
+      if (!bRes.ok || bRes.notApplicable || bRes.isAnyOf) {
+        return {
+          ok: false,
+          reason: `anyOf 분기 ${i + 1} 자동 계산 불가: ${bRes.reason || "복합 구조"}`,
+        };
+      }
+      branches.push(bRes.spec);
+    }
+    return {
+      ok: true,
+      isAnyOf: true,
+      spec: {
+        isAnyOf: true,
+        branches,
+        englishGradeMax,
+        koreanHistoryMaxGrade,
+        caveats: Array.from(new Set(branches.flatMap((b) => b.caveats || []))),
+      },
+    };
+  }
+
+  // 7) 선택 영역 수(pickCount) 추출
   let pickCount =
     v.chooseCount ??
     v.pick ??
@@ -114,8 +404,20 @@ function extractCsatSpec(v) {
     v.numberCounted ??
     v.selectAreas ??
     v.requiredAreaCount ??
-    (v.requiredTop2SumMax != null ? 2 : null);
+    v.bestAreaCount ??
+    v.requiredBestAreas ??
+    v.requiredCount ??
+    v.bestDomains ??
+    v.bestDomainsIncludingRequired ??
+    v.selectCount ??
+    (v.requiredTop2SumMax != null ? 2 : null) ??
+    (v.requiredTop3SumMax != null ? 3 : null) ??
+    (v.atLeastOneAreaMaxGrade != null ? 1 : null) ??
+    (Array.isArray(v.allRequiredGradeSumAreas) && v.allRequiredGradeSumAreas.length > 0
+      ? v.allRequiredGradeSumAreas.length
+      : null);
 
+  // 8) 등급 합 상한(maxSum) 및 각 영역 상한(eachMaxGrade) 추출
   let maxSum =
     v.maxGradeSum ??
     v.maxSum ??
@@ -123,23 +425,37 @@ function extractCsatSpec(v) {
     v.sumGradesMax ??
     v.sumAtMost ??
     v.requiredTop2SumMax ??
+    v.requiredTop3SumMax ??
+    v.sumGradeMax ??
     null;
 
-  let koreanHistoryMaxGrade =
-    v.koreanHistoryMaxGrade ??
-    v.koreanHistoryGradeMax ??
-    v.historyMaxGrade ??
-    (typeof v.koreanHistorySeparateCutoff === "number" ? v.koreanHistorySeparateCutoff : null);
+  let eachMaxGrade =
+    v.eachMaxGrade ??
+    v.maxGradeEach ??
+    v.maxGradePerIncludedArea ??
+    v.atLeastOneAreaMaxGrade ??
+    null;
 
-  let englishGradeMax = typeof v.englishGradeMax === "number" ? v.englishGradeMax : null;
-
-  // standard 문자열(예: "국어, 수학, 영어, 탐구(사회/과학) 4개 영역 중 3개 영역 등급 합 9 이내이고 한국사 4등급 이내") 폴백 파싱
-  if ((pickCount == null || maxSum == null) && typeof v.standard === "string") {
-    const m = v.standard.match(/(\d+)\s*개\s*영역\s*등급\s*합\s*(\d+)\s*이내/);
-    if (m) {
-      if (pickCount == null) pickCount = Number(m[1]);
-      if (maxSum == null) maxSum = Number(m[2]);
+  if (eachMaxGrade == null && (v.maxGrade != null || v.gradeMax != null)) {
+    const mg = v.maxGrade ?? v.gradeMax;
+    if (pickCount === 1 && typeof mg === "number" && Number.isFinite(mg)) {
+      eachMaxGrade = mg;
+    } else {
+      return { ok: false, reason: "maxGrade/gradeMax와 복수 영역 조합 해석 불확실 — 직접 확인 필요" };
     }
+  }
+
+  // 9) standard 문자열 패턴 엄격 검증 (서강대 등 명시 패턴만 허용)
+  if (v.standard !== undefined) {
+    if (typeof v.standard !== "string") {
+      return { ok: false, reason: "standard 항목이 문자열이 아니어 직접 확인 필요" };
+    }
+    const m = v.standard.match(/(\d+)\s*개\s*영역\s*등급\s*합\s*(\d+)\s*이내/);
+    if (!m) {
+      return { ok: false, reason: "standard 문장에서 등급 합 기준을 정확히 추출할 수 없어 직접 확인 필요" };
+    }
+    if (pickCount == null) pickCount = Number(m[1]);
+    if (maxSum == null) maxSum = Number(m[2]);
     if (koreanHistoryMaxGrade == null) {
       const hm = v.standard.match(/한국사\s*(\d+)\s*등급\s*이내/);
       if (hm) koreanHistoryMaxGrade = Number(hm[1]);
@@ -150,48 +466,82 @@ function extractCsatSpec(v) {
     }
   }
 
-  const rawAreaList =
-    v.areas ??
-    v.eligibleDomains ??
-    v.scoringAreas ??
-    v.availableAreas ??
-    v.eligiblePool ??
-    v.eligibleAreas ??
-    null;
+  // 핵심 가드: 영어/한국사만 읽히고 영역 합/각 영역 상한을 못 읽었으면 절대 충족 불가 -> manual_check!
+  const hasMainRule =
+    typeof pickCount === "number" &&
+    Number.isFinite(pickCount) &&
+    pickCount > 0 &&
+    ((typeof maxSum === "number" && Number.isFinite(maxSum)) ||
+      (typeof eachMaxGrade === "number" && Number.isFinite(eachMaxGrade)));
+
+  if (!hasMainRule) {
+    return {
+      ok: false,
+      reason: "영역 등급 합 또는 각 영역 등급 기준 미확인(영어·한국사 단독 판정 금지) — 요강 직접 확인 필요",
+    };
+  }
+
+  // 10) 반영 가능 영역 집합(eligibleAreas) 추출
+  const rawAreaLists = [
+    v.areas,
+    v.eligibleDomains,
+    v.scoringAreas,
+    v.availableAreas,
+    v.eligiblePool,
+    v.eligibleAreas,
+    v.domains,
+    v.pool,
+    v.allRequiredGradeSumAreas,
+    v.fixedDomains,
+    v.requiredDomains,
+    v.choiceDomains,
+  ].filter(Array.isArray);
 
   const eligibleSet = new Set();
-  if (Array.isArray(rawAreaList)) {
-    for (const a of rawAreaList) {
+  const rawAreaTokens = [];
+  for (const list of rawAreaLists) {
+    for (const a of list) {
+      rawAreaTokens.push(String(a));
       const k = normalizeAreaName(a);
       if (k && k !== "hist") eligibleSet.add(k);
     }
-  } else if (typeof v.standard === "string") {
+  }
+  if (eligibleSet.size === 0 && typeof v.standard === "string") {
     if (v.standard.includes("국어")) eligibleSet.add("kor");
     if (v.standard.includes("수학")) eligibleSet.add("math");
     if (v.standard.includes("영어")) eligibleSet.add("eng");
     if (v.standard.includes("탐구")) eligibleSet.add("inq");
   }
-  if (eligibleSet.size === 0 && pickCount != null && maxSum != null) {
-    eligibleSet.add("kor");
-    eligibleSet.add("math");
-    eligibleSet.add("eng");
-    eligibleSet.add("inq");
+  if (eligibleSet.size === 0) {
+    return { ok: false, reason: "반영 영역 목록 미확인 — 요강 직접 확인 필요" };
   }
 
+  // 11) 필수 포함 영역(mustInclude) 추출
   const mustIncludeSet = new Set();
   if (typeof v.mustIncludeArea === "string") {
     const k = normalizeAreaName(v.mustIncludeArea);
     if (k) mustIncludeSet.add(k);
   }
-  for (const arr of [v.mustIncludeAreas, v.requiredInSum, v.requiredInCount]) {
+  for (const arr of [
+    v.mustIncludeAreas,
+    v.requiredInSum,
+    v.requiredInCount,
+    v.mustCountAreas,
+    v.requiredWithinCount,
+    v.requiredIncludedAreas,
+    v.mandatoryAmongSelected,
+    v.requiredDomains,
+    v.allRequiredGradeSumAreas,
+    v.fixedDomains,
+  ]) {
     if (Array.isArray(arr)) {
       for (const a of arr) {
         const k = normalizeAreaName(a);
-        if (k) mustIncludeSet.add(k);
+        if (k && k !== "hist") mustIncludeSet.add(k);
       }
     }
   }
-  if (v.inquiryRequiredInSum === true) {
+  if (v.inquiryRequiredInSum === true || v.scienceInquiryMustBeAmongThree === true) {
     mustIncludeSet.add("inq");
   }
 
@@ -203,85 +553,189 @@ function extractCsatSpec(v) {
     }
   }
 
+  const atMostOneOf = [];
+  if (v.atMostOneOfAreas !== undefined) {
+    if (!Array.isArray(v.atMostOneOfAreas) || v.atMostOneOfAreas.length < 2) {
+      return { ok: false, reason: "atMostOneOfAreas 형식 미지원 — 요강 직접 확인 필요" };
+    }
+    for (const rawItem of v.atMostOneOfAreas) {
+      const s = String(rawItem || "").replace(/\s+/g, "");
+      if (s.includes("사회탐구") || s.includes("과학탐구") || s.includes("직업탐구")) {
+        return {
+          ok: false,
+          reason: `atMostOneOfAreas(${v.atMostOneOfAreas.join("·")})에 탐구 계열(사회/과학) 구분 필요 — 요강 직접 확인 필요`,
+        };
+      }
+      const k = normalizeAreaName(s);
+      if (!k || k === "hist") {
+        return { ok: false, reason: `atMostOneOfAreas(${rawItem}) 영역 해석 불가 — 요강 직접 확인 필요` };
+      }
+      if (!atMostOneOf.includes(k)) atMostOneOf.push(k);
+    }
+  }
+
+  // 12) 탐구 반영 과목 수 및 산정 방식 엄격 추출 (추측 금지!)
   let inquiryCount =
     v.inquiryCountApplied ??
     v.inquiryCount ??
     v.inquiryScoredCount ??
     v.inquiryGradeAverageSubjectCount ??
+    v.inquiryChooseBestCount ??
+    v.inquiryAppliedCount ??
+    v.inquiryTopSubjectCount ??
+    v.inquirySubjectsCount ??
+    v.inquirySubjectCount ??
+    v.inquirySubjectCountIfSelected ??
+    v.inquirySubjectsIfUsed ??
+    v.scienceInquiryScoredCount ??
     v.inquiry?.count ??
     v.inquiry?.selectedSubjectCount ??
+    v.inquiry?.subjectsRequiredIfCounted ??
     v.scienceInquiry?.count ??
+    inherited?.inquiryCount ??
     null;
 
-  const aggText = [
+  const aggParts = [
     typeof v.inquiryAggregation === "string" ? v.inquiryAggregation : "",
     typeof v.inquiryRule === "string" ? v.inquiryRule : "",
+    typeof v.inquiryScoring === "string" ? v.inquiryScoring : "",
     typeof v.inquirySelection === "string" ? v.inquirySelection : "",
+    typeof v.scienceInquiryAggregation === "string" ? v.scienceInquiryAggregation : "",
     typeof v.inquiry === "string" ? v.inquiry : "",
     typeof v.inquiry?.aggregate === "string" ? v.inquiry.aggregate : "",
+    typeof v.inquiry?.aggregation === "string" ? v.inquiry.aggregation : "",
+    typeof v.inquiry?.rounding === "string" ? v.inquiry.rounding : "",
     typeof v.scienceInquiry?.aggregate === "string" ? v.scienceInquiry.aggregate : "",
-    Array.isArray(rawAreaList) ? rawAreaList.join(" ") : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    typeof inherited?.inquiryRule === "string" ? inherited.inquiryRule : "",
+    typeof inherited?.inquiryAggregation === "string" ? inherited.inquiryAggregation : "",
+    typeof inherited?.inquiryScoring === "string" ? inherited.inquiryScoring : "",
+    typeof inherited?.inquirySelection === "string" ? inherited.inquirySelection : "",
+    ...rawAreaTokens,
+  ].filter(Boolean);
+  const aggText = aggParts.join(" ");
 
-  if (inquiryCount == null && /2\s*과목\s*평균/.test(aggText)) inquiryCount = 2;
-  if (inquiryCount == null && /(상위\s*1|1\s*과목|best)/i.test(aggText)) inquiryCount = 1;
+  let inquiryMode = null;
+  if (eligibleSet.has("inq")) {
+    // 비표준·특수 탐구 조건 즉시 차단
+    if (/두\s*과목\s*모두\s*\d+\s*등급|우수한\s*등급/.test(aggText)) {
+      return { ok: false, reason: `특수 탐구 조건(${aggText.slice(0, 40)}) 자동 계산 미지원 — 요강 직접 확인 필요` };
+    }
 
-  let inquiryMode = "best1";
-  if (/개별\s*과목|평균\s*아님/.test(aggText)) {
-    inquiryMode = "individual";
-  } else if (inquiryCount === 2) {
-    if (/절사|trunc/i.test(aggText)) inquiryMode = "avg2_floor";
-    else if (/반올림|round/i.test(aggText)) inquiryMode = "avg2_round";
-    else inquiryMode = "avg2_exact";
+    const isIndividual =
+      v.inquiryGradesCountIndividually === true ||
+      inherited?.inquiryGradesCountIndividually === true ||
+      /개별\s*과목|평균\s*아님|평균하지\s*않음/.test(aggText) ||
+      (rawAreaTokens.some((t) => t.includes("탐구1")) && rawAreaTokens.some((t) => t.includes("탐구2")));
+
+    if (isIndividual) {
+      inquiryMode = "individual";
+    } else {
+      if (inquiryCount == null) {
+        if (/2\s*과목\s*평균|두\s*과목\s*평균|두\s*과목\s*등급\s*평균|average|산술평균/i.test(aggText)) {
+          inquiryCount = 2;
+        } else if (/(상위\s*1|1\s*개?\s*과목|우수\s*1\s*과목|최상위\s*1|best)/i.test(aggText)) {
+          inquiryCount = 1;
+        }
+      }
+
+      if (inquiryCount === 1) {
+        inquiryMode = "best1";
+      } else if (inquiryCount === 2) {
+        const hasNoTruncate =
+          v.truncateDecimals === false ||
+          v.inquiryAverageFloor === false ||
+          /미절사|절사\s*없음|절사·반올림\s*없음|반올림·절사\s*없음|버림\s*없음|소수점\s*이하\s*포함|소수\s*유지/.test(aggText);
+        const hasFloor =
+          !hasNoTruncate &&
+          (v.inquiryAverageFloor === true ||
+            v.truncateDecimals === true ||
+            /절사|버림|trunc/i.test(aggText));
+        const hasRound = !hasNoTruncate && /반올림|round/i.test(aggText);
+        const hasAvgCue =
+          v.inquiryGradeAverageSubjectCount === 2 ||
+          v.inquiryAverageFloor != null ||
+          v.truncateDecimals != null ||
+          /평균|average|mean|산술평균/i.test(aggText);
+
+        if (!hasAvgCue) {
+          return {
+            ok: false,
+            reason: "탐구 2과목 산정 방식(평균/절사/개별) 미명시 — 추측 금지(직접 확인 필요)",
+          };
+        }
+        if (hasFloor) inquiryMode = "avg2_floor";
+        else if (hasRound) inquiryMode = "avg2_round";
+        else inquiryMode = "avg2_exact";
+      } else {
+        return {
+          ok: false,
+          reason: "탐구 반영 과목 수 및 평균 방식 미명시 — 추측 금지(직접 확인 필요)",
+        };
+      }
+    }
   }
 
-  const englishConversion =
-    v.englishGradeConversion && typeof v.englishGradeConversion === "object"
-      ? v.englishGradeConversion
-      : typeof v.englishNote === "string" && /영어\s*1[·,]2등급을\s*1등급/.test(v.englishNote)
-        ? { "2": 1 }
-        : null;
+  // 13) 영어 환산 검증
+  let englishConversion = null;
+  if (v.englishGradeConversion !== undefined) {
+    if (v.englishGradeConversion && typeof v.englishGradeConversion === "object" && !Array.isArray(v.englishGradeConversion)) {
+      englishConversion = v.englishGradeConversion;
+    } else {
+      return { ok: false, reason: "englishGradeConversion 형식 미지원" };
+    }
+  } else if (v.englishCountsAsGradeOne !== undefined) {
+    if (Array.isArray(v.englishCountsAsGradeOne) && v.englishCountsAsGradeOne.every((n) => typeof n === "number")) {
+      englishConversion = {};
+      for (const n of v.englishCountsAsGradeOne) englishConversion[String(n)] = 1;
+    } else {
+      return { ok: false, reason: "englishCountsAsGradeOne 형식 미지원" };
+    }
+  } else if (v.englishNote !== undefined) {
+    if (typeof v.englishNote === "string" && /영어\s*1[·,]2등급을\s*1등급/.test(v.englishNote)) {
+      englishConversion = { "2": 1 };
+    } else {
+      return { ok: false, reason: `englishNote(${String(v.englishNote)}) 자동 환산 미지원` };
+    }
+  }
 
   const caveats = [];
-  if (Array.isArray(v.mathOptions) && v.mathOptions.length > 0 && !v.mathOptions.some((m) => String(m).includes("확률"))) {
-    caveats.push(`수학 지정 선택과목(${v.mathOptions.join("·")}) 조건을 별도로 확인하세요.`);
+  const mathOptArr = v.mathOptions || v.mathChoices || v.mathematicsAllowedIfCounted || v.requiredMathChoices || v.mathChooseOne;
+  if (Array.isArray(mathOptArr) && mathOptArr.length > 0 && !mathOptArr.some((m) => String(m).includes("확률"))) {
+    caveats.push(`수학 지정 선택과목(${mathOptArr.join("·")}) 조건을 별도로 확인하세요.`);
   }
   const inqOnlySci =
     (Array.isArray(v.inquiryAreas) && v.inquiryAreas.length === 1 && String(v.inquiryAreas[0]).includes("과학")) ||
     (Array.isArray(v.inquiryOptions) && v.inquiryOptions.length === 1 && String(v.inquiryOptions[0]).includes("과학")) ||
+    (Array.isArray(v.inquiryChoiceAreas) && v.inquiryChoiceAreas.length === 1 && String(v.inquiryChoiceAreas[0]).includes("과학")) ||
+    (typeof v.inquiryArea === "string" && v.inquiryArea.includes("과학") && !v.inquiryArea.includes("사회")) ||
+    (Array.isArray(v.inquiry?.allowed) && v.inquiry.allowed.length === 1 && String(v.inquiry.allowed[0]).includes("과학")) ||
     Boolean(v.scienceInquiry) ||
-    (Array.isArray(rawAreaList) && rawAreaList.some((x) => String(x).includes("과학탐구")) && !rawAreaList.some((x) => String(x).includes("사회")));
+    (rawAreaTokens.some((x) => x.includes("과학탐구")) && !rawAreaTokens.some((x) => x.includes("사회")));
   if (inqOnlySci) {
     caveats.push("과학탐구 지정 조건이 포함되어 있어 응시 과목 계열을 별도로 확인하세요.");
   }
-  if (v.ifMathChoiceProbabilityAndStatistics) {
-    caveats.push(`확률과 통계 선택 시 예외 규정(${String(v.ifMathChoiceProbabilityAndStatistics)})을 확인하세요.`);
-  }
-  if (v.socialInquiryAllowedIfMinimumMetWithKoreanEnglishMath) {
-    caveats.push("국·영·수로 최저 충족 시 사탐 허용 등 예외 조항을 요강 원문에서 확인하세요.");
-  }
-
-  const hasAnyRule =
-    (typeof pickCount === "number" && Number.isFinite(pickCount) && pickCount > 0 && typeof maxSum === "number" && Number.isFinite(maxSum)) ||
-    englishGradeMax != null ||
-    koreanHistoryMaxGrade != null;
-
-  if (!hasAnyRule) return null;
 
   return {
-    pickCount: typeof pickCount === "number" && Number.isFinite(pickCount) ? pickCount : null,
-    maxSum: typeof maxSum === "number" && Number.isFinite(maxSum) ? maxSum : null,
-    eligibleAreas: Array.from(eligibleSet),
-    mustInclude: Array.from(mustIncludeSet),
-    atLeastOneOf,
-    inquiryCount,
-    inquiryMode,
-    englishGradeMax,
-    englishConversion,
-    koreanHistoryMaxGrade,
-    caveats,
+    ok: true,
+    isAnyOf: false,
+    spec: {
+      pickCount,
+      maxSum: typeof maxSum === "number" && Number.isFinite(maxSum) ? maxSum : null,
+      eachMaxGrade: typeof eachMaxGrade === "number" && Number.isFinite(eachMaxGrade) ? eachMaxGrade : null,
+      eligibleAreas: Array.from(eligibleSet),
+      mustInclude: Array.from(mustIncludeSet),
+      atLeastOneOf,
+      atMostOneOf,
+      inquiryCount,
+      inquiryMode,
+      inquiryCannotSplit: v.inquirySubjectsCannotCountAsSeparateAreas === true,
+      inquiryRequiredAttendance:
+        typeof v.inquiry?.requiredAttendanceCount === "number" ? v.inquiry.requiredAttendanceCount : null,
+      englishGradeMax,
+      englishConversion,
+      koreanHistoryMaxGrade,
+      caveats,
+    },
   };
 }
 
@@ -302,15 +756,228 @@ function getAllCombinations(arr, k) {
   return result;
 }
 
+function formatBranchSummary(spec) {
+  const parts = [];
+  const areaNames = spec.eligibleAreas.map((a) => AREA_KO[a] || a).join("·");
+  if (spec.pickCount != null && spec.maxSum != null && spec.eachMaxGrade != null) {
+    parts.push(`${areaNames} 중 ${spec.pickCount}개 영역 합 ${spec.maxSum} 이내(각 ${spec.eachMaxGrade}등급 이내)`);
+  } else if (spec.pickCount != null && spec.maxSum != null) {
+    parts.push(`${areaNames} 중 ${spec.pickCount}개 영역 합 ${spec.maxSum} 이내`);
+  } else if (spec.pickCount != null && spec.eachMaxGrade != null) {
+    parts.push(`${areaNames} 중 ${spec.pickCount}개 영역 각 ${spec.eachMaxGrade}등급 이내`);
+  }
+  if (spec.mustInclude.length > 0) {
+    parts.push(`필수 포함: ${spec.mustInclude.map((a) => AREA_KO[a] || a).join("·")}`);
+  }
+  if (spec.atLeastOneOf.length > 0) {
+    parts.push(`${spec.atLeastOneOf.map((a) => AREA_KO[a] || a).join("·")} 중 최소 1개 포함`);
+  }
+  if (spec.atMostOneOf?.length > 1) {
+    parts.push(`${spec.atMostOneOf.map((a) => AREA_KO[a] || a).join("·")} 중 최대 1개 포함`);
+  }
+  return parts.join(" / ");
+}
+
+function evaluateSingleBranchGrades(spec, g) {
+  const candidates = [];
+  const missingInputs = [];
+
+  for (const area of spec.eligibleAreas) {
+    if (area === "kor" && g.kor !== null) {
+      candidates.push({ area: "kor", label: "국어", grade: g.kor });
+    } else if (area === "math" && g.math !== null) {
+      candidates.push({ area: "math", label: "수학", grade: g.math });
+    } else if (area === "eng" && g.eng !== null) {
+      const conv = spec.englishConversion?.[String(g.eng)];
+      const effEng = typeof conv === "number" ? conv : g.eng;
+      candidates.push({
+        area: "eng",
+        label: effEng !== g.eng ? `영어(${g.eng}→${effEng}환산)` : "영어",
+        grade: effEng,
+      });
+    } else if (area === "inq") {
+      if (spec.inquiryMode === "individual") {
+        if (g.inq1 !== null) candidates.push({ area: "inq", label: "탐구1", grade: g.inq1 });
+        if (g.inq2 !== null) candidates.push({ area: "inq", label: "탐구2", grade: g.inq2 });
+      } else if (
+        spec.inquiryMode === "avg2_floor" ||
+        spec.inquiryMode === "avg2_round" ||
+        spec.inquiryMode === "avg2_exact"
+      ) {
+        if (g.inq1 !== null && g.inq2 !== null) {
+          const rawAvg = (g.inq1 + g.inq2) / 2;
+          const aggGrade =
+            spec.inquiryMode === "avg2_floor"
+              ? Math.floor(rawAvg)
+              : spec.inquiryMode === "avg2_round"
+                ? Math.round(rawAvg)
+                : round2(rawAvg);
+          candidates.push({ area: "inq", label: "탐구(2과목)", grade: aggGrade });
+        } else if (g.inq1 !== null || g.inq2 !== null) {
+          missingInputs.push("탐구 2과목 모두(2과목 평균 기준)");
+        }
+      } else if (spec.inquiryMode === "best1") {
+        const inqVals = [g.inq1, g.inq2].filter((x) => x !== null);
+        if (inqVals.length > 0) {
+          candidates.push({ area: "inq", label: "탐구(상위1)", grade: Math.min(...inqVals) });
+        }
+      }
+    }
+  }
+
+  for (const reqArea of spec.mustInclude) {
+    if (!candidates.some((c) => c.area === reqArea)) {
+      missingInputs.push(`${AREA_KO[reqArea] || reqArea}(필수 포함 영역)`);
+    }
+  }
+  if (spec.atLeastOneOf.length > 0 && !candidates.some((c) => spec.atLeastOneOf.includes(c.area))) {
+    missingInputs.push(`${spec.atLeastOneOf.map((a) => AREA_KO[a] || a).join(" 또는 ")}(필수 영역)`);
+  }
+
+  const combos = getAllCombinations(candidates, spec.pickCount).filter((combo) => {
+    for (const reqArea of spec.mustInclude) {
+      if (!combo.some((c) => c.area === reqArea)) return false;
+    }
+    if (spec.atLeastOneOf.length > 0) {
+      if (!combo.some((c) => spec.atLeastOneOf.includes(c.area))) return false;
+    }
+    if (spec.atMostOneOf && spec.atMostOneOf.length > 1) {
+      const overlap = combo.filter((c) => spec.atMostOneOf.includes(c.area)).length;
+      if (overlap > 1) return false;
+    }
+    if (spec.inquiryCannotSplit) {
+      const inqCountInCombo = combo.filter((c) => c.area === "inq").length;
+      if (inqCountInCombo > 1) return false;
+    }
+    return true;
+  });
+
+  if (combos.length === 0) {
+    missingInputs.push(`선택 영역 ${spec.pickCount}개 이상 등급`);
+    return {
+      status: "need_input",
+      bestSum: null,
+      chosenAreas: [],
+      missingInputs: Array.from(new Set(missingInputs)),
+      failureText: "",
+      checkText: "",
+    };
+  }
+
+  // 각 영역 상한(eachMaxGrade) 및 합 상한(maxSum) 동시 판정
+  let passingCombo = null;
+  let passingSum = Infinity;
+  let bestAnyCombo = combos[0];
+  let bestAnySum = combos[0].reduce((acc, c) => acc + c.grade, 0);
+  let bestAnyMax = Math.max(...combos[0].map((c) => c.grade));
+
+  for (const combo of combos) {
+    const s = round2(combo.reduce((acc, c) => acc + c.grade, 0));
+    const mx = Math.max(...combo.map((c) => c.grade));
+    const sumOk = spec.maxSum == null || s <= spec.maxSum + 1e-9;
+    const eachOk = spec.eachMaxGrade == null || mx <= spec.eachMaxGrade + 1e-9;
+    if (sumOk && eachOk) {
+      if (s < passingSum) {
+        passingSum = s;
+        passingCombo = combo;
+      }
+    }
+    if (spec.eachMaxGrade != null && spec.maxSum == null) {
+      if (mx < bestAnyMax || (mx === bestAnyMax && s < bestAnySum)) {
+        bestAnyMax = mx;
+        bestAnySum = s;
+        bestAnyCombo = combo;
+      }
+    } else if (s < bestAnySum) {
+      bestAnySum = s;
+      bestAnyMax = mx;
+      bestAnyCombo = combo;
+    }
+  }
+
+  if (passingCombo) {
+    const chosenAreas = passingCombo.map((c) => `${c.label} ${c.grade}등급`);
+    const checkText =
+      spec.eachMaxGrade != null && spec.maxSum == null
+        ? `${spec.pickCount}개 영역 각 ${spec.eachMaxGrade}등급 이내 충족 (${chosenAreas.join(", ")})`
+        : `최적 ${spec.pickCount}개 합 ${passingSum} ≤ ${spec.maxSum} (${chosenAreas.join(" + ")})`;
+    return {
+      status: "met",
+      bestSum: passingSum,
+      chosenAreas,
+      missingInputs: [],
+      failureText: "",
+      checkText,
+    };
+  }
+
+  // 아직 미입력 영역이 남아있으면 충족 가능성이 남아 있으므로 need_input (단, 모든 반영 가능 영역이 입력되었으면 확정 not_met)
+  const hasUnenteredEligible = spec.eligibleAreas.some((area) => {
+    if (area === "kor") return g.kor === null;
+    if (area === "math") return g.math === null;
+    if (area === "eng") return g.eng === null;
+    if (area === "inq") {
+      if (spec.inquiryMode === "individual" || spec.inquiryMode === "avg2_floor" || spec.inquiryMode === "avg2_round" || spec.inquiryMode === "avg2_exact") {
+        return g.inq1 === null || g.inq2 === null;
+      }
+      return g.inq1 === null && g.inq2 === null;
+    }
+    return false;
+  });
+
+  if (hasUnenteredEligible) {
+    const unenteredNames = spec.eligibleAreas
+      .filter((area) => {
+        if (area === "kor") return g.kor === null;
+        if (area === "math") return g.math === null;
+        if (area === "eng") return g.eng === null;
+        if (area === "inq") {
+          if (spec.inquiryMode === "individual" || spec.inquiryMode?.startsWith("avg2")) {
+            return g.inq1 === null || g.inq2 === null;
+          }
+          return g.inq1 === null && g.inq2 === null;
+        }
+        return false;
+      })
+      .map((a) => AREA_KO[a] || a);
+    return {
+      status: "need_input",
+      bestSum: bestAnySum,
+      chosenAreas: bestAnyCombo.map((c) => `${c.label} ${c.grade}등급`),
+      missingInputs: Array.from(new Set([...missingInputs, `${unenteredNames.join("·")} 등급`])),
+      failureText: "",
+      checkText: "",
+    };
+  }
+
+  const chosenAreas = bestAnyCombo.map((c) => `${c.label} ${c.grade}등급`);
+  const failureText =
+    spec.eachMaxGrade != null && spec.maxSum == null
+      ? `최적 ${spec.pickCount}개 영역 중 최고 등급 ${bestAnyMax}등급 (${chosenAreas.join(", ")}) > 각 ${spec.eachMaxGrade}등급 이내 미충족`
+      : `최적 ${spec.pickCount}개 합 ${bestAnySum} (${chosenAreas.join(" + ")}) > 기준 ${spec.maxSum}`;
+  return {
+    status: "not_met",
+    bestSum: bestAnySum,
+    chosenAreas,
+    missingInputs: [],
+    failureText,
+    checkText: "",
+  };
+}
+
 /**
  * 2027 공식 요강 csatMinimum 항목과 학생 수능 과목별 등급을 결정론적으로 대조한다.
- * - 과목별 등급이 입력되지 않은 상태에서 백분위만으로 등급을 추측·생성하지 않는다!
+ * - 허용목록(ALLOWED_CSAT_KEYS) 밖 항목이 하나라도 있으면 추측하지 않고 manual_check를 반환한다.
+ * - 영어/한국사만 읽히고 영역 합·각 등급 기준을 못 읽으면 절대 met을 반환하지 않는다.
+ * - 탐구 과목 수·평균 방식이 없으면 추측하지 않고 manual_check를 반환한다.
+ * - 과목별 등급이 입력되지 않은 상태에서 백분위만으로 등급을 추측·생성하지 않는다.
  */
 export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
   if (!csatFact || csatFact.status === "unknown") {
     return {
       status: "unknown",
       label: "수능최저 미확인",
+      reason: "2027 요강 데이터에 수능최저 기준 미확인",
       ruleSummary: csatFact?.summaryLines?.[0] || "2027 모집요강 원문 확인 필요",
       detail: "2027 요강 데이터에 수능최저 기준이 확인되지 않아 충족 여부를 계산할 수 없어요.",
       met: null,
@@ -325,6 +992,7 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
     return {
       status: "not_applicable",
       label: "수능최저 미적용",
+      reason: "수능최저학력기준 미적용 전형",
       ruleSummary: csatFact.summaryLines?.[0] || "수능최저학력기준 없음",
       detail: "2027 공식 요강상 수능최저학력기준이 적용되지 않는 전형이에요.",
       met: true,
@@ -336,13 +1004,14 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
   }
 
   const ruleSummary = (csatFact.summaryLines || []).join(" · ") || "요강 원문 확인";
-  const spec = extractCsatSpec(csatFact.value);
-  if (!spec) {
+  const parsed = extractSingleCsatSpec(csatFact.value);
+  if (!parsed.ok) {
     return {
       status: "manual_check",
       label: "요강 직접 확인 필요",
+      reason: parsed.reason,
       ruleSummary,
-      detail: "복합·특수 형식의 수능최저 규정이라 자동 계산 대신 요강 원문을 직접 대조해야 해요.",
+      detail: `${parsed.reason}. 자동 계산으로 충족을 단정하지 않고 요강 원문 직접 확인을 안내해요.`,
       met: null,
       bestSum: null,
       requiredSum: null,
@@ -351,6 +1020,22 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
     };
   }
 
+  if (parsed.notApplicable) {
+    return {
+      status: "not_applicable",
+      label: "수능최저 미적용",
+      reason: parsed.note || "수능최저학력기준 없음(applicable=false)",
+      ruleSummary: parsed.note || ruleSummary,
+      detail: "2027 공식 요강상 해당 모집단위는 수능최저학력기준이 적용되지 않아요.",
+      met: true,
+      bestSum: null,
+      requiredSum: null,
+      chosenAreas: [],
+      caveats: csatFact.note ? [csatFact.note] : [],
+    };
+  }
+
+  const spec = parsed.spec;
   const g = {
     kor: parseOptionalGrade(csatGrades?.kor),
     math: parseOptionalGrade(csatGrades?.math),
@@ -362,13 +1047,11 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
 
   const hasAnyCsatInput = Object.values(g).some((v) => v !== null);
   const requirementParts = [];
-  if (spec.pickCount != null && spec.maxSum != null) {
-    requirementParts.push(
-      `${spec.eligibleAreas.map((a) => AREA_KO[a] || a).join("·")} 중 ${spec.pickCount}개 영역 합 ${spec.maxSum} 이내`
-    );
-  }
-  if (spec.mustInclude.length > 0) {
-    requirementParts.push(`필수 포함: ${spec.mustInclude.map((a) => AREA_KO[a] || a).join("·")}`);
+  if (spec.isAnyOf) {
+    requirementParts.push(`다음 중 하나 충족: ${spec.branches.map(formatBranchSummary).join(" 또는 ")}`);
+  } else {
+    const bs = formatBranchSummary(spec);
+    if (bs) requirementParts.push(bs);
   }
   if (spec.englishGradeMax != null) {
     requirementParts.push(`영어 ${spec.englishGradeMax}등급 이내`);
@@ -382,11 +1065,12 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
     return {
       status: "need_input",
       label: "과목별 수능 등급 미입력",
+      reason: "과목별 수능 등급 미입력",
       ruleSummary: conciseRule,
       detail: `기준(${conciseRule}) 충족 여부를 계산하려면 국·수·영·탐·한국사 등급을 입력해 주세요. (평균 백분위만으로 과목별 등급을 추측하지 않아요.)`,
       met: null,
       bestSum: null,
-      requiredSum: spec.maxSum,
+      requiredSum: spec.isAnyOf ? null : spec.maxSum,
       chosenAreas: [],
       caveats: spec.caveats,
     };
@@ -418,113 +1102,68 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
     }
   }
 
-  // 3) 영역 등급 합 기준
+  // 3) 본 기준 (단일 또는 anyOf)
   let bestSum = null;
   let chosenAreas = [];
-  if (spec.pickCount != null && spec.maxSum != null) {
-    const candidates = [];
-    for (const area of spec.eligibleAreas) {
-      if (area === "kor" && g.kor !== null) {
-        candidates.push({ area: "kor", label: "국어", grade: g.kor });
-      } else if (area === "math" && g.math !== null) {
-        candidates.push({ area: "math", label: "수학", grade: g.math });
-      } else if (area === "eng" && g.eng !== null) {
-        const conv = spec.englishConversion?.[String(g.eng)];
-        const effEng = typeof conv === "number" ? conv : g.eng;
-        candidates.push({
-          area: "eng",
-          label: effEng !== g.eng ? `영어(${g.eng}→${effEng}환산)` : "영어",
-          grade: effEng,
-        });
-      } else if (area === "inq") {
-        if (spec.inquiryMode === "individual") {
-          if (g.inq1 !== null) candidates.push({ area: "inq", label: "탐구1", grade: g.inq1 });
-          if (g.inq2 !== null) candidates.push({ area: "inq", label: "탐구2", grade: g.inq2 });
-        } else if (spec.inquiryMode === "avg2_floor" || spec.inquiryMode === "avg2_round" || spec.inquiryMode === "avg2_exact") {
-          if (g.inq1 !== null && g.inq2 !== null) {
-            const rawAvg = (g.inq1 + g.inq2) / 2;
-            const aggGrade =
-              spec.inquiryMode === "avg2_floor"
-                ? Math.floor(rawAvg)
-                : spec.inquiryMode === "avg2_round"
-                  ? Math.round(rawAvg)
-                  : round2(rawAvg);
-            candidates.push({ area: "inq", label: "탐구(2과목)", grade: aggGrade });
-          } else if (g.inq1 !== null || g.inq2 !== null) {
-            missingInputs.push("탐구 2과목 모두(2과목 평균 기준)");
-          }
-        } else {
-          const inqVals = [g.inq1, g.inq2].filter((x) => x !== null);
-          if (inqVals.length > 0) {
-            candidates.push({ area: "inq", label: "탐구(상위1)", grade: Math.min(...inqVals) });
-          }
-        }
-      }
-    }
+  let requiredSum = spec.isAnyOf ? null : spec.maxSum;
 
-    // 필수 포함 영역 누락 확인
-    for (const reqArea of spec.mustInclude) {
-      if (!candidates.some((c) => c.area === reqArea)) {
-        missingInputs.push(`${AREA_KO[reqArea] || reqArea}(필수 포함 영역)`);
+  if (spec.isAnyOf) {
+    const branchResults = spec.branches.map((b) => ({ b, res: evaluateSingleBranchGrades(b, g) }));
+    const metBranch = branchResults.find((x) => x.res.status === "met");
+    if (metBranch) {
+      bestSum = metBranch.res.bestSum;
+      chosenAreas = metBranch.res.chosenAreas;
+      requiredSum = metBranch.b.maxSum;
+      checks.push(metBranch.res.checkText);
+    } else if (branchResults.some((x) => x.res.status === "need_input")) {
+      for (const x of branchResults) {
+        if (x.res.status === "need_input") missingInputs.push(...x.res.missingInputs);
       }
-    }
-
-    const combos = getAllCombinations(candidates, spec.pickCount).filter((combo) => {
-      for (const reqArea of spec.mustInclude) {
-        if (!combo.some((c) => c.area === reqArea)) return false;
-      }
-      if (spec.atLeastOneOf.length > 0) {
-        if (!combo.some((c) => spec.atLeastOneOf.includes(c.area))) return false;
-      }
-      return true;
-    });
-
-    if (combos.length === 0) {
-      missingInputs.push(`선택 영역 ${spec.pickCount}개 이상 등급`);
     } else {
-      let bestCombo = combos[0];
-      let minS = bestCombo.reduce((acc, c) => acc + c.grade, 0);
-      for (let i = 1; i < combos.length; i++) {
-        const s = combos[i].reduce((acc, c) => acc + c.grade, 0);
-        if (s < minS) {
-          minS = s;
-          bestCombo = combos[i];
-        }
-      }
-      bestSum = round2(minS);
-      chosenAreas = bestCombo.map((c) => `${c.label} ${c.grade}등급`);
-      if (bestSum > spec.maxSum + 1e-9) {
-        failures.push(`최적 ${spec.pickCount}개 합 ${bestSum} (${chosenAreas.join(" + ")}) > 기준 ${spec.maxSum}`);
-      } else {
-        checks.push(`최적 ${spec.pickCount}개 합 ${bestSum} ≤ ${spec.maxSum} (${chosenAreas.join(" + ")})`);
-      }
+      bestSum = branchResults[0]?.res.bestSum ?? null;
+      chosenAreas = branchResults[0]?.res.chosenAreas ?? [];
+      failures.push(branchResults.map((x) => x.res.failureText).filter(Boolean).join(" / "));
+    }
+  } else {
+    const bRes = evaluateSingleBranchGrades(spec, g);
+    bestSum = bRes.bestSum;
+    chosenAreas = bRes.chosenAreas;
+    if (bRes.status === "met") {
+      checks.push(bRes.checkText);
+    } else if (bRes.status === "not_met") {
+      failures.push(bRes.failureText);
+    } else {
+      missingInputs.push(...bRes.missingInputs);
     }
   }
 
-  // 이미 확정 미충족 항목이 있으면 미입력 영역이 남아도 미충족으로 판정 (단, bestSum이 누락으로 못 구해진 경우엔 부분 미입력 안내)
   if (failures.length > 0) {
+    const detail = `${failures.join(" · ")}${missingInputs.length > 0 ? ` (추가 미입력: ${Array.from(new Set(missingInputs)).join(", ")})` : ""}`;
     return {
       status: "not_met",
       label: "수능최저 미충족",
+      reason: failures[0],
       ruleSummary: conciseRule,
-      detail: `${failures.join(" · ")}${missingInputs.length > 0 ? ` (추가 미입력: ${missingInputs.join(", ")})` : ""}`,
+      detail,
       met: false,
       bestSum,
-      requiredSum: spec.maxSum,
+      requiredSum,
       chosenAreas,
       caveats: spec.caveats,
     };
   }
 
   if (missingInputs.length > 0) {
+    const uniqMissing = Array.from(new Set(missingInputs));
     return {
       status: "need_input",
       label: "추가 등급 입력 필요",
+      reason: `미입력: ${uniqMissing.join(", ")}`,
       ruleSummary: conciseRule,
-      detail: `일부 기준 판단을 위해 ${Array.from(new Set(missingInputs)).join(", ")} 입력이 필요해요.${checks.length > 0 ? ` (현재 확인: ${checks.join(" · ")})` : ""}`,
+      detail: `일부 기준 판단을 위해 ${uniqMissing.join(", ")} 입력이 필요해요.${checks.length > 0 ? ` (현재 확인: ${checks.join(" · ")})` : ""}`,
       met: null,
       bestSum,
-      requiredSum: spec.maxSum,
+      requiredSum,
       chosenAreas,
       caveats: spec.caveats,
     };
@@ -533,11 +1172,12 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
   return {
     status: "met",
     label: "수능최저 충족",
+    reason: checks.join(" · ") || `기준(${conciseRule}) 충족`,
     ruleSummary: conciseRule,
     detail: checks.join(" · ") || `기준(${conciseRule}) 충족`,
     met: true,
     bestSum,
-    requiredSum: spec.maxSum,
+    requiredSum,
     chosenAreas,
     caveats: spec.caveats,
   };
