@@ -1167,6 +1167,15 @@ function renderRootStep(state, data) {
                 <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
               </button>
 
+              <button type="button" class="tree-quick-btn" data-nav="english">
+                <span class="tree-quick-icon">${ICONS.trendingUp}</span>
+                <span class="tree-quick-copy">
+                  <strong>영어 한 등급의 값</strong>
+                  <span>과목별 등급과 이수단위를 넣어 대학 방식 평균과 영어 1등급 상승 시 변화를 계산해요.</span>
+                </span>
+                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
+              </button>
+
               <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
                 <span class="tree-quick-icon">${ICONS.calendar}</span>
                 <span class="tree-quick-copy">

@@ -11862,3 +11862,185 @@ body {
   font-family: var(--font-metric, ui-monospace, monospace);
   font-size: 12px;
 }
+
+/* D단계: 영어 한 등급의 값 */
+.eng-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.eng-univ-select-wrap {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.eng-toolbar-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eng-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.eng-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 3px solid var(--primary);
+}
+
+.eng-result-blocked {
+  border-left-color: var(--outline);
+  background-color: var(--surface-low);
+}
+
+.eng-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.eng-result-title {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.eng-result-numbers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: var(--surface-low);
+  border-radius: var(--radius-sm);
+}
+
+.eng-num-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eng-num-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.eng-num-val {
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.eng-num-after .eng-num-val {
+  color: #165238;
+}
+
+.eng-arrow {
+  font-size: 18px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.eng-student-impact {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--primary);
+}
+
+.eng-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.eng-area-box {
+  padding: 12px;
+  border: 1px solid var(--surface-dim);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-low);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eng-area-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.eng-course-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eng-course-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--surface-dim);
+  border-radius: var(--radius-sm);
+}
+
+.eng-course-tag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 44px;
+}
+
+.eng-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eng-mini-lbl {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.eng-mini-select,
+.eng-mini-num {
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.eng-mini-num {
+  width: 52px;
+  text-align: right;
+}
+
+.eng-remove-btn {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.eng-remove-btn:hover {
+  background-color: var(--surface-dim);
+  color: var(--ink);
+}

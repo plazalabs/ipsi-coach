@@ -74,10 +74,15 @@ import {
   getSavedEvaluatedItems,
   getCompareEvaluatedItems,
 } from "./views/summaryView.js";
+import { DEFAULT_SAMPLE_COURSES } from "./core/englishImpact.js";
+import {
+  renderEnglishImpactView,
+  renderEnglishImpactResultsOnly,
+} from "./views/englishImpactView.js";
 
 const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const VALID_VIEWS = ["tree", "ai", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const VALID_VIEWS = ["tree", "ai", "bottomup", "english", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
   "st-query",
   "st-gpa",
@@ -159,6 +164,10 @@ const DEFAULT_STATE = {
   calendar: {
     gradeFilter: "all",
     selectedMonth: getCurrentMonth(),
+  },
+  englishImpact: {
+    univId: "u_137",
+    courses: DEFAULT_SAMPLE_COURSES.map((c) => ({ ...c })),
   },
   holisticUnivFilter: "전체",
   // P1-05 & 벤치마크24 & 2단계: 등급제·성적을 임의 기본값(5등급제 등)으로 채우지 않고 null로 둔다.
@@ -510,6 +519,9 @@ function render(options = {}) {
       break;
     case "bottomup":
       html = renderBottomupView(state, data);
+      break;
+    case "english":
+      html = renderEnglishImpactView(state, data);
       break;
     case "techtree":
       html = renderTechtreeView(state, data);
@@ -2619,6 +2631,77 @@ function handleAction(target, eventType) {
         state.clipboardFallbackText = csv;
         render();
         showToast("자동 저장이 차단되어 아래 복사 영역에 표 내용을 표시했어요.");
+      }
+      break;
+    }
+    case "eng-select-univ": {
+      if (!state.englishImpact) {
+        state.englishImpact = { univId: "u_137", courses: DEFAULT_SAMPLE_COURSES.map((c) => ({ ...c })) };
+      }
+      const uid = target.value || "u_137";
+      state.englishImpact.univId = uid;
+      const updateEngResults = () => {
+        const area = document.getElementById("english-impact-results");
+        if (area) area.innerHTML = renderEnglishImpactResultsOnly(state, data);
+        persistState();
+      };
+      updateEngResults();
+      if (official2027Loader && uid) {
+        official2027Loader.ensureCampus(uid).then(updateEngResults).catch(() => {});
+      }
+      break;
+    }
+    case "eng-load-sample": {
+      if (!state.englishImpact) state.englishImpact = { univId: "u_137", courses: [] };
+      state.englishImpact.courses = DEFAULT_SAMPLE_COURSES.map((c) => ({ ...c }));
+      render();
+      showToast("시험값(26과목 · 모두 4단위)을 불러왔어요.");
+      break;
+    }
+    case "eng-clear-courses": {
+      if (!state.englishImpact) state.englishImpact = { univId: "u_137", courses: [] };
+      state.englishImpact.courses = [];
+      render();
+      showToast("입력된 과목을 모두 비웠어요.");
+      break;
+    }
+    case "eng-add-course": {
+      if (!state.englishImpact) {
+        state.englishImpact = { univId: "u_137", courses: [] };
+      }
+      const area = target.getAttribute("data-area") || "기타";
+      const countInArea = state.englishImpact.courses.filter((c) => c.area === area).length;
+      state.englishImpact.courses.push({ area, name: `${area} ${countInArea + 1}`, grade: 3, credits: 4 });
+      render();
+      break;
+    }
+    case "eng-remove-course": {
+      const idx = Number(target.getAttribute("data-idx"));
+      if (state.englishImpact && Array.isArray(state.englishImpact.courses) && idx >= 0 && idx < state.englishImpact.courses.length) {
+        state.englishImpact.courses.splice(idx, 1);
+        render();
+      }
+      break;
+    }
+    case "eng-set-grade": {
+      const idx = Number(target.getAttribute("data-idx"));
+      const val = Number(target.value);
+      if (state.englishImpact?.courses?.[idx] && Number.isFinite(val) && val >= 1 && val <= 9) {
+        state.englishImpact.courses[idx].grade = val;
+        const area = document.getElementById("english-impact-results");
+        if (area) area.innerHTML = renderEnglishImpactResultsOnly(state, data);
+        persistState();
+      }
+      break;
+    }
+    case "eng-set-credits": {
+      const idx = Number(target.getAttribute("data-idx"));
+      const val = Number(target.value);
+      if (state.englishImpact?.courses?.[idx] && Number.isFinite(val) && val > 0 && val <= 20) {
+        state.englishImpact.courses[idx].credits = val;
+        const area = document.getElementById("english-impact-results");
+        if (area) area.innerHTML = renderEnglishImpactResultsOnly(state, data);
+        persistState();
       }
       break;
     }

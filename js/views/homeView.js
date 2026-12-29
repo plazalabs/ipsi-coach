@@ -138,6 +138,18 @@ export function renderHomeLiveSection(state, data) {
           </div>
         </button>
 
+        <button type="button" class="menu-card" data-nav="english">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.trendingUp}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric menu-metric-blue">안양대 2027 지원</div>
+            <h3 class="menu-title">영어 한 등급의 값</h3>
+            <p class="menu-desc">과목별 등급·이수단위로 대학 방식 평균과 영어 1등급 상승 변화를 계산해요</p>
+          </div>
+        </button>
+
         <button type="button" class="menu-card" data-nav="calendar">
           <div class="menu-card-top">
             <span class="menu-icon-box">${ICONS.calendar}</span>
