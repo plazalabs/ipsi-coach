@@ -220,6 +220,8 @@ export function getRowMetrics(row, kind = "susi") {
   const unit = kind === "jeongsi" ? "%" : "등급";
   const scale = row.scoreScale || (kind === "jeongsi" ? "100점 백분위" : "9등급제");
   const out = [];
+  const defaultOfficialVsDerived =
+    row.officialVsDerived || (row.confidenceGrade === "B" ? "secondary" : "official");
   if (typeof row.cut50 === "number" && Number.isFinite(row.cut50)) {
     out.push({
       statKind: row.cut50Kind || "p50",
@@ -228,7 +230,7 @@ export function getRowMetrics(row, kind = "susi") {
       unit,
       scoreScale: scale,
       cohort,
-      officialVsDerived: row.officialVsDerived || "official",
+      officialVsDerived: defaultOfficialVsDerived,
     });
   }
   if (typeof row.cut70 === "number" && Number.isFinite(row.cut70)) {
@@ -239,7 +241,7 @@ export function getRowMetrics(row, kind = "susi") {
       unit,
       scoreScale: scale,
       cohort,
-      officialVsDerived: row.officialVsDerived || "official",
+      officialVsDerived: defaultOfficialVsDerived,
     });
   }
   return out;
