@@ -197,7 +197,7 @@ const DEFAULT_STATE = {
     sampleStatus: "전체",
     onlyMyTrack: false,
     query: "",
-    limit: 40,
+    limit: 20,
     showAllPending: false,
   },
   jeongsiFilter: {
@@ -212,7 +212,7 @@ const DEFAULT_STATE = {
     sampleStatus: "전체",
     onlyMyTrack: false,
     query: "",
-    limit: 40,
+    limit: 20,
     showAllPending: false,
   },
   conv: {
@@ -1521,7 +1521,7 @@ function handleAction(target, eventType) {
         state.jeongsiFilter.tier = "전체";
         state.jeongsiFilter.onlyMyTrack = false;
         state.jeongsiFilter.query = "";
-        state.jeongsiFilter.limit = 40;
+        state.jeongsiFilter.limit = 20;
         setView("jeongsi");
       } else {
         state.susiFilter.region = rec.totalInScope > 0 ? rec.region : "전체";
@@ -1529,7 +1529,7 @@ function handleAction(target, eventType) {
         state.susiFilter.tier = "전체";
         state.susiFilter.onlyMyTrack = false;
         state.susiFilter.query = "";
-        state.susiFilter.limit = 40;
+        state.susiFilter.limit = 20;
         setView("susi");
       }
       break;
@@ -2062,32 +2062,32 @@ function handleAction(target, eventType) {
     }
     case "jump-susi-tier": {
       state.susiFilter.tier = target.getAttribute("data-tier") || "전체";
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       setView("susi");
       break;
     }
     case "susi-region": {
       state.susiFilter.region = target.getAttribute("data-val");
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       state.susiFilter.showAllPending = false;
       render();
       break;
     }
     case "susi-adm-type": {
       state.susiFilter.admType = target.value;
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       render();
       break;
     }
     case "susi-year": {
       state.susiFilter.year = target.value || "전체";
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       updateDynamicArea();
       break;
     }
     case "susi-track-toggle": {
       state.susiFilter.onlyMyTrack = target.value === "mine";
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       render();
       break;
     }
@@ -2100,20 +2100,20 @@ function handleAction(target, eventType) {
       const key = target.getAttribute("data-key");
       if (key) {
         state.susiFilter[key] = target.value || "전체";
-        state.susiFilter.limit = 40;
+        state.susiFilter.limit = 20;
         updateDynamicArea();
       }
       break;
     }
     case "susi-tier": {
       state.susiFilter.tier = target.value;
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       render();
       break;
     }
     case "susi-tier-btn": {
       state.susiFilter.tier = target.getAttribute("data-val");
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       render();
       break;
     }
@@ -2121,13 +2121,13 @@ function handleAction(target, eventType) {
       if (eventType === "change") return;
       if (state.susiFilter.query === target.value) return;
       state.susiFilter.query = target.value;
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       updateDynamicArea();
       break;
     }
     case "susi-clear-search": {
       state.susiFilter.query = "";
-      state.susiFilter.limit = 40;
+      state.susiFilter.limit = 20;
       const input = document.getElementById("susi-search");
       if (input) {
         input.value = "";
@@ -2143,7 +2143,7 @@ function handleAction(target, eventType) {
       break;
     }
     case "susi-load-more": {
-      state.susiFilter.limit = (state.susiFilter.limit || 40) + 40;
+      state.susiFilter.limit = (state.susiFilter.limit || 20) + 20;
       updateDynamicArea();
       break;
     }
@@ -2220,26 +2220,26 @@ function handleAction(target, eventType) {
     }
     case "jeongsi-region": {
       state.jeongsiFilter.region = target.getAttribute("data-val");
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       state.jeongsiFilter.showAllPending = false;
       render();
       break;
     }
     case "jeongsi-group": {
       state.jeongsiFilter.group = target.value;
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       render();
       break;
     }
     case "jeongsi-year": {
       state.jeongsiFilter.year = target.value || "전체";
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       updateDynamicArea();
       break;
     }
     case "jeongsi-track-toggle": {
       state.jeongsiFilter.onlyMyTrack = target.value === "mine";
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       render();
       break;
     }
@@ -2252,20 +2252,20 @@ function handleAction(target, eventType) {
       const key = target.getAttribute("data-key");
       if (key) {
         state.jeongsiFilter[key] = target.value || "전체";
-        state.jeongsiFilter.limit = 40;
+        state.jeongsiFilter.limit = 20;
         updateDynamicArea();
       }
       break;
     }
     case "jeongsi-tier": {
       state.jeongsiFilter.tier = target.value;
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       render();
       break;
     }
     case "jeongsi-tier-btn": {
       state.jeongsiFilter.tier = target.getAttribute("data-val");
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       render();
       break;
     }
@@ -2273,13 +2273,13 @@ function handleAction(target, eventType) {
       if (eventType === "change") return;
       if (state.jeongsiFilter.query === target.value) return;
       state.jeongsiFilter.query = target.value;
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       updateDynamicArea();
       break;
     }
     case "jeongsi-clear-search": {
       state.jeongsiFilter.query = "";
-      state.jeongsiFilter.limit = 40;
+      state.jeongsiFilter.limit = 20;
       const input = document.getElementById("jeongsi-search");
       if (input) {
         input.value = "";
@@ -2295,7 +2295,7 @@ function handleAction(target, eventType) {
       break;
     }
     case "jeongsi-load-more": {
-      state.jeongsiFilter.limit = (state.jeongsiFilter.limit || 40) + 40;
+      state.jeongsiFilter.limit = (state.jeongsiFilter.limit || 20) + 20;
       updateDynamicArea();
       break;
     }

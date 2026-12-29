@@ -1206,14 +1206,44 @@ export function evaluateCsatMinimum2027(csatFact, csatGrades = {}) {
   };
 }
 
+function collectTrackPdfPages(item) {
+  const pages = [];
+  const facts = item?.facts || {};
+  for (const f of Object.values(facts)) {
+    for (const s of f?.sources || []) {
+      const p = s?.locator?.pdfPage;
+      if (p != null && String(p).trim() !== "") {
+        const ps = String(p).trim();
+        if (!pages.includes(ps)) pages.push(ps);
+      }
+    }
+  }
+  return pages;
+}
+
 function summarizeOfficial2027Track(item, csatGrades) {
   const quotaFact = item.facts?.quota || null;
+  const isQuotaCapOrPool =
+    Boolean(quotaFact?.value?.countIsMaximum) || /통합/.test(String(quotaFact?.value?.countBasis || ""));
   const quotaCount =
-    quotaFact?.status === "verified" && typeof quotaFact.value?.count === "number" && Number.isFinite(quotaFact.value.count)
+    quotaFact?.status === "verified" &&
+    !isQuotaCapOrPool &&
+    typeof quotaFact.value?.count === "number" &&
+    Number.isFinite(quotaFact.value.count)
       ? quotaFact.value.count
       : null;
 
   const csatEval = evaluateCsatMinimum2027(item.facts?.csatMinimum, csatGrades);
+  const reflectedFact = item.facts?.reflectedSubjects || null;
+  const reflectedSubjectsSummary =
+    reflectedFact?.summaryLines && reflectedFact.summaryLines.length > 0
+      ? reflectedFact.summaryLines.join(" / ")
+      : "미확인";
+  const reflectedPages = (reflectedFact?.sources || [])
+    .map((s) => s?.locator?.pdfPage)
+    .filter((p) => p != null)
+    .map(String);
+  const pdfPages = collectTrackPdfPages(item);
 
   return {
     keyString: item.keyString,
@@ -1226,12 +1256,19 @@ function summarizeOfficial2027Track(item, csatGrades) {
     catalogBadge: item.catalogStatusMeta?.badge || "일부 확인",
     unknownFields: item.unknownFields || [],
     quota: quotaCount,
-    quotaText: quotaCount !== null ? `${quotaCount}명` : "미확인",
+    quotaText:
+      quotaCount !== null
+        ? `${quotaCount}명`
+        : quotaFact?.summaryLines?.[0] || "미확인",
     csatMinimum: csatEval,
     requiresRecommendation: Boolean(item.requiresRecommendation),
     recommendationLimit: item.recommendationLimit || "",
     eligibilitySummary: item.facts?.eligibility?.summaryLines?.[0] || "미확인",
     selectionMethodSummary: item.facts?.selectionMethod?.summaryLines?.[0] || "미확인",
+    reflectedSubjectsSummary,
+    reflectedSubjectsPages: Array.from(new Set(reflectedPages)),
+    pdfPages,
+    pdfPagesText: pdfPages.length > 0 ? `PDF ${pdfPages.join("·")}쪽` : "쪽수 미확인",
     requiredExamSummary: item.facts?.requiredExamSubjects?.summaryLines?.[0] || "미확인",
     primarySource: item.primarySource
       ? {
@@ -2065,7 +2102,7 @@ export function buildExternalAiPrompt(computed, interpretation = null) {
     );
     for (const tr of official2027.tracks) {
       lines.push(
-        `  * [${tr.seasonLabel}${tr.group && tr.group !== "susi" ? ` ${tr.group}군` : ""}] ${tr.trackId} | 확인상태: ${tr.catalogBadge} | 모집인원: ${tr.quotaText} | 수능최저: ${tr.csatMinimum.label} (${tr.csatMinimum.ruleSummary})${
+        `  * [${tr.seasonLabel}${tr.group && tr.group !== "susi" ? ` ${tr.group}군` : ""}] ${tr.trackId} | 확인상태: ${tr.catalogBadge} | 모집인원: ${tr.quotaText} | 반영 과목: ${tr.reflectedSubjectsSummary || "미확인"} | 수능최저: ${tr.csatMinimum.label} (${tr.csatMinimum.ruleSummary}) | 출처 쪽수: ${tr.pdfPagesText || "쪽수 미확인"}${
           tr.requiresRecommendation ? " | 학교장 추천 필수" : ""
         }`
       );

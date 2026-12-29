@@ -89,7 +89,7 @@ export function renderSusiResultsSection(state, data) {
   const yearCounts = {};
   const campusSet = new Set();
   const plan = getPreSortedRowPlan(allRows, "susi");
-  const displayLimit = susiFilter.limit || 40;
+  const displayLimit = susiFilter.limit || 20;
   const wantTier = susiFilter.tier || "전체";
   const fastMode = !plan.hasFormulaVerified;
   const filteredEntries = [];
@@ -278,7 +278,7 @@ export function renderSusiResultsSection(state, data) {
         filteredTotal > displayLimit
           ? `<div class="mt-16 no-print">
               <button type="button" class="btn-secondary full-width" data-action="susi-load-more">
-                더 보기 (${(filteredTotal - displayLimit).toLocaleString()}건 남음)
+                더 보기 (20개 추가 · ${(filteredTotal - displayLimit).toLocaleString()}건 남음)
               </button>
             </div>`
           : ""

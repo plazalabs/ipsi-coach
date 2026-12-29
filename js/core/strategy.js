@@ -1,7 +1,6 @@
 /**
  * 전략 참고 진단 순수 규칙 엔진 (P1-04 / P2-08)
- * - 결정 4개·R1~R6·R8: 신뢰등급 C (설명회 경험 기준선, 미검증 — 공식 전형 판단 대체 불가)
- * - 2028 탐구 표·R7: 신뢰등급 B (윤도영 설명회 책자 전사, 미검증 — 2028 최종 모집요강 확인 필수)
+ * - 결정 4개·R1~R6·R8: 일반 참고 기준선 (공식 전형 판단 대체 불가)
  * - 각 항목마다 근거 등급(evidenceLevel)과 최신 공식 계획 확인 링크를 분리·명시
  */
 
@@ -227,55 +226,19 @@ export function evaluateStrategy(profile, inquiryData) {
     badgeText: "현장 운영 참고 (비점수화 · 참고용)",
   });
 
-  // 2028 탐구 전략 (R7 — 책자 전사 B · 미검증)
-  const univList = inquiryData?.universities || [];
-  const selectedNames =
-    Array.isArray(profile.selectedSeoulInquiryUnivs) && profile.selectedSeoulInquiryUnivs.length > 0
-      ? profile.selectedSeoulInquiryUnivs
-      : [];
-  const targetUnivs =
-    selectedNames.length > 0 ? univList.filter((u) => selectedNames.includes(u.name)) : univList;
-
-  const bothInJeongsi = targetUnivs.filter((u) => {
-    if (u.jeongsi_inquiry !== "both") return false;
-    if (selectedNames.length > 0 && track === "문과" && u.jeongsi_note === "문과 제외") {
-      return false;
-    }
-    return true;
-  });
-  const bothInSusiMin = targetUnivs.filter((u) => u.susi_min_inquiry === "both_possible");
-
-  let r7Status = "near";
-  let r7Headline = "";
-  let r7Body = "";
-
-  if (jeongsiRoute !== "susi_only" && bothInJeongsi.length > 0) {
-    r7Status = "below";
-    r7Headline = "설명회 책자 정리 기준: 정시 개방 시 통사·통과 2과목 모두 반영 대학 다수";
-    r7Body =
-      "설명회 책자 전사 기준 서울 14개교 중 12개교가 2028 정시에서 통사·통과 모두 반영으로 기재되어 있어요(예외: 건국대·한국외대, 성대·이대 다군, 경희대 문과). 2028 최종 모집요강으로 반드시 교차검증하세요.";
-  } else if (jeongsiRoute !== "susi_only" && bothInJeongsi.length === 0) {
-    r7Status = "near";
-    r7Headline = "설명회 책자 정리 기준: 선택 대학은 정시 1과목 반영 예외 구간";
-    r7Body = `선택한 대학(${targetUnivs.map((u) => u.name).join("·")})은 책자 전사 기준 2028 정시 탐구 1과목 반영(또는 문과 예외)으로 분류돼요. 최종 확정 전 2028 대학별 공식 모집요강을 확인하세요.`;
-  } else {
-    r7Status = "above";
-    r7Headline = "설명회 책자 정리 기준: 수시 전용 시 탐구 1과목 최저 대학 다수";
-    r7Body = `책자 전사 기준 서울 14개교 중 9개교는 수시 최저에 탐구 1과목 반영 가능으로 기재되어 있어요. 2과목 반영 가능 대학(${bothInSusiMin.map((u) => u.name).join("·") || "연세·성균관·중앙·동국"})과 2028 최종 모집요강을 꼭 확인하세요.`;
-  }
-
+  // 2028 탐구 참고 안내 (공식 시행계획·모집요강 직접 확인 안내)
   results.push({
     id: "R7",
-    title: "2028 수능 탐구(통사·통과) 반영 참고표",
-    status: r7Status,
-    headline: r7Headline,
-    body: r7Body,
+    title: "2028 수능 탐구(통사·통과) 반영 확인",
+    status: "near",
+    headline: "2028 통합사회·통합과학 반영 방식은 대학별 공식 전형계획과 모집요강에서 직접 확인하세요",
+    body: "2028학년도 수능 탐구(통합사회·통합과학) 반영 과목 수와 가중치는 대학별 공식 시행계획과 최종 모집요강에서 확정됩니다. 상단 대입정보포털 어디가 및 대학 입학처 공고를 확인해 주세요.",
     rules: ["R7"],
-    confidenceGrade: "B",
-    evidenceLevel: "B",
+    confidenceGrade: "A",
+    evidenceLevel: "A",
     verified: false,
     replacesOfficialJudgment: false,
-    badgeText: "책자 정리 참고 (2028 최종 공식 모집요강 확인 필수)",
+    badgeText: "공식 시행계획·요강 확인 안내",
   });
 
   return {

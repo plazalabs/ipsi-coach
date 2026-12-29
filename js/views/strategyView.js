@@ -5,9 +5,6 @@ import { renderPartialErrorCard, renderDocShell, renderDocSectionHead, sanitizeD
 import { escapeHtml } from "../icons.js";
 
 export function renderStrategyView(state, data) {
-  const loadStatus = data?._loadStatus || {};
-  const inquiryFailed = loadStatus.inquiry2028?.status === "error";
-
   const profile = {
     scale: state.scale,
     gpa: state.gpa,
@@ -22,11 +19,11 @@ export function renderStrategyView(state, data) {
     selectedSeoulInquiryUnivs: state.strategy.selectedSeoulInquiryUnivs,
   };
 
-  const result = evaluateStrategy(profile, data.inquiry2028);
+  const result = evaluateStrategy(profile, null);
 
   const stratBody = `
       <p class="quiet-note-line">
-        <strong>참고 안내:</strong> 아래 항목은 현장 설명회·책자 기반 참고 자료이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
+        <strong>참고 안내:</strong> 아래 항목은 일반 참고 체크리스트이며 대학 공식 지원자격을 대신하지 않아요. 최종 기준은 반드시 아래 공식 입학처·대교협 요강을 확인해 주세요.
       </p>
 
       <section id="sec-strat-links" class="doc-section card" aria-label="최신 공식 계획 확인 링크">
@@ -145,53 +142,6 @@ export function renderStrategyView(state, data) {
           )
           .join("")}
       </section>
-
-      ${
-        inquiryFailed || !data.inquiry2028
-          ? renderPartialErrorCard("inquiry2028", "2028 탐구 참고표", loadStatus.inquiry2028?.error)
-          : `<section id="sec-strat-inquiry" class="doc-section card" aria-label="2028 탐구 반영 참고표">
-              ${renderDocSectionHead("04", "2028 수능 탐구(통사·통과) 반영 참고표")}
-              <p class="quiet-note-line mb-14">
-                <strong>통합사회·통합과학 (통사·통과)</strong> — ${escapeHtml(GLOSSARY.integratedInquiry.plain)}<br />
-                <span class="source-caption">출처: ${escapeHtml(sanitizeDisplayText(data.inquiry2028.source))} · <strong>[공개 책자 참고 · 요강 확인 필요]</strong> ${escapeHtml(sanitizeDisplayText(data.inquiry2028.caveat))}</span>
-              </p>
-
-              <div class="doc-table-card data-table-wrap">
-                <table class="doc-table data-table">
-                  <thead>
-                    <tr>
-                      <th>대학</th>
-                      <th>2028 정시 탐구 반영 (추정 B)</th>
-                      <th>정시 예외</th>
-                      <th>2028 수시 최저 탐구 (추정 B)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${data.inquiry2028.universities
-                      .map(
-                        (u) => `
-                      <tr>
-                        <td><strong>${escapeHtml(u.name)}</strong></td>
-                        <td>${u.jeongsi_inquiry === "both" ? "통사·통과 모두 반영" : "<strong>한 과목만 반영</strong>"}</td>
-                        <td>${u.jeongsi_note ? escapeHtml(u.jeongsi_note) : "-"}</td>
-                        <td>${
-                          u.susi_min_inquiry === "both_possible"
-                            ? "모두 반영 가능"
-                            : u.susi_min_inquiry === "one_only"
-                              ? "한 과목만 가능"
-                              : "없음 (요강 확인 필요)"
-                        }</td>
-                      </tr>`
-                      )
-                      .join("")}
-                  </tbody>
-                </table>
-              </div>
-              <p class="source-caption mt-10">
-                책자 정리 기준 카운트(참고용): 정시 모두 반영 ${result.inquiryCountCheck.actual.jeongsi_both}개 / 1과목 ${result.inquiryCountCheck.actual.jeongsi_one}개 · 수시 최저 모두 가능 ${result.inquiryCountCheck.actual.susi_both_possible}개 / 1과목 ${result.inquiryCountCheck.actual.susi_one_only}개 / 없음 ${result.inquiryCountCheck.actual.susi_none}개
-              </p>
-            </section>`
-      }
   `;
 
   return renderDocShell({
@@ -199,11 +149,10 @@ export function renderStrategyView(state, data) {
       { id: "sec-strat-links", num: "01", label: "공식 확인처" },
       { id: "sec-strat-check", num: "02", label: "상황 체크" },
       { id: "sec-strat-result", num: "03", label: "참고 진단" },
-      { id: "sec-strat-inquiry", num: "04", label: "2028 탐구표" },
     ],
     eyebrow: "입시 전략 참고 문서",
     title: "입시 전략 참고 체크",
-    subtitle: "설명회 경험 기준선과 2028 탐구 참고표를 대학 공식 요강과 구분해 점검해요.",
+    subtitle: "일반 입시 체크리스트와 대학 공식 시행계획·모집요강 확인처를 구분해 점검해요.",
     bodyHtml: stratBody,
   });
 }

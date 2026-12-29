@@ -808,24 +808,71 @@ function extractOfficialQuotaCount(item) {
   const v = q.value;
   if (typeof v === "number" && Number.isFinite(v)) return v;
   if (v && typeof v === "object") {
+    if (v.countIsMaximum === true || /통합/.test(String(v.countBasis || ""))) return null;
     if (typeof v.count === "number" && Number.isFinite(v.count)) return v.count;
     if (typeof v.quota === "number" && Number.isFinite(v.quota)) return v.quota;
   }
   return null;
 }
 
+function formatLastYearCut50And70Summary(profile) {
+  const order = [
+    profile.cards?.gyogwa,
+    profile.cards?.hakjong,
+    profile.cards?.nonsul,
+    profile.cards?.silgi,
+    profile.cards?.jeongsi,
+  ].filter((c) => c && c.available && c.row && Array.isArray(c.metrics) && c.metrics.length > 0);
+
+  if (order.length === 0) return "미확인 (과거 입결 미수록)";
+  const snippets = [];
+  for (const card of order.slice(0, 2)) {
+    const r = card.row;
+    const m50 = card.metrics.find((m) => m.statKind === "p50");
+    const m70 = card.metrics.find((m) => m.statKind === "p70");
+    const parts = [];
+    if (m50 && typeof m50.value === "number") {
+      parts.push(`50%컷 ${m50.unit === "%" ? m50.value.toFixed(1) : m50.value.toFixed(2)}${m50.unit}`);
+    }
+    if (m70 && typeof m70.value === "number") {
+      parts.push(`70%컷 ${m70.unit === "%" ? m70.value.toFixed(1) : m70.value.toFixed(2)}${m70.unit}`);
+    }
+    if (parts.length === 0 && card.metrics[0]) {
+      const m0 = card.metrics[0];
+      parts.push(`${formatMetricValue(m0)}`);
+    }
+    const yearTag = r.year ? `${r.year} ` : "";
+    snippets.push(`${yearTag}${r.admissionName || r.admissionType}: ${parts.join(" · ")}`);
+  }
+  return sanitizeDisplayText(snippets.join(" / "));
+}
+
+function buildReflectedSubjectsTopSummary(items) {
+  if (!Array.isArray(items) || items.length === 0) return "미확인 (요강 원문 확인)";
+  const unique = [];
+  for (const it of items) {
+    const line = it.facts?.reflectedSubjects?.summaryLines?.[0];
+    if (line && !unique.includes(line)) unique.push(line);
+  }
+  if (unique.length === 0) return "미확인 (요강 원문 확인)";
+  if (unique.length === 1) return sanitizeDisplayText(unique[0]);
+  return sanitizeDisplayText(`${unique[0]} 외 ${unique.length - 1}개 전형 기준`);
+}
+
 export function buildTopThreeLineSummary(profile) {
   const off27 = profile.official2027;
   const items = off27?.status === "loaded" && Array.isArray(off27.items) ? off27.items : [];
+  const lastYearCutText = formatLastYearCut50And70Summary(profile);
+  const reflectedText = buildReflectedSubjectsTopSummary(items);
 
   if (items.length === 0) {
     const eligText = profile.coveredTrackLabels?.join(" · ") || "입학처 2027 요강 확인";
-    const csatText = "대학별 2027 요강 확인 필요";
+    const csatText = "미확인 (대학 2027 요강 확인)";
     const quotaText =
       profile.availableYears.length > 0
-        ? `수록 과거 입결 ${profile.availableYears.map((y) => `${y}학년도`).join("·")}`
-        : "입학처 2027 요강 확인";
-    return { eligText, csatText, quotaText };
+        ? `미확인 (수록 과거 입결 ${profile.availableYears.map((y) => `${y}학년도`).join("·")})`
+        : "미확인 (입학처 2027 요강 확인)";
+    return { eligText, reflectedText, csatText, quotaText, lastYearCutText };
   }
 
   if (items.length === 1) {
@@ -842,7 +889,7 @@ export function buildTopThreeLineSummary(profile) {
       qCnt !== null
         ? `총 ${qCnt.toLocaleString()}명 (${firstItem.key.trackId})`
         : sanitizeDisplayText(firstItem.facts.quota?.summaryLines?.[0] || firstItem.facts.quota?.statusMeta?.badge || "아래 요건 표 참고");
-    return { eligText, csatText, quotaText };
+    return { eligText, reflectedText, csatText, quotaText, lastYearCutText };
   }
 
   // 복수 전형 전체 합산·요약 (items[0] 단일 노출 방지)
@@ -906,7 +953,7 @@ export function buildTopThreeLineSummary(profile) {
     quotaText = `수록 ${items.length}개 전형 (모집인원 아래 요건 표 확인)`;
   }
 
-  return { eligText, csatText, quotaText };
+  return { eligText, reflectedText, csatText, quotaText, lastYearCutText };
 }
 
 function renderSeparatedCutoffSummaryTables(profile) {
@@ -1069,20 +1116,24 @@ function renderSelectedTargetDetail(profile, state) {
 
       ${entryOrigin === "beginner" ? renderBeginnerSummaryBanner(profile, state) : ""}
 
-      <!-- 상단 3줄 요약 (지원자격 · 수능최저 · 모집인원) — 확정 문서형 시안 3종 공통 -->
-      <section id="sec-overview" class="doc-section" aria-label="핵심 3줄 요약">
-        <dl class="doc-summary-dl" data-three-line-summary="true">
+      <!-- 상단 핵심 4줄 요약 (반영 과목 · 수능최저 · 모집인원 · 작년 50%·70%컷) — 나머지는 아래 접기 -->
+      <section id="sec-overview" class="doc-section" aria-label="핵심 4줄 요약">
+        <dl class="doc-summary-dl" data-four-line-summary="true" data-three-line-summary="true">
           <div class="doc-summary-item">
-            <dt>지원자격</dt>
-            <dd>${escapeHtml(topThree.eligText)}</dd>
+            <dt>반영 과목</dt>
+            <dd>${escapeHtml(topThree.reflectedText)}</dd>
           </div>
           <div class="doc-summary-item">
             <dt>수능최저</dt>
             <dd>${escapeHtml(topThree.csatText)}</dd>
           </div>
           <div class="doc-summary-item">
-            <dt>모집인원 · 수록</dt>
+            <dt>모집인원</dt>
             <dd class="tabular">${escapeHtml(topThree.quotaText)}</dd>
+          </div>
+          <div class="doc-summary-item">
+            <dt>작년 50%·70%컷</dt>
+            <dd class="tabular">${escapeHtml(topThree.lastYearCutText)}</dd>
           </div>
         </dl>
       </section>
@@ -1145,11 +1196,20 @@ function renderSelectedTargetDetail(profile, state) {
         </div>
       </details>
 
-      ${renderSubjects2028Section(profile.subjects2028, profile.univ)}
+      <details class="doc-collapse-section card" data-detail-fold="subjects-2028">
+        <summary class="details-summary-btn">2028 권장과목 안내 펼치기</summary>
+        <div class="mt-12">
+          ${renderSubjects2028Section(profile.subjects2028, profile.univ)}
+        </div>
+      </details>
 
-      ${renderBeginnerNextActionsCard(profile)}
-
-      ${renderExternalLinksSection("target", { univ: profile.univ, displayUniv: profile.displayUniv })}
+      <details class="doc-collapse-section card" data-detail-fold="next-actions">
+        <summary class="details-summary-btn">지원 전 확인할 일 · 대학 입학처 바로가기 펼치기</summary>
+        <div class="mt-12 stack">
+          ${renderBeginnerNextActionsCard(profile)}
+          ${renderExternalLinksSection("target", { univ: profile.univ, displayUniv: profile.displayUniv })}
+        </div>
+      </details>
 
       <div class="tree-result-footer-actions no-print">
         <button type="button" class="btn-secondary" data-action="bu-clear-target">
@@ -1290,15 +1350,19 @@ export function renderBottomupCardsOnly(profile, state) {
     `;
 
   return `
-    <div id="sec-req2027" class="doc-section doc-editorial-section">
-      ${renderDocSectionHead("01", "요건 · 2027 전형 요건 표")}
-      ${renderOfficial2027Section(profile, state)}
-    </div>
-    ${pastSeparateNoticeHtml}
-    <div id="sec-past" class="doc-section doc-editorial-section">
-      ${renderDocSectionHead("02", "입결 · 등급 표와 백분위 표 분리")}
-      ${pastSectionHtml}
-    </div>
+    <details id="sec-req2027" class="doc-collapse-section doc-section doc-editorial-section card" data-detail-fold="req2027">
+      <summary class="details-summary-btn">01. 2027 공식 전형 요건 전체 보기 (${profile.official2027?.totalCount || 0}개 전형)</summary>
+      <div class="mt-12">
+        ${renderOfficial2027Section(profile, state)}
+      </div>
+    </details>
+    <details id="sec-past" class="doc-collapse-section doc-section doc-editorial-section card" data-detail-fold="past-cutoffs">
+      <summary class="details-summary-btn">02. 과거 입결 표 및 전형별 상세 보기 (${escapeHtml(profile.availableYears.map((y) => `${y}학년도`).join("·") || "과거")})</summary>
+      <div class="mt-12 stack">
+        ${pastSeparateNoticeHtml}
+        ${pastSectionHtml}
+      </div>
+    </details>
   `;
 }
 
@@ -1322,7 +1386,7 @@ export function renderBottomupView(state, data) {
             ${ICONS.arrowLeft}
             <span>처음 화면</span>
           </button>
-          <button type="button" class="tree-reset-link" data-nav="techtree">성적 시나리오 · 생기부 →</button>
+          <button type="button" class="tree-reset-link" data-nav="ai">성적 대조표 →</button>
         </div>
       </div>
   `;

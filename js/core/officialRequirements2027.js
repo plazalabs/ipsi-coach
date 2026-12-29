@@ -166,20 +166,218 @@ function formatKeyValuePair(k, v) {
   return `${label}: ${translateDisplayValue(v)}`;
 }
 
+function extractSourcePageHint(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) return "";
+  const pages = [];
+  for (const s of sources) {
+    const p = s?.locator?.pdfPage ?? s?.loc?.pdfPage;
+    if (p != null && String(p).trim() !== "") {
+      const ps = String(p).trim();
+      if (!pages.includes(ps)) pages.push(ps);
+    }
+  }
+  return pages.length > 0 ? `PDF ${pages.join("·")}쪽` : "";
+}
+
+function stripInternalQuotaMemo(text) {
+  if (typeof text !== "string" || !text) return "";
+  return text
+    .replace(/[^.]*?(?:count는|count를)[^.]*?(?:쓰지\s*말\s*것|배정된\s*인원이\s*아닙니다)[^.]*\.?\s*/g, "")
+    .replace(/[^.]*?복제해\s*합산하지\s*말\s*것[^.]*\.?\s*/g, "")
+    .replace(/[^.]*?좌석\s*합계로\s*쓰지\s*말\s*것[^.]*\.?\s*/g, "")
+    .replace(/[^.]*?실제\s*모집인원으로\s*쓰지\s*말\s*것[^.]*\.?\s*/g, "")
+    .replace(/[^.]*?최종\s*모집인원으로\s*쓰지\s*말\s*것[^.]*\.?\s*/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function normalizeDomainListForPlainSentence(domains) {
+  const arr = Array.isArray(domains) ? domains : [];
+  const notes = [];
+  const cleaned = arr
+    .map((d) => {
+      const s = String(d || "").trim();
+      if (!s) return "";
+      const m = s.match(/^([^(]+)\(([^)]+)\)$/);
+      if (m) {
+        notes.push(`${m[1].trim()}: ${m[2].trim()}`);
+        return m[1].trim();
+      }
+      return s;
+    })
+    .filter(Boolean);
+  return { text: cleaned.join("·"), notes };
+}
+
+function formatThroughPlain(val) {
+  const s = String(val || "").trim();
+  if (!s) return "";
+  return s.endsWith("까지") ? s : `${s}까지`;
+}
+
+function formatReflectedSubjectsObject(v, pageHint) {
+  if (!v || typeof v !== "object") return [];
+  const handled = new Set();
+  const mainParts = [];
+  const detailLines = [];
+  const domainNotes = [];
+
+  // 1) 반영 교과군 + 잘 본 N과목
+  const rawDomains = Array.isArray(v.domains)
+    ? v.domains
+    : Array.isArray(v.subjectGroups)
+      ? v.subjectGroups
+      : Array.isArray(v.subjects)
+        ? v.subjects
+        : null;
+  if (v.domains) handled.add("domains");
+  if (v.subjectGroups) handled.add("subjectGroups");
+  if (v.subjects) handled.add("subjects");
+
+  const topCount = v.topOverall ?? v.bestCount ?? v.courseCount ?? null;
+  if ("topOverall" in v) handled.add("topOverall");
+  if ("bestCount" in v) handled.add("bestCount");
+  if ("courseCount" in v) handled.add("courseCount");
+
+  if (rawDomains && rawDomains.length > 0) {
+    const domInfo = normalizeDomainListForPlainSentence(rawDomains);
+    domainNotes.push(...domInfo.notes);
+    if (typeof topCount === "number" && Number.isFinite(topCount)) {
+      mainParts.push(`${domInfo.text} 중 잘 본 ${topCount}과목`);
+    } else if (typeof v.courseScope === "string" && v.courseScope.trim()) {
+      handled.add("courseScope");
+      mainParts.push(`${domInfo.text} (${translateDisplayValue(v.courseScope)})`);
+    } else {
+      mainParts.push(`${domInfo.text} 교과 반영`);
+    }
+  } else if (typeof topCount === "number" && Number.isFinite(topCount)) {
+    mainParts.push(`잘 본 ${topCount}과목`);
+  }
+
+  // 2) 반영 학기
+  const rawThrough = v.through || v.gradesThrough || v.termRange || v.appliesThroughTerm || "";
+  if ("through" in v) handled.add("through");
+  if ("gradesThrough" in v) handled.add("gradesThrough");
+  if ("termRange" in v) handled.add("termRange");
+  if ("appliesThroughTerm" in v) handled.add("appliesThroughTerm");
+  if (rawThrough && typeof rawThrough === "string") {
+    mainParts.push(formatThroughPlain(translateDisplayValue(rawThrough)));
+  }
+
+  // 3) 학년별 비중
+  if ("noYearWeighting" in v || "noYearWeights" in v) {
+    const noWt = v.noYearWeighting ?? v.noYearWeights;
+    handled.add("noYearWeighting");
+    handled.add("noYearWeights");
+    if (noWt === true) mainParts.push("학년별 비중 없음");
+    else if (noWt === false) mainParts.push("학년별 비중 적용");
+  }
+
+  // 4) 이수단위 가중
+  if ("courseUnitsWeighted" in v || "creditsWeighted" in v || "creditWeighted" in v) {
+    const cw = v.courseUnitsWeighted ?? v.creditsWeighted ?? v.creditWeighted;
+    handled.add("courseUnitsWeighted");
+    handled.add("creditsWeighted");
+    handled.add("creditWeighted");
+    if (cw === true) mainParts.push("이수단위 가중 반영");
+    else if (cw === false) mainParts.push("이수단위 미반영");
+  }
+
+  // 5) 석차등급 한정 / 진로선택
+  if ("rankedCoursesOnly" in v) {
+    handled.add("rankedCoursesOnly");
+    if (v.rankedCoursesOnly === true) detailLines.push("석차등급 산출 과목만 반영");
+  }
+  if ("careerAchievementUsed" in v) {
+    handled.add("careerAchievementUsed");
+    if (v.careerAchievementUsed === false) detailLines.push("진로선택 성취도 미반영");
+    else if (v.careerAchievementUsed === true) detailLines.push("진로선택 성취도 반영");
+  }
+  if (typeof v.careerElectiveCount === "number") {
+    handled.add("careerElectiveCount");
+    detailLines.push(`진로선택 ${v.careerElectiveCount}과목 반영`);
+  }
+  if (typeof v.minimumCredits === "number" || typeof v.minCredits === "number") {
+    const mc = v.minimumCredits ?? v.minCredits;
+    handled.add("minimumCredits");
+    handled.add("minCredits");
+    detailLines.push(`최소 이수단위 ${mc}단위`);
+  }
+  if (domainNotes.length > 0) {
+    detailLines.push(`교과 포함 기준: ${domainNotes.join(", ")}`);
+  }
+
+  // 6) 중첩 구조(학생부 / schoolRecord / 수능 / 실기 / 서류평가 / 비고)
+  const knownNested = ["학생부", "학생부 교과", "schoolRecord", "수능", "실기", "서류평가", "비고", "note", "notes"];
+  for (const nk of knownNested) {
+    if (!(nk in v)) continue;
+    handled.add(nk);
+    const nv = v[nk];
+    if (nv === null || nv === undefined || nv === "") continue;
+    if (nk === "비고" || nk === "note" || nk === "notes") {
+      const cleanedNote = stripInternalQuotaMemo(translateDisplayValue(nv));
+      if (cleanedNote) detailLines.push(`참고: ${cleanedNote}`);
+    } else if (typeof nv === "string") {
+      detailLines.push(`${translateFieldKeyToKorean(nk)}: ${translateDisplayValue(nv)}`);
+    } else if (Array.isArray(nv)) {
+      const joined = nv.map((x) => formatInlineValue(x, 1)).filter(Boolean).join(", ");
+      if (joined) detailLines.push(`${translateFieldKeyToKorean(nk)}: ${joined}`);
+    } else if (typeof nv === "object") {
+      if (nk === "학생부" || nk === "학생부 교과" || nk === "schoolRecord") {
+        const subLines = formatReflectedSubjectsObject(nv, pageHint);
+        for (const sl of subLines) {
+          if (!detailLines.includes(sl)) detailLines.push(sl);
+        }
+      } else {
+        const inline = formatInlineValue(nv, 1);
+        if (inline) detailLines.push(`${translateFieldKeyToKorean(nk)}: ${inline}`);
+      }
+    }
+  }
+
+  // 7) 처리되지 않은 복잡한 구조/미인식 항목은 어색한 기계 번역 대신 '요강 원문 확인'과 쪽수를 표시
+  const remainingKeys = Object.keys(v).filter(
+    (k) => !handled.has(k) && v[k] !== null && v[k] !== undefined && v[k] !== "" && !isInternalSlugValue(k, v[k])
+  );
+
+  const lines = [];
+  if (mainParts.length > 0) {
+    lines.push(mainParts.join(", "));
+  }
+  for (const dl of detailLines) {
+    if (!lines.includes(dl)) lines.push(dl);
+  }
+  if (remainingKeys.length > 0) {
+    const pageSuffix = pageHint ? ` (${pageHint})` : "";
+    lines.push(`세부 반영 기준: 요강 원문 확인${pageSuffix}`);
+  }
+  if (lines.length === 0) {
+    const pageSuffix = pageHint ? ` (${pageHint})` : "";
+    lines.push(`요강 원문 확인${pageSuffix}`);
+  }
+  return lines;
+}
+
 /**
  * F01 정형 Fact 값을 손실 없이 사람이 읽기 쉬운 요약 줄 배열로 포맷팅
  * - points와 weightsPct를 절대 혼동하지 않고 분리 표시
  * - note(특히 requiredExamSubjects 예외 문구)는 항상 함께 표시
  */
 export function formatFactSummaryLines(factName, fact) {
-  if (!fact) return ["미확인 (2027 모집요강 직접 확인 필요)"];
+  const pageHint = extractSourcePageHint(fact?.sources);
+  if (!fact) return ["요강 원문 확인"];
   if (fact.status === "unknown") {
-    const lines = ["미확인 — 2027 공식 모집요강 원문 확인 필요"];
-    if (fact.note) lines.push(`비고: ${translateDisplayValue(fact.note)}`);
+    const pageSuffix = pageHint ? ` (${pageHint})` : "";
+    const lines = [`요강 원문 확인${pageSuffix}`];
+    if (fact.note) {
+      const cleaned = stripInternalQuotaMemo(translateDisplayValue(fact.note));
+      if (cleaned) lines.push(`비고: ${cleaned}`);
+    }
     return lines;
   }
   if (fact.status === "not_applicable") {
-    const lines = [fact.note ? `해당없음 — ${translateDisplayValue(fact.note)}` : "해당없음 (요강 근거 확인됨)"];
+    const cleaned = fact.note ? stripInternalQuotaMemo(translateDisplayValue(fact.note)) : "";
+    const lines = [cleaned ? `해당없음 — ${cleaned}` : "해당없음 (요강 근거 확인됨)"];
     return lines;
   }
 
@@ -187,15 +385,31 @@ export function formatFactSummaryLines(factName, fact) {
   const lines = [];
 
   if (v === null || v === undefined) {
-    if (fact.note) lines.push(translateDisplayValue(fact.note));
-    return lines.length > 0 ? lines : ["확인됨 (세부 내용은 원문 참조)"];
+    if (fact.note) {
+      const cleaned = stripInternalQuotaMemo(translateDisplayValue(fact.note));
+      if (cleaned) lines.push(cleaned);
+    }
+    const pageSuffix = pageHint ? ` (${pageHint})` : "";
+    return lines.length > 0 ? lines : [`요강 원문 확인${pageSuffix}`];
   }
 
   if (typeof v !== "object") {
     lines.push(translateDisplayValue(v));
+  } else if (factName === "reflectedSubjects") {
+    lines.push(...formatReflectedSubjectsObject(v, pageHint));
   } else if (factName === "quota") {
     const parts = [];
-    if (typeof v.count === "number") parts.push(`모집인원 ${v.count}명`);
+    const basisStr = String(v.countBasis || "");
+    const isPool = /통합/.test(basisStr) || Boolean(v.seriesPool) || Boolean(v.sharedPool);
+    if (typeof v.count === "number") {
+      if (v.countIsMaximum) {
+        parts.push(`이 전형 모집 상한 최대 ${v.count}명`);
+      } else if (isPool && /계열/.test(basisStr)) {
+        parts.push(`계열 통합 선발 ${v.count}명 (학과별 배정 미지정)`);
+      } else {
+        parts.push(`이 전형 모집인원 ${v.count}명`);
+      }
+    }
     if (v.scope) parts.push(translateDisplayValue(v.scope));
     if (v.stage) parts.push(translateDisplayValue(v.stage));
     if (v.category) parts.push(`계열: ${translateDisplayValue(v.category)}`);
@@ -204,8 +418,36 @@ export function formatFactSummaryLines(factName, fact) {
     }
     if (v.instructionCampus) parts.push(`수업 캠퍼스: ${translateDisplayValue(v.instructionCampus)}`);
     if (parts.length > 0) lines.push(parts.join(" · "));
+
+    if (typeof v.admissionQuota === "number") {
+      lines.push(`참고 — 학과 전체 입학정원: ${v.admissionQuota}명`);
+    }
+    if (typeof v.guideBaselineCount === "number" && v.guideBaselineCount !== v.count) {
+      lines.push(`최초 요강 기준 인원: ${v.guideBaselineCount}명`);
+    }
     for (const [ok, ov] of Object.entries(v)) {
-      if (["count", "scope", "stage", "category", "admissionsCampus", "officialCampus", "officialAdmissionCampus", "instructionCampus"].includes(ok)) continue;
+      if (
+        [
+          "count",
+          "countIsMaximum",
+          "admissionQuota",
+          "guideBaselineCount",
+          "scope",
+          "stage",
+          "category",
+          "admissionsCampus",
+          "officialCampus",
+          "officialAdmissionCampus",
+          "instructionCampus",
+        ].includes(ok)
+      ) {
+        continue;
+      }
+      if (ok === "note" && typeof ov === "string") {
+        const cleaned = stripInternalQuotaMemo(translateDisplayValue(ov));
+        if (cleaned) lines.push(`비고: ${cleaned}`);
+        continue;
+      }
       const formatted = formatKeyValuePair(ok, ov);
       if (formatted) lines.push(formatted);
     }
@@ -313,9 +555,11 @@ export function formatFactSummaryLines(factName, fact) {
   }
 
   if (fact.note) {
-    lines.push(`※ 비고·예외: ${translateDisplayValue(fact.note)}`);
+    const cleanedNote = stripInternalQuotaMemo(translateDisplayValue(fact.note));
+    if (cleanedNote) lines.push(`※ 비고·예외: ${cleanedNote}`);
   }
-  return lines.length > 0 ? lines : ["확인됨 (세부 내용은 원문 참조)"];
+  const pageSuffix = pageHint ? ` (${pageHint})` : "";
+  return lines.length > 0 ? lines : [`요강 원문 확인${pageSuffix}`];
 }
 
 export function detectRequiresRecommendation(facts) {

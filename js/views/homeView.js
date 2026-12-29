@@ -138,18 +138,6 @@ export function renderHomeLiveSection(state, data) {
           </div>
         </button>
 
-        <button type="button" class="menu-card" data-nav="techtree">
-          <div class="menu-card-top">
-            <span class="menu-icon-box">${ICONS.trendingUp}</span>
-            ${ICONS.chevronRight}
-          </div>
-          <div>
-            <div class="menu-metric">가상 시나리오</div>
-            <h3 class="menu-title">성적 변화 시나리오 · 생기부</h3>
-            <p class="menu-desc">가상 시나리오 참고 + 전형별 생기부·2027 학종 서류평가 요소</p>
-          </div>
-        </button>
-
         <button type="button" class="menu-card" data-nav="calendar">
           <div class="menu-card-top">
             <span class="menu-icon-box">${ICONS.calendar}</span>
@@ -168,9 +156,9 @@ export function renderHomeLiveSection(state, data) {
             ${ICONS.chevronRight}
           </div>
           <div>
-            <div class="menu-metric">B/C 참고</div>
+            <div class="menu-metric">전략 참고</div>
             <h3 class="menu-title">입시 전략 참고 체크</h3>
-            <p class="menu-desc">현장 기준선(C)·2028 탐구 책자(B) 참고 + 공식 요강 확인 링크</p>
+            <p class="menu-desc">일반 참고 체크리스트 + 공식 시행계획·모집요강 확인 링크</p>
           </div>
         </button>
       </div>

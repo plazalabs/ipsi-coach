@@ -86,7 +86,7 @@ export function renderJeongsiResultsSection(state, data) {
   const yearCounts = {};
   const campusSet = new Set();
   const plan = getPreSortedRowPlan(allRows, "jeongsi");
-  const displayLimit = jeongsiFilter.limit || 40;
+  const displayLimit = jeongsiFilter.limit || 20;
   const wantTier = jeongsiFilter.tier || "전체";
   const fastMode = !plan.hasFormulaVerified;
   const filteredEntries = [];
@@ -252,7 +252,7 @@ export function renderJeongsiResultsSection(state, data) {
         filteredTotal > displayLimit
           ? `<div class="mt-16 no-print">
               <button type="button" class="btn-secondary full-width" data-action="jeongsi-load-more">
-                더 보기 (${(filteredTotal - displayLimit).toLocaleString()}건 남음)
+                더 보기 (20개 추가 · ${(filteredTotal - displayLimit).toLocaleString()}건 남음)
               </button>
             </div>`
           : ""

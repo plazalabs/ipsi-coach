@@ -1167,15 +1167,6 @@ function renderRootStep(state, data) {
                 <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
               </button>
 
-              <button type="button" class="tree-quick-btn tree-quick-techtree" data-nav="techtree">
-                <span class="tree-quick-icon">${ICONS.trendingUp}</span>
-                <span class="tree-quick-copy">
-                  <strong>성적 올리기 테크트리</strong>
-                  <span>가상 성적 시나리오 참고와 전형별 생기부·2027 학종 서류평가 요소를 확인해요.</span>
-                </span>
-                <span class="tree-quick-arrow" aria-hidden="true">${ICONS.chevronRight}</span>
-              </button>
-
               <button type="button" class="tree-quick-btn tree-quick-calendar" data-nav="calendar">
                 <span class="tree-quick-icon">${ICONS.calendar}</span>
                 <span class="tree-quick-copy">
