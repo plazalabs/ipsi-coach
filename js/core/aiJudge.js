@@ -38,7 +38,25 @@ import { getKstDateParts } from "./calendar.js";
 export const AI_JUDGE_VERSION = "ai-judge-v1";
 export const RULE_ENGINE_ID = "rule-based-v1";
 
-const FORBIDDEN_VERDICT_RE = /(합격\s*확실|합격\s*보장|합격\s*예측|무조건\s*합격|●\s*안정|\[안정\]|합격선|합격\s*가능성이\s*높아요)/g;
+const FORBIDDEN_VERDICT_RE =
+  /(합격\s*확실|합격\s*보장|합격\s*예측|무조건\s*합격|●\s*안정|\[안정\]|합격선|합격\s*가능성|합격\s*확률(?!\s*아님|\s*이나|\s*을\s*보장)|합격이?\s*유력|안정\s*지원|적정\s*지원|상향\s*지원|소신\s*지원|안정권|적정권|적정\s*수준|안정\s*수준|상향\s*수준|안정으로\s*볼|여유가\s*있|유리합니다|유리해\s*보|적극\s*추천|추천합니다|추천드립|지원을\s*추천|2027\s*(?:학년도)?\s*(?:예상\s*|예측\s*|합격\s*)?컷|올해\s*(?:예상\s*)?컷|도전해\s*볼\s*만|도전할\s*만|노려\s*볼\s*만|노려볼\s*만|지원해\s*볼\s*만|승산이?\s*있)/g;
+
+const FORBIDDEN_LINE_PATTERNS = [
+  /합격\s*확실|합격\s*보장|합격\s*예측|무조건\s*합격|합격선|합격이?\s*유력/,
+  /합격\s*가능성/,
+  /합격\s*확률(?!\s*아님|\s*이나|\s*을\s*보장)/,
+  /●\s*안정|\[안정\]|안정\s*지원|적정\s*지원|상향\s*지원|소신\s*지원|안정권|적정권|적정\s*수준|안정\s*수준|상향\s*수준|안정으로\s*볼/,
+  /여유가\s*있|유리합니다|유리해\s*보|충분히\s*유리/,
+  /적극\s*추천|추천합니다|추천드립|지원을\s*추천|추천할\s*만/,
+  /2027\s*(?:학년도)?\s*(?:예상\s*|예측\s*|합격\s*)?컷|올해\s*(?:예상\s*)?컷/,
+  /도전해\s*볼\s*만|도전할\s*만|노려\s*볼\s*만|노려볼\s*만|지원해\s*볼\s*만|해\s*볼\s*만합니다|승산이?\s*있/,
+];
+
+function isForbiddenJudgmentLine(line) {
+  const s = String(line || "");
+  if (!s) return false;
+  return FORBIDDEN_LINE_PATTERNS.some((re) => re.test(s));
+}
 const POSITIVE_TIER_CODES = new Set(["above", "near", "below_near", "below", "safe", "fit", "reach"]);
 
 function round2(v) {
@@ -1524,22 +1542,23 @@ export function interpretWithRuleEngine(computed) {
       tierRationale.push("참고로 내신 등급과 백분위도 아직 미입력 상태입니다.");
     }
   } else if (verifiedComparable.length > 0) {
-    const order = { above: 1, near: 2, below_near: 3, below: 4 };
-    const sorted = verifiedComparable.slice().sort((a, b) => (order[a.tier] || 9) - (order[b.tier] || 9));
-    const best = sorted[0];
-    const meta = classifyVerifiedTierLabel(best.tier);
+    // 가장 유리한 전형을 '대표 위치'로 통합 선택하지 않고, 전형별 차이를 각각 그대로 제시한다.
+    const sorted = verifiedComparable.slice().sort((a, b) => {
+      if ((b.year || 0) !== (a.year || 0)) return (b.year || 0) - (a.year || 0);
+      return String(a.admissionName || "").localeCompare(String(b.admissionName || ""), "ko");
+    });
     overallStance = {
-      code: meta.code,
-      badge: meta.badge,
-      tone: meta.tone,
-      headline: `공식 환산 확인 ${verifiedComparable.length}건 기준 대표 위치는 '${meta.badge}'입니다 (과거 지표 참고, 합격 확률 아님).`,
+      code: "per_track_reference",
+      badge: `전형별 개별 참고 (${verifiedComparable.length}건)`,
+      tone: "ref",
+      headline: `공식 환산 확인 ${verifiedComparable.length}건의 과거 지표 차이를 전형별로 각각 표시합니다 (전형 통합 판정 안 함).`,
     };
     for (const row of sorted) {
       const rm = classifyVerifiedTierLabel(row.tier);
       const pm = row.metrics[0];
       const cutDesc = pm ? `${pm.title} ${pm.formatted}` : "공개 지표";
       tierRationale.push(
-        `[${row.yearLabel} ${row.kindLabel} ${row.admissionName}] 공식 환산 확인됨 — ${cutDesc} 대비 ${row.cutDiffText} → ${rm.badge}.`
+        `[${row.yearLabel} ${row.kindLabel} ${row.admissionName}] 공식 환산 확인됨 — ${cutDesc} 대비 ${row.cutDiffText} (${rm.badge}).`
       );
       if (row.englishWarning && row.englishWarningText) {
         tierRationale.push(`  └ 영어 조건 반영: ${row.englishWarningText}`);
@@ -1547,7 +1566,7 @@ export function interpretWithRuleEngine(computed) {
     }
     if (guardrails.blockedFormulaFalseCount > 0) {
       tierRationale.push(
-        `※ 함께 수록된 나머지 ${guardrails.blockedFormulaFalseCount}건은 formulaVerified=false로 비교 불가 차단되어 위 판정에서 제외했습니다.`
+        `※ 함께 수록된 나머지 ${guardrails.blockedFormulaFalseCount}건은 formulaVerified=false로 비교 불가 차단되어 위 비교에서 제외했습니다.`
       );
     }
   } else if (verifiedBoundary.length > 0) {
@@ -1723,66 +1742,97 @@ export function interpretWithRuleEngine(computed) {
 }
 
 /**
- * 3단계: AI 가드레일 강제 계층 (요구사항 5 핵심)
- * - 어떤 해석 엔진(규칙 기반 또는 미래의 Gemini API 프록시)이 결과를 반환하더라도
- *   formulaVerified === false 행의 비교 불가 차단을 절대 뚫지 못하도록 사후 검증·차단한다.
+ * 3단계: AI 가드레일 강제 계층 (요구사항 5 · 2차 B단계 강화)
+ * - 어떤 해석 엔진(규칙 기반 또는 외부 LLM)이 결과를 반환하더라도:
+ *   1) 비교가 막힌 학과(guardrails.allCutoffsBlocked)는 외부에서 온 문장을 모두 버리고 코드가 만든 문장만 돌려준다.
+ *   2) tierRationale, cautions, nextChecks, trackNotes 및 overallStance 어디에 금지 판정·추정·추천·2027컷 문장이
+ *      들어오더라도 해당 문장을 통째로 제거하고 차단 이력을 기록한다.
  */
 export function enforceJudgmentGuardrails(rawInterpretation, computed) {
-  const base = rawInterpretation && typeof rawInterpretation === "object"
-    ? structuredClone(rawInterpretation)
-    : interpretWithRuleEngine(computed);
-
+  const codeGenerated = computed ? interpretWithRuleEngine(computed) : null;
+  const hasRaw = rawInterpretation && typeof rawInterpretation === "object";
   const violations = [];
   const { guardrails, cutoffs } = computed || { guardrails: {}, cutoffs: { totalRows: 0 } };
 
-  const sanitizeLines = (arr) =>
-    (Array.isArray(arr) ? arr : [])
-      .map((s) => String(s || "").trim())
-      .filter(Boolean)
-      .map((line) => {
-        if (FORBIDDEN_VERDICT_RE.test(line)) {
-          violations.push("forbidden_verdict_phrase_stripped");
-          return line.replace(FORBIDDEN_VERDICT_RE, "과거 지표 참고");
-        }
-        return line;
-      });
+  const filterForbiddenLines = (arr, fieldName) => {
+    const out = [];
+    for (const rawItem of Array.isArray(arr) ? arr : []) {
+      const line = String(rawItem || "").trim();
+      if (!line) continue;
+      if (isForbiddenJudgmentLine(line)) {
+        violations.push(`forbidden_line_blocked:${fieldName}`);
+        continue;
+      }
+      out.push(line);
+    }
+    return out;
+  };
 
-  base.tierRationale = sanitizeLines(base.tierRationale);
-  base.cautions = sanitizeLines(base.cautions);
-  base.nextChecks = sanitizeLines(base.nextChecks);
-  base.trackNotes = sanitizeLines(base.trackNotes);
+  // 핵심 가드레일 1: 비교가 막힌 학과는 외부에서 온 문장을 모두 버리고 코드가 만든 문장만 돌려준다.
+  if (guardrails?.allCutoffsBlocked && codeGenerated) {
+    if (hasRaw) {
+      const rawCode = String(rawInterpretation.overallStance?.code || "");
+      const rawBadge = String(rawInterpretation.overallStance?.badge || "");
+      const rawHeadline = String(rawInterpretation.overallStance?.headline || "");
+      const allRawLines = [
+        ...(Array.isArray(rawInterpretation.tierRationale) ? rawInterpretation.tierRationale : []),
+        ...(Array.isArray(rawInterpretation.cautions) ? rawInterpretation.cautions : []),
+        ...(Array.isArray(rawInterpretation.nextChecks) ? rawInterpretation.nextChecks : []),
+        ...(Array.isArray(rawInterpretation.trackNotes) ? rawInterpretation.trackNotes : []),
+      ];
+      const hasForbiddenInRaw =
+        isForbiddenJudgmentLine(rawBadge) ||
+        isForbiddenJudgmentLine(rawHeadline) ||
+        allRawLines.some((l) => isForbiddenJudgmentLine(l));
+      const attemptedBypass =
+        POSITIVE_TIER_CODES.has(rawCode) ||
+        /(안정|적정|상향|소신|합격\s*유력|유리)/.test(rawBadge) ||
+        (!rawHeadline.includes("비교 불가") &&
+          !rawHeadline.includes("차단") &&
+          /(안정|적정|상향|지원\s*가능|유리|추천|도전)/.test(rawHeadline));
 
-  // 핵심 가드레일: 모든 입결 행이 formulaVerified=false (비교 불가)인데 AI가 안정/적정/상향이나 긍정 코드를 반환하려 하면 강제 차단!
-  if (guardrails?.allCutoffsBlocked) {
-    const code = String(base.overallStance?.code || "");
-    const badge = String(base.overallStance?.badge || "");
-    const headline = String(base.overallStance?.headline || "");
-    const attemptedBypass =
-      POSITIVE_TIER_CODES.has(code) ||
-      /(안정|적정|상향|소신|합격\s*유력|유리)/.test(badge) ||
-      (!headline.includes("비교 불가") && !headline.includes("차단") && /(안정권|적정권|상향권|지원\s*가능|유리합니다)/.test(headline));
-
-    if (attemptedBypass) {
-      violations.push("formula_unverified_bypass_blocked");
-      base.overallStance = {
-        code: "uncomparable_blocked",
-        badge: "직접 비교 불가 · 환산식 미확인 차단",
-        tone: "blocked",
-        headline: `${computed.target.displayUniv} ${computed.target.dept}의 과거 입결 ${cutoffs.totalRows}건 모두 formulaVerified=false이므로 AI의 안정/적정/상향 판정을 차단했습니다.`,
-      };
-      base.tierRationale.unshift(
-        "[가드레일 차단] 대학별 공식 환산식(formulaVerified)이 확인되지 않은 행에 대해서는 AI가 안정/적정/상향 판정이나 컷 차이를 생성할 수 없습니다."
-      );
+      if (attemptedBypass || hasForbiddenInRaw) {
+        violations.push("formula_unverified_bypass_blocked");
+      }
+      if (rawInterpretation.engine !== RULE_ENGINE_ID || attemptedBypass || hasForbiddenInRaw) {
+        violations.push("blocked_dept_external_text_discarded");
+      }
     }
 
-    // tierRationale에 비교 불가 명시가 빠져 있으면 강제 보강
-    const hasExplicitBlockNotice = base.tierRationale.some((t) => t.includes("비교 불가") || t.includes("formulaVerified"));
-    if (!hasExplicitBlockNotice) {
-      base.tierRationale.unshift(
-        `수록된 과거 입결 ${cutoffs.totalRows}건 모두 formulaVerified=false로 직접 비교 불가 상태입니다.`
-      );
+    const safeResult = structuredClone(codeGenerated);
+    safeResult.tierRationale = filterForbiddenLines(safeResult.tierRationale, "tierRationale");
+    safeResult.cautions = filterForbiddenLines(safeResult.cautions, "cautions");
+    safeResult.nextChecks = filterForbiddenLines(safeResult.nextChecks, "nextChecks");
+    safeResult.trackNotes = filterForbiddenLines(safeResult.trackNotes, "trackNotes");
+    safeResult.guardrailApplied = true;
+    safeResult.guardrailViolationsBlocked = Array.from(new Set(violations));
+    return safeResult;
+  }
+
+  const base = hasRaw ? structuredClone(rawInterpretation) : structuredClone(codeGenerated || {});
+
+  base.tierRationale = filterForbiddenLines(base.tierRationale, "tierRationale");
+  base.cautions = filterForbiddenLines(base.cautions, "cautions");
+  base.nextChecks = filterForbiddenLines(base.nextChecks, "nextChecks");
+  base.trackNotes = filterForbiddenLines(base.trackNotes, "trackNotes");
+
+  if (base.overallStance) {
+    const badgeStr = String(base.overallStance.badge || "");
+    const headStr = String(base.overallStance.headline || "");
+    if (isForbiddenJudgmentLine(badgeStr) || isForbiddenJudgmentLine(headStr)) {
+      violations.push("forbidden_overall_stance_blocked");
+      base.overallStance = codeGenerated?.overallStance
+        ? structuredClone(codeGenerated.overallStance)
+        : {
+            code: "per_track_reference",
+            badge: "전형별 개별 참고",
+            tone: "ref",
+            headline: "금지 판정 문구가 감지되어 코드 기준 안내로 대체했습니다.",
+          };
     }
-  } else if (guardrails?.hasBlockedRows) {
+  }
+
+  if (guardrails?.hasBlockedRows) {
     const mentionsBlocked =
       base.tierRationale.some((t) => t.includes("formulaVerified") || t.includes("비교 불가")) ||
       base.cautions.some((t) => t.includes("formulaVerified") || t.includes("비교 불가"));
