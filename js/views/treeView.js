@@ -972,15 +972,41 @@ function renderRootStep(state, data) {
   const rootBody = `
       <!-- 모바일 첫 화면 상단 빠른 시작 바 (스크롤 없이 첫 화면 노출) -->
       <div class="mobile-first-entry-bar" role="group" aria-label="처음인 학생 빠른 시작">
-        <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
+        <button type="button" class="mobile-entry-pill mobile-entry-pill-primary" data-nav="ai" data-mobile-ai-entry="true">
+          <span>AI 입시 판단</span>
+          <span aria-hidden="true">${ICONS.chevronRight}</span>
+        </button>
+        <button type="button" class="mobile-entry-pill" data-action="beginner-intent" data-val="check_eligibility" data-mobile-eligibility-entry="true">
           <span>지원 조건 먼저 보기</span>
           <span aria-hidden="true">${ICONS.chevronRight}</span>
         </button>
-        <button type="button" class="mobile-entry-pill" data-action="grade-guide-open">
-          <span>내 등급으로 찾기</span>
-          <span aria-hidden="true">${ICONS.chevronRight}</span>
-        </button>
       </div>
+
+      <!-- 첫 화면 바로 보이는 AI 판단 진입 카드 -->
+      <section class="ai-home-callout" data-ai-home-entry="true" aria-label="AI 입시 판단 바로 시작">
+        <div class="ai-home-callout-main">
+          <div class="ai-home-callout-copy">
+            <span class="ai-home-eyebrow">AI 판단 · 2027 요강 + 2026 입결 직접 계산</span>
+            <h2 class="ai-home-title">내 성적과 대학·학과로 AI 입시 판단 받기</h2>
+            <p class="ai-home-desc">
+              내신 등급·백분위를 입력하고 대학·학과를 고르면 코드가 2027 요강(모집인원·수능최저)과 과거 입결(경쟁률·컷)을 계산해 판단 근거·조심할 점·다음 확인할 것을 정리하고, NotebookLM·클로드용 프롬프트와 JSON으로 내보낼 수 있어요.
+            </p>
+          </div>
+          <div class="ai-home-callout-cta">
+            <button type="button" class="btn-primary ai-home-open-btn" data-nav="ai">
+              <span>AI 판단 시작하기</span>
+              <span aria-hidden="true">${ICONS.chevronRight}</span>
+            </button>
+          </div>
+        </div>
+        <div class="ai-home-quick-row" aria-label="AI 판단 빠른 예시">
+          <span class="ai-home-quick-label">바로 판단해 보기</span>
+          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_135" data-dept="물리학과">연세대(서울) 물리학과</button>
+          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_078" data-dept="기계공학부">부산대 기계공학부</button>
+          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_002" data-dept="컴퓨터학부(심화컴퓨팅전공)">경북대 컴퓨터학부</button>
+          <button type="button" class="quick-chip-btn" data-action="ai-jump-target" data-univ-id="u_039" data-dept="전자공학과">광운대 전자공학과</button>
+        </div>
+      </section>
 
       <!-- 확정 문서형 첫 화면: 검색 1칸 + 예시 학과 4곳 헤어라인 목록 + 처음이라면 3버튼 -->
       <div class="dual-entry-grid" role="region" aria-label="두 가지 시작 입구">

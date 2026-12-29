@@ -55,6 +55,19 @@ import { renderJeongsiView, renderJeongsiResultsSection } from "./views/jeongsiV
 import { renderConverterView, renderConverterResultSection } from "./views/converterView.js";
 import { renderStrategyView } from "./views/strategyView.js";
 import {
+  renderAiView,
+  renderAiSearchResults,
+  renderAiAnalysisDynamic,
+  buildAiStudentInputFromState,
+} from "./views/aiView.js";
+import {
+  computeAdmissionMetrics,
+  generateJudgmentSync,
+  buildAiExportJson,
+  buildExternalAiPrompt,
+  getAiExportJsonFilename,
+} from "./core/aiJudge.js";
+import {
   renderSummaryView,
   renderCompareQuickResults,
   getSavedEvaluatedItems,
@@ -63,8 +76,9 @@ import {
 
 const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const VALID_VIEWS = ["tree", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const VALID_VIEWS = ["tree", "ai", "bottomup", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
+  "ai-search",
   "bu-search",
   "root-quick-search",
   "susi-search",
@@ -106,6 +120,12 @@ const DEFAULT_TREE_STATE = {
 const DEFAULT_STATE = {
   view: "tree",
   tree: structuredClone(DEFAULT_TREE_STATE),
+  ai: {
+    query: "",
+    selectedTarget: null,
+    csatGrades: { kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null },
+    exportFallbackText: "",
+  },
   bottomup: {
     query: "",
     selectedTarget: null,
@@ -470,6 +490,9 @@ function render(options = {}) {
 
   let html = "";
   switch (state.view) {
+    case "ai":
+      html = renderAiView(state, data);
+      break;
     case "bottomup":
       html = renderBottomupView(state, data);
       break;
@@ -552,6 +575,13 @@ function updateDynamicArea(options = {}) {
       const h2 = area?.querySelector("h2");
       if (h2) announceSr(h2.textContent || "");
     }
+  } else if (state.view === "ai") {
+    const searchArea = document.getElementById("ai-search-results");
+    if (searchArea) searchArea.innerHTML = renderAiSearchResults(state, data);
+    const clearBtn = document.getElementById("ai-search-clear");
+    if (clearBtn) clearBtn.hidden = !state.ai?.query;
+    const analysisArea = document.getElementById("ai-analysis-dynamic");
+    if (analysisArea) analysisArea.innerHTML = renderAiAnalysisDynamic(state, data);
   } else if (state.view === "bottomup") {
     if (state.bottomup.selectedTarget) {
       const area = document.getElementById("bottomup-cards-dynamic");
@@ -689,7 +719,7 @@ function needsChunksForView() {
   }
   if (state.view === "susi") return !chunkLoader.isAllSusiReady() && loadStatus.susi?.status !== "error";
   if (state.view === "jeongsi") return !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
-  if (state.view === "home" || state.view === "bottomup" || state.view === "techtree" || state.view === "summary") {
+  if (state.view === "home" || state.view === "ai" || state.view === "bottomup" || state.view === "techtree" || state.view === "summary") {
     const needS = !chunkLoader.isAllSusiReady() && loadStatus.susi?.status !== "error";
     const needJ = !chunkLoader.isJeongsiReady() && loadStatus.jeongsi?.status !== "error";
     return needS || needJ;
@@ -768,7 +798,12 @@ function resolvePendingDeepLinkRow() {
 }
 
 async function ensureDataForCurrentView() {
-  const targetCampusId = state.view === "bottomup" ? state.bottomup?.selectedTarget?.univId : null;
+  const targetCampusId =
+    state.view === "bottomup"
+      ? state.bottomup?.selectedTarget?.univId
+      : state.view === "ai"
+        ? state.ai?.selectedTarget?.univId
+        : null;
   const needOfficial2027 = Boolean(
     targetCampusId && official2027Loader && !official2027Loader.isCampusReady(targetCampusId)
   );
@@ -783,7 +818,7 @@ async function ensureDataForCurrentView() {
         // 2027 청크 실패 시에도 과거 입결·기타 화면 유지
       }
     }
-    if (updated && state.view === "bottomup") {
+    if (updated && (state.view === "bottomup" || state.view === "ai")) {
       render({ focusHeading: true });
     }
     return;
@@ -807,7 +842,12 @@ async function ensureDataForCurrentView() {
       state.compareIds = state.compareIds.filter((id) => validIds.has(id));
     }
     resolvePendingDeepLinkRow();
-    const resolvedCampusId = state.view === "bottomup" ? state.bottomup?.selectedTarget?.univId : null;
+    const resolvedCampusId =
+      state.view === "bottomup"
+        ? state.bottomup?.selectedTarget?.univId
+        : state.view === "ai"
+          ? state.ai?.selectedTarget?.univId
+          : null;
     if (resolvedCampusId && official2027Loader && !official2027Loader.isCampusReady(resolvedCampusId)) {
       await official2027Loader.ensureCampus(resolvedCampusId).catch(() => {});
     }
@@ -918,6 +958,120 @@ function handleAction(target, eventType) {
   if (!action) return;
 
   switch (action) {
+    case "ai-search": {
+      if (eventType === "change") return;
+      const nextQ = target.value;
+      if (state.ai.query === nextQ) return;
+      state.ai.query = nextQ;
+      updateDynamicArea();
+      break;
+    }
+    case "ai-clear-search": {
+      state.ai.query = "";
+      const input = document.getElementById("ai-search-input");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      updateDynamicArea();
+      break;
+    }
+    case "ai-select-target": {
+      const univId = target.getAttribute("data-univ-id");
+      const dept = target.getAttribute("data-dept");
+      if (univId && dept) {
+        state.ai.selectedTarget = { univId, dept };
+        state.ai.exportFallbackText = "";
+        render({ srMessage: `${dept} AI 판단 결과를 불러오고 있어요.` });
+        ensureDataForCurrentView();
+        const metricsEl = document.getElementById("sec-ai-metrics");
+        if (metricsEl && typeof metricsEl.scrollIntoView === "function") {
+          metricsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      break;
+    }
+    case "ai-jump-target": {
+      const univId = target.getAttribute("data-univ-id");
+      const dept = target.getAttribute("data-dept");
+      if (univId && dept) {
+        state.ai.selectedTarget = { univId, dept };
+        state.ai.exportFallbackText = "";
+        setView("ai");
+      }
+      break;
+    }
+    case "ai-clear-target": {
+      state.ai.selectedTarget = null;
+      state.ai.exportFallbackText = "";
+      render({ restoreFocusSelector: "#ai-search-input" });
+      break;
+    }
+    case "ai-csat-grade": {
+      const subj = target.getAttribute("data-subj");
+      if (subj && subj in state.ai.csatGrades) {
+        const val = target.value === "" ? null : Number(target.value);
+        state.ai.csatGrades[subj] = Number.isFinite(val) && val >= 1 && val <= 9 ? Math.round(val) : null;
+        if (subj === "eng") {
+          state.engGrade = state.ai.csatGrades.eng;
+        }
+        updateDynamicArea({ restoreFocusSelector: `#ai-csat-${subj}` });
+      }
+      break;
+    }
+    case "ai-clear-csat": {
+      state.ai.csatGrades = { kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null };
+      state.engGrade = null;
+      render({ srMessage: "과목별 수능 등급 입력을 초기화했어요." });
+      break;
+    }
+    case "ai-copy-prompt": {
+      const t = state.ai?.selectedTarget;
+      if (!t) return;
+      const computed = computeAdmissionMetrics(t, buildAiStudentInputFromState(state), data);
+      const judgment = generateJudgmentSync(computed);
+      const promptText = buildExternalAiPrompt(computed, judgment);
+      copyToClipboard(promptText, "NotebookLM / 클로드 붙여넣기용 프롬프트를 복사했어요!");
+      break;
+    }
+    case "ai-copy-json": {
+      const t = state.ai?.selectedTarget;
+      if (!t) return;
+      const computed = computeAdmissionMetrics(t, buildAiStudentInputFromState(state), data);
+      const judgment = generateJudgmentSync(computed);
+      const jsonStr = JSON.stringify(buildAiExportJson(computed, judgment), null, 2);
+      copyToClipboard(jsonStr, "AI 판단 구조화 JSON을 복사했어요!");
+      break;
+    }
+    case "ai-download-json": {
+      const t = state.ai?.selectedTarget;
+      if (!t) return;
+      const computed = computeAdmissionMetrics(t, buildAiStudentInputFromState(state), data);
+      const judgment = generateJudgmentSync(computed);
+      const jsonStr = JSON.stringify(buildAiExportJson(computed, judgment), null, 2);
+      try {
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = getAiExportJsonFilename(computed);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("AI 판단 JSON 파일을 내려받았어요.");
+      } catch {
+        state.ai.exportFallbackText = jsonStr;
+        updateDynamicArea();
+        showToast("자동 저장이 차단되어 아래 직접 복사 영역에 JSON을 표시했어요.");
+      }
+      break;
+    }
+    case "ai-dismiss-fallback": {
+      state.ai.exportFallbackText = "";
+      updateDynamicArea();
+      break;
+    }
     case "doc-toc-jump": {
       const secId = target.getAttribute("data-target");
       if (secId) {
@@ -2262,6 +2416,12 @@ async function copyToClipboard(text, successMsg) {
     showToast(successMsg);
   } catch {
     state.clipboardFallbackText = text;
+    if (state.view === "ai") {
+      state.ai.exportFallbackText = text;
+      updateDynamicArea();
+      showToast("클립보드 자동 복사가 차단되었어요. 아래 직접 복사 영역에서 복사해 주세요.");
+      return;
+    }
     if (state.view === "summary") {
       render();
     }

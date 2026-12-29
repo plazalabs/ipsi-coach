@@ -78,6 +78,18 @@ export function renderHomeLiveSection(state, data) {
     <section aria-label="핵심 기능 메뉴">
       <h2 class="section-title">무엇을 탐색해 볼까요?</h2>
       <div class="menu-grid">
+        <button type="button" class="menu-card" data-nav="ai">
+          <div class="menu-card-top">
+            <span class="menu-icon-box">${ICONS.checklist}</span>
+            ${ICONS.chevronRight}
+          </div>
+          <div>
+            <div class="menu-metric menu-metric-blue">규칙 엔진 · JSON/프롬프트</div>
+            <h3 class="menu-title">AI 입시 판단</h3>
+            <p class="menu-desc">내신·백분위 입력 → 2027 요강·입결 수치 계산 → 판단 근거·조심할 점·내보내기</p>
+          </div>
+        </button>
+
         <button type="button" class="menu-card" data-nav="bottomup">
           <div class="menu-card-top">
             <span class="menu-icon-box">${ICONS.target}</span>
