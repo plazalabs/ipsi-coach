@@ -101,6 +101,14 @@ function getDefaultV2View() {
   return hasAnyEnteredScore() ? "find" : "my";
 }
 
+function safeDecode(val) {
+  try {
+    return decodeURIComponent(val);
+  } catch {
+    return "";
+  }
+}
+
 function cleanParamText(val) {
   return String(val || "")
     .replace(/[\u0000-\u001f\u007f]/g, "")
@@ -159,8 +167,8 @@ function resolveHashRoute(rawHash) {
       if (u || d) target = { univId: /^u_\d+/.test(u) ? u : "", univName: /^u_\d+/.test(u) ? "" : u, dept: d };
       else if (q) query = q;
     } else if (segments.length >= 2) {
-      const u = cleanParamText(decodeURIComponent(segments[1] || ""));
-      const d = cleanParamText(decodeURIComponent(segments.slice(2).join("/") || ""));
+      const u = cleanParamText(safeDecode(segments[1] || ""));
+      const d = cleanParamText(safeDecode(segments.slice(2).join("/") || ""));
       if (u || d) target = { univId: /^u_\d+/.test(u) ? u : "", univName: /^u_\d+/.test(u) ? "" : u, dept: d };
     }
     return { view: mapped, redirected: true, target, query, findKind };

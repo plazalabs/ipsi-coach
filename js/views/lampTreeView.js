@@ -744,7 +744,7 @@ function renderVirtualRowsHtml(filteredTiles, D, activeKey, startIdx, endIdx) {
 }
 
 function cutHeadText() {
-  return store.kind === 2 ? "작년 70% 백분위" : "작년 70%선 5등급(9등급)";
+  return store.kind === 2 ? "작년 70% 백분위" : "작년 70%선";
 }
 
 function renderListPane(D, snapshot) {

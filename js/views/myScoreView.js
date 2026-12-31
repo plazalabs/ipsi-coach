@@ -39,11 +39,12 @@ function getRowsList(term, examType) {
 export function inferSubjectArea(name) {
   const s = String(name || "").trim();
   if (!s) return "기타";
-  if (/영어/.test(s)) return "영어";
-  if (/(국어|문학|화법|독서|언어|작문)/.test(s)) return "국어";
-  if (/(수학|대수|미적분|기하|확률과)/.test(s)) return "수학";
-  if (/(과학|물리|화학|생명|지구)/.test(s)) return "과학";
-  if (/(사회|역사|한국사|지리|윤리|정치|경제|법과|세계사|동아시아)/.test(s)) return "사회";
+  if (/영어|영미/.test(s)) return "영어";
+  if (/정보|데이터|인공지능 기초|소프트웨어/.test(s)) return "기타";
+  if (/수학|대수|미적분|기하|확률과/.test(s)) return "수학";
+  if (/과학|물리|화학|생명|지구|역학|전자기|에너지|물질|생물|기후변화/.test(s)) return "과학";
+  if (/사회|역사|한국사|지리|윤리|정치|경제|세계사|동아시아|도시의 미래|국제 관계|여행/.test(s)) return "사회";
+  if (/국어|문학|화법|독서|언어|작문|매체|글쓰기/.test(s)) return "국어";
   return "기타";
 }
 

@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T09:22:47.910Z",
-  "commit": "d4aa17b",
+  "generatedAt": "2026-12-31T13:50:14.163Z",
+  "commit": "5bb729e",
   "summary": {
-    "total": 73,
-    "passed": 73,
+    "total": 75,
+    "passed": 75,
     "failed": 0,
     "allPassed": true
   },
@@ -592,6 +592,26 @@
       "name": "'영어를 한 등급씩 올리면'(#my) 렌더링 및 안양대 시험값 결과 표시",
       "expected": true,
       "actual": true,
+      "passed": true
+    },
+    {
+      "stage": "통합",
+      "name": "lamp-tree.json 전수(21,474줄) findMultiYearHistoryForItem 2026 70%선이 r[6]/r[12]와 일치(내신 0.011 · 백분위 0.51)",
+      "expected": {
+        "checkedGt0": true,
+        "mismatches": 0
+      },
+      "actual": {
+        "checked": 19569,
+        "mismatches": 0
+      },
+      "passed": true
+    },
+    {
+      "stage": "통합",
+      "name": "inferSubjectArea 과목 영역 분류(과학 5과목·화법과 언어·법과 사회·영미 문학 읽기·정보)",
+      "expected": [],
+      "actual": [],
       "passed": true
     }
   ]

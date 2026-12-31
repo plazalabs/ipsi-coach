@@ -34,8 +34,8 @@ import {
   parseReflectedSubjectsRule,
   evaluateUniversityEnglishImpact,
 } from "../js/core/englishImpact.js";
-import { renderMyScoreView } from "../js/views/myScoreView.js";
-import { renderFindView, renderDetailBodyHtml, renderOfficial2027FoldSection, buildUnivIdMap, resolveLampUnivId } from "../js/views/findView.js";
+import { renderMyScoreView, inferSubjectArea } from "../js/views/myScoreView.js";
+import { renderFindView, renderDetailBodyHtml, renderOfficial2027FoldSection, findMultiYearHistoryForItem, buildUnivIdMap, resolveLampUnivId } from "../js/views/findView.js";
 import { renderLampTreeView } from "../js/views/lampTreeView.js";
 import { renderReportView } from "../js/views/reportView.js";
 import { renderCalendarView } from "../js/views/calendarView.js";
@@ -836,6 +836,76 @@ const dViewOk =
   dViewAnyangHtml.includes("2.67") &&
   dViewAnyangHtml.includes("이 학생은 0.33등급 움직입니다");
 record("2차-D", "'영어를 한 등급씩 올리면'(#my) 렌더링 및 안양대 시험값 결과 표시", true, dViewOk, dViewOk);
+
+// ============================================================
+// 통합 회귀 검증: 지난 선 2026 70%선 전수 일치 & 과목 계열 분류
+// ============================================================
+let historyChecked = 0;
+let historyMismatches = 0;
+const susiByUniv = new Map();
+for (const x of data.susi) {
+  if (!x) continue;
+  const k = x.univId || x.univName || "";
+  if (!susiByUniv.has(k)) susiByUniv.set(k, []);
+  susiByUniv.get(k).push(x);
+}
+const jeongsiByUniv = new Map();
+for (const x of data.jeongsi) {
+  if (!x) continue;
+  const k = x.univId || x.univName || "";
+  if (!jeongsiByUniv.has(k)) jeongsiByUniv.set(k, []);
+  jeongsiByUniv.get(k).push(x);
+}
+for (let i = 0; i < data.lampTree.row.length; i++) {
+  const r = data.lampTree.row[i];
+  const uName = data.lampTree.univ[r[0]][0];
+  const uid = resolveLampUnivId(uName, r[9] || "", uidMapQa);
+  const trackName = data.lampTree.track[r[2]][0];
+  const isJeongsi = r[1] === 2;
+  const subData = uid
+    ? { susi: isJeongsi ? [] : susiByUniv.get(uid) || [], jeongsi: isJeongsi ? jeongsiByUniv.get(uid) || [] : [] }
+    : data;
+  const h = findMultiYearHistoryForItem(
+    { kind: "lamp", r, entry: { rowIdx: i, uid, uName, trackName } },
+    subData
+  );
+  if (!h || !Array.isArray(h.rows)) continue;
+  const row2026 = h.rows.find((x) => Number(x.year) === 2026 && x.cut70 != null);
+  if (!row2026) continue;
+  historyChecked += 1;
+  const tol = isJeongsi ? 0.51 : 0.011;
+  const ok = [r[6], r[12]].some((v) => v && Math.abs(v - Number(row2026.cut70)) <= tol);
+  if (!ok) historyMismatches += 1;
+}
+record(
+  "통합",
+  "lamp-tree.json 전수(21,474줄) findMultiYearHistoryForItem 2026 70%선이 r[6]/r[12]와 일치(내신 0.011 · 백분위 0.51)",
+  { checkedGt0: true, mismatches: 0 },
+  { checked: historyChecked, mismatches: historyMismatches },
+  historyChecked > 0 && historyMismatches === 0
+);
+
+const areaCases = [
+  ["역학과 에너지", "과학"],
+  ["전자기와 양자", "과학"],
+  ["물질과 에너지", "과학"],
+  ["세포와 물질대사", "과학"],
+  ["생물의 유전", "과학"],
+  ["화법과 언어", "국어"],
+  ["법과 사회", "사회"],
+  ["영미 문학 읽기", "영어"],
+  ["정보", "기타"],
+];
+const areaFails = areaCases
+  .map(([subj, want]) => ({ subj, want, got: inferSubjectArea(subj) }))
+  .filter((x) => x.got !== x.want);
+record(
+  "통합",
+  "inferSubjectArea 과목 영역 분류(과학 5과목·화법과 언어·법과 사회·영미 문학 읽기·정보)",
+  [],
+  areaFails,
+  areaFails.length === 0
+);
 
 // ============================================================
 // 리포트 저장 및 종료 코드 결정

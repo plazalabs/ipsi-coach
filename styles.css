@@ -10620,4 +10620,55 @@ body.is-v2-dark-calendar .site-footer-inner {
   padding: 0 12px;
 }
 
+/* 달력 1년 표: 남은 흰 칸을 전구판 색으로 */
+body.is-v2-dark-calendar .cal-row,
+body.is-v2-dark-calendar .cal-common-band {
+  border-color: #353028;
+  background-color: #1a1712;
+}
+body.is-v2-dark-calendar .cal-row-label,
+body.is-v2-dark-calendar .cal-row-label-head,
+body.is-v2-dark-calendar .cal-month-head {
+  background-color: #241f18;
+  border-right-color: #353028;
+  color: #f3ede2;
+}
+body.is-v2-dark-calendar .cal-month-num,
+body.is-v2-dark-calendar .cal-month-year {
+  color: #f3ede2;
+}
+body.is-v2-dark-calendar .cal-month-head:hover {
+  background-color: #2f2920;
+}
+body.is-v2-dark-calendar .cal-month-head.is-current-month,
+body.is-v2-dark-calendar .cal-month-head.is-selected-month {
+  background-color: #3a2f14;
+  box-shadow: inset 0 0 0 2px #f4b936;
+}
+body.is-v2-dark-calendar .cal-cell.is-selected-month,
+body.is-v2-dark-calendar .cal-common-cell.is-selected-month {
+  background-color: #282113 !important;
+  box-shadow: inset 2px 0 0 #f4b936, inset -2px 0 0 #f4b936;
+}
+body.is-v2-dark-calendar .cal-grade-mini,
+body.is-v2-dark-calendar .cal-cell-kw,
+body.is-v2-dark-calendar .cal-common-item-src {
+  background-color: transparent !important;
+}
+body.is-v2-dark-calendar .cal-grade-focus-tag {
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+body.is-v2-dark-calendar .cal-step-btn {
+  background-color: #25211b;
+  border-color: #4a453d;
+  color: #f3ede2;
+}
 
+/* 표 머리글: 두 줄 잘림과 높이 어긋남 */
+.lt-list-head > * {
+  white-space: nowrap;
+}
+.v2-find-thead .v2-fc-univ {
+  align-items: center;
+}

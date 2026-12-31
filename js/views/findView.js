@@ -515,24 +515,20 @@ export function findMultiYearHistoryForItem(item, data) {
     (uid && x.univId === uid) ||
     (!uid && normShort(x.univName).startsWith(uShort));
 
-  const match =
-    pool.find(
-      (x) =>
-        x &&
-        isSameUniv(x) &&
-        x.dept === r[3] &&
-        (isJeongsi || x.admissionType === admType) &&
-        x.admissionName === trackName
-    ) ||
-    pool.find(
-      (x) =>
-        x &&
-        isSameUniv(x) &&
-        x.dept === r[3] &&
-        (isJeongsi || x.admissionType === admType)
-    );
+  // 전형 이름이 표기만 다른 줄은 2026 70%선이 표와 같을 때만 같은 전형으로 본다(다른 전형 숫자 금지)
+  const tol = isJeongsi ? 0.51 : 0.011;
+  const sameCut = (x) =>
+    Number(x.year) === 2026 &&
+    x.cut70 != null &&
+    [r[6], r[12]].some((v) => v && Math.abs(v - x.cut70) <= tol);
+  const cands = pool.filter(
+    (x) =>
+      x && isSameUniv(x) && x.dept === r[3] && (isJeongsi || x.admissionType === admType) && sameCut(x)
+  );
+  const match = cands.find((x) => x.admissionName === trackName) || (cands.length === 1 ? cands[0] : null);
   if (!match) return null;
   const h = collectMultiYearHistory(match, pool);
+  h.rows = h.rows.filter((x) => Number(x.year) !== 2026 || x === match);
   return h.rows.length > 0 ? h : null;
 }
 
@@ -547,7 +543,7 @@ function renderThreeYearTableSection(history, isJeongsi) {
     if (!byYear.has(y)) byYear.set(y, hr);
   }
   const yearRows = [2026, 2025, 2024].map((y) => byYear.get(y)).filter(Boolean);
-  if (yearRows.length === 0) return "";
+  if (yearRows.length < 2) return ""; // 2026 한 해뿐이면 위 '작년 70%선'과 같은 말이라 접는다
 
   const yearsLabel = yearRows.map((hr) => `${hr.year}`).join("·");
   const fmtVal = (v) => {
@@ -556,8 +552,8 @@ function renderThreeYearTableSection(history, isJeongsi) {
   };
 
   return `
-    <details class="v2-detail-fold" data-v2-find-years="true"${yearRows.length >= 2 ? " open" : ""}>
-      <summary class="v2-detail-fold-sum">지난 3년 (${escapeHtml(yearsLabel)}학년도)</summary>
+    <details class="v2-detail-fold" data-v2-find-years="true" open>
+      <summary class="v2-detail-fold-sum">지난 선 (${escapeHtml(yearsLabel)}학년도)</summary>
       <div class="v2-detail-fold-body">
         <div class="v2-year-table-wrap">
           <table class="v2-year-table">
