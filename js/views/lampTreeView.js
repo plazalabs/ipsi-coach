@@ -18,12 +18,22 @@ import {
   need,
 } from "../core/lampTree.js";
 import { escapeHtml } from "../icons.js";
+import { STEP, gradeOf, card } from "../core/lampProcess.js";
+import { CHOOSE_TIMINGS, getChooseDemoData, renderChooseTab } from "./lampChooseSection.js";
+import {
+  createEmptyProcessState,
+  getProcessDemoData,
+  buildProcessRec,
+  buildProcessCopyText,
+  renderProcessTab,
+} from "./lampProcessSection.js";
 
 const DISCLAIMER_LINE = "켜진 불은 2026학년도 합격선 안쪽이라는 뜻이고, 합격한다는 뜻이 아닙니다.";
 const SOURCE_LINE =
   "합격선: 2026학년도, 입시코치 자료와 대입정보포털 어디가, 권장과목과 수능최저: 대교협 2028학년도 자료집(github.com/kaoruko-dot/univ-2028 정리본). 9등급제와 5등급제 변환: 대진대 2028 환산표, 공식 표 아님.";
 const SUPPORT_NOTE = "안 들어도 지원은 됩니다(2028 권장과목 자료집 기준)";
 const COMPREHENSIVE_NOTICE = "종합은 서류와 면접으로 뽑습니다. 내신 불은 참고만 하세요.";
+const MEMORY_NOTE = "입력값은 메모리에만 남고 저장되지 않습니다. 새로 고치면 지워집니다.";
 const BRAND_NAME = "WONSUMMER STUDIO";
 
 const KIND_OPTIONS = [
@@ -86,6 +96,7 @@ const NEED_LABEL = {
 // 메모리 전용 상태 (localStorage·URL 미저장)
 const ui = {
   initialized: false,
+  activeTab: "board",
   kind: 0,
   g5: 2.5,
   pct: 75,
@@ -103,6 +114,18 @@ const ui = {
   openGroups: new Set(["math", "sci"]),
   limit: 60,
   mobileTab: "board",
+  // 공통 목표 전구 (최대 3개) 및 학기별 담은 과목
+  goals: [],
+  termPlan: { "2-1": [], "2-2": [], "3-1": [] },
+  // 과목 고르기 탭 상태
+  chooseTiming: "1-1",
+  chooseActiveTerm: "2-1",
+  chooseArea: "전체",
+  chooseRanks: [],
+  chooseRanksOpen: false,
+  chooseDemo: false,
+  // 판단 순서 탭 상태
+  proc: createEmptyProcessState(),
 };
 
 let cachedGraph = null;
@@ -292,6 +315,10 @@ function buildEngineState() {
 function getTileKey(tile) {
   const r = tile.best.row;
   return `${r[0]}|${r[9]}|${r[3]}`;
+}
+
+function getGoalKey(r) {
+  return `${r[0]}|${r[9]}|${r[3]}|${r[1]}|${r[2]}`;
 }
 
 function fmtUnivName(row, D) {
@@ -908,6 +935,15 @@ function renderDetailPanel(tile, s, D) {
         </div>`
       : "";
 
+  const goalKey = getGoalKey(r);
+  const isGoal = ui.goals.some((g) => g.key === goalKey);
+  const goalFull = !isGoal && ui.goals.length >= 3;
+  const goalBtnLabel = isGoal
+    ? `목표에서 빼기 (${ui.goals.length}/3)`
+    : goalFull
+      ? "목표 가득 참 (3/3)"
+      : `목표로 담기 (${ui.goals.length}/3)`;
+
   return `
     <aside class="lt-detail${ui.mobileDetailOpen ? " is-mobile-open" : ""}" id="lt-detail-panel" aria-label="선택한 대학 상세 정보">
       <div class="lt-detail-head">
@@ -919,6 +955,13 @@ function renderDetailPanel(tile, s, D) {
           <p class="lt-detail-sub">${escapeHtml(uRegion)}${escapeHtml(gunTag)} · ${escapeHtml(trackName)} · 모집 ${escapeHtml(quotaText)}</p>
         </div>
         <div class="lt-detail-head-actions">
+          <button
+            type="button"
+            class="lt-action-btn lt-goal-pick-btn${isGoal ? " is-active" : ""}"
+            data-lt-goal-toggle="true"
+            aria-pressed="${isGoal ? "true" : "false"}"
+            ${goalFull ? "disabled" : ""}
+          >${escapeHtml(goalBtnLabel)}</button>
           <button type="button" class="lt-action-btn lt-mobile-see-subj" data-lt-see-subjects="true">필요한 과목 보기</button>
           <button type="button" class="lt-close-btn" data-lt-clear-select="true" aria-label="상세 닫기">닫기</button>
         </div>
@@ -1555,6 +1598,123 @@ function drawAllGroupEdges(rootEl) {
 // ============================================================
 // 전체 렌더 및 부분 갱신
 // ============================================================
+function renderModeTabs() {
+  const tabs = [
+    { id: "board", label: "전구판" },
+    { id: "choose", label: "과목 고르기" },
+    { id: "process", label: "판단 순서" },
+  ];
+  const btns = tabs
+    .map(
+      (t) => `
+      <button
+        type="button"
+        role="tab"
+        class="lt-mode-tab${ui.activeTab === t.id ? " is-active" : ""}"
+        data-lt-mode="${escapeHtml(t.id)}"
+        aria-selected="${ui.activeTab === t.id ? "true" : "false"}"
+      >${escapeHtml(t.label)}</button>`
+    )
+    .join("");
+
+  return `
+    <div class="lt-mode-bar" id="lt-mode-bar">
+      <div class="lt-mode-tabs" role="tablist" aria-label="입시 테크트리 기능 전환">
+        ${btns}
+      </div>
+      <p class="lt-memory-note">${escapeHtml(MEMORY_NOTE)}</p>
+    </div>
+  `;
+}
+
+function renderBoardTabBody(D) {
+  const { s, tiles, counts, selectedTile } = computeSnapshot(D);
+  return `
+    ${renderTopBar(D, counts)}
+
+    <div class="lt-mobile-tabs" role="tablist" aria-label="모바일 화면 전환">
+      <button
+        type="button"
+        role="tab"
+        class="lt-tab-btn${ui.mobileTab === "board" ? " is-active" : ""}"
+        data-lt-tab="board"
+        aria-selected="${ui.mobileTab === "board" ? "true" : "false"}"
+      >대학 불 (${tiles.length})</button>
+      <button
+        type="button"
+        role="tab"
+        class="lt-tab-btn${ui.mobileTab === "tree" ? " is-active" : ""}"
+        data-lt-tab="tree"
+        aria-selected="${ui.mobileTab === "tree" ? "true" : "false"}"
+      >과목 나무</button>
+    </div>
+
+    <div class="lt-workspace lt-tab--${ui.mobileTab}">
+      <div class="lt-tree-col" id="lt-tree-col" aria-label="과목 나무">
+        ${renderTreeColumn(D, tiles, selectedTile)}
+      </div>
+      <div class="lt-board-col" id="lt-board-col" aria-label="대학 전구판">
+        ${renderBoardColumn(D, s, tiles, selectedTile)}
+      </div>
+    </div>
+
+    <footer class="lt-bottom-bar" aria-label="안내 및 출처">
+      <p class="lt-bottom-advice" id="lt-bottom-advice">${escapeHtml(renderBottomAdviceText(selectedTile, s, D, counts))}</p>
+      <p class="lt-bottom-disc">${escapeHtml(DISCLAIMER_LINE)}</p>
+      <p class="lt-bottom-src">${escapeHtml(SOURCE_LINE)} · ${BRAND_NAME}</p>
+    </footer>
+
+    <section class="lt-print-sheet" id="lt-print-sheet" aria-hidden="true">
+      ${renderPrintSheetHtml(D, tiles, counts, selectedTile)}
+    </section>
+  `;
+}
+
+function renderActiveTabPanel(D) {
+  if (ui.activeTab === "choose") {
+    return renderChooseTab(ui, D);
+  }
+  if (ui.activeTab === "process") {
+    return renderProcessTab(ui, D);
+  }
+  return renderBoardTabBody(D);
+}
+
+function observeTreeColumn(rootEl) {
+  if (activeResizeObserver) {
+    activeResizeObserver.disconnect();
+    activeResizeObserver = null;
+  }
+  if (typeof ResizeObserver === "function") {
+    const treeCol = rootEl.querySelector("#lt-tree-col");
+    if (treeCol) {
+      activeResizeObserver = new ResizeObserver(() => {
+        drawAllGroupEdges(rootEl);
+      });
+      activeResizeObserver.observe(treeCol);
+    }
+  }
+}
+
+function rerenderTabPanel(rootEl, D) {
+  rootEl.querySelectorAll("[data-lt-mode]").forEach((btn) => {
+    const active = btn.getAttribute("data-lt-mode") === ui.activeTab;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  const panel = rootEl.querySelector("#lt-tab-panel");
+  if (panel) {
+    panel.innerHTML = renderActiveTabPanel(D);
+  }
+  if (ui.activeTab === "board") {
+    observeTreeColumn(rootEl);
+    window.requestAnimationFrame(() => drawAllGroupEdges(rootEl));
+  } else if (activeResizeObserver) {
+    activeResizeObserver.disconnect();
+    activeResizeObserver = null;
+  }
+}
+
 export function renderLampTreeView(data) {
   if (!data?.lampTree) {
     if (data?.lampTreeStatus === "error") {
@@ -1576,48 +1736,14 @@ export function renderLampTreeView(data) {
 
   const D = data.lampTree;
   ensureInitialized(D);
-  const { s, tiles, counts, selectedTile } = computeSnapshot(D);
 
   return `
     <section class="lt-root" id="lt-root" aria-label="입시 테크트리">
       <h1 class="sr-only">입시 테크트리</h1>
-      ${renderTopBar(D, counts)}
-
-      <div class="lt-mobile-tabs" role="tablist" aria-label="모바일 화면 전환">
-        <button
-          type="button"
-          role="tab"
-          class="lt-tab-btn${ui.mobileTab === "board" ? " is-active" : ""}"
-          data-lt-tab="board"
-          aria-selected="${ui.mobileTab === "board" ? "true" : "false"}"
-        >대학 불 (${tiles.length})</button>
-        <button
-          type="button"
-          role="tab"
-          class="lt-tab-btn${ui.mobileTab === "tree" ? " is-active" : ""}"
-          data-lt-tab="tree"
-          aria-selected="${ui.mobileTab === "tree" ? "true" : "false"}"
-        >과목 나무</button>
+      ${renderModeTabs()}
+      <div class="lt-tab-panel" id="lt-tab-panel">
+        ${renderActiveTabPanel(D)}
       </div>
-
-      <div class="lt-workspace lt-tab--${ui.mobileTab}">
-        <div class="lt-tree-col" id="lt-tree-col" aria-label="과목 나무">
-          ${renderTreeColumn(D, tiles, selectedTile)}
-        </div>
-        <div class="lt-board-col" id="lt-board-col" aria-label="대학 전구판">
-          ${renderBoardColumn(D, s, tiles, selectedTile)}
-        </div>
-      </div>
-
-      <footer class="lt-bottom-bar" aria-label="안내 및 출처">
-        <p class="lt-bottom-advice" id="lt-bottom-advice">${escapeHtml(renderBottomAdviceText(selectedTile, s, D, counts))}</p>
-        <p class="lt-bottom-disc">${escapeHtml(DISCLAIMER_LINE)}</p>
-        <p class="lt-bottom-src">${escapeHtml(SOURCE_LINE)} · ${BRAND_NAME}</p>
-      </footer>
-
-      <section class="lt-print-sheet" id="lt-print-sheet" aria-hidden="true">
-        ${renderPrintSheetHtml(D, tiles, counts, selectedTile)}
-      </section>
     </section>
   `;
 }
@@ -1801,6 +1927,65 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   });
 
   rootEl.addEventListener("input", (e) => {
+    const midInp = e.target?.closest?.("[data-lt-proc-mid]");
+    if (midInp) {
+      const term = midInp.getAttribute("data-lt-proc-term");
+      const idx = Number(midInp.getAttribute("data-lt-proc-idx"));
+      const field = midInp.getAttribute("data-lt-proc-mid");
+      if (ui.proc.midRows[term]?.[idx]) {
+        ui.proc.midRows[term][idx][field] = midInp.value;
+        const tr = midInp.closest("tr");
+        const gCell = tr?.querySelector(".lt-tbl-grade");
+        if (gCell) {
+          const r = Number(ui.proc.midRows[term][idx].rank);
+          const n = Number(ui.proc.midRows[term][idx].n);
+          gCell.textContent =
+            Number.isFinite(r) && Number.isFinite(n) && r > 0 && n > 0 && r <= n
+              ? `${gradeOf(r, n)}등급`
+              : "—";
+        }
+      }
+      return;
+    }
+
+    const finInp = e.target?.closest?.("[data-lt-proc-fin]");
+    if (finInp && finInp.tagName === "INPUT") {
+      const term = finInp.getAttribute("data-lt-proc-term");
+      const idx = Number(finInp.getAttribute("data-lt-proc-idx"));
+      const field = finInp.getAttribute("data-lt-proc-fin");
+      if (ui.proc.finRows[term]?.[idx]) {
+        ui.proc.finRows[term][idx][field] = finInp.value;
+      }
+      return;
+    }
+
+    const leftInp = e.target?.closest?.("[data-lt-proc-left]");
+    if (leftInp) {
+      const term = leftInp.getAttribute("data-lt-proc-left");
+      ui.proc.left[term] = leftInp.value;
+      return;
+    }
+
+    const rankInp = e.target?.closest?.("[data-lt-rank-field]");
+    if (rankInp && rankInp.tagName === "INPUT") {
+      const idx = Number(rankInp.getAttribute("data-lt-rank-idx"));
+      const field = rankInp.getAttribute("data-lt-rank-field");
+      if (ui.chooseRanks[idx]) {
+        ui.chooseRanks[idx][field] = rankInp.value;
+        const rowEl = rankInp.closest("[data-lt-rank-row]");
+        const pctEl = rowEl?.querySelector(".lt-rank-pct");
+        if (pctEl) {
+          const rv = Number(ui.chooseRanks[idx].rank);
+          const nv = Number(ui.chooseRanks[idx].n);
+          pctEl.textContent =
+            Number.isFinite(rv) && Number.isFinite(nv) && rv > 0 && nv > 0 && rv <= nv
+              ? `상위 ${((rv / nv) * 100).toFixed(1)}%`
+              : "미계산";
+        }
+      }
+      return;
+    }
+
     const slider = e.target?.closest?.("[data-lt-slider]");
     if (slider) {
       const val = Number(slider.value);
@@ -1822,6 +2007,65 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   });
 
   rootEl.addEventListener("change", (e) => {
+    const midEl = e.target?.closest?.("[data-lt-proc-mid]");
+    if (midEl) {
+      const term = midEl.getAttribute("data-lt-proc-term");
+      const idx = Number(midEl.getAttribute("data-lt-proc-idx"));
+      const field = midEl.getAttribute("data-lt-proc-mid");
+      if (ui.proc.midRows[term]?.[idx]) {
+        ui.proc.midRows[term][idx][field] = midEl.value;
+        ui.proc.copiedStep = null;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    const finEl = e.target?.closest?.("[data-lt-proc-fin]");
+    if (finEl) {
+      const term = finEl.getAttribute("data-lt-proc-term");
+      const idx = Number(finEl.getAttribute("data-lt-proc-idx"));
+      const field = finEl.getAttribute("data-lt-proc-fin");
+      if (ui.proc.finRows[term]?.[idx]) {
+        ui.proc.finRows[term][idx][field] = finEl.value;
+        ui.proc.copiedStep = null;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    const leftEl = e.target?.closest?.("[data-lt-proc-left]");
+    if (leftEl) {
+      const term = leftEl.getAttribute("data-lt-proc-left");
+      ui.proc.left[term] = leftEl.value;
+      ui.proc.copiedStep = null;
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    const mockEl = e.target?.closest?.("[data-lt-proc-mock]");
+    if (mockEl) {
+      const key = mockEl.getAttribute("data-lt-proc-mock");
+      const stepName = mockEl.getAttribute("data-lt-proc-step");
+      if (!ui.proc.mock[stepName]) {
+        ui.proc.mock[stepName] = { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" };
+      }
+      ui.proc.mock[stepName][key] = mockEl.value;
+      ui.proc.copiedStep = null;
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    const rankField = e.target?.closest?.("[data-lt-rank-field]");
+    if (rankField) {
+      const idx = Number(rankField.getAttribute("data-lt-rank-idx"));
+      const field = rankField.getAttribute("data-lt-rank-field");
+      if (ui.chooseRanks[idx]) {
+        ui.chooseRanks[idx][field] = rankField.value;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
     const slider = e.target?.closest?.("[data-lt-slider]");
     if (slider) {
       // 슬라이더를 놓았을 때 인쇄용 시트도 최신화
@@ -1843,6 +2087,298 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   rootEl.addEventListener("click", (e) => {
     const btn = e.target?.closest?.("button");
     if (!btn) return;
+
+    if (btn.hasAttribute("data-lt-mode")) {
+      const nextMode = btn.getAttribute("data-lt-mode");
+      if (nextMode && ui.activeTab !== nextMode) {
+        ui.activeTab = nextMode;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-go-board")) {
+      ui.activeTab = "board";
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-goal-toggle")) {
+      const { selectedTile } = computeSnapshot(D);
+      if (selectedTile) {
+        const r = selectedTile.best.row;
+        const gk = getGoalKey(r);
+        const existingIdx = ui.goals.findIndex((g) => g.key === gk);
+        if (existingIdx >= 0) {
+          ui.goals.splice(existingIdx, 1);
+        } else if (ui.goals.length < 3) {
+          ui.goals.push({ key: gk, tileKey: getTileKey(selectedTile), row: r });
+        }
+        updateDynamic(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-goal-remove")) {
+      const gk = btn.getAttribute("data-lt-goal-remove");
+      ui.goals = ui.goals.filter((g) => g.key !== gk);
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    // 판단 순서 탭 이벤트
+    if (btn.hasAttribute("data-lt-proc-step-idx")) {
+      const idx = Number(btn.getAttribute("data-lt-proc-step-idx"));
+      if (Number.isInteger(idx) && idx >= 0 && idx < STEP.length) {
+        ui.proc.stepIdx = idx;
+        ui.proc.copiedStep = null;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-mid-add")) {
+      const term = btn.getAttribute("data-lt-proc-mid-add");
+      if (!ui.proc.midRows[term]) ui.proc.midRows[term] = [];
+      ui.proc.midRows[term].push({ name: "", rank: "", n: "", c: "" });
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-mid-del")) {
+      const term = btn.getAttribute("data-lt-proc-term");
+      const idx = Number(btn.getAttribute("data-lt-proc-mid-del"));
+      if (ui.proc.midRows[term] && Number.isInteger(idx)) {
+        ui.proc.midRows[term].splice(idx, 1);
+        ui.proc.copiedStep = null;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-fin-add")) {
+      const term = btn.getAttribute("data-lt-proc-fin-add");
+      if (!ui.proc.finRows[term]) ui.proc.finRows[term] = [];
+      ui.proc.finRows[term].push({ name: "", rank: "", n: "", g: "", c: "" });
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-fin-del")) {
+      const term = btn.getAttribute("data-lt-proc-term");
+      const idx = Number(btn.getAttribute("data-lt-proc-fin-del"));
+      if (ui.proc.finRows[term] && Number.isInteger(idx)) {
+        ui.proc.finRows[term].splice(idx, 1);
+        ui.proc.copiedStep = null;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-plan-add")) {
+      const nx = btn.getAttribute("data-lt-proc-plan-add");
+      const sel = rootEl.querySelector("#lt-proc-plan-add-sel");
+      const val = sel?.value;
+      if (nx && val && ui.termPlan[nx] && !ui.termPlan[nx].includes(val)) {
+        ui.termPlan[nx].push(val);
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-open-add")) {
+      const nx = btn.getAttribute("data-lt-proc-open-add");
+      const sel = rootEl.querySelector("#lt-proc-open-add-sel");
+      const val = sel?.value;
+      if (nx && val) {
+        if (!ui.proc.open[nx]) ui.proc.open[nx] = [];
+        if (!ui.proc.open[nx].includes(val)) {
+          ui.proc.open[nx].push(val);
+          rerenderTabPanel(rootEl, D);
+        }
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-open-del-term")) {
+      const nx = btn.getAttribute("data-lt-proc-open-del-term");
+      const subj = btn.getAttribute("data-lt-proc-open-del-subj");
+      if (nx && ui.proc.open[nx]) {
+        ui.proc.open[nx] = ui.proc.open[nx].filter((x) => x !== subj);
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-demo")) {
+      const demo = getProcessDemoData(D);
+      ui.proc = createEmptyProcessState();
+      ui.proc.midRows = demo.midRows;
+      ui.proc.finRows = demo.finRows;
+      ui.proc.left = demo.left;
+      ui.proc.open = demo.open;
+      ui.proc.mock = demo.mock;
+      ui.proc.demo = true;
+      ui.termPlan = {
+        "2-1": [...demo.plan["2-1"]],
+        "2-2": [...demo.plan["2-2"]],
+        "3-1": [...demo.plan["3-1"]],
+      };
+      ui.goals = demo.goalRows.slice(0, 3).map((r) => ({
+        key: getGoalKey(r),
+        tileKey: `${r[0]}|${r[9]}|${r[3]}`,
+        row: r,
+      }));
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-clear")) {
+      ui.proc = createEmptyProcessState();
+      ui.goals = [];
+      ui.termPlan = { "2-1": [], "2-2": [], "3-1": [] };
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-proc-copy")) {
+      const curIdx = Math.max(0, Math.min(STEP.length - 1, ui.proc.stepIdx || 0));
+      const [stepName] = STEP[curIdx];
+      const rec = buildProcessRec(ui);
+      const goalRows = ui.goals.map((g) => g.row);
+      const cardData = card(stepName, rec, goalRows, D);
+      const text = buildProcessCopyText(stepName, cardData);
+      const markCopied = () => {
+        ui.proc.copiedStep = stepName;
+        rerenderTabPanel(rootEl, D);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied, () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.className = "sr-only";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch { /* ignore */ }
+          ta.remove();
+          markCopied();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.className = "sr-only";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch { /* ignore */ }
+        ta.remove();
+        markCopied();
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-timing")) {
+      const tid = btn.getAttribute("data-lt-choose-timing");
+      const found = CHOOSE_TIMINGS.find((t) => t.id === tid);
+      if (found) {
+        ui.chooseTiming = found.id;
+        ui.chooseActiveTerm = found.defaultTerm;
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-area")) {
+      ui.chooseArea = btn.getAttribute("data-lt-choose-area") || "전체";
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-term")) {
+      ui.chooseActiveTerm = btn.getAttribute("data-lt-choose-term") || "2-1";
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-add")) {
+      const sName = btn.getAttribute("data-lt-choose-add");
+      const term = ui.chooseActiveTerm;
+      if (sName && ui.termPlan[term]) {
+        const idx = ui.termPlan[term].indexOf(sName);
+        if (idx >= 0) ui.termPlan[term].splice(idx, 1);
+        else ui.termPlan[term].push(sName);
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-plan-remove-term")) {
+      const term = btn.getAttribute("data-lt-plan-remove-term");
+      const sName = btn.getAttribute("data-lt-plan-remove-subj");
+      if (term && ui.termPlan[term]) {
+        ui.termPlan[term] = ui.termPlan[term].filter((x) => x !== sName);
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-rank-toggle")) {
+      ui.chooseRanksOpen = !ui.chooseRanksOpen;
+      if (ui.chooseRanksOpen && ui.chooseRanks.length === 0) {
+        ui.chooseRanks.push({ name: "", rank: "", n: "" });
+      }
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-rank-add")) {
+      ui.chooseRanksOpen = true;
+      ui.chooseRanks.push({ name: "", rank: "", n: "" });
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-rank-del")) {
+      const idx = Number(btn.getAttribute("data-lt-rank-del"));
+      if (Number.isInteger(idx) && idx >= 0) {
+        ui.chooseRanks.splice(idx, 1);
+        rerenderTabPanel(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-demo")) {
+      const demo = getChooseDemoData(D, "2-1");
+      ui.chooseTiming = demo.timing;
+      ui.chooseActiveTerm = "2-2";
+      ui.g5 = demo.g5;
+      ui.goals = demo.goalRows.slice(0, 3).map((r) => ({
+        key: getGoalKey(r),
+        tileKey: `${r[0]}|${r[9]}|${r[3]}`,
+        row: r,
+      }));
+      ui.chooseRanks = demo.rankRows.map((x) => ({ ...x }));
+      ui.chooseRanksOpen = true;
+      ui.termPlan = {
+        "2-1": [...demo.termPlan["2-1"]],
+        "2-2": [...demo.termPlan["2-2"]],
+        "3-1": [...demo.termPlan["3-1"]],
+      };
+      ui.chooseDemo = true;
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-choose-clear")) {
+      ui.chooseDemo = false;
+      ui.chooseRanks = [];
+      ui.chooseRanksOpen = false;
+      ui.termPlan = { "2-1": [], "2-2": [], "3-1": [] };
+      ui.goals = [];
+      rerenderTabPanel(rootEl, D);
+      return;
+    }
 
     if (btn.hasAttribute("data-lt-kind")) {
       const nextKind = Number(btn.getAttribute("data-lt-kind"));
@@ -2010,12 +2546,8 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   window.addEventListener("beforeprint", activeBeforePrint);
 
   // SVG 연결선 초기 렌더 및 창 크기 변화 대응
-  window.requestAnimationFrame(() => drawAllGroupEdges(rootEl));
-  if (typeof ResizeObserver === "function") {
-    activeResizeObserver = new ResizeObserver(() => {
-      drawAllGroupEdges(rootEl);
-    });
-    const treeCol = rootEl.querySelector("#lt-tree-col");
-    if (treeCol) activeResizeObserver.observe(treeCol);
+  if (ui.activeTab === "board") {
+    window.requestAnimationFrame(() => drawAllGroupEdges(rootEl));
+    observeTreeColumn(rootEl);
   }
 }
