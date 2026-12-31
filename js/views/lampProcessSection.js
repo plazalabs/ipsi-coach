@@ -300,7 +300,7 @@ export function buildProcessRec(ui) {
   return rec;
 }
 
-function stepHasData(stepName, kind, rec) {
+export function stepHasData(stepName, kind, rec) {
   const term = stepName.slice(0, 3);
   if (kind === "focus") return Boolean(rec.term[term]?.mid?.length);
   if (kind === "pick" || kind === "shift") return Boolean(rec.term[term]?.fin?.length);
@@ -435,7 +435,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1}"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="석차">
                     <input
                       type="number"
                       min="1"
@@ -449,7 +449,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 석차"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="수강자">
                     <input
                       type="number"
                       min="1"
@@ -463,7 +463,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 수강자 수"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="학점">
                     <input
                       type="number"
                       min="1"
@@ -477,7 +477,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 학점"
                     />
                   </td>
-                  <td class="lt-tbl-grade">${escapeHtml(g)}</td>
+                  <td class="lt-tbl-grade" data-lt-th="등급">${escapeHtml(g)}</td>
                   <td>
                     <button
                       type="button"
@@ -548,7 +548,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1}"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="석차">
                     <input
                       type="number"
                       min="1"
@@ -562,7 +562,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 석차"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="수강자">
                     <input
                       type="number"
                       min="1"
@@ -576,14 +576,14 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 수강자 수"
                     />
                   </td>
-                  <td class="lt-tbl-grade">
+                  <td class="lt-tbl-grade" data-lt-th="등급">
                     ${
                       autoGrade != null
                         ? `${escapeHtml(String(autoGrade))}등급`
                         : `<select class="lt-tbl-select" data-lt-proc-fin="g" data-lt-proc-term="${escapeHtml(term)}" data-lt-proc-idx="${idx}" aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 등급">${gradeOpts.join("")}</select>`
                     }
                   </td>
-                  <td>
+                  <td data-lt-th="학점">
                     <input
                       type="number"
                       min="1"

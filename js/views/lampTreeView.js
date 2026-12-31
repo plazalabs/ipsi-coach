@@ -488,6 +488,24 @@ function renderMiniBulb(lit) {
   return `<span class="lt-mbulb${lit ? " is-lit" : ""}" aria-hidden="true"></span>`;
 }
 
+// 전선 자리: 과목 이름 → [열, 줄, 전선]. 전선 s=왼쪽에서 곧게, r1~r3=윗줄 부모에서 꺾여 내려옴,
+// u=왼쪽 형제 아래로 돌아 같은 부모에서, d=바로 위 칸에서, 빈칸=앞 과목 없음 (1024px 이상에서만 씀)
+const WIRE_POS = {
+  공통수학: [1, 1, ""], 대수: [2, 1, "s"], 미적분Ⅰ: [3, 1, "s"], 미적분Ⅱ: [4, 1, "s"],
+  "확률과 통계": [2, 2, "r1"], 기하: [3, 2, "u"], "경제 수학": [4, 2, "u"], "인공지능 수학": [2, 3, "r2"],
+  정보: [2, 4, ""], "인공지능 기초": [3, 4, ""], "데이터 과학": [4, 4, ""],
+  통합과학: [1, 1, ""], 물리학: [2, 1, "s"], "역학과 에너지": [3, 1, "s"], "전자기와 양자": [4, 1, "u"],
+  화학: [2, 2, "r1"], "물질과 에너지": [3, 2, "s"], "화학 반응의 세계": [4, 2, "u"],
+  생명과학: [2, 3, "r2"], "세포와 물질대사": [3, 3, "s"], "생물의 유전": [4, 3, "u"],
+  지구과학: [2, 4, "r3"], 지구시스템과학: [3, 4, "s"], 행성우주과학: [4, 4, "u"],
+  통합사회: [1, 1, ""], "현대사회와 윤리": [2, 1, "s"], "윤리와 사상": [3, 1, "s"], "인문학과 윤리": [4, 1, ""],
+  "사회와 문화": [2, 2, "r1"], 경제: [3, 2, "u"], 정치: [4, 2, "u"],
+  "법과 사회": [2, 3, "r2"], 세계사: [3, 3, "u"], "세계시민과 지리": [4, 3, "u"],
+  "한국지리 탐구": [1, 4, ""], "도시의 미래 탐구": [2, 4, ""], "동아시아 역사 기행": [3, 4, ""], "국제 관계의 이해": [4, 4, ""],
+  공통국어: [1, 1, ""], "화법과 언어": [2, 1, "s"], "독서와 작문": [2, 2, "r1"], 문학: [2, 3, "r2"],
+  공통영어: [1, 1, ""], 영어Ⅰ: [2, 1, "s"], 영어Ⅱ: [2, 2, "d"],
+};
+
 function renderCompactSubjectTile(sid, D, tiles, focusTile, graph) {
   const name = D.subj[sid];
   const isTaken = store.taken.has(sid);
@@ -506,6 +524,12 @@ function renderCompactSubjectTile(sid, D, tiles, focusTile, graph) {
   if (isTaken) cls.push("is-taken");
   if (hasPrereqEdge) cls.push("has-edge");
   if (edgeLit) cls.push("is-edge-lit");
+  if (isSuneung) cls.push("is-suneung");
+  const wire = WIRE_POS[name];
+  if (wire) {
+    cls.push(`lt-wc${wire[0]}`, `lt-wr${wire[1]}`);
+    if (wire[2]) cls.push(`lt-w-${wire[2]}`);
+  }
   if (focusTile) {
     if (needKind === "all") cls.push("lt-sc--all");
     else if (needKind === "pick") cls.push("lt-sc--pick");
@@ -591,11 +615,15 @@ function renderTreePane(D, tiles, focusTile) {
           <span class="lt-tg-cnt">${takenCount}/${grp.members.length}</span>
         </div>
         <div class="lt-tg-grid">
-          ${grp.members.map((sid) => renderCompactSubjectTile(sid, D, tiles, focusTile, graph)).join("")}
+          ${grp.members.map((sid) => renderCompactSubjectTile(sid, D, tiles, tileFocus, graph)).join("")}
         </div>
       </section>
     `;
   };
+
+  // 고른 대학이 과목을 하나도 적지 않았으면 나무를 어둡게 하지 않고 그렇다고 적는다
+  const focusHasNeed = focusTile ? D.subj.some((_, sid) => need(focusTile.best.row, sid, D)) : false;
+  const tileFocus = focusHasNeed ? focusTile : null;
 
   let focusBannerHtml = "";
   if (focusTile) {
@@ -612,7 +640,7 @@ function renderTreePane(D, tiles, focusTile) {
     const pickRaw = hasPick && rIdx >= 0 ? D.rule[rIdx][6] || "" : "";
     focusBannerHtml = `
       <div class="lt-tree-focus-strip">
-        <span class="lt-tree-focus-name"><strong>${escapeHtml(uName)} ${escapeHtml(row[3])}</strong> 과목 불빛</span>
+        <span class="lt-tree-focus-name"><strong>${escapeHtml(uName)} ${escapeHtml(row[3])}</strong> ${focusHasNeed ? "과목 불빛" : "따로 적은 과목이 없거나 자료 없음"}</span>
         ${store.selectedKey ? `<button type="button" class="lt-link-btn" data-lt-clear-select="true">해제</button>` : ""}
         ${pickRaw ? `<span class="lt-tree-pick-inline">택1: ${escapeHtml(pickRaw)}</span>` : ""}
       </div>
@@ -625,6 +653,7 @@ function renderTreePane(D, tiles, focusTile) {
         <span class="lt-legend-item"><span class="lt-legend-swatch lt-legend-swatch--all" aria-hidden="true"></span>핵심</span>
         <span class="lt-legend-item"><span class="lt-legend-swatch lt-legend-swatch--pick" aria-hidden="true"></span>택1</span>
         <span class="lt-legend-item"><span class="lt-legend-swatch lt-legend-swatch--rec" aria-hidden="true"></span>권장</span>
+        <span class="lt-legend-item lt-legend-item--sun"><span class="lt-legend-sun">가</span>수능 범위</span>
         <span class="lt-support-inline">${escapeHtml(SUPPORT_NOTE)}</span>
       </div>
       ${focusBannerHtml}
@@ -714,6 +743,10 @@ function renderVirtualRowsHtml(filteredTiles, D, activeKey, startIdx, endIdx) {
   return `${topSpacers}${rowsHtml}${bottomSpacers}`;
 }
 
+function cutHeadText() {
+  return store.kind === 2 ? "작년 70% 백분위" : "작년 70%선 5등급(9등급)";
+}
+
 function renderListPane(D, snapshot) {
   const { tiles, filteredTiles, counts, detailTile } = snapshot;
   const activeKey = detailTile ? getRowTileKey(detailTile.best.row) : null;
@@ -722,13 +755,13 @@ function renderListPane(D, snapshot) {
   return `
     <div class="lt-list-top">
       ${renderStatusFilterHtml(counts, tiles.length)}
-      ${store.kind === 1 ? `<span class="lt-jonghap-inline">${escapeHtml(COMPREHENSIVE_NOTICE)}</span>` : ""}
+      <span class="lt-jonghap-inline" id="lt-jonghap-note"${store.kind === 1 ? "" : " hidden"}>${escapeHtml(COMPREHENSIVE_NOTICE)}</span>
     </div>
     <div class="lt-list-head" aria-hidden="true">
       <span>불</span>
       <span>대학 · 학과</span>
       <span>전형</span>
-      <span>${store.kind === 2 ? "작년 70% 백분위" : "작년 70%선 5등급(9등급)"}</span>
+      <span id="lt-cut-head">${cutHeadText()}</span>
       <span>내·과·최·자</span>
       <span>모집</span>
     </div>
@@ -1442,6 +1475,11 @@ function updateBoardDynamic(rootEl, D, opts = {}) {
   if (countsEl) {
     countsEl.outerHTML = renderStatusFilterHtml(snap.counts, snap.tiles.length);
   }
+
+  const cutHead = rootEl.querySelector("#lt-cut-head");
+  if (cutHead) cutHead.textContent = cutHeadText();
+  const jonghapNote = rootEl.querySelector("#lt-jonghap-note");
+  if (jonghapNote) jonghapNote.hidden = store.kind !== 1;
 
   const boardTabBtn = rootEl.querySelector('[data-lt-tab="board"]');
   if (boardTabBtn) boardTabBtn.textContent = `대학 불 (${snap.tiles.length})`;

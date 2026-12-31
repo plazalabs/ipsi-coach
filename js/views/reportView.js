@@ -8,7 +8,7 @@
 import { to5, to9, lampRow, advice } from "../core/lampTree.js";
 import { STEP, card } from "../core/lampProcess.js";
 import { gap } from "../core/myScore.js";
-import { buildProcessRec } from "./lampProcessSection.js";
+import { buildProcessRec, stepHasData } from "./lampProcessSection.js";
 import {
   store,
   ensureStoreInitialized,
@@ -99,11 +99,21 @@ function buildDefaultTodos(D) {
       "판단 순서 탭에서 이번 학기 시점을 골라 다음 계획 확인 (학교 일정 확인)",
     ];
   }
-  const stepIdx = Math.max(0, Math.min(STEP.length - 1, store.proc.stepIdx || 0));
-  const stepName = STEP[stepIdx][0];
+  let stepIdx = Math.max(0, Math.min(STEP.length - 1, store.proc.stepIdx || 0));
   const rec = buildProcessRec(store);
   const goalRows = store.goals.map((g) => g.row).filter(Boolean);
-  const c = card(stepName, rec, goalRows, D);
+  let c = card(STEP[stepIdx][0], rec, goalRows, D);
+  // 고른 시점에 성적이 없으면, 성적이 들어간 가장 늦은 시점의 판단을 쓴다
+  if (!stepHasData(STEP[stepIdx][0], STEP[stepIdx][1], rec)) {
+    for (let i = STEP.length - 1; i >= 0; i--) {
+      if (stepHasData(STEP[i][0], STEP[i][1], rec)) {
+        stepIdx = i;
+        c = card(STEP[i][0], rec, goalRows, D);
+        break;
+      }
+    }
+  }
+  const stepName = STEP[stepIdx][0];
 
   const lines = [];
   if (Array.isArray(c.todo) && c.todo.length > 0) {
@@ -131,9 +141,8 @@ function getEditableTodos(D) {
   if (Array.isArray(store.reportTodos) && store.reportTodos.length === 3) {
     return store.reportTodos;
   }
-  const defaults = buildDefaultTodos(D);
-  store.reportTodos = defaults.slice();
-  return store.reportTodos;
+  // 손으로 고치기 전에는 저장하지 않아서, 성적이 바뀌면 함께 바뀐다
+  return buildDefaultTodos(D);
 }
 
 function buildConsultRowsModel(D) {
@@ -409,7 +418,7 @@ export function mountReportView(container, data, callbacks = {}) {
     }
 
     if (btn.hasAttribute("data-v2-report-reset-todos")) {
-      store.reportTodos = buildDefaultTodos(D);
+      store.reportTodos = null;
       rerenderBody();
       return;
     }

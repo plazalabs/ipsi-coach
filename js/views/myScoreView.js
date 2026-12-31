@@ -134,8 +134,8 @@ function renderSubjectInputPane(D) {
             }
             const gradeCell =
               examType === "mid"
-                ? `<td class="lt-tbl-grade">${autoG != null ? `${autoG}등급` : "—"}</td>`
-                : `<td class="lt-tbl-grade">${
+                ? `<td class="lt-tbl-grade" data-lt-th="등급">${autoG != null ? `${autoG}등급` : "—"}</td>`
+                : `<td class="lt-tbl-grade" data-lt-th="등급">${
                     autoG != null
                       ? `${autoG}등급`
                       : `<select class="lt-tbl-select" data-v2-my-sub="g" data-v2-my-idx="${idx}" aria-label="과목 ${idx + 1} 등급">${gOpts.join("")}</select>`
@@ -155,7 +155,7 @@ function renderSubjectInputPane(D) {
                     aria-label="과목 ${idx + 1} 이름"
                   />
                 </td>
-                <td>
+                <td data-lt-th="석차">
                   <input
                     type="number"
                     min="1"
@@ -168,7 +168,7 @@ function renderSubjectInputPane(D) {
                     aria-label="과목 ${idx + 1} 석차"
                   />
                 </td>
-                <td>
+                <td data-lt-th="수강자">
                   <input
                     type="number"
                     min="1"
@@ -182,7 +182,7 @@ function renderSubjectInputPane(D) {
                   />
                 </td>
                 ${gradeCell}
-                <td>
+                <td data-lt-th="학점">
                   <input
                     type="number"
                     min="1"
