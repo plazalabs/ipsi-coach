@@ -18745,4 +18745,357 @@ html:has(body.is-v2-view) {
     max-height: 220mm !important;
     overflow: hidden !important;
   }
+
+  .v2-rt-sub {
+    color: #333333 !important;
+    font-size: 9pt !important;
+  }
 }
+
+/* ==========================================================================
+   1단계 통합 이관 스타일 (동석차 안내 · 영어 대학 선택 · 3년/2027/학종 접기 · 출처 링크)
+   ========================================================================== */
+.v2-my-note-row.is-hidden {
+  display: none;
+}
+
+.v2-my-note-row td {
+  padding: 6px 10px 10px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: #f4b936;
+  background: rgba(244, 185, 54, 0.08);
+  border-bottom: 1px solid #353028;
+}
+
+.v2-my-note-row.is-err td {
+  color: #f7b2ad;
+  background: rgba(235, 110, 100, 0.12);
+}
+
+.v2-eng-univ-pick {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.v2-eng-univ-select {
+  min-height: 40px;
+  min-width: 170px;
+  max-width: 240px;
+  font-size: 0.9375rem;
+  padding: 6px 10px;
+}
+
+.v2-eng-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.v2-eng-rule-item {
+  padding: 10px 12px;
+  border: 1px solid #3a352d;
+  border-radius: 8px;
+  background: #1b1814;
+}
+
+.v2-eng-rule-item.is-unreadable {
+  border-color: #4a453d;
+}
+
+.v2-eng-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-eng-page {
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.v2-detail-fold {
+  border: 1px solid #3a352d;
+  border-radius: 10px;
+  background: #1a1713;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.v2-detail-fold-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #f3ede2;
+  cursor: pointer;
+  list-style: none;
+  background: #201c17;
+}
+
+.v2-detail-fold-sum::-webkit-details-marker {
+  display: none;
+}
+
+.v2-detail-fold-sum::after {
+  content: "▾";
+  color: #f4b936;
+  margin-left: 8px;
+}
+
+.v2-detail-fold[open] > .v2-detail-fold-sum::after {
+  content: "▴";
+}
+
+.v2-detail-fold-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #322d26;
+}
+
+.v2-year-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.v2-year-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-year-table th,
+.v2-year-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #322d26;
+  vertical-align: top;
+}
+
+.v2-year-table th {
+  color: #c8bfb0;
+  font-weight: 600;
+  background: #171410;
+}
+
+.v2-yt-year,
+.v2-ht-track,
+.v2-ht-ratio {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.v2-req2027-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v2-req2027-card {
+  padding: 12px;
+  border: 1px solid #3a352d;
+  border-radius: 8px;
+  background: #151310;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-req2027-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-req2027-meta {
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.v2-req2027-csat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-req2027-csat-detail {
+  font-size: 0.9375rem;
+  color: #e6dfd3;
+  line-height: 1.45;
+}
+
+.v2-req-fact-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-req-fact-row {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #2b2721;
+  font-size: 0.9375rem;
+}
+
+.v2-req-fact-row dt {
+  color: #c8bfb0;
+  font-weight: 600;
+}
+
+.v2-req-fact-row dd {
+  margin: 0;
+  color: #f3ede2;
+  min-width: 0;
+}
+
+.v2-req-fact-line {
+  margin: 0 0 2px;
+  line-height: 1.45;
+}
+
+.v2-req-fact-src,
+.v2-req-primary-src {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.v2-req-src-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: #f4b936;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.v2-rec-check {
+  padding: 10px 12px;
+  border: 1px solid #3a352d;
+  border-radius: 8px;
+  background: #151310;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-rec-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-rec-check-label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+.v2-rt-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.v2-report-sec-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-src-links {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-src-link-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.v2-src-link-org {
+  color: #c8bfb0;
+  min-width: 112px;
+}
+
+.v2-src-link-a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: #f4b936;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .lt-tbl-wrap .v2-my-sub-table tr[data-v2-my-row] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lt-tbl-wrap .v2-my-sub-table td:nth-child(6) {
+    grid-column: auto;
+    grid-row: auto;
+    align-items: stretch;
+  }
+
+  .lt-tbl-wrap .v2-my-sub-table td:nth-child(7) {
+    grid-column: 4;
+    grid-row: 1;
+    align-items: flex-end;
+  }
+
+  .lt-tbl-wrap .v2-my-sub-table tr.v2-my-note-row {
+    display: block;
+    margin: -6px 0 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .lt-tbl-wrap .v2-my-sub-table tr.v2-my-note-row.is-hidden {
+    display: none;
+  }
+
+  .lt-tbl-wrap .v2-my-sub-table tr.v2-my-note-row td {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .v2-req-fact-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+

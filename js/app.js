@@ -615,6 +615,23 @@ function render(options = {}) {
       data.nonsulStatus = "idle";
       ensureDataForCurrentView();
     },
+    onEnsureOfficialCampus: async (campusId) => {
+      if (!campusId || !official2027Loader) return false;
+      if (official2027Loader.isCampusReady(campusId)) return false;
+      await official2027Loader.ensureCampus(campusId);
+      return true;
+    },
+    onEnsureHistoryPool: async (poolType) => {
+      if (!chunkLoader) return false;
+      if (poolType === "jeongsi") {
+        if (chunkLoader.isJeongsiReady()) return false;
+        await chunkLoader.ensureJeongsi();
+        return true;
+      }
+      if (chunkLoader.isSusiTypeReady(poolType)) return false;
+      await chunkLoader.ensureSusiType(poolType);
+      return true;
+    },
   };
   if (state.view === "lamptree") {
     mountLampTreeView(main, data, v2Callbacks);

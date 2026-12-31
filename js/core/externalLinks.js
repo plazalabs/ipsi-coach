@@ -91,7 +91,55 @@ export const EXTERNAL_LINK_CATALOG = Object.freeze({
     verifiedStatus: "HTTP 200 확인 (대입정보자료실)",
     loginRequired: false,
   }),
+  moe2028: Object.freeze({
+    id: "moe_2028",
+    org: "교육부",
+    domain: "moe.go.kr",
+    url: "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=97551&lev=0",
+    urlType: "verified_subpage",
+    verifiedStatus: "교육부 2028 대입제도 개편 확정안",
+    loginRequired: false,
+  }),
 });
+
+export const OFFICIAL_SOURCE_LINKS = Object.freeze([
+  Object.freeze({
+    id: "adiga_plan",
+    org: "대교협 어디가",
+    label: "전형정보 · 시행계획 (수시·정시 검색)",
+    url: EXTERNAL_LINK_CATALOG.adigaAdmssInfo.url,
+  }),
+  Object.freeze({
+    id: "adiga_criteria",
+    org: "대교협 어디가",
+    label: "전형 평가기준 · 전년도 결과공개",
+    url: EXTERNAL_LINK_CATALOG.adigaCriteriaResult.url,
+  }),
+  Object.freeze({
+    id: "moe_2028",
+    org: "교육부",
+    label: "2028 대입제도 개편 확정안",
+    url: EXTERNAL_LINK_CATALOG.moe2028.url,
+  }),
+  Object.freeze({
+    id: "jinhak_home",
+    org: "서울시교육청",
+    label: "서울진로진학정보센터 (jinhak.or.kr)",
+    url: EXTERNAL_LINK_CATALOG.jinhakHome.url,
+  }),
+  Object.freeze({
+    id: "adiga_schedule",
+    org: "대교협 어디가",
+    label: "공식 대입일정",
+    url: EXTERNAL_LINK_CATALOG.adigaSchedule.url,
+  }),
+  Object.freeze({
+    id: "adiga_archive",
+    org: "대교협 어디가",
+    label: "대입정보자료실 (가이드북 · 자료집)",
+    url: EXTERNAL_LINK_CATALOG.adigaArchive.url,
+  }),
+]);
 
 export function getExternalLinksForContext(context, options = {}) {
   const C = EXTERNAL_LINK_CATALOG;

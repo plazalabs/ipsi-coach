@@ -6,8 +6,9 @@
  */
 
 import { to5, to9 } from "../core/lampTree.js";
-import { gradeOf } from "../core/lampProcess.js";
-import { gradeOfRow, englishUp } from "../core/myScore.js";
+import { englishUp } from "../core/myScore.js";
+import { rankToGrades } from "../core/converter.js";
+import { evaluateUniversityEnglishImpact } from "../core/englishImpact.js";
 import {
   store,
   ensureStoreInitialized,
@@ -33,6 +34,82 @@ function getRowsList(term, examType) {
   const map = examType === "mid" ? store.proc.midRows : store.proc.finRows;
   if (!map[term]) map[term] = [];
   return map[term];
+}
+
+export function inferSubjectArea(name) {
+  const s = String(name || "").trim();
+  if (!s) return "기타";
+  if (/영어/.test(s)) return "영어";
+  if (/(국어|문학|화법|독서|언어|작문)/.test(s)) return "국어";
+  if (/(수학|대수|미적분|기하|확률과)/.test(s)) return "수학";
+  if (/(과학|물리|화학|생명|지구)/.test(s)) return "과학";
+  if (/(사회|역사|한국사|지리|윤리|정치|경제|법과|세계사|동아시아)/.test(s)) return "사회";
+  return "기타";
+}
+
+export function buildEnglishImpactCourses(finRows) {
+  const valid = finRows.filter((r) => r.g >= 1 && r.g <= 5);
+  if (valid.length === 0) return [];
+  const allHaveCredits = valid.every((r) => r.c != null && Number(r.c) > 0);
+  return valid.map((r, i) => ({
+    area: inferSubjectArea(r.name),
+    name: r.name || `과목 ${i + 1}`,
+    grade: Number(r.g),
+    credits: allHaveCredits ? Number(r.c) : 1,
+  }));
+}
+
+export function computeRowRankEval(row) {
+  const rankStr = String(row.rank ?? "").trim();
+  const nStr = String(row.n ?? "").trim();
+  const tieStr = String(row.tie ?? "").trim();
+  if (!rankStr && !nStr) return null;
+  const tieVal = tieStr === "" ? 1 : tieStr;
+  if (!rankStr || !nStr) {
+    // 한쪽만 입력 중이면 오류 표시 보류
+    return null;
+  }
+  return rankToGrades(rankStr, nStr, {
+    tieCount: tieVal,
+    gradeSystem: "5",
+    returnInvalidObject: true,
+  });
+}
+
+function formatRowRankNote(calc) {
+  if (!calc) return null;
+  if (calc.status === "invalid") {
+    return { isError: true, text: calc.error || "석차·동석차·수강자 수를 정수로 확인하세요." };
+  }
+  if (calc.status === "calculated") {
+    if (calc.tieCrossesBoundary5) {
+      const o5 = calc.official5;
+      return {
+        isError: false,
+        text: `경계 동점 적용: ${calc.rank}등 공동 ${calc.tieCount}명(${calc.rank}~${calc.endRank}등)이 ${o5.startGrade}·${o5.endGrade}등급 경계에 걸쳐 중간석차 ${o5.medianRank}등(${o5.medianPct.toFixed(2)}%) → ${calc.grade5}등급`,
+      };
+    }
+    if (calc.smallClassNote) {
+      return { isError: false, text: calc.smallClassNote };
+    }
+  }
+  return null;
+}
+
+function getSelectableEnglishUnivs(data) {
+  const univs = Array.isArray(data?.universities) ? data.universities : [];
+  const campusToChunk = data?.officialRequirements2027?.campusToChunk || {};
+  const list = univs
+    .filter((u) => u && u.id !== "u_136" && (u.id === "u_137" || u.id in campusToChunk))
+    .sort((a, b) => {
+      if (a.id === "u_137") return -1;
+      if (b.id === "u_137") return 1;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+  if (list.length === 0) {
+    return [{ id: "u_137", name: "안양대학교", campus: "본교" }];
+  }
+  return list;
 }
 
 function renderAvgInputPane(info) {
@@ -120,14 +197,9 @@ function renderSubjectInputPane(D) {
     rows.length > 0
       ? rows
           .map((row, idx) => {
-            const parsedRow = {
-              name: row.name,
-              rank: row.rank !== "" ? Number(row.rank) : null,
-              n: row.n !== "" ? Number(row.n) : null,
-              g: row.g !== "" && row.g != null ? Number(row.g) : null,
-            };
-            const rankValid = parsedRow.rank >= 1 && parsedRow.n >= parsedRow.rank;
-            const autoG = rankValid ? gradeOf(parsedRow.rank, parsedRow.n) : null;
+            const calc = computeRowRankEval(row);
+            const autoG = calc && calc.status === "calculated" ? calc.grade5 : null;
+            const note = formatRowRankNote(calc);
             const gOpts = [`<option value="">선택</option>`];
             for (let g = 1; g <= 5; g++) {
               gOpts.push(`<option value="${g}"${String(row.g) === String(g) ? " selected" : ""}>${g}등급</option>`);
@@ -138,7 +210,9 @@ function renderSubjectInputPane(D) {
                 : `<td class="lt-tbl-grade" data-lt-th="등급">${
                     autoG != null
                       ? `${autoG}등급`
-                      : `<select class="lt-tbl-select" data-v2-my-sub="g" data-v2-my-idx="${idx}" aria-label="과목 ${idx + 1} 등급">${gOpts.join("")}</select>`
+                      : calc?.status === "invalid"
+                        ? "확인"
+                        : `<select class="lt-tbl-select" data-v2-my-sub="g" data-v2-my-idx="${idx}" aria-label="과목 ${idx + 1} 등급">${gOpts.join("")}</select>`
                   }</td>`;
 
             return `
@@ -168,6 +242,19 @@ function renderSubjectInputPane(D) {
                     aria-label="과목 ${idx + 1} 석차"
                   />
                 </td>
+                <td data-lt-th="동석차">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    class="lt-tbl-input"
+                    data-v2-my-sub="tie"
+                    data-v2-my-idx="${idx}"
+                    value="${escapeHtml(row.tie ?? "")}"
+                    placeholder="1"
+                    aria-label="과목 ${idx + 1} 동석차 수"
+                  />
+                </td>
                 <td data-lt-th="수강자">
                   <input
                     type="number"
@@ -177,7 +264,7 @@ function renderSubjectInputPane(D) {
                     data-v2-my-sub="n"
                     data-v2-my-idx="${idx}"
                     value="${escapeHtml(row.n ?? "")}"
-                    placeholder="수강자 수"
+                    placeholder="수강자"
                     aria-label="과목 ${idx + 1} 수강자 수"
                   />
                 </td>
@@ -198,10 +285,13 @@ function renderSubjectInputPane(D) {
                 <td>
                   <button type="button" class="lt-row-del-btn" data-v2-my-sub-del="${idx}" aria-label="과목 줄 삭제">×</button>
                 </td>
+              </tr>
+              <tr class="v2-my-note-row${note ? (note.isError ? " is-err" : "") : " is-hidden"}" data-v2-my-note="${idx}">
+                <td colspan="7">${note ? escapeHtml(note.text) : ""}</td>
               </tr>`;
           })
           .join("")
-      : `<tr><td colspan="6" class="lt-tbl-empty">아래 '+ 과목 추가'를 눌러 학기 과목 성적을 넣으세요. 판단 순서 탭과 자동 공유됩니다.</td></tr>`;
+      : `<tr><td colspan="7" class="lt-tbl-empty">아래 '+ 과목 추가'를 눌러 학기 과목 성적을 넣으세요. 판단 순서 탭과 자동 공유됩니다.</td></tr>`;
 
   return `
     <div class="v2-my-card">
@@ -213,13 +303,14 @@ function renderSubjectInputPane(D) {
         </div>
         <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-my-sub-add="true">+ 과목 추가</button>
       </div>
-      <p class="v2-card-sub">석차와 수강자 수를 넣으면 5등급제 정수 등급이 자동 계산됩니다. 등급만 알면 직접 고르세요(소수 등급 없음).</p>
+      <p class="v2-card-sub">석차·동석차(비우면 1)·수강자 수를 넣으면 교육부 5등급제 공식 석차등급이 자동 계산됩니다. 등급만 알면 직접 고르세요.</p>
       <div class="lt-tbl-wrap">
-        <table class="lt-proc-table">
+        <table class="lt-proc-table v2-my-sub-table">
           <thead>
             <tr>
               <th scope="col">과목</th>
               <th scope="col">석차</th>
+              <th scope="col">동석차</th>
               <th scope="col">수강자 수</th>
               <th scope="col">등급</th>
               <th scope="col">학점</th>
@@ -234,7 +325,7 @@ function renderSubjectInputPane(D) {
   `;
 }
 
-function renderResultPane(info) {
+function renderResultPane(info, data) {
   const allFinRows = getAllFinalSubjectRows();
   const engInfo = englishUp(allFinRows);
   const snComplete = Boolean(getValidSnFromStore());
@@ -260,8 +351,57 @@ function renderResultPane(info) {
           <span class="v2-big-gpa-9">왼쪽에 평균이나 과목별 성적을 넣으세요</span>
         </div>`;
 
+  const univOptions = getSelectableEnglishUnivs(data)
+    .map((u) => {
+      const label = u.campus && u.campus !== "본교" ? `${u.name} (${u.campus})` : u.name;
+      return `<option value="${escapeHtml(u.id)}"${store.engUnivId === u.id ? " selected" : ""}>${escapeHtml(label)}</option>`;
+    })
+    .join("");
+
   let engCardHtml = "";
-  if (engInfo && engInfo.count > 0) {
+  if (store.engUnivId) {
+    const courses = buildEnglishImpactCourses(allFinRows);
+    if (courses.length === 0) {
+      engCardHtml = `<p class="v2-card-sub">과목별로 넣기에서 최종 성적을 넣으면 고른 대학 반영 규칙으로 계산합니다.</p>`;
+    } else {
+      const ev = evaluateUniversityEnglishImpact(store.engUnivId, courses, data);
+      if (ev.ruleCards.length > 0) {
+        engCardHtml = `
+          <div class="v2-eng-rules">
+            ${ev.ruleCards
+              .map((rc) => {
+                const res = rc.result;
+                if (!res.calculable) {
+                  return `<div class="v2-eng-rule-item"><strong>${escapeHtml(rc.title)}</strong><p class="v2-card-sub">${escapeHtml(res.reason)}</p></div>`;
+                }
+                const b5 = res.before.avgRounded;
+                const a5 = res.after.avgRounded;
+                return `
+                  <div class="v2-eng-rule-item">
+                    <div class="v2-eng-rule-head">
+                      <strong>${escapeHtml(rc.title)}</strong>
+                      ${rc.pageHint ? `<span class="v2-eng-page">${escapeHtml(rc.pageHint)}</span>` : ""}
+                    </div>
+                    <div class="v2-eng-arrow">
+                      <span>5등급제 <strong>${escapeHtml(res.beforeText)}</strong> (9등급제 약 ${escapeHtml(to9(b5).toFixed(2))})</span>
+                      <span class="v2-arrow-sym" aria-hidden="true">→</span>
+                      <span class="v2-eng-after">5등급제 <strong>${escapeHtml(res.afterText)}</strong> (9등급제 약 ${escapeHtml(to9(a5).toFixed(2))})</span>
+                    </div>
+                    <p class="v2-card-sub">${escapeHtml(res.studentMessage)}${res.insufficientWarning ? ` · ${escapeHtml(res.insufficientWarning)}` : ""}</p>
+                  </div>`;
+              })
+              .join("")}
+          </div>`;
+      } else {
+        const notice = ev.unreadableNotices[0];
+        engCardHtml = `
+          <div class="v2-eng-rule-item is-unreadable">
+            <strong>요강 확인</strong>
+            <p class="v2-card-sub">${escapeHtml(notice?.reason || "이 대학의 반영 과목 규칙이 자동 계산 형식으로 확인되지 않았습니다.")}${notice?.pageHint ? ` (${escapeHtml(notice.pageHint)})` : ""}</p>
+          </div>`;
+      }
+    }
+  } else if (engInfo && engInfo.count > 0) {
     engCardHtml = `
       <div class="v2-eng-arrow">
         <span>5등급제 <strong>${escapeHtml(engInfo.now.g5.toFixed(2))}</strong> (9등급제 약 ${escapeHtml(engInfo.now.g9.toFixed(2))})</span>
@@ -300,7 +440,16 @@ function renderResultPane(info) {
     </div>
 
     <div class="v2-my-card" id="v2-my-eng-card">
-      <h2 class="v2-card-title">영어를 한 등급씩 올리면</h2>
+      <div class="v2-my-summary-head">
+        <h2 class="v2-card-title">영어를 한 등급씩 올리면</h2>
+        <label class="v2-eng-univ-pick">
+          <span class="sr-only">반영 규칙 대학 고르기</span>
+          <select id="v2-my-eng-univ" class="lt-tbl-select v2-eng-univ-select" data-v2-my-eng-univ="true" aria-label="영어 반영 규칙 대학 고르기">
+            <option value=""${!store.engUnivId ? " selected" : ""}>전체 과목 (기본)</option>
+            ${univOptions}
+          </select>
+        </label>
+      </div>
       ${engCardHtml}
     </div>
 
@@ -354,7 +503,7 @@ export function renderMyScoreView(data) {
           ${store.avgMode === "subj" ? renderSubjectInputPane(D) : renderAvgInputPane(info)}
         </div>
         <div class="lt-pane v2-my-right" id="v2-my-right">
-          ${renderResultPane(info)}
+          ${renderResultPane(info, data)}
         </div>
       </div>
 
@@ -363,7 +512,7 @@ export function renderMyScoreView(data) {
   `;
 }
 
-export function mountMyScoreView(container, data) {
+export function mountMyScoreView(container, data, callbacks = {}) {
   const root = container.querySelector("#v2-my-root");
   if (!root) return;
   const D = data?.lampTree;
@@ -402,7 +551,7 @@ export function mountMyScoreView(container, data) {
     const left = root.querySelector("#v2-my-left");
     const right = root.querySelector("#v2-my-right");
     if (left) left.innerHTML = store.avgMode === "subj" ? renderSubjectInputPane(D) : renderAvgInputPane(info);
-    if (right) right.innerHTML = renderResultPane(info);
+    if (right) right.innerHTML = renderResultPane(info, data);
     root.querySelectorAll("[data-v2-my-mode]").forEach((b) => {
       const act = b.getAttribute("data-v2-my-mode") === store.avgMode;
       b.classList.toggle("is-active", act);
@@ -415,7 +564,7 @@ export function mountMyScoreView(container, data) {
   const refreshRightOnly = () => {
     const info = getScoreSourceInfo();
     const right = root.querySelector("#v2-my-right");
-    if (right) right.innerHTML = renderResultPane(info);
+    if (right) right.innerHTML = renderResultPane(info, data);
     syncCtrlButtons(info);
     updateScoreStripDom();
   };
@@ -472,12 +621,31 @@ export function mountMyScoreView(container, data) {
         list[idx][field] = subInp.value;
         const tr = subInp.closest("tr");
         const gCell = tr?.querySelector(".lt-tbl-grade");
-        if (gCell && (field === "rank" || field === "n")) {
-          const g = gradeOfRow({
-            rank: Number(list[idx].rank),
-            n: Number(list[idx].n),
-          });
-          if (g != null) gCell.textContent = `${g}등급`;
+        const noteRow = root.querySelector(`[data-v2-my-note="${idx}"]`);
+        if (field === "rank" || field === "tie" || field === "n") {
+          const calc = computeRowRankEval(list[idx]);
+          if (gCell) {
+            if (calc && calc.status === "calculated") {
+              gCell.textContent = `${calc.grade5}등급`;
+            } else if (calc && calc.status === "invalid") {
+              gCell.textContent = "확인";
+            } else if (store.myExamType === "mid") {
+              gCell.textContent = "—";
+            }
+          }
+          if (noteRow) {
+            const note = formatRowRankNote(calc);
+            const td = noteRow.querySelector("td");
+            if (note) {
+              if (td) td.textContent = note.text;
+              noteRow.classList.remove("is-hidden");
+              noteRow.classList.toggle("is-err", note.isError);
+            } else {
+              if (td) td.textContent = "";
+              noteRow.classList.add("is-hidden");
+              noteRow.classList.remove("is-err");
+            }
+          }
         }
         refreshRightOnly();
       }
@@ -485,6 +653,23 @@ export function mountMyScoreView(container, data) {
   });
 
   root.addEventListener("change", (e) => {
+    const engUnivEl = e.target?.closest?.("[data-v2-my-eng-univ]");
+    if (engUnivEl) {
+      const uid = engUnivEl.value || "";
+      store.engUnivId = uid;
+      refreshRightOnly();
+      if (uid && callbacks?.onEnsureOfficialCampus) {
+        Promise.resolve(callbacks.onEnsureOfficialCampus(uid))
+          .then(() => {
+            if (document.body.contains(root) && store.engUnivId === uid) {
+              refreshRightOnly();
+            }
+          })
+          .catch(() => {});
+      }
+      return;
+    }
+
     const subEl = e.target?.closest?.("[data-v2-my-sub]");
     if (subEl) {
       const idx = Number(subEl.getAttribute("data-v2-my-idx"));
@@ -528,7 +713,7 @@ export function mountMyScoreView(container, data) {
 
     if (btn.hasAttribute("data-v2-my-sub-add")) {
       const list = getRowsList(store.myTerm, store.myExamType);
-      list.push({ name: "", rank: "", n: "", g: "", c: "" });
+      list.push({ name: "", rank: "", tie: "", n: "", g: "", c: "" });
       rerenderAll();
       return;
     }
@@ -549,11 +734,11 @@ export function mountMyScoreView(container, data) {
       store.myTerm = "1-1";
       store.myExamType = "fin";
       store.proc.finRows["1-1"] = [
-        { name: "공통국어", rank: "60", n: "200", g: "", c: "" },
-        { name: "공통수학", rank: "70", n: "200", g: "", c: "" },
-        { name: "공통영어", rank: "90", n: "200", g: "", c: "" },
-        { name: "영어Ⅰ", rank: "", n: "", g: "1", c: "" },
-        { name: "한국사", rank: "", n: "", g: "3", c: "" },
+        { name: "공통국어", rank: "60", tie: "", n: "200", g: "", c: "" },
+        { name: "공통수학", rank: "70", tie: "", n: "200", g: "", c: "" },
+        { name: "공통영어", rank: "90", tie: "", n: "200", g: "", c: "" },
+        { name: "영어Ⅰ", rank: "", tie: "", n: "", g: "1", c: "" },
+        { name: "한국사", rank: "", tie: "", n: "", g: "3", c: "" },
       ];
       store.pct = 75;
       store.snInputs = { kor: "3", math: "4", eng: "3", soc: "3", sci: "3", hist: "2" };
