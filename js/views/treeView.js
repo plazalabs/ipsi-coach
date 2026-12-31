@@ -629,9 +629,10 @@ function renderGradeGuideStep(state, data) {
   const maxGpa = scale === "5" ? 5.0 : 9.0;
   const savedCount = getSummaryCompareCounts(state).savedCount;
 
+  const scaleText = scale === "5" || scale === "9" ? `${scale}등급제` : "등급제를 고르세요";
   const contextLabel = isJeongsi
     ? (track ? `수능 백분위 · ${track}` : "수능 백분위")
-    : (track ? `${scale}등급제 내신 · ${track}` : `${scale}등급제 내신`);
+    : (track ? `${scaleText} 내신 · ${track}` : `${scaleText} 내신`);
 
   let cardHtml = "";
   let footerHtml = "";
@@ -648,7 +649,7 @@ function renderGradeGuideStep(state, data) {
               return `5등급제 기준 (예전 9등급제 참고 폭 약 ${conv.low.toFixed(2)} ~ ${conv.high.toFixed(2)}등급 · 비공식 추정)`;
             })()
           : `9등급제 ${state.gpa.toFixed(2)}등급 참고 입력 (대학별 환산식은 요강 문서에서 확인)`
-        : `${scale}등급제 기준 · 아직 등급을 모르시면 비워 두고 넘어가셔도 괜찮아요.`;
+        : `${scaleText} · 아직 등급을 모르시면 비워 두고 넘어가셔도 괜찮아요.`;
 
     const presets = isJeongsi
       ? [
@@ -698,7 +699,7 @@ function renderGradeGuideStep(state, data) {
 
         <div class="mu-stepper-center">
           <div class="mu-stepper-readout">
-            <label class="sr-only" for="mu-grade-input">${isJeongsi ? "국·수·탐 평균 백분위" : `${scale}등급제 평균 내신`}</label>
+            <label class="sr-only" for="mu-grade-input">${isJeongsi ? "국·수·탐 평균 백분위" : `${scaleText} 평균 내신`}</label>
             <input
               id="mu-grade-input"
               class="mu-stepper-input tabular"
@@ -980,7 +981,7 @@ export function renderMuGradeHint(state) {
       : "백분위를 모르시면 비워 두고 다음 단계로 넘어가셔도 괜찮아요.";
   }
   if (!hasGpa) {
-    return `${scale}등급제 기준 · 아직 등급을 모르시면 비워 두고 넘어가셔도 괜찮아요.`;
+    return `${scale === "5" || scale === "9" ? `${scale}등급제 기준` : "등급제를 고르세요"} · 아직 등급을 모르시면 비워 두고 넘어가셔도 괜찮아요.`;
   }
   if (scale === "5") {
     const conv = convert5To9Range(state.gpa);
@@ -1007,7 +1008,7 @@ export function renderRootQuickConverterResult(state) {
           9등급(1.00~9.00) 또는 5등급(1.00~5.00) 평균 내신을 입력하면 즉시 반대 등급의 <strong>대표값</strong>과 <strong>추정 범위</strong>를 보여드려요.
         </p>
         <p class="quick-conv-notice">
-          <span class="quick-conv-model-badge">${escapeHtml(ESTIMATE_MODEL_INFO.officialNotice)} · 추정 모델 ${escapeHtml(ESTIMATE_MODEL_INFO.version)}</span>
+          <span class="quick-conv-model-badge">${escapeHtml(ESTIMATE_MODEL_INFO.officialNotice)}</span>
           <span>${escapeHtml(ESTIMATE_MODEL_INFO.limitations)}</span>
         </p>
       </div>
@@ -1038,7 +1039,7 @@ export function renderRootQuickConverterResult(state) {
           <span class="quick-conv-metric-pill">추정 상위 <strong>${res.pctMid}% (${res.pctLow}%~${res.pctHigh}%)</strong></span>
         </div>
         <p class="quick-conv-notice">
-          <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)} · 추정 모델 ${escapeHtml(res.modelVersion)}</span>
+          <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)}</span>
           <span>${escapeHtml(res.limitations)}</span>
         </p>
       </div>
@@ -1068,7 +1069,7 @@ export function renderRootQuickConverterResult(state) {
         <span class="quick-conv-metric-pill">추정 상위 <strong>${res.pctMid}% (${res.pctLow}%~${res.pctHigh}%)</strong></span>
       </div>
       <p class="quick-conv-notice">
-        <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)} · 추정 모델 ${escapeHtml(res.modelVersion)}</span>
+        <span class="quick-conv-model-badge">${escapeHtml(res.officialNotice)}</span>
         <span>${escapeHtml(res.limitations)}</span>
       </p>
     </div>
@@ -1466,7 +1467,7 @@ export function renderTreeInputHint(state) {
   if (!hasGpa) {
     return `
       <div class="tree-live-hint">
-        ${scale}등급제 평균 내신이 입력되지 않았어요. 성적 없이 바로 입결 자료 원문을 탐색하거나 원하면 참고 내신을 입력할 수 있어요.
+        ${scale === "5" || scale === "9" ? `${scale}등급제 평균 내신이 입력되지 않았어요.` : "등급제를 고르세요."} 성적 없이 바로 입결 자료 원문을 탐색하거나 원하면 참고 내신을 입력할 수 있어요.
       </div>
     `;
   }
@@ -1617,7 +1618,7 @@ function renderInputStep(state, data) {
         </div>
 
         <div class="tree-field-group">
-          <label class="tree-field-label" for="tree-gpa-input">내 평균 내신 (${scale}등급제, 1.00~${maxGpa.toFixed(2)} · 선택 입력)</label>
+          <label class="tree-field-label" for="tree-gpa-input">내 평균 내신 (${scale === "5" || scale === "9" ? `${scale}등급제, 1.00~${maxGpa.toFixed(2)}` : "등급제를 고르세요"} · 선택 입력)</label>
           <div class="big-number-row">
             <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
             <div class="big-input-wrap big-input-wrap-bordered tree-big-input">
@@ -1980,7 +1981,7 @@ function renderVerdictResultStep(state, data) {
 
   const summaryLine = isJeongsi
     ? `참고 입력: ${hasPct ? `국·수·탐 평균 ${pct.toFixed(1)}%` : "백분위 미입력"} · ${hasEng ? `영어 ${engGrade}등급` : "영어 미입력"} · ${track}`
-    : `참고 입력: ${scale}등급제 ${hasGpa ? `${gpa.toFixed(2)}등급` : "미입력"} · ${track} · ${typeFilterLabel}`;
+    : `참고 입력: ${scale === "5" || scale === "9" ? `${scale}등급제` : "등급제를 고르세요"} ${hasGpa ? `${gpa.toFixed(2)}등급` : "미입력"} · ${track} · ${typeFilterLabel}`;
 
   const strengthSummary = isHakjong ? summarizeHakjongStrengths(tree.hakjongStrengths) : null;
 

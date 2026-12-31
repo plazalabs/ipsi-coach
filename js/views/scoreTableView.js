@@ -12,6 +12,7 @@ import {
   buildScoreComparisonTable,
 } from "../core/scoreTable.js";
 import { sanitizeUnivId, sanitizeRowId } from "../core/security.js";
+import { to5 } from "../core/lampTree.js";
 import { escapeHtml } from "../icons.js";
 
 export const SCORE_TABLE_REGIONS = Object.freeze([
@@ -40,9 +41,12 @@ function formatCutCell(val, unit, year) {
   if (val === null || val === undefined || !Number.isFinite(val)) {
     return `<span class="st-muted">미확인</span>`;
   }
-  const numStr = unit === "%" ? val.toFixed(1) : val.toFixed(2);
   const yearNote = year && year !== 2026 ? `<span class="st-year-mini">${escapeHtml(String(year))}</span>` : "";
-  return `<span class="tabular">${escapeHtml(numStr)}</span>${yearNote}`;
+  if (unit === "%") {
+    return `<span class="tabular">${escapeHtml(val.toFixed(1))}%</span>${yearNote}`;
+  }
+  const g5 = to5(val).toFixed(2);
+  return `<span class="tabular">9등급제 ${escapeHtml(val.toFixed(2))}</span><span class="st-cut-5"> (5등급제 ${escapeHtml(g5)})</span>${yearNote}`;
 }
 
 function formatWaitlistCell(row) {

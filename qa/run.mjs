@@ -383,7 +383,7 @@ if (fs.existsSync(chromePath)) {
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/#tree` });
 
     for (let i = 0; i < 40; i++) {
       if (await evalJs(`Boolean(document.querySelector('[data-qa="search"]'))`)) break;
@@ -557,7 +557,7 @@ if (fs.existsSync(chromePath)) {
     const vpChecks = {};
     for (const vp of [{ w: 1280, h: 900, mobile: false }, { w: 1040, h: 900, mobile: false }, { w: 390, h: 844, mobile: true }]) {
       await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: vp.mobile ? 2 : 1, mobile: vp.mobile });
-      await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+      await send("Page.navigate", { url: `http://127.0.0.1:${port}/#tree` });
       for (let i = 0; i < 40; i++) { if (await evalJs(`Boolean(document.querySelector('[data-qa="search"]'))`)) break; await new Promise((r) => setTimeout(r, 100)); }
       await evalJs(`document.querySelector('[data-action="st-preset"][data-query="안양대 9등급제 2.5"]').click()`);
       for (let i = 0; i < 40; i++) { if (await evalJs(`Boolean(document.querySelector('[data-qa="result-table"] tbody tr'))`)) break; await new Promise((r) => setTimeout(r, 100)); }

@@ -252,7 +252,7 @@ export function renderHomeView(state, data) {
             </div>
 
             <div>
-              <label class="field-label" for="home-gpa-input">내 평균 내신 (${scale}등급제, 1.00~${maxGpa.toFixed(2)})</label>
+              <label class="field-label" for="home-gpa-input">내 평균 내신 (${scale === "5" || scale === "9" ? `${scale}등급제, 1.00~${maxGpa.toFixed(2)}` : "등급제를 고르세요"})</label>
               <div class="big-number-row">
                 <button type="button" class="stepper-btn" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
                 <div class="big-input-wrap">

@@ -101,7 +101,7 @@ function buildDefaultTodos(D) {
   }
   const stepIdx = Math.max(0, Math.min(STEP.length - 1, store.proc.stepIdx || 0));
   const stepName = STEP[stepIdx][0];
-  const rec = buildProcessRec(store.proc, store.termPlan);
+  const rec = buildProcessRec(store);
   const goalRows = store.goals.map((g) => g.row).filter(Boolean);
   const c = card(stepName, rec, goalRows, D);
 

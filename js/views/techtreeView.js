@@ -101,11 +101,11 @@ function renderSusiTechTreeSection(state, data) {
       </div>
 
       <div>
-        <label class="tree-field-label" for="tt-gpa-input">현재 참고 내신 (${scale}등급제, 1.00~${maxGpa.toFixed(2)})</label>
+        <label class="tree-field-label" for="tt-gpa-input">현재 참고 내신 (${scale === "5" || scale === "9" ? `${scale}등급제, 1.00~${maxGpa.toFixed(2)}` : "등급제를 고르세요"})</label>
         <div class="big-number-row">
           <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-gpa" data-delta="-0.1" aria-label="내신 0.1등급 올리기">−</button>
           <div class="big-input-wrap big-input-wrap-bordered tree-big-input">
-            <input id="tt-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="${scale}등급 입력" inputmode="decimal" data-action="input-gpa" />
+            <input id="tt-gpa-input" class="big-number-input" type="number" step="0.05" min="1.00" max="${maxGpa.toFixed(2)}" value="${hasGpa ? gpa.toFixed(2) : ""}" placeholder="${scale === "5" || scale === "9" ? `${scale}등급 입력` : "등급제를 고르세요"}" inputmode="decimal" data-action="input-gpa" />
             <span class="big-input-unit">등급</span>
           </div>
           <button type="button" class="stepper-btn stepper-btn-light tree-stepper" data-action="step-gpa" data-delta="0.1" aria-label="내신 0.1등급 내리기">+</button>
@@ -153,7 +153,7 @@ export function renderSusiTechTreeResultsOnly(state, data) {
   return `
       <div class="tt-sim-summary">
         <div class="tt-sim-metric">
-          <span>시나리오 추정 내신 (${scale}등급제 · 참고용)</span>
+          <span>시나리오 추정 내신 (${scale === "5" || scale === "9" ? `${scale}등급제` : "등급제를 고르세요"} · 참고용)</span>
           <strong class="tabular">${result.customEst.currentGpa.toFixed(2)} → ${result.customEst.upgradedGpa.toFixed(2)}등급</strong>
         </div>
         <div class="tt-sim-metric">

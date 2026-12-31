@@ -11919,7 +11919,7 @@ body {
 }
 
 .eng-num-label {
-  font-size: 11.5px;
+  font-size: 15px;
   color: var(--ink-muted);
 }
 
@@ -11941,7 +11941,7 @@ body {
 
 .eng-student-impact {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--primary);
 }
 
@@ -11985,10 +11985,10 @@ body {
 }
 
 .eng-course-tag {
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
-  min-width: 44px;
+  min-width: 56px;
 }
 
 .eng-inline-field {
@@ -11998,30 +11998,30 @@ body {
 }
 
 .eng-mini-lbl {
-  font-size: 11.5px;
+  font-size: 15px;
   color: var(--ink-muted);
 }
 
 .eng-mini-select,
 .eng-mini-num {
-  height: 32px;
-  padding: 0 6px;
+  min-height: 40px;
+  padding: 0 8px;
   border: 1px solid var(--outline);
   border-radius: var(--radius-sm);
   background-color: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .eng-mini-num {
-  width: 52px;
+  width: 60px;
   text-align: right;
 }
 
 .eng-remove-btn {
   margin-left: auto;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border: 0;
   background: transparent;
   color: var(--ink-muted);
@@ -17982,4 +17982,481 @@ body.is-v2-dark-calendar .glossary-item p {
     font-size: 8.5pt !important;
   }
 }
+
+/* ==========================================================================
+   옛 화면 고장 수정 — 성적 대조표 5등급제 병기 + 학생부 달력/용어 전구판 색
+   ========================================================================== */
+.st-cut-5 {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.9375rem;
+  color: var(--on-surface-muted);
+  font-weight: 500;
+}
+
+/* 학생부 달력 (#calendar) 전구판 색 통일 · 지금 달 안내 밝은 글자 · 15px+ · 명암비 4.5+ */
+body.is-v2-dark-calendar {
+  background-color: #151310 !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar #app-shell,
+body.is-v2-dark-calendar #app-main,
+body.is-v2-dark-calendar .doc-layout,
+body.is-v2-dark-calendar .doc-stage,
+body.is-v2-dark-calendar .doc-toc,
+body.is-v2-dark-calendar .doc-content {
+  background-color: #151310 !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .doc-layout {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 16px !important;
+}
+
+body.is-v2-dark-calendar .doc-toc {
+  background-color: #1b1814 !important;
+  border: 1px solid #353028 !important;
+  border-radius: 12px !important;
+}
+
+body.is-v2-dark-calendar .doc-toc a,
+body.is-v2-dark-calendar .doc-toc-title,
+body.is-v2-dark-calendar .doc-toc-link {
+  color: #e4dccf !important;
+  font-size: 15px !important;
+  min-height: 40px;
+}
+
+body.is-v2-dark-calendar .doc-toc a:hover,
+body.is-v2-dark-calendar .doc-toc a.is-active {
+  background-color: #2b261f !important;
+  color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .doc-hero,
+body.is-v2-dark-calendar .doc-section,
+body.is-v2-dark-calendar .card,
+body.is-v2-dark-calendar .cal-detail-card,
+body.is-v2-dark-calendar .cal-board-card,
+body.is-v2-dark-calendar .cal-milestone-card,
+body.is-v2-dark-calendar .cal-grade-detail,
+body.is-v2-dark-calendar .cal-common-item,
+body.is-v2-dark-calendar .cal-detail-common,
+body.is-v2-dark-calendar .cal-all-official-details {
+  background-color: #1d1a15 !important;
+  border-color: #3a342c !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .doc-eyebrow,
+body.is-v2-dark-calendar .doc-sec-num,
+body.is-v2-dark-calendar .cal-detail-title,
+body.is-v2-dark-calendar .cal-common-band-title,
+body.is-v2-dark-calendar .cal-grade-detail-title,
+body.is-v2-dark-calendar .cal-common-item-title,
+body.is-v2-dark-calendar h1,
+body.is-v2-dark-calendar h2,
+body.is-v2-dark-calendar h3,
+body.is-v2-dark-calendar strong {
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .doc-sec-num {
+  color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .doc-subtitle,
+body.is-v2-dark-calendar .source-caption,
+body.is-v2-dark-calendar .cal-btn-sub,
+body.is-v2-dark-calendar .cal-grade-detail-desc,
+body.is-v2-dark-calendar .cal-common-item-desc,
+body.is-v2-dark-calendar .cal-common-item-src,
+body.is-v2-dark-calendar .cal-common-band-sub,
+body.is-v2-dark-calendar .cal-board-tip,
+body.is-v2-dark-calendar .cal-grade-tip,
+body.is-v2-dark-calendar p,
+body.is-v2-dark-calendar li {
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+/* 지금 달 안내 배너: 짙은 바탕에 밝은 글자 + 노란 강조 */
+body.is-v2-dark-calendar .cal-now-banner {
+  background: #231e14 !important;
+  background-image: none !important;
+  border: 1.5px solid #8c6d24 !important;
+  border-left: 5px solid #f4b936 !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .cal-now-banner-copy strong {
+  color: #f4b936 !important;
+  font-size: 16px !important;
+}
+
+body.is-v2-dark-calendar .cal-now-banner-copy span,
+body.is-v2-dark-calendar .cal-now-banner-status {
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .cal-now-pill,
+body.is-v2-dark-calendar .cal-now-banner-btn,
+body.is-v2-dark-calendar .cal-jump-now-btn {
+  background-color: #f4b936 !important;
+  color: #151310 !important;
+  border: 1px solid #f4b936 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  min-height: 40px;
+}
+
+body.is-v2-dark-calendar .cal-grade-btn,
+body.is-v2-dark-calendar .cal-month-tab,
+body.is-v2-dark-calendar .cal-cell,
+body.is-v2-dark-calendar .cal-common-cell {
+  background-color: #1c1914 !important;
+  border-color: #3f3931 !important;
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+  min-height: 40px;
+}
+
+body.is-v2-dark-calendar .cal-grade-btn.is-active,
+body.is-v2-dark-calendar .cal-month-tab.is-active {
+  background-color: #f4b936 !important;
+  border-color: #f4b936 !important;
+  color: #151310 !important;
+}
+
+body.is-v2-dark-calendar .cal-grade-btn.is-active .cal-btn-title,
+body.is-v2-dark-calendar .cal-grade-btn.is-active .cal-btn-sub,
+body.is-v2-dark-calendar .cal-grade-btn.is-active span,
+body.is-v2-dark-calendar .cal-grade-btn.is-active strong {
+  color: #151310 !important;
+}
+
+body.is-v2-dark-calendar .cal-cell.is-now,
+body.is-v2-dark-calendar .cal-common-cell.is-now,
+body.is-v2-dark-calendar .cal-milestone-card.is-highlight {
+  background-color: #282113 !important;
+  border-color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .cal-cell-pill,
+body.is-v2-dark-calendar .cal-grade-badge,
+body.is-v2-dark-calendar .cal-chip-tag,
+body.is-v2-dark-calendar .cal-common-chip,
+body.is-v2-dark-calendar .cal-detail-month-pill,
+body.is-v2-dark-calendar .cal-detail-sem-pill,
+body.is-v2-dark-calendar .cal-grade-focus-tag,
+body.is-v2-dark-calendar .cal-common-item-cat,
+body.is-v2-dark-calendar .cal-common-item-date,
+body.is-v2-dark-calendar .cal-common-item-target,
+body.is-v2-dark-calendar .cal-cell-kw,
+body.is-v2-dark-calendar .cal-grade-mini,
+body.is-v2-dark-calendar .cal-chip-text,
+body.is-v2-dark-calendar .cal-legend-item {
+  background-color: #27221b !important;
+  color: #f3ede2 !important;
+  border-color: #4a453d !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .cal-detail-month-pill,
+body.is-v2-dark-calendar .cal-grade-focus-tag {
+  background-color: #f4b936 !important;
+  color: #151310 !important;
+}
+
+body.is-v2-dark-calendar a,
+body.is-v2-dark-calendar .official-link-btn,
+body.is-v2-dark-calendar button {
+  font-size: 15px !important;
+  min-height: 40px;
+}
+
+body.is-v2-dark-calendar a {
+  color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .cal-grid th,
+body.is-v2-dark-calendar .cal-grid td {
+  background-color: #1a1712 !important;
+  border-color: #353028 !important;
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .cal-now-banner .stitch-art-svg {
+  display: none !important;
+}
+
+body.is-v2-dark-calendar summary {
+  color: #f4b936 !important;
+  font-size: 15px !important;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* 쉬운 용어 모달도 전구판 색·15px+·고대비 통일 */
+body.is-v2-view .glossary-cat-title,
+body.is-v2-dark-calendar .glossary-cat-title {
+  color: #f4b936 !important;
+  font-size: 16px !important;
+}
+
+body.is-v2-view .glossary-term,
+body.is-v2-dark-calendar .glossary-term {
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-view .glossary-plain,
+body.is-v2-dark-calendar .glossary-plain {
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+/* APP100 §5 #5: 모든 클릭 요소 높이 40px 이상 + 달력 100% 다크·고대비·15px+ 보강 */
+.lt-chip,
+.lt-seg-btn,
+.lt-row-del-btn {
+  min-height: 40px;
+}
+
+.lt-row-del-btn {
+  min-width: 40px;
+}
+
+.lt-slider {
+  height: 40px;
+  min-height: 40px;
+}
+
+.v2-foot-src-btn {
+  height: 40px;
+  min-height: 40px;
+  margin-top: -12px;
+  padding: 12px 10px 0;
+  border: 0;
+  background: transparent;
+}
+
+body.is-v2-dark-calendar #app-footer,
+body.is-v2-dark-calendar .app-footer {
+  background-color: #151310 !important;
+  border-top: 1px solid #2f2b25 !important;
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar #app-footer *,
+body.is-v2-dark-calendar .app-footer * {
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar #app-footer strong,
+body.is-v2-dark-calendar .app-footer strong {
+  color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .cal-semester-block,
+body.is-v2-dark-calendar .cal-semester-head,
+body.is-v2-dark-calendar .cal-board,
+body.is-v2-dark-calendar .cal-board-tip,
+body.is-v2-dark-calendar .cal-year-meta-row,
+body.is-v2-dark-calendar .cal-year-tag,
+body.is-v2-dark-calendar .cal-legend-row,
+body.is-v2-dark-calendar .cal-detail-grades,
+body.is-v2-dark-calendar .cal-common-list,
+body.is-v2-dark-calendar .cal-detail-head,
+body.is-v2-dark-calendar .cal-grade-detail-top,
+body.is-v2-dark-calendar .cal-common-item-head,
+body.is-v2-dark-calendar .doc-section-head,
+body.is-v2-dark-calendar .tree-trail {
+  background-color: #1d1a15 !important;
+  background-image: none !important;
+  border-color: #3a342c !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .cal-board-tip {
+  background-color: #241f18 !important;
+}
+
+body.is-v2-dark-calendar .cal-semester-title,
+body.is-v2-dark-calendar .cal-semester-sub,
+body.is-v2-dark-calendar .cal-year-tag,
+body.is-v2-dark-calendar .doc-toc-heading,
+body.is-v2-dark-calendar .cal-btn-title,
+body.is-v2-dark-calendar .tree-trail-sep,
+body.is-v2-dark-calendar .tree-trail-item {
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .cal-semester-title {
+  font-size: 18px !important;
+}
+
+body.is-v2-dark-calendar .doc-toc-num,
+body.is-v2-dark-calendar .doc-section-num {
+  color: #f4b936 !important;
+  font-size: 15px !important;
+}
+
+@media (min-width: 1024px) {
+  .v2-view {
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+body.is-v2-dark-calendar #site-footer,
+body.is-v2-dark-calendar .site-footer {
+  background-color: #151310 !important;
+  border-top: 1px solid #2f2b25 !important;
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar #site-footer *,
+body.is-v2-dark-calendar .site-footer * {
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar #site-footer strong,
+body.is-v2-dark-calendar .site-footer strong {
+  color: #f4b936 !important;
+}
+
+body.is-v2-dark-calendar .cal-grade-tip,
+body.is-v2-dark-calendar .cal-tentative-box,
+body.is-v2-dark-calendar .cal-tentative-list,
+body.is-v2-dark-calendar .cal-tentative-item,
+body.is-v2-dark-calendar .cal-common-item-src,
+body.is-v2-dark-calendar .cal-sources-card,
+body.is-v2-dark-calendar .cal-source-list,
+body.is-v2-dark-calendar .cal-source-list li,
+body.is-v2-dark-calendar .cal-all-official-details,
+body.is-v2-dark-calendar .cal-all-official-list,
+body.is-v2-dark-calendar .cal-all-official-item {
+  background-color: #211d17 !important;
+  background-image: none !important;
+  border-color: #3f3931 !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .cal-tentative-title,
+body.is-v2-dark-calendar .cal-source-scope,
+body.is-v2-dark-calendar .cal-grade-tip,
+body.is-v2-dark-calendar .cal-grade-tip strong {
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .cal-tentative-title {
+  color: #f4b936 !important;
+  font-size: 16px !important;
+}
+
+body.is-v2-dark-calendar .cal-source-scope {
+  color: #d8cfc0 !important;
+}
+
+body.is-v2-dark-calendar a,
+body.is-v2-dark-calendar a.link-btn,
+body.is-v2-dark-calendar .link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  background-color: #25211b !important;
+  color: #f4b936 !important;
+  border: 1px solid #4a453d !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+}
+
+body.is-v2-dark-calendar .doc-toc a {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #e4dccf !important;
+}
+
+.v2-report-body {
+  position: relative;
+  height: auto;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.v2-report-todo-row {
+  position: relative;
+}
+
+.st-cut-5 {
+  display: block;
+  margin-left: 0;
+  font-size: 0.875rem;
+}
+
+body.is-v2-dark-calendar .cal-official-card,
+body.is-v2-dark-calendar .cal-official-list,
+body.is-v2-dark-calendar .cal-official-row,
+body.is-v2-dark-calendar .cal-official-row.is-tentative,
+body.is-v2-dark-calendar .cal-official-row-top,
+body.is-v2-dark-calendar .cal-official-row-main,
+body.is-v2-dark-calendar .cal-common-item,
+body.is-v2-dark-calendar .cal-common-item.is-important,
+body.is-v2-dark-calendar .cal-common-item.cal-ev-mock,
+body.is-v2-dark-calendar .cal-common-item.cal-ev-susi,
+body.is-v2-dark-calendar .cal-common-item.cal-ev-jeongsi,
+body.is-v2-dark-calendar .cal-common-item.cal-ev-csat,
+body.is-v2-dark-calendar .cal-detail-card .cal-common-item,
+body.is-v2-dark-calendar .data-table-wrap,
+body.is-v2-dark-calendar .data-table,
+body.is-v2-dark-calendar .data-table th,
+body.is-v2-dark-calendar .data-table td,
+body.is-v2-dark-calendar .cal-next2028-card,
+body.is-v2-dark-calendar .cal-next2028-list,
+body.is-v2-dark-calendar .cal-next2028-item,
+body.is-v2-dark-calendar .cal-next2028-top,
+body.is-v2-dark-calendar .ext-link-card,
+body.is-v2-dark-calendar .ext-links-grid,
+body.is-v2-dark-calendar .ext-links-section {
+  background: #1d1a15 !important;
+  background-color: #1d1a15 !important;
+  background-image: none !important;
+  border-color: #3f3931 !important;
+  color: #f3ede2 !important;
+}
+
+body.is-v2-dark-calendar .cal-official-row strong,
+body.is-v2-dark-calendar .cal-official-date,
+body.is-v2-dark-calendar .ext-link-title {
+  color: #f3ede2 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .ext-link-desc {
+  color: #d8cfc0 !important;
+  font-size: 15px !important;
+}
+
+body.is-v2-dark-calendar .ext-link-foot,
+body.is-v2-dark-calendar .cal-next2028-val {
+  color: #f4b936 !important;
+  font-size: 15px !important;
+}
+
+
+
+
 

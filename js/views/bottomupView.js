@@ -38,6 +38,7 @@ import {
   renderMetricsCells,
   renderResultCaveatFooter,
 } from "./cardHelpers.js";
+import { to5 } from "../core/lampTree.js";
 import { ICONS, escapeHtml } from "../icons.js";
 
 let cachedCatalogRef = null;
@@ -832,10 +833,18 @@ function formatLastYearCut50And70Summary(profile) {
     const m70 = card.metrics.find((m) => m.statKind === "p70");
     const parts = [];
     if (m50 && typeof m50.value === "number") {
-      parts.push(`50%컷 ${m50.unit === "%" ? m50.value.toFixed(1) : m50.value.toFixed(2)}${m50.unit}`);
+      parts.push(
+        m50.unit === "%"
+          ? `50%컷 ${m50.value.toFixed(1)}%`
+          : `50%컷 9등급제 ${m50.value.toFixed(2)} (5등급제 ${to5(m50.value).toFixed(2)})`
+      );
     }
     if (m70 && typeof m70.value === "number") {
-      parts.push(`70%컷 ${m70.unit === "%" ? m70.value.toFixed(1) : m70.value.toFixed(2)}${m70.unit}`);
+      parts.push(
+        m70.unit === "%"
+          ? `70%컷 ${m70.value.toFixed(1)}%`
+          : `70%컷 9등급제 ${m70.value.toFixed(2)} (5등급제 ${to5(m70.value).toFixed(2)})`
+      );
     }
     if (parts.length === 0 && card.metrics[0]) {
       const m0 = card.metrics[0];
