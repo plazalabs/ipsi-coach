@@ -1,5 +1,5 @@
 /**
- * 과목 고르기 탭 렌더링 — WONSUMMER STUDIO
+ * 과목 고르기 탭 렌더링 (LAYOUT2.md 전체 폭 50/50 · 내부 스크롤) — WONSUMMER STUDIO
  * - 모든 계산은 js/core/lampChoose.js 와 data/lamp-tree.json 에만 의존한다.
  * - 입력값은 메모리에만 두고 저장소나 주소에 넣지 않는다.
  * - 인라인 style 속성 0개, 출력 문자열 전체 escapeHtml 적용.
@@ -7,12 +7,11 @@
 
 import { to9, SUNEUNG } from "../core/lampTree.js";
 import { AREA, choose, load } from "../core/lampChoose.js";
+import { getEffectiveG5 } from "../core/lampStore.js";
 import { escapeHtml } from "../icons.js";
 
 const CHOOSE_NOTICE =
   "과목 판정은 참고입니다. 34%와 66%는 5등급제 2등급, 3등급 선이고, 학교가 여는 과목과 신청 기간은 학교에서 확인하세요.";
-const CHOOSE_MISSING_NOTE =
-  "제2외국어와 융합선택 과목은 현재 45과목 자료에 포함되어 있지 않습니다.";
 
 export const CHOOSE_TIMINGS = [
   { id: "1-1", label: "고1 1학기 뒤", defaultTerm: "2-1" },
@@ -58,7 +57,6 @@ export function buildRankMapFromRows(rows) {
 }
 
 export function getChooseDemoData(D, timingId) {
-  // choosetest.mjs의 지어낸 예시 성적(실제 학생 것이 아님)과 동적 목표 조회
   const g1 = D.row.find((r) => r[1] === 1 && r[3] === "정보융합학부");
   const g2 = D.row.find(
     (r) => r[1] === 1 && r[3] === "산업경영공학과" && D.univ[r[0]][1] === "대전·세종·충청" && r[7] >= 0
@@ -181,12 +179,7 @@ export function renderGoalSlotsHtml(goals, D) {
   return `<div class="lt-goal-slots" aria-label="목표 전구 최대 3개">${slots.join("")}</div>`;
 }
 
-export function renderChooseTab(ui, D) {
-  const goalRows = ui.goals.map((g) => g.row);
-  const rankMap = buildRankMapFromRows(ui.chooseRanks);
-  const me = { g5: ui.g5, pct: ui.kind === 2 ? ui.pct : null };
-  const ctx = { rank: rankMap, goals: goalRows, me };
-
+export function renderChooseControlsHtml(ui) {
   const timingBtns = CHOOSE_TIMINGS.map(
     (t) => `
       <button
@@ -203,7 +196,25 @@ export function renderChooseTab(ui, D) {
     PLAN_TERMS.some((t) => (ui.termPlan[t.id] || []).length > 0) ||
     ui.goals.length > 0;
 
-  // 들은 과목 석차 비율 입력 표
+  return `
+    <div class="lt-ctrl-inline">
+      <div class="lt-kind-group" role="group" aria-label="지금 시기 선택">${timingBtns}</div>
+      <button type="button" class="lt-action-btn" data-lt-rank-toggle="true" aria-expanded="${ui.chooseRanksOpen ? "true" : "false"}">
+        석차 비율 (${Object.keys(buildRankMapFromRows(ui.chooseRanks)).length})${ui.chooseRanksOpen ? " ▴" : " ▾"}
+      </button>
+      <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-choose-demo="true">예시 넣어 보기</button>
+      ${hasAnyData ? `<button type="button" class="lt-action-btn" data-lt-choose-clear="true">모두 지우기</button>` : ""}
+    </div>
+  `;
+}
+
+export function renderChooseTab(ui, D) {
+  const goalRows = ui.goals.map((g) => g.row);
+  const rankMap = buildRankMapFromRows(ui.chooseRanks);
+  const effG5 = getEffectiveG5();
+  const me = effG5 != null ? { g5: effG5, pct: ui.pct } : undefined;
+  const ctx = { rank: rankMap, goals: goalRows, me };
+
   const subjOptions = (selected) => {
     const opts = [`<option value="">과목 선택</option>`];
     for (const sName of D.subj) {
@@ -254,9 +265,8 @@ export function renderChooseTab(ui, D) {
               </div>`;
           })
           .join("")
-      : `<p class="lt-rank-empty">들은 과목의 석차와 수강자 수를 넣으면 상위 %로 자동 계산합니다. 등급만 알면 비워 두세요.</p>`;
+      : `<p class="lt-rank-empty">들은 과목의 석차와 수강자 수를 넣으면 상위 %를 계산합니다. 등급만 알면 비워 두세요.</p>`;
 
-  // 과목 판정 목록 (고1 공통과목 제외 40과목)
   const areaBtns = AREA_FILTER_KEYS.map(
     (ak) => `
       <button
@@ -308,7 +318,6 @@ export function renderChooseTab(ui, D) {
     })
     .join("");
 
-  // 오른쪽 학기 칸 셋 (2-1, 2-2, 3-1)
   const termBoxesHtml = PLAN_TERMS.map((term) => {
     const list = ui.termPlan[term.id] || [];
     const loadRes = load(list, ctx, D);
@@ -352,7 +361,7 @@ export function renderChooseTab(ui, D) {
             aria-pressed="${isActive ? "true" : "false"}"
           >
             <span class="lt-term-title">${escapeHtml(term.label)}</span>
-            <span class="lt-term-count">${list.length}과목${isActive ? " · 여기에 담는 중" : ""}</span>
+            <span class="lt-term-count">${list.length}과목${isActive ? " · 담는 중" : ""}</span>
           </button>
         </div>
         <div class="lt-plan-chips">
@@ -362,54 +371,28 @@ export function renderChooseTab(ui, D) {
       </section>`;
   }).join("");
 
+  const g5Label =
+    effG5 != null
+      ? `내신 5등급제 ${effG5.toFixed(2)} (9등급제 약 ${to9(effG5).toFixed(2)})`
+      : "내신 미입력 (권장 판정은 내신 없이 계산)";
+
   return `
-    <div class="lt-choose-view" id="lt-choose-view">
-      ${
-        ui.chooseDemo
-          ? `<div class="lt-demo-banner" role="status">
-              <span><strong>지어낸 예시입니다.</strong> 실제 학생의 성적이 아니며, 숫자 확인용입니다.</span>
-              <button type="button" class="lt-text-btn" data-lt-choose-clear="true">모두 지우기</button>
-            </div>`
-          : ""
-      }
-
-      <section class="lt-choose-top" aria-label="시기와 목표 전구">
-        <div class="lt-choose-top-left">
-          <span class="lt-strip-label">지금 시기</span>
-          <div class="lt-kind-group" role="group" aria-label="지금 시기 선택">
-            ${timingBtns}
-          </div>
-          <div class="lt-choose-demo-actions">
-            <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-choose-demo="true">예시 넣어 보기</button>
-            ${hasAnyData ? `<button type="button" class="lt-action-btn" data-lt-choose-clear="true">모두 지우기</button>` : ""}
-          </div>
-        </div>
-        <div class="lt-choose-top-right">
-          <span class="lt-strip-label">목표 전구 (최대 3개 · 전구판과 공유)</span>
-          ${renderGoalSlotsHtml(ui.goals, D)}
-        </div>
-      </section>
-
-      <section class="lt-rank-section" aria-label="들은 과목 석차 비율">
-        <div class="lt-rank-head">
-          <div>
-            <h2 class="lt-sub-title">들은 과목 석차 비율 (선택)</h2>
-            <p class="lt-sub-desc">현재 내신 기준: 5등급제 ${escapeHtml(ui.g5.toFixed(2))} (9등급제 약 ${escapeHtml(to9(ui.g5).toFixed(2))}) · 석차와 수강자 수를 넣으면 상위 %를 계산합니다.</p>
-          </div>
-          <div class="lt-rank-head-actions">
-            <button type="button" class="lt-action-btn" data-lt-rank-toggle="true" aria-expanded="${ui.chooseRanksOpen ? "true" : "false"}">
-              ${ui.chooseRanksOpen ? "석차 칸 접기 ▴" : `석차 칸 열기 (${Object.keys(rankMap).length}개) ▾`}
-            </button>
-            ${ui.chooseRanksOpen ? `<button type="button" class="lt-action-btn lt-action-btn--save" data-lt-rank-add="true">+ 과목 추가</button>` : ""}
-          </div>
-        </div>
-        ${ui.chooseRanksOpen ? `<div class="lt-rank-list">${rankRowsHtml}</div>` : ""}
-      </section>
-
-      <div class="lt-choose-workspace">
-        <div class="lt-choose-list-col" aria-label="과목 판정 목록">
+    <div class="lt-choose-view lt-pane-shell" id="lt-choose-view">
+      <div class="lt-choose-workspace lt-choose-workspace--v2">
+        <div class="lt-pane lt-choose-list-col" aria-label="과목 판정 목록">
+          ${
+            ui.chooseDemo
+              ? `<div class="lt-demo-banner" role="status">
+                  <span><strong>지어낸 예시입니다.</strong> 실제 학생의 성적이 아닙니다.</span>
+                  <button type="button" class="lt-text-btn" data-lt-choose-clear="true">모두 지우기</button>
+                </div>`
+              : ""
+          }
           <div class="lt-choose-list-head">
-            <h2 class="lt-sub-title">과목 판정 (${evaluated.length}과목)</h2>
+            <div class="lt-pane-head-row">
+              <h2 class="lt-sub-title">과목 판정 (${evaluated.length}과목)</h2>
+              <span class="lt-sub-desc">${escapeHtml(g5Label)}</span>
+            </div>
             <div class="lt-chip-row" role="group" aria-label="교과 걸러보기">
               ${areaBtns}
             </div>
@@ -419,19 +402,33 @@ export function renderChooseTab(ui, D) {
           </div>
         </div>
 
-        <aside class="lt-choose-plan-col" aria-label="학기별 과목 담기">
-          <h2 class="lt-sub-title">학기별 담은 과목</h2>
-          <p class="lt-sub-desc">학기 칸을 고른 뒤 왼쪽 과목 카드를 누르면 담깁니다. 판정이 피하기여도 담기를 막지 않습니다.</p>
-          <div class="lt-term-boxes">
+        <aside class="lt-pane lt-choose-plan-col" aria-label="목표 전구와 학기별 과목 담기">
+          <div class="lt-choose-goals-wrap">
+            <span class="lt-strip-label">목표 전구 (최대 3개 · 전구판과 공유)</span>
+            ${renderGoalSlotsHtml(ui.goals, D)}
+          </div>
+
+          ${
+            ui.chooseRanksOpen
+              ? `<section class="lt-rank-section" aria-label="들은 과목 석차 비율">
+                  <div class="lt-rank-head">
+                    <h2 class="lt-sub-title">들은 과목 석차 비율 (선택)</h2>
+                    <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-rank-add="true">+ 과목 추가</button>
+                  </div>
+                  <div class="lt-rank-list">${rankRowsHtml}</div>
+                </section>`
+              : ""
+          }
+
+          <div class="lt-choose-terms-head">
+            <h2 class="lt-sub-title">학기별 담은 과목 (2-1 · 2-2 · 3-1)</h2>
+            <p class="lt-sub-desc">${escapeHtml(CHOOSE_NOTICE)}</p>
+          </div>
+          <div class="lt-term-boxes lt-term-boxes--row">
             ${termBoxesHtml}
           </div>
         </aside>
       </div>
-
-      <footer class="lt-bottom-bar" aria-label="과목 고르기 안내">
-        <p class="lt-bottom-disc">${escapeHtml(CHOOSE_NOTICE)}</p>
-        <p class="lt-bottom-src">${escapeHtml(CHOOSE_MISSING_NOTE)} · WONSUMMER STUDIO</p>
-      </footer>
     </div>
   `;
 }
