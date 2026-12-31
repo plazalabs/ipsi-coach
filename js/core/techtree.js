@@ -1,31 +1,6 @@
 /**
- * 테크트리 (Tech-Tree) 가상 시나리오 시뮬레이션 및 전형별 생기부 가이드 순수 로직 모듈 (P0-01 / P1-04)
- *
- * [안전 원칙]
- * 1. 문항 수 시나리오(estimateJeongsiGainFromQuestions)는 검증되지 않은 가정 모델이며,
- *    입력 전 구간(0~100%)에서 추가 정답으로 결과가 절대 하락하지 않는 단조성(gainPct >= 0)을 보장한다.
- * 2. 역추정(estimateQuestionsNeededForPctGap)은 모델 최대 범위(국·수 각 최대 +6문항, 총 12문항)를 넘기지 않으며,
- *    도달 불가 구간(예: 75% → 95%)은 '이 모델 범위에서 목표 미도달'을 명시적으로 반환한다.
- * 3. 대학별 환산기준이 확인되지 않은 행은 직접 비교 가능 대학 라인 수에 포함하지 않고
- *    '직접 비교 불가(환산기준 미확인)' 건수로 분리 집계한다.
- * 4. 시나리오 결과를 지원 적격 또는 합격 예측으로 출력하지 않는다.
+ * 전형별 생기부 가이드 및 정시 문항 시나리오 역추정 (bottomup.js 공용)
  */
-
-import { evaluateSusi, evaluateJeongsi } from "./evaluator.js";
-
-const FLAGSHIP_NATIONAL_UNIVS = new Set([
-  "강원대학교",
-  "경북대학교",
-  "경상국립대학교",
-  "부산대학교",
-  "전남대학교",
-  "전북대학교",
-  "제주대학교",
-  "충남대학교",
-  "충북대학교",
-]);
-
-const MEDICAL_RE = /(의예과|치의예과|한의예과|수의예과|수의학과|약학과|약학부|의학과)/;
 
 export const QUESTION_SCENARIO_MODEL = Object.freeze({
   version: "jeongsi-q-scenario-v1",
@@ -36,11 +11,6 @@ export const QUESTION_SCENARIO_MODEL = Object.freeze({
   assumptions:
     "문제당 백분위 환산은 추정치예요. 국·수 각 최대 +6문항(총 12문항) 범위 내에서 백분위 구간별 고정 증가폭을 가정한 가상 참고 시나리오이며, 실제 수능 난이도·배점·표준점수·대학별 반영비율에 따라 달라지므로 지원 적격이나 합격 판단이 아니에요.",
 });
-
-export const SUSI_UPGRADE_DISCLAIMER =
-  "과목당 등급 상향에 따른 평균 내신 변화는 일반고 주요 교과 이수단위(국·수·영 각 약 20% 비중)를 가정한 가상 참고 시나리오예요. 실제 대학별 반영교과와 환산공식에 따라 결과는 달라지며, 합격 판단이 아니에요.";
-
-export const JEONGSI_QUESTION_DISCLAIMER = QUESTION_SCENARIO_MODEL.assumptions;
 
 export const SAENGGIBU_GUIDES = {
   교과: {
@@ -97,68 +67,24 @@ export const SAENGGIBU_GUIDES = {
   },
 };
 
-function round2(v) {
-  return Math.round(v * 100) / 100;
-}
-
 function round1(v) {
   return Math.round(v * 10) / 10;
 }
 
-export function estimateUpgradedGpa(currentGpa, scale, upgrades = {}) {
-  const numGpa = Number(currentGpa);
-  const isScale5 = String(scale) === "5";
-  const maxGpa = isScale5 ? 5.0 : 9.0;
-  const clampedCur = Number.isFinite(numGpa) ? Math.min(maxGpa, Math.max(1.0, numGpa)) : isScale5 ? 2.1 : 3.0;
-
-  const kor = Math.max(0, Math.min(2, Number(upgrades.kor || 0)));
-  const math = Math.max(0, Math.min(2, Number(upgrades.math || 0)));
-  const eng = Math.max(0, Math.min(2, Number(upgrades.eng || 0)));
-  const totalSteps = kor + math + eng;
-
-  const stepWeight = isScale5 ? 0.11 : 0.2;
-  const rawDelta = round2(totalSteps * stepWeight);
-  const upgradedGpa = round2(Math.max(1.0, clampedCur - rawDelta));
-  const actualDelta = round2(clampedCur - upgradedGpa);
-
-  return {
-    scale: isScale5 ? "5" : "9",
-    currentGpa: round2(clampedCur),
-    upgradedGpa,
-    delta: actualDelta,
-    upgrades: { kor, math, eng },
-    totalSteps,
-    stepWeight,
-    isEstimate: true,
-    isUnverifiedScenario: true,
-    disclaimer: SUSI_UPGRADE_DISCLAIMER,
-  };
-}
-
-/**
- * 정시 수능 추가 정답 문항 시나리오 (P1-04 수정: 전 구간 단조성 보장, 100에서 +1 시 음수 상승폭 0건!)
- */
-export function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extraMath = 0) {
+function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extraMath = 0) {
   const numPct = Number(currentPct);
   const basePct = Number.isFinite(numPct) ? Math.min(100, Math.max(0, numPct)) : 75.0;
   const korQ = Math.max(0, Math.min(QUESTION_SCENARIO_MODEL.maxKor, Math.round(Number(extraKor || 0))));
   const mathQ = Math.max(0, Math.min(QUESTION_SCENARIO_MODEL.maxMath, Math.round(Number(extraMath || 0))));
-
-  // 핵심 불변식: 이미 99.5% 이상인 경우에도 추가 정답으로 점수가 절대 내려가지 않도록 상한을 max(99.5, basePct)로 설정
   const upperCap = Math.max(99.5, basePct);
   let pct = basePct;
 
   function addStep(subject) {
     let delta;
-    if (pct < 50) {
-      delta = subject === "math" ? 1.1 : 0.8;
-    } else if (pct < 85) {
-      delta = subject === "math" ? 1.0 : 0.7;
-    } else if (pct < 95) {
-      delta = subject === "math" ? 0.8 : 0.5;
-    } else {
-      delta = subject === "math" ? 0.5 : 0.3;
-    }
+    if (pct < 50) delta = subject === "math" ? 1.1 : 0.8;
+    else if (pct < 85) delta = subject === "math" ? 1.0 : 0.7;
+    else if (pct < 95) delta = subject === "math" ? 0.8 : 0.5;
+    else delta = subject === "math" ? 0.5 : 0.3;
     pct = Math.max(basePct, Math.min(upperCap, pct + delta));
   }
 
@@ -166,30 +92,9 @@ export function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extra
   for (let i = 0; i < mathQ; i++) addStep("math");
 
   const upgradedPct = Math.max(round1(basePct), round1(pct));
-  const gainPct = Math.max(0, round1(upgradedPct - round1(basePct)));
-
-  return {
-    currentPct: round1(basePct),
-    upgradedPct,
-    gainPct,
-    extraKor: korQ,
-    extraMath: mathQ,
-    totalQuestions: korQ + mathQ,
-    modelVersion: QUESTION_SCENARIO_MODEL.version,
-    modelMaxKor: QUESTION_SCENARIO_MODEL.maxKor,
-    modelMaxMath: QUESTION_SCENARIO_MODEL.maxMath,
-    isEstimate: true,
-    isUnverifiedScenario: true,
-    disclaimer: JEONGSI_QUESTION_DISCLAIMER,
-  };
+  return { upgradedPct };
 }
 
-/**
- * 목표 백분위까지 차이 및 모델 범위 내 문항 시나리오 역추정 (P1-04 수정)
- * - 1순위: 사실 기반 목표 백분위 차이(pctGap, %p) 산출
- * - 2순위: 모델 유효 범위(국·수 각 최대 +6문항, 총 12문항) 내에서 도달 여부 확인
- * - 75 -> 95 등 모델 최대치로도 못 미치는 경우: reachableInModel: false + '이 모델 범위에서 목표 미도달' 반환
- */
 export function estimateQuestionsNeededForPctGap(currentPct, targetPct) {
   const cur = Math.min(100, Math.max(0, Number(currentPct) || 0));
   const tgt = Math.min(100, Math.max(0, Number(targetPct) || 0));
@@ -212,13 +117,7 @@ export function estimateQuestionsNeededForPctGap(currentPct, targetPct) {
     };
   }
 
-  const maxEst = estimateJeongsiGainFromQuestions(
-    cur,
-    QUESTION_SCENARIO_MODEL.maxKor,
-    QUESTION_SCENARIO_MODEL.maxMath
-  );
-
-  // 모델 최대 범위(6+6=12문항)에서 목표 미도달 검사
+  const maxEst = estimateJeongsiGainFromQuestions(cur, QUESTION_SCENARIO_MODEL.maxKor, QUESTION_SCENARIO_MODEL.maxMath);
   if (maxEst.upgradedPct < tgt - 0.05) {
     return {
       status: "unreachable_in_model",
@@ -261,248 +160,5 @@ export function estimateQuestionsNeededForPctGap(currentPct, targetPct) {
     modelVersion: QUESTION_SCENARIO_MODEL.version,
     isEstimate: true,
     isUnverifiedScenario: true,
-  };
-}
-
-export function classifyUniversityLine(row) {
-  if (MEDICAL_RE.test(row.dept || "")) {
-    return { key: "medical", label: "의·치·한·약·수 (의약학계열)", order: 1 };
-  }
-  if (row.region === "서울" || row.region === "경기·인천") {
-    return { key: "capital", label: "수도권 주요대 (서울·경기·인천)", order: 2 };
-  }
-  if (FLAGSHIP_NATIONAL_UNIVS.has(row.univName)) {
-    return { key: "flagship", label: "지방 거점국립대", order: 3 };
-  }
-  return { key: "regional", label: "지방 주요대·국공립", order: 4 };
-}
-
-function summarizeReachableRows(reachableItems, newlyUnlockedItems, kind, excludedUncomparableCount) {
-  const lineMap = new Map();
-  for (const item of reachableItems) {
-    const line = classifyUniversityLine(item.row);
-    if (!lineMap.has(line.key)) {
-      lineMap.set(line.key, {
-        ...line,
-        count: 0,
-        newCount: 0,
-        univs: new Map(),
-      });
-    }
-    const entry = lineMap.get(line.key);
-    entry.count += 1;
-    const uName = item.row.univName;
-    if (!entry.univs.has(uName)) {
-      entry.univs.set(uName, {
-        univName: uName,
-        count: 0,
-        bestCut: item.row.cut70,
-        sampleDept: item.row.dept,
-      });
-    }
-    const uStat = entry.univs.get(uName);
-    uStat.count += 1;
-    const isBetter = kind === "susi" ? item.row.cut70 < uStat.bestCut : item.row.cut70 > uStat.bestCut;
-    if (isBetter) {
-      uStat.bestCut = item.row.cut70;
-      uStat.sampleDept = item.row.dept;
-    }
-  }
-
-  for (const item of newlyUnlockedItems) {
-    const line = classifyUniversityLine(item.row);
-    const entry = lineMap.get(line.key);
-    if (entry) entry.newCount += 1;
-  }
-
-  const lines = Array.from(lineMap.values())
-    .sort((a, b) => a.order - b.order)
-    .map((ln) => {
-      const sortedUnivs = Array.from(ln.univs.values()).sort((a, b) =>
-        kind === "susi" ? a.bestCut - b.bestCut : b.bestCut - a.bestCut
-      );
-      return {
-        key: ln.key,
-        label: ln.label,
-        count: ln.count,
-        newCount: ln.newCount,
-        topUnivs: sortedUnivs.slice(0, 4),
-      };
-    });
-
-  const sortedNew = newlyUnlockedItems
-    .slice()
-    .sort((a, b) => (kind === "susi" ? a.row.cut70 - b.row.cut70 : b.row.cut70 - a.row.cut70));
-
-  const seenSample = new Set();
-  const newHighlights = [];
-  for (const item of sortedNew) {
-    const k = `${item.row.univName}|${item.row.dept}`;
-    if (seenSample.has(k)) continue;
-    seenSample.add(k);
-    newHighlights.push({
-      univId: item.row.univId,
-      univName: item.row.univName,
-      dept: item.row.dept,
-      admissionType: item.row.admissionType || "정시",
-      cut70: item.row.cut70,
-      tierLabel: item.eval.tierMeta.label,
-    });
-    if (newHighlights.length >= 4) break;
-  }
-
-  const highestLineLabel =
-    lines.length > 0
-      ? lines[0].label
-      : excludedUncomparableCount > 0
-        ? "직접 비교 가능 공식 확인 행 없음 (단순 참고 목록에서 원문 열람)"
-        : "과거 기준 이상 구간 해당 없음";
-
-  return {
-    totalReachable: reachableItems.length,
-    newlyUnlockedCount: newlyUnlockedItems.length,
-    excludedUncomparableCount,
-    highestLineLabel,
-    lines,
-    newHighlights,
-  };
-}
-
-/**
- * 수시 테크트리 계산 (P0-01 정책 공통 적용: 환산기준 미확인 행은 비교 집계에서 제외)
- */
-export function buildSusiTechTree(state, susiRows) {
-  const { gpa, scale, track } = state;
-  const customUpgrades = state.techtree?.susiUpgrades || { kor: 0, math: 0, eng: 0 };
-  const trackRows = (susiRows || []).filter((r) => !track || r.track === "공통" || r.track === track);
-
-  function evalReachableAtGpa(targetGpa) {
-    const items = [];
-    let uncomparableCount = 0;
-    for (const row of trackRows) {
-      const ev = evaluateSusi(targetGpa, scale, row);
-      if (!ev.comparable) {
-        uncomparableCount += 1;
-        continue;
-      }
-      if (ev.tier === "above" || ev.tier === "near") {
-        items.push({ row, eval: ev });
-      }
-    }
-    return { items, uncomparableCount };
-  }
-
-  const baseEval = evalReachableAtGpa(gpa);
-  const baseIdSet = new Set(baseEval.items.map((x) => x.row.id));
-
-  const customEst = estimateUpgradedGpa(gpa, scale, customUpgrades);
-  const customEval = evalReachableAtGpa(customEst.upgradedGpa);
-  const customNew = customEval.items.filter((x) => !baseIdSet.has(x.row.id));
-  const customSummary = summarizeReachableRows(customEval.items, customNew, "susi", customEval.uncomparableCount);
-
-  const nodeSpecs = [
-    { id: "n0", step: 0, title: "지금 입력 위치", sub: "현재 입력 내신 기준", upgrades: { kor: 0, math: 0, eng: 0 } },
-    { id: "n1", step: 1, title: "1단계 · 주요 1과목 +1등급 가정", sub: "시나리오 가정: 수학 +1등급", upgrades: { kor: 0, math: 1, eng: 0 } },
-    { id: "n2", step: 2, title: "2단계 · 주요 2과목 +1등급 가정", sub: "시나리오 가정: 국어·수학 각 +1등급", upgrades: { kor: 1, math: 1, eng: 0 } },
-    { id: "n3", step: 3, title: "3단계 · 국·수·영 모두 +1등급 가정", sub: "시나리오 가정: 국·수·영 각 +1등급", upgrades: { kor: 1, math: 1, eng: 1 } },
-    { id: "n4", step: 4, title: "4단계 · 국·수·영 +2등급 가정", sub: "시나리오 최대 가정 (+2등급)", upgrades: { kor: 2, math: 2, eng: 2 } },
-  ];
-
-  let prevIds = new Set();
-  const nodes = nodeSpecs.map((spec, idx) => {
-    const est = estimateUpgradedGpa(gpa, scale, spec.upgrades);
-    const evRes = evalReachableAtGpa(est.upgradedGpa);
-    const newlyUnlocked = idx === 0 ? [] : evRes.items.filter((x) => !prevIds.has(x.row.id));
-    const summary = summarizeReachableRows(evRes.items, newlyUnlocked, "susi", evRes.uncomparableCount);
-    prevIds = new Set(evRes.items.map((x) => x.row.id));
-
-    return {
-      ...spec,
-      est,
-      summary,
-      isCurrent: idx === 0,
-      isReachedByCustom: customEst.upgradedGpa <= est.upgradedGpa + 1e-6,
-    };
-  });
-
-  return {
-    track,
-    scale,
-    totalTrackDepts: trackRows.length,
-    uncomparableExcludedCount: baseEval.uncomparableCount,
-    customEst,
-    customSummary,
-    nodes,
-    disclaimer: SUSI_UPGRADE_DISCLAIMER,
-  };
-}
-
-/**
- * 정시 테크트리 계산 (P0-01 정책 공통 적용: 환산기준·영어조건 미확인 행은 비교 집계에서 제외)
- */
-export function buildJeongsiTechTree(state, jeongsiRows) {
-  const { pct, engGrade, track } = state;
-  const extraKor = state.techtree?.extraKor || 0;
-  const extraMath = state.techtree?.extraMath || 0;
-  const trackRows = (jeongsiRows || []).filter((r) => !track || r.track === "공통" || r.track === track);
-
-  function evalReachableAtPct(targetPct) {
-    const items = [];
-    let uncomparableCount = 0;
-    for (const row of trackRows) {
-      const ev = evaluateJeongsi(targetPct, engGrade, row);
-      if (!ev.comparable) {
-        uncomparableCount += 1;
-        continue;
-      }
-      if (ev.tier === "above" || ev.tier === "near") {
-        items.push({ row, eval: ev });
-      }
-    }
-    return { items, uncomparableCount };
-  }
-
-  const baseEval = evalReachableAtPct(pct);
-  const baseIdSet = new Set(baseEval.items.map((x) => x.row.id));
-
-  const customEst = estimateJeongsiGainFromQuestions(pct, extraKor, extraMath);
-  const customEval = evalReachableAtPct(customEst.upgradedPct);
-  const customNew = customEval.items.filter((x) => !baseIdSet.has(x.row.id));
-  const customSummary = summarizeReachableRows(customEval.items, customNew, "jeongsi", customEval.uncomparableCount);
-
-  const nodeSpecs = [
-    { id: "j0", step: 0, title: "지금 입력 위치", sub: "현재 입력 수능·모고 백분위", kor: 0, math: 0 },
-    { id: "j1", step: 1, title: "1단계 · 국어 +1, 수학 +1문항 가정", sub: "시나리오 가정: 총 2문항 추가", kor: 1, math: 1 },
-    { id: "j2", step: 2, title: "2단계 · 국어 +2, 수학 +2문항 가정", sub: "시나리오 가정: 총 4문항 추가", kor: 2, math: 2 },
-    { id: "j3", step: 3, title: "3단계 · 국어 +3, 수학 +3문항 가정", sub: "시나리오 가정: 총 6문항 추가", kor: 3, math: 3 },
-    { id: "j4", step: 4, title: "4단계 · 국어 +4, 수학 +4문항 가정", sub: "시나리오 가정: 총 8문항 추가 (모델 한계: 각 6문항)", kor: 4, math: 4 },
-  ];
-
-  let prevIds = new Set();
-  const nodes = nodeSpecs.map((spec, idx) => {
-    const est = estimateJeongsiGainFromQuestions(pct, spec.kor, spec.math);
-    const evRes = evalReachableAtPct(est.upgradedPct);
-    const newlyUnlocked = idx === 0 ? [] : evRes.items.filter((x) => !prevIds.has(x.row.id));
-    const summary = summarizeReachableRows(evRes.items, newlyUnlocked, "jeongsi", evRes.uncomparableCount);
-    prevIds = new Set(evRes.items.map((x) => x.row.id));
-
-    return {
-      ...spec,
-      est,
-      summary,
-      isCurrent: idx === 0,
-      isReachedByCustom: customEst.upgradedPct >= est.upgradedPct - 0.05,
-    };
-  });
-
-  return {
-    track,
-    engGrade,
-    totalTrackDepts: trackRows.length,
-    uncomparableExcludedCount: baseEval.uncomparableCount,
-    customEst,
-    customSummary,
-    nodes,
-    disclaimer: JEONGSI_QUESTION_DISCLAIMER,
   };
 }

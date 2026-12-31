@@ -18,8 +18,52 @@ import {
 } from "../core/calendar.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import { renderExternalLinksSection } from "../core/externalLinks.js";
-import { renderPartialErrorCard, renderDocShell, renderDocSectionHead } from "./cardHelpers.js";
 import { ICONS, escapeHtml } from "../icons.js";
+
+function renderPartialErrorCard(datasetKey, title, errorMessage) {
+  return `
+    <section class="card partial-error-card" role="alert" aria-label="${escapeHtml(title)} 불러오기 오류">
+      <h2 class="section-title mb-4">${escapeHtml(title)} 자료를 불러오지 못했어요</h2>
+      <p class="source-caption no-margin">${escapeHtml(errorMessage || "네트워크 상태를 확인한 뒤 다시 시도해 주세요.")}</p>
+      <div class="mt-10">
+        <button type="button" class="lt-action-btn lt-action-btn--save" data-action="retry-load" data-dataset="${escapeHtml(datasetKey)}">다시 불러오기</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderDocSectionHead(num, title) {
+  return `
+    <div class="doc-section-head">
+      <div class="doc-section-title-group">
+        <span class="doc-sec-num" aria-hidden="true">${escapeHtml(num)}</span>
+        <h2 class="doc-sec-title">${escapeHtml(title)}</h2>
+      </div>
+    </div>
+  `;
+}
+
+function renderDocShell({ topBarHtml = "", eyebrow = "", title = "", subtitle = "", stageClass = "tree-stage", stageAttrs = "", bodyHtml = "" }) {
+  return `
+    <div class="${escapeHtml(stageClass)}" ${stageAttrs}>
+      ${topBarHtml}
+      <div class="doc-shell">
+        <div class="doc-main">
+          ${
+            title
+              ? `<header class="doc-hero">
+                  ${eyebrow ? `<div class="doc-hero-top"><span class="doc-eyebrow">${escapeHtml(eyebrow)}</span></div>` : ""}
+                  <h1 class="doc-hero-title" tabindex="-1">${escapeHtml(title)}</h1>
+                  ${subtitle ? `<p class="doc-hero-sub">${subtitle}</p>` : ""}
+                </header>`
+              : ""
+          }
+          ${bodyHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
 
 const COMMON_CAT_META = {
   mock: { badge: "모의고사", cls: "cal-ev-mock" },

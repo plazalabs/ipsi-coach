@@ -8,7 +8,7 @@
 import { to5, to9, lampRow, advice } from "../core/lampTree.js";
 import { STEP, card } from "../core/lampProcess.js";
 import { gap } from "../core/myScore.js";
-import { getKstTodayIso } from "../core/summary.js";
+import { getKstDateParts } from "../core/calendar.js";
 import { getComparisonCsvFilename } from "../core/compare.js";
 import { buildProcessRec, stepHasData } from "./lampProcessSection.js";
 import {
@@ -22,6 +22,10 @@ import {
 } from "../core/lampStore.js";
 import { renderV2FooterStrip, updateScoreStripDom } from "./v2Shell.js";
 import { escapeHtml } from "../icons.js";
+
+function getKstTodayIso() {
+  return getKstDateParts(new Date()).isoDate;
+}
 
 const OFFICIAL_G3_DATES = {
   "3-1 봄 모의": "2027년 3월 24일",
