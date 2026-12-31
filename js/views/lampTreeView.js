@@ -19,6 +19,10 @@ import {
 } from "../core/lampTree.js";
 import { STEP, gradeOf, card } from "../core/lampProcess.js";
 import {
+  estimateUpgradedGpa,
+  estimateJeongsiGainFromQuestions,
+} from "../core/techtree.js";
+import {
   store,
   ensureStoreInitialized,
   getRowGoalKey,
@@ -29,9 +33,12 @@ import {
   toggleGoalRow,
   removeGoalByKey,
   toggleConsultLampRow,
+  upsertFinRowByName,
+  saveRememberedStateIfEnabled,
 } from "../core/lampStore.js";
 import { escapeHtml } from "../icons.js";
 import {
+  CHOOSE_GRADES,
   CHOOSE_TIMINGS,
   getChooseDemoData,
   renderChooseControlsHtml,
@@ -426,6 +433,13 @@ function renderControlsBar(D) {
         <div class="lt-ctrl-btns">
           <button
             type="button"
+            class="lt-action-btn${store.ltSimOpen ? " is-active" : ""}"
+            data-lt-toggle-sim="true"
+            aria-expanded="${store.ltSimOpen ? "true" : "false"}"
+            aria-controls="lt-sim-popover"
+          >올려 보기 ${store.ltSimOpen ? "▴" : "▾"}</button>
+          <button
+            type="button"
             class="lt-action-btn${store.moreOpen ? " is-active" : ""}"
             data-lt-toggle-more="true"
             aria-expanded="${store.moreOpen ? "true" : "false"}"
@@ -436,7 +450,74 @@ function renderControlsBar(D) {
       </div>
     `;
 
+    let simInnerHtml = "";
+    if (store.ltSimOpen) {
+      const baseSnap = computeSnapshot(D);
+      const baseOn = baseSnap.counts.on;
+      if (store.kind === 2) {
+        const curPct = getLampPct();
+        const sim = estimateJeongsiGainFromQuestions(curPct, store.ltSimQKor, store.ltSimQMath);
+        const simTiles = board({ ...baseSnap.s, pct: sim.upgradedPct }, D);
+        const simOn = simTiles.filter((t) => t.best.st === "on").length;
+        const diffOn = Math.max(0, simOn - baseOn);
+        const qOpts = (key, cur) =>
+          [0, 1, 2, 3, 4, 5, 6]
+            .map(
+              (v) =>
+                `<button type="button" class="lt-chip${cur === v ? " is-active" : ""}" data-lt-sim-key="${key}" data-lt-sim-val="${v}" aria-pressed="${cur === v ? "true" : "false"}">${v === 0 ? "유지" : `+${v}문항`}</button>`
+            )
+            .join("");
+        simInnerHtml = `
+          <div class="lt-sim-body">
+            <div class="lt-sim-head">
+              <strong>정시 문항 올려 보기 (가상 어림)</strong>
+              <span class="lt-sim-result">백분위 ${sim.currentPct.toFixed(1)} → <strong>${sim.upgradedPct.toFixed(1)}</strong> (+${sim.gainPct.toFixed(1)}%p) · 새로 켜지는 학과 <strong>+${diffOn}곳</strong> (켜진 학과 ${simOn}곳)</span>
+              <button type="button" class="lt-text-btn" data-lt-sim-reset="true">초기화</button>
+            </div>
+            <div class="lt-sim-rows">
+              <div class="lt-sim-row"><span class="lt-strip-label">국어 더 맞히기</span><div class="lt-chip-row">${qOpts("ltSimQKor", store.ltSimQKor)}</div></div>
+              <div class="lt-sim-row"><span class="lt-strip-label">수학 더 맞히기</span><div class="lt-chip-row">${qOpts("ltSimQMath", store.ltSimQMath)}</div></div>
+            </div>
+            <p class="v2-card-sub">${store.pct == null ? "아직 백분위를 넣지 않아 처음 값으로 계산했습니다. " : ""}${escapeHtml(sim.disclaimer)}</p>
+          </div>`;
+      } else {
+        const curG5 = getLampG5();
+        const sim = estimateUpgradedGpa(curG5, "5", {
+          kor: store.ltSimKor,
+          math: store.ltSimMath,
+          eng: store.ltSimEng,
+        });
+        const simTiles = board({ ...baseSnap.s, g5: sim.upgradedGpa }, D);
+        const simOn = simTiles.filter((t) => t.best.st === "on").length;
+        const diffOn = Math.max(0, simOn - baseOn);
+        const sOpts = (key, cur) =>
+          [0, 1, 2]
+            .map(
+              (v) =>
+                `<button type="button" class="lt-chip${cur === v ? " is-active" : ""}" data-lt-sim-key="${key}" data-lt-sim-val="${v}" aria-pressed="${cur === v ? "true" : "false"}">${v === 0 ? "유지" : `+${v}등급`}</button>`
+            )
+            .join("");
+        simInnerHtml = `
+          <div class="lt-sim-body">
+            <div class="lt-sim-head">
+              <strong>수시 과목별 올려 보기 (가상 어림)</strong>
+              <span class="lt-sim-result">5등급제 ${sim.currentGpa.toFixed(2)}(9등급제 약 ${to9(sim.currentGpa).toFixed(2)}) → <strong>5등급제 ${sim.upgradedGpa.toFixed(2)}</strong>(9등급제 약 ${to9(sim.upgradedGpa).toFixed(2)}) · 새로 켜지는 학과 <strong>+${diffOn}곳</strong> (켜진 학과 ${simOn}곳)</span>
+              <button type="button" class="lt-text-btn" data-lt-sim-reset="true">초기화</button>
+            </div>
+            <div class="lt-sim-rows">
+              <div class="lt-sim-row"><span class="lt-strip-label">국어 올리기</span><div class="lt-chip-row">${sOpts("ltSimKor", store.ltSimKor)}</div></div>
+              <div class="lt-sim-row"><span class="lt-strip-label">수학 올리기</span><div class="lt-chip-row">${sOpts("ltSimMath", store.ltSimMath)}</div></div>
+              <div class="lt-sim-row"><span class="lt-strip-label">영어 올리기</span><div class="lt-chip-row">${sOpts("ltSimEng", store.ltSimEng)}</div></div>
+            </div>
+            <p class="v2-card-sub">${getEffectiveG5() == null ? "아직 성적을 넣지 않아 5등급제 2.50(9등급제 약 4.11)으로 계산했습니다. " : ""}${escapeHtml(sim.disclaimer)}</p>
+          </div>`;
+      }
+    }
+
     popoverHtml = `
+      <div class="lt-cond-popover${store.ltSimOpen ? " is-open" : ""}" id="lt-sim-popover" role="region" aria-label="과목별·문항 올려 보기">
+        ${simInnerHtml}
+      </div>
       <div class="lt-cond-popover${store.moreOpen ? " is-open" : ""}" id="lt-cond-popover" role="region" aria-label="계열·지역·자격·수능 조건">
         <div class="lt-cond-grid">
           <div class="lt-cond-block">
@@ -1723,6 +1804,20 @@ export function mountLampTreeView(container, data, callbacks = {}) {
       return;
     }
 
+    const g1InEl = e.target?.closest?.("[data-lt-g1-field]");
+    if (g1InEl && g1InEl.tagName === "INPUT") {
+      const term = g1InEl.getAttribute("data-lt-g1-term");
+      const name = g1InEl.getAttribute("data-lt-g1-name");
+      const field = g1InEl.getAttribute("data-lt-g1-field");
+      if (term && name && field) {
+        const patch = { [field]: g1InEl.value };
+        if (field === "rank" || field === "n") patch.g = "";
+        upsertFinRowByName(term, name, patch);
+        updateScoreStripDom();
+      }
+      return;
+    }
+
     if (composing) return;
     const deptInput = e.target?.closest?.("[data-lt-dept]");
     if (deptInput) {
@@ -1734,6 +1829,20 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   });
 
   rootEl.addEventListener("change", (e) => {
+    const g1FieldEl = e.target?.closest?.("[data-lt-g1-field]");
+    if (g1FieldEl) {
+      const term = g1FieldEl.getAttribute("data-lt-g1-term");
+      const name = g1FieldEl.getAttribute("data-lt-g1-name");
+      const field = g1FieldEl.getAttribute("data-lt-g1-field");
+      if (term && name && field) {
+        const patch = { [field]: g1FieldEl.value };
+        if (field === "rank" || field === "n") patch.g = "";
+        upsertFinRowByName(term, name, patch);
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
     const midEl = e.target?.closest?.("[data-lt-proc-mid]");
     if (midEl) {
       const term = midEl.getAttribute("data-lt-proc-term");
@@ -1995,6 +2104,61 @@ export function mountLampTreeView(container, data, callbacks = {}) {
     }
 
     // 과목 고르기 탭
+    if (btn.hasAttribute("data-lt-choose-grade")) {
+      const gid = btn.getAttribute("data-lt-choose-grade");
+      const found = CHOOSE_GRADES.find((g) => g.id === gid);
+      if (found) {
+        store.chooseGradeView = found.id;
+        store.chooseCollapsedTerms = new Set(found.collapsed);
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-term-fold")) {
+      const tid = btn.getAttribute("data-lt-term-fold");
+      if (tid) {
+        if (!store.chooseCollapsedTerms) store.chooseCollapsedTerms = new Set();
+        if (store.chooseCollapsedTerms.has(tid)) store.chooseCollapsedTerms.delete(tid);
+        else store.chooseCollapsedTerms.add(tid);
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-g1-parent")) {
+      const pName = btn.getAttribute("data-lt-g1-parent") || "";
+      store.chooseActiveParent = store.chooseActiveParent === pName ? "" : pName;
+      rerenderWholeTab(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-g1-custom-add")) {
+      const tid = btn.getAttribute("data-lt-g1-custom-add");
+      const inp = rootEl.querySelector(`[data-lt-g1-custom-input="${tid}"]`);
+      const name = String(inp?.value || "").trim().slice(0, 30);
+      if (tid && name) {
+        if (!store.chooseCustomGrade1[tid]) store.chooseCustomGrade1[tid] = [];
+        if (!store.chooseCustomGrade1[tid].includes(name)) {
+          store.chooseCustomGrade1[tid].push(name);
+          saveRememberedStateIfEnabled();
+        }
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-g1-custom-del")) {
+      const tid = btn.getAttribute("data-lt-g1-custom-del");
+      const name = btn.getAttribute("data-lt-g1-custom-name");
+      if (tid && name && store.chooseCustomGrade1[tid]) {
+        store.chooseCustomGrade1[tid] = store.chooseCustomGrade1[tid].filter((x) => x !== name);
+        upsertFinRowByName(tid, name, { g: "", rank: "", n: "", tie: "", c: "" });
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
     if (btn.hasAttribute("data-lt-choose-timing")) {
       const found = CHOOSE_TIMINGS.find((t) => t.id === btn.getAttribute("data-lt-choose-timing"));
       if (found) {
@@ -2164,8 +2328,36 @@ export function mountLampTreeView(container, data, callbacks = {}) {
       return;
     }
 
+    if (btn.hasAttribute("data-lt-toggle-sim")) {
+      store.ltSimOpen = !store.ltSimOpen;
+      if (store.ltSimOpen) store.moreOpen = false;
+      rerenderWholeTab(rootEl, D);
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-sim-key")) {
+      const k = btn.getAttribute("data-lt-sim-key");
+      const v = Number(btn.getAttribute("data-lt-sim-val"));
+      if (k && Number.isFinite(v) && k in store) {
+        store[k] = v;
+        rerenderWholeTab(rootEl, D);
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-lt-sim-reset")) {
+      store.ltSimKor = 0;
+      store.ltSimMath = 0;
+      store.ltSimEng = 0;
+      store.ltSimQKor = 0;
+      store.ltSimQMath = 0;
+      rerenderWholeTab(rootEl, D);
+      return;
+    }
+
     if (btn.hasAttribute("data-lt-toggle-more")) {
       store.moreOpen = !store.moreOpen;
+      if (store.moreOpen) store.ltSimOpen = false;
       syncBoardCtrlStates(rootEl);
       return;
     }

@@ -7,9 +7,11 @@
  * - 인라인 style 0개, 외부 CDN 0개, 출력 문자열 전체 escapeHtml 적용.
  */
 
-import { to5, to9, lampRow, advice, QUAL } from "../core/lampTree.js";
+import { to5, to9, lampRow, advice, QUAL, FIELD } from "../core/lampTree.js";
 import { gap } from "../core/myScore.js";
+import { readAsk } from "../core/lampAsk.js";
 import {
+  canonicalizeDeptName,
   tokenizeQuery,
   expandTargetSearchBlob,
   matchIndexedBlob,
@@ -21,8 +23,16 @@ import {
   NO_AUTO_LINK_POLICY,
   getOfficial2027ForMajor,
 } from "../core/officialRequirements2027.js";
-import { evaluateCsatMinimum2027 } from "../core/aiJudge.js";
-import { evaluateRecommendationClause } from "../core/bottomup.js";
+import {
+  evaluateCsatMinimum2027,
+  computeAdmissionMetrics,
+  buildExternalAiPrompt,
+} from "../core/aiJudge.js";
+import {
+  evaluateRecommendationClause,
+  buildTargetCatalog,
+  searchTargetCatalog,
+} from "../core/bottomup.js";
 import { findHolisticReviewByUnivId } from "../core/holisticReview.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import {
@@ -36,6 +46,7 @@ import {
   toggleGoalRow,
   toggleConsultLampRow,
   toggleConsultNonsulRow,
+  saveRememberedStateIfEnabled,
 } from "../core/lampStore.js";
 import { renderV2FooterStrip, updateScoreStripDom } from "./v2Shell.js";
 import { escapeHtml } from "../icons.js";
@@ -237,11 +248,101 @@ function renderSpacerHtml(count) {
   return out;
 }
 
-function computeFilteredItems(data) {
-  const kindId = store.findKind || "gyogwa";
-  const tokens = tokenizeQuery(store.findQuery || "");
+const QUAL_HIDE_LABELS = {
+  1: "농어촌",
+  2: "특성화고",
+  3: "기회균형",
+  4: "장애·특수교육",
+  5: "특별전형",
+  6: "지역인재",
+  8: "실기·특기자",
+};
+
+const FIELD_MIXED_RE = /수학|과학|물리|화학|생물|생명|지구|환경|컴퓨터|기술|간호|보건/;
+function matchesFieldFilter(filterVal, dept) {
+  if (!filterVal || filterVal === "all") return true;
+  if (filterVal === "이과") {
+    return ["공학", "자연", "의약"].some((k) => FIELD[k].test(dept));
+  }
+  if (filterVal === "문과") {
+    return (FIELD.인문.test(dept) || FIELD.상경.test(dept)) && !FIELD_MIXED_RE.test(dept);
+  }
+  return true;
+}
+
+// 2027 요강에는 있는데 작년 합격선 자료가 한 줄도 없는 학과를 찾는다 (물어보기와 대학 찾기가 함께 쓴다)
+const normDeptKey = (d) => String(canonicalizeDeptName(d) || d || "").normalize("NFC").replace(/[\s・·ㆍ.,()/&-]/g, "").toLowerCase();
+const NO_CUT_CACHE = { idx: null, tree: null, list: [] };
+export function findNoCutMajors(rawQuery, data, limit = 6) {
+  const idx = data?.officialRequirements2027Index;
+  const D = data?.lampTree;
+  const q = String(rawQuery || "")
+    .replace(/[59]\s*등급제/g, " ")
+    .replace(/(^|[^\d.])\d+(?:\.\d+)?(?![\d.])/g, "$1 ")
+    .replace(/등급제|등급|내신|백분위|수시|정시|교과|종합|학종/g, " ")
+    .trim();
+  if (!idx || !D || !q) return [];
+  if (NO_CUT_CACHE.idx !== idx || NO_CUT_CACHE.tree !== D) {
+    // 캠퍼스 번호가 자료마다 달라 대학 이름(괄호 앞)과 학과 이름으로 맞춘다. 있는 학과를 '없다'고 적지 않기 위해서다
+    const baseU = (n) => String(n || "").replace(/\s*\(.*$/, "").replace(/대학교$/, "대").replace(/여자대$/, "여대").replace(/교육대$/, "교대").replace(/^국립/, "");
+    const have = new Set(D.row.map((r) => `${baseU(D.univ[r[0]][0])}||${normDeptKey(r[3])}`));
+    NO_CUT_CACHE.idx = idx;
+    NO_CUT_CACHE.tree = D;
+    NO_CUT_CACHE.list = buildTargetCatalog(data).filter((c) => c.official2027Total > 0 && !have.has(`${baseU(c.univName)}||${normDeptKey(c.dept)}`));
+  }
+  return searchTargetCatalog(NO_CUT_CACHE.list, q, limit);
+}
+
+// 같은 검색어로 교과·종합·정시에 몇 줄이 있는지 센다 (지금 전형이 0줄일 때 안내와 자동 전환에 쓴다)
+function countLampKinds(data) {
+  return KIND_TABS.filter((t) => t.lampKind != null).map((t) => {
+    const r = computeFilteredItems(data, t.id);
+    return { id: t.id, label: t.label, total: r.items.length, hidden: r.hiddenQualCount };
+  });
+}
+
+// 검색어에 맞는 전형을 고른다. 검색어에 전형(종합·정시·백분위)이 적혀 있으면 그 전형, 아니면 결과가 있는 첫 전형
+function pickKindForQuery(data) {
+  const q = String(store.findQuery || "").trim();
+  if (!q && store.findKindAuto && store.findKind !== "gyogwa") return "gyogwa";
+  if (!q || !data?.lampTree || store.findKind === "nonsul") return null;
+  const parsed = readAsk(q, data?.universities || [], store.findAskBase || "5");
+  const said = parsed.kindSaid ? KIND_TABS.find((t) => t.lampKind === parsed.kind)?.id : null;
+  if (said) return said === store.findKind ? null : said;
+  const counts = countLampKinds(data);
+  if (!store.findKindAuto && counts.find((c) => c.id === (store.findKind || "gyogwa"))?.total) return null;
+  const best = counts.find((c) => c.total > 0)?.id || null;
+  return best === store.findKind ? null : best;
+}
+
+function computeFilteredItems(data, kindOverride = null) {
+  const kindId = kindOverride || store.findKind || "gyogwa";
+  const rawQuery = String(store.findQuery || "").trim();
+  const parsed = rawQuery
+    ? readAsk(rawQuery, data?.universities || [], store.findAskBase || "5")
+    : null;
+  const baseS = getCurrentScoreInput();
+  const s =
+    parsed && (parsed.g5 != null || parsed.pct != null)
+      ? {
+          ...baseS,
+          g5: parsed.g5 != null ? parsed.g5 : baseS.g5,
+          pct: parsed.pct != null ? parsed.pct : baseS.pct,
+        }
+      : baseS;
+
+  const textQuery = parsed
+    ? [parsed.univ, parsed.dept].filter(Boolean).join(" ").trim()
+    : rawQuery;
+  const tokens = tokenizeQuery(textQuery);
+  const parsedUnivIds = parsed?.univIds || null;
+  const parsedRegion = parsed?.region || null;
   const regSet = store.findRegions;
-  const s = getCurrentScoreInput();
+  const advYear = store.findYear || "all";
+  const advGroup = store.findGroup || "all";
+  const advField = store.findField || "all";
+  const advStatus = store.findStatus || "all";
+  const advTrackSub = String(store.findTrackSub || "").trim();
 
   if (kindId === "nonsul") {
     const rawRows = Array.isArray(data?.nonsulRows) ? data.nonsulRows : [];
@@ -251,6 +352,11 @@ function computeFilteredItems(data) {
       const nr = rawRows[i];
       const normReg = normalizeNonsulRegion(nr.region);
       if (regSet.size > 0 && !regSet.has(normReg) && !regSet.has(nr.region)) continue;
+      if (parsedRegion && normReg !== parsedRegion) continue;
+      if (advYear !== "all" && String(nr.year || "") !== advYear) continue;
+      if (advField !== "all" && !matchesFieldFilter(advField, nr.dept || "")) continue;
+      if (advTrackSub && !String(nr.admissionName || "").includes(advTrackSub)) continue;
+      if (parsedUnivIds && nr.univId && !parsedUnivIds.has(nr.univId)) continue;
       if (tokens.length > 0 && !matchIndexedBlob(blobs[i], tokens)) continue;
       items.push({
         kind: "nonsul",
@@ -283,19 +389,59 @@ function computeFilteredItems(data) {
       const bc = b.nr.competitionRate != null ? Number(b.nr.competitionRate) : 9999;
       return dir * (ac - bc) || a.univDisplay.localeCompare(b.univDisplay, "ko");
     });
-    return { kindId, items, s };
+    return { kindId, items, s, parsed, hiddenQualCount: 0, hiddenQualMap: {} };
   }
 
   const D = data?.lampTree;
-  if (!D) return { kindId, items: [], s };
+  if (!D) return { kindId, items: [], s, parsed, hiddenQualCount: 0, hiddenQualMap: {} };
   const tab = KIND_TABS.find((t) => t.id === kindId) || KIND_TABS[0];
   const entries = getLampKindEntries(D, tab.lampKind, data?.universities);
   const items = [];
+  let hiddenQualCount = 0;
+  const hiddenQualMap = {};
+  const isJeongsi = tab.lampKind === 2;
+  const deptTokens = parsed && parsedUnivIds ? tokenizeQuery(parsed.dept || "") : tokens;
+
+  let yearKeySet = null;
+  if (advYear === "2025" || advYear === "2024") {
+    const pool = isJeongsi ? data?.jeongsi : data?.susi;
+    if (Array.isArray(pool) && pool.length > 0) {
+      yearKeySet = new Set();
+      const targetY = Number(advYear);
+      for (const x of pool) {
+        if (x && Number(x.year) === targetY && (x.cut70 != null || x.cut50 != null)) {
+          yearKeySet.add(`${x.univId || ""}||${x.dept || ""}`);
+        }
+      }
+    }
+  }
+
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     if (regSet.size > 0 && !regSet.has(e.region)) continue;
-    if (tokens.length > 0 && !matchIndexedBlob(e.blob, tokens)) continue;
+    if (parsedRegion && e.region !== parsedRegion) continue;
+    if (parsedUnivIds) {
+      if (!parsedUnivIds.has(e.uid)) continue;
+      if (deptTokens.length > 0 && !matchIndexedBlob(e.blob, deptTokens)) continue;
+    } else if (tokens.length > 0 && !matchIndexedBlob(e.blob, tokens)) {
+      continue;
+    }
+
+    const qCode = D.track[e.r[2]][1];
+    if (qCode && qCode !== 7 && !store.quals.has(qCode)) {
+      hiddenQualCount += 1;
+      hiddenQualMap[qCode] = (hiddenQualMap[qCode] || 0) + 1;
+      continue;
+    }
+
+    if (isJeongsi && advGroup !== "all" && e.r[10] !== advGroup) continue;
+    if (advField !== "all" && !matchesFieldFilter(advField, e.r[3])) continue;
+    if (advTrackSub && !e.trackName.includes(advTrackSub)) continue;
+    if (yearKeySet && !yearKeySet.has(`${e.uid || ""}||${e.r[3]}`)) continue;
+
     const gInfo = gap(e.r, s);
+    if (advStatus !== "all" && gInfo.st !== advStatus) continue;
+
     items.push({
       kind: "lamp",
       key: e.key,
@@ -305,7 +451,6 @@ function computeFilteredItems(data) {
     });
   }
 
-  const isJeongsi = tab.lampKind === 2;
   const hasScore = isJeongsi ? s.pct != null : s.g5 != null;
   const sk = store.findSortKey || "gap";
   const dir = store.findSortDir === "desc" ? -1 : 1;
@@ -332,12 +477,10 @@ function computeFilteredItems(data) {
       const bv = b.r[4] || 0;
       return dir * (av - bv);
     }
-    // 기본: 내 성적과의 차이 절댓값이 0에 가까운 것부터
     if (hasScore) {
       const ad = a.gInfo.d != null ? Math.abs(a.gInfo.d) : 9999;
       const bd = b.gInfo.d != null ? Math.abs(b.gInfo.d) : 9999;
       if (ad !== bd) return dir * (ad - bd);
-      // 동률이면 작년 선 안쪽(+) 우선
       const asgn = a.gInfo.d != null ? a.gInfo.d : -9999;
       const bsgn = b.gInfo.d != null ? b.gInfo.d : -9999;
       if (asgn !== bsgn) return bsgn - asgn;
@@ -347,7 +490,7 @@ function computeFilteredItems(data) {
     return dir * (ac - bc);
   });
 
-  return { kindId, items, s };
+  return { kindId, items, s, parsed, hiddenQualCount, hiddenQualMap };
 }
 
 function renderDesktopRowHtml(item, selectedKey, D) {
@@ -383,7 +526,8 @@ function renderDesktopRowHtml(item, selectedKey, D) {
     ? `백분위 ${fmtPct(r[6])}`
     : `5등급제 ${gInfo.cut5.toFixed(2)} (9등급제 ${fmt9(r[6])})`;
   const diffStr = fmtSigned(gInfo.d, isJeongsi);
-  const gapLabel = diffStr ? `${gInfo.word} ${diffStr}` : gInfo.word;
+  const shortWord = String(gInfo.word || "").replace("작년 선 ", ""); // 표 머리글이 "내 성적과 차이"라 짧게 적어 숫자가 잘리지 않게 한다
+  const gapLabel = diffStr ? `${shortWord} ${diffStr}` : shortWord;
   const stCls = gInfo.st === "on" ? "is-on" : gInfo.st === "near" ? "is-near" : gInfo.st === "off" ? "is-off" : "is-q";
   const rowTone = gInfo.st === "on" ? " is-row-on" : gInfo.st === "near" ? " is-row-near" : "";
   const trackLabel = isJeongsi && r[10] ? `${item.entry.trackName} · ${r[10]}` : item.entry.trackName;
@@ -902,6 +1046,32 @@ export function renderDetailBodyHtml(item, s, data, isMobileSheet) {
     { label: "자격", st: L.q.st, why: L.q.why },
   ];
 
+  const univObj =
+    (data?.universities || []).find((u) => u.id === item.entry.uid) ||
+    (data?.universities || []).find((u) => u.name.replace(/대학교$/g, "대") === item.entry.uName);
+  const portalUrl = univObj?.admissionUrl || univObj?.website || "";
+  const portalLinkHtml = portalUrl
+    ? renderSafeExternalLink(portalUrl, `${item.entry.uName} 입학처 바로가기 ↗`, { className: "lt-action-btn v2-detail-portal-btn" })
+    : "";
+
+  const uidAttr = escapeHtml(item.entry.uid || "");
+  const deptAttr = escapeHtml(r[3]);
+  const univAttr = escapeHtml(item.entry.univDisplay);
+
+  const aiFoldHtml = `
+    <details class="v2-detail-fold" data-v2-find-ai="true">
+      <summary class="v2-detail-fold-sum">AI에 붙일 글 · JSON</summary>
+      <div class="v2-detail-fold-body">
+        <p class="v2-card-sub">이름·학교 없이 전형 숫자와 2027 요강 원문만 정리해 복사하거나 파일로 받습니다.</p>
+        <div class="v2-detail-ai-btns">
+          <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-detail-ai-copy="true" data-uid="${uidAttr}" data-dept="${deptAttr}" data-univ="${univAttr}">AI 글 복사</button>
+          <button type="button" class="lt-action-btn" data-v2-detail-json-copy="true" data-uid="${uidAttr}" data-dept="${deptAttr}" data-univ="${univAttr}">JSON 복사</button>
+          <button type="button" class="lt-action-btn" data-v2-detail-json-dl="true" data-uid="${uidAttr}" data-dept="${deptAttr}" data-univ="${univAttr}">JSON 받기</button>
+        </div>
+      </div>
+    </details>
+  `;
+
   return `
     <div class="v2-detail-card">
       <div class="v2-detail-head">
@@ -931,6 +1101,12 @@ export function renderDetailBodyHtml(item, s, data, isMobileSheet) {
           class="lt-action-btn"
           data-v2-find-to-tree="${escapeHtml(item.key)}"
         >테크트리에서 보기</button>
+        ${portalLinkHtml}
+      </div>
+
+      <div class="v2-detail-sub-actions">
+        <button type="button" class="lt-action-btn" data-v2-detail-copy-consult="true" data-uid="${uidAttr}" data-dept="${deptAttr}" data-univ="${univAttr}" data-track="${escapeHtml(trackLabel)}" data-cut="${escapeHtml(cut70)}">상담 글 복사</button>
+        <button type="button" class="lt-action-btn" data-v2-detail-copy-link="true" data-uid="${uidAttr}" data-dept="${deptAttr}">바로 가는 주소 복사</button>
       </div>
 
       <div class="v2-detail-advice is-${overallSt === "?" ? "q" : overallSt}">
@@ -986,6 +1162,7 @@ export function renderDetailBodyHtml(item, s, data, isMobileSheet) {
       ${threeYearHtml}
       ${req2027Html}
       ${holisticHtml}
+      ${aiFoldHtml}
     </div>`;
 }
 
@@ -1015,6 +1192,50 @@ function renderTableHeadHtml(kindId) {
     .join("");
 }
 
+function renderFindAdvPanelHtml(kindId) {
+  const mkChips = (attr, cur, opts) =>
+    opts
+      .map(
+        ([v, lbl]) =>
+          `<button type="button" class="lt-chip${cur === v ? " is-active" : ""}" ${attr}="${escapeHtml(v)}" aria-pressed="${cur === v ? "true" : "false"}">${escapeHtml(lbl)}</button>`
+      )
+      .join("");
+
+  return `
+    <div class="v2-find-adv-panel${store.findAdvOpen ? " is-open" : ""}" id="v2-find-adv-panel"${store.findAdvOpen ? "" : " hidden"}>
+      <div class="v2-find-adv-grid">
+        <div class="v2-find-adv-item">
+          <span class="lt-strip-label">연도</span>
+          <div class="lt-chip-row">${mkChips("data-v2-find-year", store.findYear || "all", [["all", "전체"], ["2026", "2026"], ["2025", "2025"], ["2024", "2024"]])}</div>
+        </div>
+        <div class="v2-find-adv-item">
+          <span class="lt-strip-label">계열</span>
+          <div class="lt-chip-row">${mkChips("data-v2-find-field", store.findField || "all", [["all", "전체"], ["문과", "문과"], ["이과", "이과"]])}</div>
+        </div>
+        <div class="v2-find-adv-item">
+          <span class="lt-strip-label">작년 선 상태</span>
+          <div class="lt-chip-row">${mkChips("data-v2-find-status", store.findStatus || "all", [["all", "전체"], ["on", "안쪽"], ["near", "거의"], ["off", "모자람"]])}</div>
+        </div>
+        ${
+          kindId === "jeongsi"
+            ? `<div class="v2-find-adv-item">
+                <span class="lt-strip-label">모집군</span>
+                <div class="lt-chip-row">${mkChips("data-v2-find-group", store.findGroup || "all", [["all", "전체"], ["가군", "가군"], ["나군", "나군"], ["다군", "다군"]])}</div>
+              </div>`
+            : ""
+        }
+        <div class="v2-find-adv-item">
+          <label class="lt-strip-label" for="v2-find-tracksub">전형 세부 이름</label>
+          <input type="search" id="v2-find-tracksub" class="v2-input v2-find-tracksub-in" data-v2-find-tracksub="true" value="${escapeHtml(store.findTrackSub || "")}" placeholder="예: 추천, 면접, 일반" />
+        </div>
+        <div class="v2-find-adv-item v2-find-adv-reset-wrap">
+          <button type="button" class="lt-action-btn" data-v2-find-adv-reset="true">거르기 초기화</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export function renderFindView(data) {
   const D = data?.lampTree;
   if (D) ensureStoreInitialized(D);
@@ -1023,6 +1244,12 @@ export function renderFindView(data) {
   const isLoading = !D && data?.lampTreeStatus !== "error";
   const isError = !D && data?.lampTreeStatus === "error";
   const regCount = store.findRegions.size;
+  const advCount =
+    (store.findYear !== "all" ? 1 : 0) +
+    (store.findGroup !== "all" ? 1 : 0) +
+    (store.findField !== "all" ? 1 : 0) +
+    (store.findStatus !== "all" ? 1 : 0) +
+    (store.findTrackSub ? 1 : 0);
 
   const regionChipsHtml = REGION_ORDER.map((reg) => {
     const act = store.findRegions.has(reg);
@@ -1042,13 +1269,13 @@ export function renderFindView(data) {
       <div class="lt-ctrl-bar" id="v2-find-ctrl-bar">
         <div class="lt-ctrl-row v2-find-ctrl-row">
           <div class="v2-find-search-wrap">
-            <label for="v2-find-q" class="sr-only">대학, 학과, 줄임말, 초성 검색</label>
+            <label for="v2-find-q" class="sr-only">대학, 학과, 줄임말, 등급 한 줄 검색</label>
             <input
               type="search"
               id="v2-find-q"
               class="v2-input v2-find-search"
               value="${escapeHtml(store.findQuery || "")}"
-              placeholder="대학, 학과, 줄임말·초성 (예: 서울대 컴공, 연대 의대, ㄱㅎㄷ)"
+              placeholder="대학·학과·등급 한 줄 검색 (예: 가천대 2.5, 경기 간호 3, ㄱㅊㄷ)"
               autocomplete="off"
             />
             <button type="button" class="v2-find-q-clear${store.findQuery ? "" : " is-hidden"}" data-v2-find-q-clear="true" aria-label="검색어 지우기">×</button>
@@ -1083,8 +1310,18 @@ export function renderFindView(data) {
             </div>
           </div>
 
+          <button
+            type="button"
+            class="lt-action-btn${store.findAdvOpen || advCount > 0 ? " is-active" : ""}"
+            id="v2-find-adv-btn"
+            data-v2-find-adv-toggle="true"
+            aria-expanded="${store.findAdvOpen ? "true" : "false"}"
+            aria-controls="v2-find-adv-panel"
+          >더 거르기${advCount > 0 ? ` (${advCount})` : ""} ${store.findAdvOpen ? "▴" : "▾"}</button>
+
           <span class="v2-find-count" id="v2-find-count" aria-live="polite">0건</span>
         </div>
+        ${renderFindAdvPanelHtml(kindId)}
       </div>
 
       ${
@@ -1095,11 +1332,14 @@ export function renderFindView(data) {
             : `
       <div class="v2-find-workspace">
         <div class="lt-pane v2-find-left" id="v2-find-left">
+          <div class="v2-find-parsed is-hidden" id="v2-find-parsed-bar" role="status"></div>
           <div class="v2-find-notice${noticeText ? "" : " is-hidden"}" id="v2-find-notice" role="status">${escapeHtml(noticeText)}</div>
           <div class="v2-find-thead" id="v2-find-thead" role="row">${renderTableHeadHtml(kindId)}</div>
           <div class="v2-find-scroll" id="v2-find-scroll" tabindex="0" aria-label="대학 목록">
             <div class="v2-find-tbody" id="v2-find-tbody"></div>
+            <div class="v2-find-extra" id="v2-find-extra"></div>
           </div>
+          <div class="v2-find-qual-bar" id="v2-find-qual-bar"></div>
           <p class="v2-find-footnote">작년 선은 2026학년도 숫자이고 대학마다 내신을 세는 방법이 달라 어림입니다.</p>
         </div>
 
@@ -1236,11 +1476,21 @@ export function mountFindView(container, data, callbacks = {}) {
     const selKey = getSelectedItem()?.key || "";
 
     if (total === 0) {
+      const others = String(store.findQuery || "").trim()
+        ? countLampKinds(data).filter((c) => c.id !== store.findKind && c.total > 0)
+        : [];
       tbodyEl.innerHTML = `<div class="v2-find-empty"><p>${
         store.findKind === "nonsul" && data?.nonsulStatus === "loading"
           ? "논술 자료를 불러오고 있습니다…"
-          : "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요."
-      }</p></div>`;
+          : others.length > 0
+            ? "이 전형에는 작년 합격선 자료가 없습니다. 다른 전형에는 있습니다."
+            : "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요."
+      }</p>${others
+        .map(
+          (c) =>
+            `<button type="button" class="lt-action-btn" data-v2-find-kind="${escapeHtml(c.id)}">${escapeHtml(c.label)} ${c.total.toLocaleString()}줄 보기</button>`
+        )
+        .join(" ")}</div>`;
       lastRange = { start: 0, end: 0, total: 0, sel: selKey };
       return;
     }
@@ -1284,6 +1534,156 @@ export function mountFindView(container, data, callbacks = {}) {
     lastRange = { start, end, total, sel: selKey };
   };
 
+  const parsedBarEl = root.querySelector("#v2-find-parsed-bar");
+  const qualBarEl = root.querySelector("#v2-find-qual-bar");
+  const extraEl = root.querySelector("#v2-find-extra");
+
+  const renderParsedAndQualAndExtra = () => {
+    if (parsedBarEl) {
+      const p = current.parsed;
+      if (p && p.bad) {
+        parsedBarEl.innerHTML = `<span>${escapeHtml(p.bad)}는 등급으로 읽을 수 없습니다. 1에서 9 사이로 적어 주세요.</span>`;
+        parsedBarEl.classList.remove("is-hidden");
+      } else if (p && (p.g5 != null || p.pct != null)) {
+        const scoreLabel =
+          p.pct != null
+            ? `백분위 ${p.pct.toFixed(1)}로 읽었습니다`
+            : p.scale === "5"
+              ? `5등급제 ${p.g5.toFixed(2)}(9등급제 약 ${p.g9.toFixed(2)})로 읽었습니다`
+              : `9등급제 ${p.g9.toFixed(2)}(5등급제 약 ${p.g5.toFixed(2)})로 읽었습니다`;
+        parsedBarEl.innerHTML = `
+          <span>${escapeHtml(scoreLabel)}</span>
+          ${
+            p.assumed
+              ? `<button type="button" class="lt-action-btn" data-v2-find-toggle-base="true">${p.scale === "5" ? "9등급제로 바꾸기" : "5등급제로 바꾸기"}</button>`
+              : ""
+          }
+          <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-find-apply-score="true">내 성적으로 넣기</button>
+        `;
+        parsedBarEl.classList.remove("is-hidden");
+      } else {
+        parsedBarEl.innerHTML = "";
+        parsedBarEl.classList.add("is-hidden");
+      }
+    }
+
+    if (qualBarEl) {
+      const hidCnt = current.hiddenQualCount || 0;
+      const hidMap = current.hiddenQualMap || {};
+      const qKeys = Object.keys(hidMap)
+        .map(Number)
+        .filter((k) => QUAL_HIDE_LABELS[k]);
+      for (const q of store.quals) {
+        if (QUAL_HIDE_LABELS[q] && !qKeys.includes(q)) qKeys.push(q);
+      }
+      qKeys.sort((a, b) => a - b);
+
+      if (hidCnt > 0 || store.quals.size > 0) {
+        const chipsHtml = store.findShowQualPanel
+          ? `<div class="lt-chip-row v2-find-qual-chips">${qKeys
+              .map((q) => {
+                const on = store.quals.has(q);
+                const c = hidMap[q] || 0;
+                return `<button type="button" class="lt-chip${on ? " is-active" : ""}" data-v2-find-qual="${q}" aria-pressed="${on ? "true" : "false"}">${escapeHtml(QUAL_HIDE_LABELS[q])}${c > 0 ? ` (${c})` : ""}</button>`;
+              })
+              .join("")}</div>`
+          : "";
+        qualBarEl.innerHTML = `
+          <div class="v2-find-qual-head">
+            <button type="button" class="lt-action-btn${store.findShowQualPanel ? " is-active" : ""}" data-v2-find-qual-toggle="true">
+              자격 전형 ${hidCnt}줄 보기 ${store.findShowQualPanel ? "▴" : "▾"}
+            </button>
+            <span class="v2-card-sub">농어촌·특성화고·기회균형·지역인재는 처음에 숨겨져 있습니다.</span>
+          </div>
+          ${chipsHtml}
+        `;
+      } else {
+        qualBarEl.innerHTML = "";
+      }
+    }
+
+    if (extraEl) {
+      const cleanQ = String(store.findQuery || "")
+        .replace(/\b\d+(?:\.\d+)?\b/g, " ")
+        .replace(/등급제|등급|내신|백분위|수시|정시|교과|종합|학종/g, " ")
+        .trim();
+      if (!cleanQ) {
+        extraEl.innerHTML = "";
+        return;
+      }
+      const noCut = findNoCutMajors(store.findQuery, data, 6);
+      const qLow = cleanQ.toLowerCase().replace(/\s+/g, "");
+      const noDataUnivs = (data?.universities || [])
+        .filter((u) => {
+          if (u.hasSusiData || u.hasJeongsiData) return false;
+          const n1 = u.name.toLowerCase();
+          const n2 = n1.replace(/대학교$/g, "대");
+          return n1.startsWith(qLow) || n2.startsWith(qLow) || qLow.startsWith(n2);
+        })
+        .slice(0, 4);
+
+      if (noCut.length === 0 && noDataUnivs.length === 0) {
+        extraEl.innerHTML = "";
+        return;
+      }
+      extraEl.innerHTML = `
+        <div class="v2-ask-extra">
+          ${
+            noCut.length > 0
+              ? `<h3 class="v2-ask-extra-title">합격선 자료 없음, 2027 요강 있음</h3>
+                 <ul class="v2-ask-extra-list">
+                   ${noCut
+                     .map(
+                       (m) => `
+                     <li class="v2-ask-extra-row">
+                       <span><strong>${escapeHtml(m.univName)} ${escapeHtml(m.dept)}</strong> · 이 이름으로는 작년 합격선이 없습니다</span>
+                       <button type="button" class="lt-action-btn" data-v2-find-reqonly-uid="${escapeHtml(m.univId)}" data-v2-find-reqonly-dept="${escapeHtml(m.dept)}" data-v2-find-reqonly-univ="${escapeHtml(m.univName)}">요강 보기</button>
+                     </li>`
+                     )
+                     .join("")}
+                 </ul>`
+              : ""
+          }
+          ${
+            noDataUnivs.length > 0
+              ? `<h3 class="v2-ask-extra-title">입결 자료가 없는 대학 안내</h3>
+                 <ul class="v2-ask-extra-list">
+                   ${noDataUnivs
+                     .map(
+                       (u) => `
+                     <li class="v2-ask-extra-row">
+                       <span><strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.region)} · ${escapeHtml(u.type)}) — 수시·정시 공개 입결 미수록</span>
+                       ${u.admissionUrl ? renderSafeExternalLink(u.admissionUrl, "입학처 ↗", { className: "lt-action-btn" }) : ""}
+                     </li>`
+                     )
+                     .join("")}
+                 </ul>`
+              : ""
+          }
+        </div>
+      `;
+    }
+  };
+
+  const syncAdvHeader = () => {
+    const advBtn = root.querySelector("#v2-find-adv-btn");
+    const advPanel = root.querySelector("#v2-find-adv-panel");
+    const advCount =
+      (store.findYear !== "all" ? 1 : 0) +
+      (store.findGroup !== "all" ? 1 : 0) +
+      (store.findField !== "all" ? 1 : 0) +
+      (store.findStatus !== "all" ? 1 : 0) +
+      (store.findTrackSub ? 1 : 0);
+    if (advPanel) {
+      advPanel.outerHTML = renderFindAdvPanelHtml(store.findKind || "gyogwa");
+    }
+    if (advBtn) {
+      advBtn.classList.toggle("is-active", store.findAdvOpen || advCount > 0);
+      advBtn.setAttribute("aria-expanded", store.findAdvOpen ? "true" : "false");
+      advBtn.textContent = `더 거르기${advCount > 0 ? ` (${advCount})` : ""} ${store.findAdvOpen ? "▴" : "▾"}`;
+    }
+  };
+
   const recomputeAndRender = (resetScroll = false) => {
     current = computeFilteredItems(data);
     itemMap = new Map();
@@ -1319,11 +1719,33 @@ export function mountFindView(container, data, callbacks = {}) {
     }
 
     renderListWindow(true);
+    renderParsedAndQualAndExtra();
     renderDetail();
   };
 
-  // 초기 렌더
+  const applyKind = (nextKind, auto = false) => {
+    store.findKind = nextKind;
+    store.findKindAuto = auto;
+    store.findSortKey = nextKind === "nonsul" ? "comp" : "gap";
+    store.findSortDir = "asc";
+    store.findSelectedKey = null;
+    store.findMobileDetailOpen = false;
+    store.findRecChoice = null;
+    root.querySelectorAll("[data-v2-find-kind][aria-pressed]").forEach((b) => {
+      const act = b.getAttribute("data-v2-find-kind") === nextKind;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-pressed", act ? "true" : "false");
+    });
+    syncAdvHeader();
+  };
+
+  // 초기 렌더 (바로 가는 주소로 들어온 검색어도 결과가 있는 전형으로 연다)
+  const initialKind = pickKindForQuery(data);
+  if (initialKind) applyKind(initialKind, true);
   recomputeAndRender(false);
+
+  if (rightEl) mountFindDetailEvents(rightEl, data, () => renderDetail(true), callbacks);
+  if (sheetPanel) mountFindDetailEvents(sheetPanel, data, () => renderDetail(true), callbacks);
 
   // 가상 스크롤 리스너
   let rafId = 0;
@@ -1377,7 +1799,17 @@ export function mountFindView(container, data, callbacks = {}) {
   qInput?.addEventListener("input", () => {
     store.findQuery = qInput.value;
     qClear?.classList.toggle("is-hidden", !store.findQuery);
+    const autoKind = pickKindForQuery(data);
+    if (autoKind) applyKind(autoKind, true);
     recomputeAndRender(true);
+  });
+
+  root.addEventListener("input", (e) => {
+    const trk = e.target?.closest?.("[data-v2-find-tracksub]");
+    if (trk) {
+      store.findTrackSub = trk.value.trim();
+      recomputeAndRender(true);
+    }
   });
 
   // 클릭 이벤트 위임
@@ -1409,20 +1841,135 @@ export function mountFindView(container, data, callbacks = {}) {
       return;
     }
 
+    if (btn.hasAttribute("data-v2-find-toggle-base")) {
+      store.findAskBase = store.findAskBase === "5" ? "9" : "5";
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-apply-score")) {
+      const p = current.parsed;
+      if (p) {
+        if (p.g5 != null) {
+          store.manualG5 = p.g5;
+          store.manualInput5 = p.g5.toFixed(2);
+          store.manualInput9 = to9(p.g5).toFixed(2);
+        }
+        if (p.pct != null) {
+          store.pct = p.pct;
+        }
+        saveRememberedStateIfEnabled();
+        updateScoreStripDom();
+        callbacks?.onToast?.("내 성적에 넣었습니다.");
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-qual-toggle")) {
+      store.findShowQualPanel = !store.findShowQualPanel;
+      renderParsedAndQualAndExtra();
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-qual")) {
+      const q = Number(btn.getAttribute("data-v2-find-qual"));
+      if (store.quals.has(q)) store.quals.delete(q);
+      else store.quals.add(q);
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-adv-toggle")) {
+      store.findAdvOpen = !store.findAdvOpen;
+      syncAdvHeader();
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-year")) {
+      store.findYear = btn.getAttribute("data-v2-find-year") || "all";
+      syncAdvHeader();
+      if ((store.findYear === "2025" || store.findYear === "2024") && callbacks?.onEnsureHistoryPool) {
+        const poolType = store.findKind === "jeongsi" ? "jeongsi" : store.findKind === "gyogwa" ? "교과" : store.findKind === "jonghap" ? "학종" : "논술";
+        Promise.resolve(callbacks.onEnsureHistoryPool(poolType)).then(() => {
+          if (document.body.contains(root)) recomputeAndRender(true);
+        });
+      }
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-group")) {
+      store.findGroup = btn.getAttribute("data-v2-find-group") || "all";
+      syncAdvHeader();
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-field")) {
+      store.findField = btn.getAttribute("data-v2-find-field") || "all";
+      syncAdvHeader();
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-status")) {
+      store.findStatus = btn.getAttribute("data-v2-find-status") || "all";
+      syncAdvHeader();
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-adv-reset")) {
+      store.findYear = "all";
+      store.findGroup = "all";
+      store.findField = "all";
+      store.findStatus = "all";
+      store.findTrackSub = "";
+      syncAdvHeader();
+      recomputeAndRender(true);
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-reqonly-uid")) {
+      const uid = btn.getAttribute("data-v2-find-reqonly-uid");
+      const dept = btn.getAttribute("data-v2-find-reqonly-dept");
+      const univName = btn.getAttribute("data-v2-find-reqonly-univ") || "";
+      const u = (data?.universities || []).find((x) => x.id === uid);
+      const portalHtml = u?.admissionUrl
+        ? `<div class="v2-detail-actions">${renderSafeExternalLink(u.admissionUrl, `${univName} 입학처 바로가기 ↗`, { className: "lt-action-btn" })}</div>`
+        : "";
+      const renderReqOnly = (isMob) => `
+        <div class="v2-detail-card">
+          <div class="v2-detail-head">
+            <div>
+              <p class="v2-detail-meta">합격선 자료 없음 · 2027 요강 있음</p>
+              <h2 class="v2-detail-title">${escapeHtml(univName)} ${escapeHtml(dept)}</h2>
+            </div>
+            ${isMob ? `<button type="button" class="lt-action-btn" data-v2-find-close-sheet="true">닫기</button>` : ""}
+          </div>
+          ${portalHtml}
+          ${renderOfficial2027FoldSection(uid, dept, univName, data)}
+        </div>`;
+      if (rightEl) rightEl.innerHTML = renderReqOnly(false);
+      if (isMobile() && sheetEl && sheetPanel) {
+        sheetPanel.innerHTML = renderReqOnly(true);
+        sheetEl.hidden = false;
+      }
+      if (uid && callbacks?.onEnsureOfficialCampus) {
+        Promise.resolve(callbacks.onEnsureOfficialCampus(uid)).then((loaded) => {
+          if (loaded && document.body.contains(root)) {
+            if (rightEl) rightEl.innerHTML = renderReqOnly(false);
+            if (isMobile() && sheetEl && !sheetEl.hidden && sheetPanel) sheetPanel.innerHTML = renderReqOnly(true);
+          }
+        });
+      }
+      return;
+    }
+
     if (btn.hasAttribute("data-v2-find-kind")) {
       const nextKind = btn.getAttribute("data-v2-find-kind") || "gyogwa";
       if (store.findKind !== nextKind) {
-        store.findKind = nextKind;
-        store.findSortKey = nextKind === "nonsul" ? "comp" : "gap";
-        store.findSortDir = "asc";
-        store.findSelectedKey = null;
-        store.findMobileDetailOpen = false;
-        store.findRecChoice = null;
-        root.querySelectorAll("[data-v2-find-kind]").forEach((b) => {
-          const act = b.getAttribute("data-v2-find-kind") === nextKind;
-          b.classList.toggle("is-active", act);
-          b.setAttribute("aria-pressed", act ? "true" : "false");
-        });
+        applyKind(nextKind);
         recomputeAndRender(true);
       }
       return;
@@ -1489,13 +2036,6 @@ export function mountFindView(container, data, callbacks = {}) {
       return;
     }
 
-    if (btn.hasAttribute("data-v2-find-rec")) {
-      const val = btn.getAttribute("data-v2-find-rec");
-      store.findRecChoice = store.findRecChoice === val ? null : val;
-      renderDetail(true);
-      return;
-    }
-
     if (btn.hasAttribute("data-v2-find-more-mob")) {
       mobileLimit += MOBILE_PAGE_SIZE;
       renderListWindow(true);
@@ -1539,6 +2079,158 @@ export function mountFindView(container, data, callbacks = {}) {
         store.drawerDetailOpen = true;
         if (callbacks?.onNavigate) callbacks.onNavigate("lamptree");
         else window.location.hash = "#lamptree";
+      }
+    }
+  });
+}
+
+function copyTextFallback(text) {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => {});
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.className = "sr-only";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } catch {
+    // ignore
+  }
+  ta.remove();
+  return Promise.resolve();
+}
+
+function downloadJsonFile(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * 상세 패널 공용 버튼 바인딩 (#find 와 #ask 상세에서 함께 사용)
+ */
+export function mountFindDetailEvents(panelEl, data, rerenderDetail, callbacks = {}) {
+  if (!panelEl || panelEl.dataset.detailBound) return;
+  panelEl.dataset.detailBound = "1";
+
+  panelEl.addEventListener("click", (e) => {
+    const btn = e.target?.closest?.("button");
+    if (!btn) return;
+
+    if (btn.hasAttribute("data-v2-find-rec")) {
+      const val = btn.getAttribute("data-v2-find-rec");
+      store.findRecChoice = store.findRecChoice === val ? null : val;
+      rerenderDetail?.();
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-goal") && !panelEl.closest("#v2-find-root")) {
+      const key = btn.getAttribute("data-v2-find-goal");
+      const D = data?.lampTree;
+      const row = D?.row?.find((r) => `lamp|${getRowGoalKey(r)}` === key);
+      if (row) {
+        toggleGoalRow(row);
+        updateScoreStripDom();
+        rerenderDetail?.();
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-consult") && !panelEl.closest("#v2-find-root")) {
+      const key = btn.getAttribute("data-v2-find-consult");
+      const D = data?.lampTree;
+      const row = D?.row?.find((r) => `lamp|${getRowGoalKey(r)}` === key);
+      if (row) {
+        toggleConsultLampRow(row);
+        updateScoreStripDom();
+        rerenderDetail?.();
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-to-tree") && !panelEl.closest("#v2-find-root")) {
+      const key = btn.getAttribute("data-v2-find-to-tree");
+      const D = data?.lampTree;
+      const row = D?.row?.find((r) => `lamp|${getRowGoalKey(r)}` === key);
+      if (row) {
+        store.activeTab = "board";
+        store.kind = row[1];
+        store.dept = row[3];
+        store.field = null;
+        store.regions.clear();
+        store.statusFilter = "all";
+        store.selectedKey = getRowTileKey(row);
+        store.drawerDetailOpen = true;
+        callbacks?.onNavigate?.("lamptree");
+      }
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-detail-copy-link")) {
+      const uid = btn.getAttribute("data-uid") || "";
+      const dept = btn.getAttribute("data-dept") || "";
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      if (uid) params.set("u", uid);
+      if (dept) params.set("d", dept);
+      const directUrl = `${base}#find?${params.toString()}`;
+      copyTextFallback(directUrl);
+      callbacks?.onToast?.("바로 가는 주소를 복사했습니다.");
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-detail-copy-consult")) {
+      const univ = btn.getAttribute("data-univ") || "";
+      const dept = btn.getAttribute("data-dept") || "";
+      const track = btn.getAttribute("data-track") || "";
+      const cut = btn.getAttribute("data-cut") || "";
+      const effG5 = getEffectiveG5();
+      const scoreLine =
+        effG5 != null
+          ? `내 내신: 5등급제 ${effG5.toFixed(2)} (9등급제 약 ${to9(effG5).toFixed(2)})`
+          : "내 내신: 미입력";
+      const txt = [
+        `[입시코치 상담 메모] ${univ} ${dept} (${track})`,
+        `작년 70%선: ${cut}`,
+        scoreLine,
+        "※ 작년 선은 2026학년도 참고 숫자이며 최종 기준은 대학 모집요강을 확인합니다.",
+      ].join("\n");
+      copyTextFallback(txt);
+      callbacks?.onToast?.("상담 글을 복사했습니다.");
+      return;
+    }
+
+    if (
+      btn.hasAttribute("data-v2-detail-ai-copy") ||
+      btn.hasAttribute("data-v2-detail-json-copy") ||
+      btn.hasAttribute("data-v2-detail-json-dl")
+    ) {
+      const uid = btn.getAttribute("data-uid") || "";
+      const dept = btn.getAttribute("data-dept") || "";
+      const univ = btn.getAttribute("data-univ") || "";
+      const effG5 = getEffectiveG5();
+      const studentInput = effG5 != null ? { scale: "5", gpa: effG5, pct: store.pct } : { scale: "5", gpa: null, pct: store.pct };
+      const comp = computeAdmissionMetrics({ univId: uid, dept }, studentInput, data);
+      if (btn.hasAttribute("data-v2-detail-ai-copy")) {
+        const prompt = buildExternalAiPrompt(comp);
+        copyTextFallback(prompt);
+        callbacks?.onToast?.("AI에 붙일 글을 복사했습니다.");
+      } else if (btn.hasAttribute("data-v2-detail-json-copy")) {
+        copyTextFallback(JSON.stringify(comp, null, 2));
+        callbacks?.onToast?.("JSON을 복사했습니다.");
+      } else {
+        const safeName = `${univ}_${dept}_2027.json`.replace(/[^\w가-힣.-]+/g, "_");
+        downloadJsonFile(safeName, comp);
+        callbacks?.onToast?.("JSON 파일을 저장했습니다.");
       }
     }
   });

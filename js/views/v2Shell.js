@@ -124,7 +124,7 @@ export function renderSourceModalBodyHtml() {
         <h3 class="v2-src-title">공식 계획 · 요강 확인처</h3>
         <ul class="v2-src-links">${officialLinksHtml}</ul>
       </section>
-      <p class="v2-src-foot">제작: WONSUMMER STUDIO · 모든 입력값은 브라우저 메모리에만 머물며 저장되지 않습니다.</p>
+      <p class="v2-src-foot">제작: WONSUMMER STUDIO · 입력값은 '이 컴퓨터에 기억하기'를 켤 때만 이 컴퓨터에 남고, 어디로도 보내지 않습니다.</p>
     </div>
   `;
 }

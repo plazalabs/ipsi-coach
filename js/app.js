@@ -23,16 +23,23 @@ import {
   stepAcademicMonth,
 } from "./core/calendar.js";
 import { renderCalendarView } from "./views/calendarView.js";
+import { renderAskView, mountAskView } from "./views/askView.js";
 import { renderLampTreeView, mountLampTreeView } from "./views/lampTreeView.js";
 import { renderMyScoreView, mountMyScoreView } from "./views/myScoreView.js";
-import { renderFindView, mountFindView } from "./views/findView.js";
+import { renderFindView, mountFindView, buildUnivIdMap, resolveLampUnivId } from "./views/findView.js";
 import { renderReportView, mountReportView } from "./views/reportView.js";
 import { updateScoreStripDom, renderSourceModalBodyHtml } from "./views/v2Shell.js";
-import { store, hasAnyEnteredScore } from "./core/lampStore.js";
+import { decodeShareFragment } from "./core/shareCodec.js";
+import { to9 } from "./core/lampTree.js";
+import {
+  store,
+  getRowGoalKey,
+  loadRememberedStateIfPresent,
+} from "./core/lampStore.js";
 
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v3", "ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const V2_VIEWS = new Set(["my", "lamptree", "find", "report"]);
-const VALID_VIEWS = ["my", "lamptree", "find", "report", "calendar"];
+const V2_VIEWS = new Set(["ask", "my", "lamptree", "find", "report"]);
+const VALID_VIEWS = ["ask", "my", "lamptree", "find", "report", "calendar"];
 
 const LEGACY_ROUTE_MAP = {
   home: "my",
@@ -49,7 +56,7 @@ const LEGACY_ROUTE_MAP = {
 };
 
 const state = {
-  view: "my",
+  view: "ask",
   calendar: {
     gradeFilter: "all",
     selectedMonth: getCurrentMonth(),
@@ -65,6 +72,7 @@ const data = {
   cutoffsMeta: null,
   holisticReview: null,
   calendarSchedule: null,
+  strategyRules: null,
   officialRequirements2027: null,
   officialRequirements2027Index: null,
   _official2027ByMajor: new Map(),
@@ -79,6 +87,7 @@ const data = {
 let chunkLoader = null;
 let official2027Loader = null;
 let pendingLegacyTarget = null;
+let pendingShareData = null;
 let toastTimer = null;
 let lastModalTrigger = null;
 
@@ -98,7 +107,7 @@ function clearLegacyStorage() {
 }
 
 function getDefaultV2View() {
-  return hasAnyEnteredScore() ? "find" : "my";
+  return "ask";
 }
 
 function safeDecode(val) {
@@ -122,10 +131,10 @@ function cleanParamText(val) {
 function resolveHashRoute(rawHash) {
   const s = String(rawHash || "").trim();
   if (!s || s === "#") {
-    return { view: getDefaultV2View(), redirected: false, target: null, query: "" };
+    return { view: getDefaultV2View(), redirected: false, target: null, query: "", shareRaw: null };
   }
   if (s.startsWith("#share=")) {
-    return { view: "report", redirected: true, target: null, query: "" };
+    return { view: "report", redirected: true, target: null, query: "", shareRaw: s };
   }
 
   const detailParsed = parseDetailHash(s);
@@ -136,6 +145,7 @@ function resolveHashRoute(rawHash) {
       target: detailParsed.target,
       query: "",
       findKind: null,
+      shareRaw: null,
     };
   }
 
@@ -148,8 +158,11 @@ function resolveHashRoute(rawHash) {
 
   if (VALID_VIEWS.includes(base)) {
     const params = queryPart ? new URLSearchParams(queryPart) : null;
-    const q = params ? cleanParamText(params.get("q")) : "";
-    return { view: base, redirected: false, target: null, query: q };
+    const u = params ? cleanParamText(params.get("u") || params.get("univ")) : "";
+    const d = params ? cleanParamText(params.get("d") || params.get("dept")) : "";
+    const q = params ? cleanParamText(params.get("q") || params.get("query")) : "";
+    const target = u || d ? { univId: /^u_\d+/.test(u) ? u : "", univName: /^u_\d+/.test(u) ? "" : u, dept: d } : null;
+    return { view: base, redirected: false, target, query: q, shareRaw: null };
   }
 
   if (base in LEGACY_ROUTE_MAP) {
@@ -171,10 +184,76 @@ function resolveHashRoute(rawHash) {
       const d = cleanParamText(safeDecode(segments.slice(2).join("/") || ""));
       if (u || d) target = { univId: /^u_\d+/.test(u) ? u : "", univName: /^u_\d+/.test(u) ? "" : u, dept: d };
     }
-    return { view: mapped, redirected: true, target, query, findKind };
+    return { view: mapped, redirected: true, target, query, findKind, shareRaw: null };
   }
 
-  return { view: getDefaultV2View(), redirected: true, target: null, query: "" };
+  return { view: getDefaultV2View(), redirected: true, target: null, query: "", shareRaw: null };
+}
+
+function applyDecodedShareToStore(decoded) {
+  if (!decoded || !decoded.hasData) return false;
+  let applied = 0;
+  if (decoded.g5 != null) {
+    store.manualG5 = decoded.g5;
+    store.manualInput5 = decoded.g5.toFixed(2);
+    store.manualInput9 = to9(decoded.g5).toFixed(2);
+    applied += 1;
+  }
+  if (decoded.pct != null) {
+    store.pct = decoded.pct;
+    applied += 1;
+  }
+  if (decoded.consultKeys.length > 0 && data.lampTree) {
+    const D = data.lampTree;
+    const byKey = new Map();
+    for (const r of D.row) {
+      byKey.set(`lamp|${getRowGoalKey(r)}`, r);
+    }
+    const restored = [];
+    for (const k of decoded.consultKeys) {
+      const r = byKey.get(k);
+      if (r) restored.push({ key: k, kind: "lamp", row: r });
+    }
+    if (restored.length > 0) {
+      store.consults = restored.slice(0, 6);
+      applied += restored.length;
+    }
+  }
+  const msgParts = [];
+  if (store.consults.length > 0) msgParts.push(`담은 학과 ${store.consults.length}곳`);
+  if (decoded.legacyIds.length > 0 && store.consults.length === 0) {
+    msgParts.push("옛 링크의 학과를 찾는 중");
+    restoreLegacyShareIds(decoded.legacyIds, decoded.containsScores);
+  }
+  if (decoded.containsScores) msgParts.push("공유 링크에 포함된 성적 반영");
+  else msgParts.push("성적은 빠져 있음");
+  store.reportShareNotice = `공유 링크를 열었습니다 (${msgParts.join(" · ")}).`;
+  return applied > 0 || decoded.hasData;
+}
+
+// 옛 공유 링크(#share=v=2&ids=...)의 번호를 옛 입결 줄에서 찾아 지금 자료의 줄로 잇는다
+async function restoreLegacyShareIds(ids, withScores) {
+  const tail = withScores ? "공유 링크에 포함된 성적 반영" : "성적은 빠져 있음";
+  try {
+    if (!chunkLoader || !data.lampTree) throw new Error("not ready");
+    await Promise.all([chunkLoader.ensureSusiType("교과"), chunkLoader.ensureSusiType("학종"), chunkLoader.ensureJeongsi()]);
+    const D = data.lampTree;
+    const want = new Set(ids);
+    const olds = [...(data.susi || []), ...(data.jeongsi || [])].filter((x) => x && want.has(x.id));
+    const idMap = buildUnivIdMap(data.universities);
+    const found = [];
+    for (const o of olds) {
+      const r = D.row.find(
+        (x) => x[3] === o.dept && D.track[x[2]][0] === o.admissionName && resolveLampUnivId(D.univ[x[0]][0], x[9], idMap) === o.univId
+      );
+      if (r) found.push({ key: `lamp|${getRowGoalKey(r)}`, kind: "lamp", row: r });
+    }
+    if (store.consults.length === 0) store.consults = found.slice(0, 6);
+    store.reportShareNotice = `공유 링크를 열었습니다 (옛 링크의 학과 ${ids.length}곳 중 ${found.length}곳을 담음 · ${tail}).`;
+  } catch {
+    store.reportShareNotice = `공유 링크를 열었지만 옛 링크의 학과는 찾지 못했습니다 (${tail}).`;
+  }
+  if (state.view === "report") render({ focusHeading: false });
 }
 
 function applyLegacyTargetToFindQuery(target, query, findKind) {
@@ -196,7 +275,6 @@ function applyLegacyTargetToFindQuery(target, query, findKind) {
     }
   }
   if (!uLabel && target.univId && (!data.universities || data.universities.length === 0)) {
-    // 대학 목록이 아직 로드 전이면 대기 후 채움
     pendingLegacyTarget = target;
     if (target.dept) store.findQuery = target.dept;
     return false;
@@ -280,6 +358,9 @@ function render(options = {}) {
 
   let html = "";
   switch (state.view) {
+    case "ask":
+      html = renderAskView(data);
+      break;
     case "my":
       html = renderMyScoreView(data);
       break;
@@ -296,7 +377,7 @@ function render(options = {}) {
       html = renderCalendarView(state, data);
       break;
     default:
-      html = renderMyScoreView(data);
+      html = renderAskView(data);
       break;
   }
 
@@ -304,6 +385,7 @@ function render(options = {}) {
 
   const v2Callbacks = {
     onNavigate: (viewName) => setView(viewName),
+    onToast: (msg) => showToast(msg),
     onRetry: () => {
       data.lampTreeStatus = "idle";
       data.nonsulStatus = "idle";
@@ -328,7 +410,9 @@ function render(options = {}) {
     },
   };
 
-  if (state.view === "lamptree") {
+  if (state.view === "ask") {
+    mountAskView(main, data, v2Callbacks);
+  } else if (state.view === "lamptree") {
     mountLampTreeView(main, data, v2Callbacks);
   } else if (state.view === "my") {
     mountMyScoreView(main, data, v2Callbacks);
@@ -396,6 +480,10 @@ async function ensureDataForCurrentView() {
     );
   }
   await Promise.all(tasks);
+  if (pendingShareData && data.lampTree) {
+    applyDecodedShareToStore(pendingShareData);
+    pendingShareData = null;
+  }
   if (V2_VIEWS.has(state.view)) {
     render({ focusHeading: false });
   }
@@ -593,6 +681,11 @@ function setupModals() {
 function setupEvents(modals) {
   window.addEventListener("hashchange", () => {
     const resolved = resolveHashRoute(window.location.hash);
+    if (resolved.shareRaw) {
+      const dec = decodeShareFragment(resolved.shareRaw);
+      if (data.lampTree) applyDecodedShareToStore(dec);
+      else pendingShareData = dec;
+    }
     if (resolved.view === "find") {
       applyLegacyTargetToFindQuery(resolved.target, resolved.query, resolved.findKind);
     }
@@ -656,9 +749,13 @@ function updateFooterDataDates() {
 
 async function init() {
   clearLegacyStorage();
+  loadRememberedStateIfPresent();
 
   const initialRoute = resolveHashRoute(window.location.hash);
   state.view = initialRoute.view;
+  if (initialRoute.shareRaw) {
+    pendingShareData = decodeShareFragment(initialRoute.shareRaw);
+  }
   if (initialRoute.view === "find") {
     applyLegacyTargetToFindQuery(initialRoute.target, initialRoute.query, initialRoute.findKind);
   }

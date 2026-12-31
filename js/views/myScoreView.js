@@ -7,7 +7,7 @@
 
 import { to5, to9 } from "../core/lampTree.js";
 import { englishUp } from "../core/myScore.js";
-import { rankToGrades } from "../core/converter.js";
+import { rankToGrades, convert5To9Range } from "../core/converter.js";
 import { evaluateUniversityEnglishImpact } from "../core/englishImpact.js";
 import {
   store,
@@ -16,6 +16,8 @@ import {
   getScoreSourceInfo,
   getValidSnFromStore,
   resetAllScoresAndPlans,
+  setRememberOnDevice,
+  saveRememberedStateIfEnabled,
 } from "../core/lampStore.js";
 import { renderV2FooterStrip, updateScoreStripDom } from "./v2Shell.js";
 import { escapeHtml } from "../icons.js";
@@ -469,6 +471,62 @@ function renderResultPane(info, data) {
           : ""
       }
     </div>
+
+    ${renderConverterFoldCard()}
+  `;
+}
+
+function renderConverterFoldCard() {
+  const n5 = Number(store.convInput5);
+  const valid5 = store.convInput5 !== "" && Number.isFinite(n5) && n5 >= 1 && n5 <= 5;
+  const rangeRes = valid5 ? convert5To9Range(n5) : null;
+  const rangeHtml = rangeRes
+    ? `<p class="v2-card-sub">5등급제 <strong>${n5.toFixed(2)}</strong> → 9등급제 중앙 <strong>${to9(n5).toFixed(2)}</strong> (분포 추정 범위 ${rangeRes.low.toFixed(2)} ~ ${rangeRes.high.toFixed(2)} · 공식 환산 아님)</p>`
+    : "";
+  const errHtml = store.convError
+    ? `<p class="v2-my-conv-err" role="alert">${escapeHtml(store.convError)}</p>`
+    : "";
+
+  return `
+    <details class="v2-detail-fold v2-my-conv-fold" id="v2-my-conv-fold">
+      <summary class="v2-detail-fold-sum">환산해 보기 (5↔9등급 · 백분위 눈금자)</summary>
+      <div class="v2-detail-fold-body">
+        <div class="v2-conv-inputs">
+          <label class="v2-field">
+            <span class="v2-field-label">5등급제 (1.00 ~ 5.00)</span>
+            <input type="number" step="0.01" class="v2-input" id="v2-conv-5" data-v2-conv="5" value="${escapeHtml(store.convInput5)}" placeholder="예: 2.50" />
+          </label>
+          <label class="v2-field">
+            <span class="v2-field-label">9등급제 (1.00 ~ 9.00)</span>
+            <input type="number" step="0.01" class="v2-input" id="v2-conv-9" data-v2-conv="9" value="${escapeHtml(store.convInput9)}" placeholder="예: 4.11" />
+          </label>
+        </div>
+        ${errHtml}
+        ${rangeHtml}
+        <div class="v2-ruler-block" aria-label="5등급제와 9등급제 누적 백분위 눈금자">
+          <span class="v2-field-label">5등급제 누적 비율 (10 / 34 / 66 / 90 / 100%)</span>
+          <div class="v2-ruler v2-ruler--5">
+            <span class="v2-r5-1">1등급<small>10%</small></span>
+            <span class="v2-r5-2">2등급<small>34%</small></span>
+            <span class="v2-r5-3">3등급<small>66%</small></span>
+            <span class="v2-r5-4">4등급<small>90%</small></span>
+            <span class="v2-r5-5">5등급<small>100%</small></span>
+          </div>
+          <span class="v2-field-label">9등급제 누적 비율 (4 / 11 / 23 / 40 / 60 / 77 / 89 / 96 / 100%)</span>
+          <div class="v2-ruler v2-ruler--9">
+            <span class="v2-r9-1">1<small>4%</small></span>
+            <span class="v2-r9-2">2<small>11%</small></span>
+            <span class="v2-r9-3">3<small>23%</small></span>
+            <span class="v2-r9-4">4<small>40%</small></span>
+            <span class="v2-r9-5">5<small>60%</small></span>
+            <span class="v2-r9-6">6<small>77%</small></span>
+            <span class="v2-r9-7">7<small>89%</small></span>
+            <span class="v2-r9-8">8<small>96%</small></span>
+            <span class="v2-r9-9">9<small>100%</small></span>
+          </div>
+        </div>
+      </div>
+    </details>
   `;
 }
 
@@ -476,7 +534,9 @@ export function renderMyScoreView(data) {
   const D = data?.lampTree;
   if (D) ensureStoreInitialized(D);
   const info = getScoreSourceInfo();
-  const hasAny = info.g5 != null || store.pct != null || Object.values(store.snInputs).some(Boolean) || store.myDemo;
+  const footMsg = store.rememberOnDevice
+    ? "이 컴퓨터에 기억하는 중입니다. 공용 PC에서는 꺼 두세요."
+    : "입력값은 메모리에만 남고 저장되지 않습니다.";
 
   return `
     <section class="v2-view" id="v2-my-root" aria-label="내 성적">
@@ -493,8 +553,14 @@ export function renderMyScoreView(data) {
               : ""
           }
           <div class="lt-ctrl-btns">
-            <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-my-demo="true">예시 넣어 보기</button>
-            ${hasAny ? `<button type="button" class="lt-action-btn" data-v2-my-clear="true">모두 지우기</button>` : ""}
+            <button
+              type="button"
+              class="lt-action-btn${store.rememberOnDevice ? " is-active" : ""}"
+              data-v2-my-remember="true"
+              aria-pressed="${store.rememberOnDevice ? "true" : "false"}"
+            >이 컴퓨터에 기억하기: ${store.rememberOnDevice ? "켜짐" : "꺼짐"}</button>
+            <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-my-demo="true">${store.myDemo ? "예시 지우기" : "예시 성적 넣기"}</button>
+            <button type="button" class="lt-action-btn" data-v2-my-clear="true">전체 지우기</button>
           </div>
         </div>
       </div>
@@ -508,7 +574,7 @@ export function renderMyScoreView(data) {
         </div>
       </div>
 
-      ${renderV2FooterStrip("입력값은 메모리에만 남고 저장되지 않습니다.")}
+      ${renderV2FooterStrip(footMsg)}
     </section>
   `;
 }
@@ -518,22 +584,18 @@ export function mountMyScoreView(container, data, callbacks = {}) {
   if (!root) return;
   const D = data?.lampTree;
 
-  const syncCtrlButtons = (info) => {
-    const hasAny = info.g5 != null || store.pct != null || Object.values(store.snInputs).some(Boolean) || store.myDemo;
+  const syncCtrlButtons = () => {
     const ctrlBar = root.querySelector("#v2-my-ctrl-bar");
     if (!ctrlBar) return;
-    const clearBtn = ctrlBar.querySelector("[data-v2-my-clear]");
-    if (!hasAny && clearBtn) clearBtn.remove();
-    else if (hasAny && !clearBtn) {
-      const btns = ctrlBar.querySelector(".lt-ctrl-btns");
-      if (btns) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "lt-action-btn";
-        b.setAttribute("data-v2-my-clear", "true");
-        b.textContent = "모두 지우기";
-        btns.appendChild(b);
-      }
+    const remBtn = ctrlBar.querySelector("[data-v2-my-remember]");
+    if (remBtn) {
+      remBtn.classList.toggle("is-active", store.rememberOnDevice);
+      remBtn.setAttribute("aria-pressed", store.rememberOnDevice ? "true" : "false");
+      remBtn.textContent = `이 컴퓨터에 기억하기: ${store.rememberOnDevice ? "켜짐" : "꺼짐"}`;
+    }
+    const demoBtn = ctrlBar.querySelector("[data-v2-my-demo]");
+    if (demoBtn) {
+      demoBtn.textContent = store.myDemo ? "예시 지우기" : "예시 성적 넣기";
     }
     const existingDemo = ctrlBar.querySelector(".v2-demo-pill");
     if (store.myDemo && !existingDemo) {
@@ -549,28 +611,87 @@ export function mountMyScoreView(container, data, callbacks = {}) {
 
   const rerenderAll = () => {
     const info = getScoreSourceInfo();
+    const convOpen = Boolean(root.querySelector("#v2-my-conv-fold")?.open);
     const left = root.querySelector("#v2-my-left");
     const right = root.querySelector("#v2-my-right");
     if (left) left.innerHTML = store.avgMode === "subj" ? renderSubjectInputPane(D) : renderAvgInputPane(info);
     if (right) right.innerHTML = renderResultPane(info, data);
+    if (convOpen) {
+      const fold = root.querySelector("#v2-my-conv-fold");
+      if (fold) fold.open = true;
+    }
     root.querySelectorAll("[data-v2-my-mode]").forEach((b) => {
       const act = b.getAttribute("data-v2-my-mode") === store.avgMode;
       b.classList.toggle("is-active", act);
       b.setAttribute("aria-pressed", act ? "true" : "false");
     });
-    syncCtrlButtons(info);
+    syncCtrlButtons();
     updateScoreStripDom();
   };
 
   const refreshRightOnly = () => {
     const info = getScoreSourceInfo();
+    const convOpen = Boolean(root.querySelector("#v2-my-conv-fold")?.open);
     const right = root.querySelector("#v2-my-right");
     if (right) right.innerHTML = renderResultPane(info, data);
-    syncCtrlButtons(info);
+    if (convOpen) {
+      const fold = root.querySelector("#v2-my-conv-fold");
+      if (fold) fold.open = true;
+    }
+    syncCtrlButtons();
     updateScoreStripDom();
   };
 
   root.addEventListener("input", (e) => {
+    const convEl = e.target?.closest?.("[data-v2-conv]");
+    if (convEl) {
+      const which = convEl.getAttribute("data-v2-conv");
+      const raw = convEl.value.trim();
+      store.convError = "";
+      if (which === "5") {
+        store.convInput5 = raw;
+        if (raw === "") {
+          store.convInput9 = "";
+        } else {
+          const v = Number(raw);
+          if (!Number.isFinite(v) || v < 1 || v > 5) {
+            store.convError = "등급 범위 밖입니다. 5등급제는 1.00에서 5.00 사이로 적어 주세요.";
+            store.convInput9 = "";
+          } else {
+            store.convInput9 = to9(v).toFixed(2);
+          }
+        }
+      } else {
+        store.convInput9 = raw;
+        if (raw === "") {
+          store.convInput5 = "";
+        } else {
+          const v = Number(raw);
+          if (!Number.isFinite(v) || v < 1 || v > 9) {
+            store.convError = "등급 범위 밖입니다. 9등급제는 1.00에서 9.00 사이로 적어 주세요.";
+            store.convInput5 = "";
+          } else {
+            store.convInput5 = to5(v).toFixed(2);
+          }
+        }
+      }
+      const fold = root.querySelector("#v2-my-conv-fold");
+      const wasOpen = Boolean(fold?.open);
+      const activeId = convEl.id;
+      const selStart = convEl.selectionStart;
+      if (fold) {
+        fold.outerHTML = renderConverterFoldCard();
+        const nextFold = root.querySelector("#v2-my-conv-fold");
+        if (nextFold && wasOpen) nextFold.open = true;
+        const nextInput = root.querySelector(`#${activeId}`);
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(selStart, selStart); } catch {}
+        }
+      }
+      return;
+    }
+
     const avgEl = e.target?.closest?.("[data-v2-my-avg]");
     if (avgEl) {
       const which = avgEl.getAttribute("data-v2-my-avg");
@@ -598,6 +719,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
         }
       }
       refreshRightOnly();
+      saveRememberedStateIfEnabled();
       return;
     }
 
@@ -610,6 +732,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
         if (Number.isFinite(num) && num >= 0 && num <= 100) store.pct = num;
       }
       updateScoreStripDom();
+      saveRememberedStateIfEnabled();
       return;
     }
 
@@ -649,6 +772,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
           }
         }
         refreshRightOnly();
+        saveRememberedStateIfEnabled();
       }
     }
   });
@@ -658,6 +782,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     if (engUnivEl) {
       const uid = engUnivEl.value || "";
       store.engUnivId = uid;
+      saveRememberedStateIfEnabled();
       refreshRightOnly();
       if (uid && callbacks?.onEnsureOfficialCampus) {
         Promise.resolve(callbacks.onEnsureOfficialCampus(uid))
@@ -678,6 +803,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
       const list = getRowsList(store.myTerm, store.myExamType);
       if (list[idx]) {
         list[idx][field] = subEl.value;
+        saveRememberedStateIfEnabled();
         rerenderAll();
       }
       return;
@@ -686,6 +812,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     const snEl = e.target?.closest?.("[data-v2-my-sn]");
     if (snEl) {
       store.snInputs[snEl.getAttribute("data-v2-my-sn")] = snEl.value;
+      saveRememberedStateIfEnabled();
       refreshRightOnly();
     }
   });
@@ -694,8 +821,27 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     const btn = e.target?.closest?.("button");
     if (!btn) return;
 
+    if (btn.hasAttribute("data-v2-my-remember")) {
+      const next = !store.rememberOnDevice;
+      setRememberOnDevice(next);
+      rerenderAll();
+      const foot = root.querySelector(".v2-foot-strip-note");
+      if (foot) {
+        foot.textContent = next
+          ? "이 컴퓨터에 기억하는 중입니다. 공용 PC에서는 꺼 두세요."
+          : "입력값은 메모리에만 남고 저장되지 않습니다.";
+      }
+      callbacks.onToast?.(
+        next
+          ? "이 컴퓨터에 성적을 기억합니다. 공용 PC에서는 꺼 두세요."
+          : "기억하기를 끄고 저장된 성적을 지웠습니다."
+      );
+      return;
+    }
+
     if (btn.hasAttribute("data-v2-my-mode")) {
       store.avgMode = btn.getAttribute("data-v2-my-mode") === "subj" ? "subj" : "avg";
+      saveRememberedStateIfEnabled();
       rerenderAll();
       return;
     }
@@ -715,6 +861,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     if (btn.hasAttribute("data-v2-my-sub-add")) {
       const list = getRowsList(store.myTerm, store.myExamType);
       list.push({ name: "", rank: "", tie: "", n: "", g: "", c: "" });
+      saveRememberedStateIfEnabled();
       rerenderAll();
       return;
     }
@@ -724,12 +871,19 @@ export function mountMyScoreView(container, data, callbacks = {}) {
       const list = getRowsList(store.myTerm, store.myExamType);
       if (Number.isInteger(idx) && idx >= 0) {
         list.splice(idx, 1);
+        saveRememberedStateIfEnabled();
         rerenderAll();
       }
       return;
     }
 
     if (btn.hasAttribute("data-v2-my-demo")) {
+      if (store.myDemo) {
+        resetAllScoresAndPlans();
+        rerenderAll();
+        callbacks.onToast?.("예시 성적을 지웠습니다.");
+        return;
+      }
       // mytest.mjs의 지어낸 예시 성적
       store.avgMode = "subj";
       store.myTerm = "1-1";
@@ -744,6 +898,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
       store.pct = 75;
       store.snInputs = { kor: "3", math: "4", eng: "3", soc: "3", sci: "3", hist: "2" };
       store.myDemo = true;
+      saveRememberedStateIfEnabled();
       rerenderAll();
       return;
     }
@@ -751,6 +906,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     if (btn.hasAttribute("data-v2-my-clear")) {
       resetAllScoresAndPlans();
       rerenderAll();
+      callbacks.onToast?.("성적과 계획을 모두 지웠습니다.");
     }
   });
 }
