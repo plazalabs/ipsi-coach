@@ -86,10 +86,14 @@ import {
   renderEnglishImpactView,
   renderEnglishImpactResultsOnly,
 } from "./views/englishImpactView.js";
+import {
+  renderLampTreeView,
+  mountLampTreeView,
+} from "./views/lampTreeView.js";
 
 const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const VALID_VIEWS = ["tree", "ai", "bottomup", "english", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const VALID_VIEWS = ["tree", "ai", "bottomup", "english", "techtree", "lamptree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
   "root-conv-input-9",
   "root-conv-input-5",
@@ -282,6 +286,8 @@ let data = {
   officialRequirements2027Index: null,
   _official2027ByMajor: new Map(),
   _official2027LoadedChunks: new Set(),
+  lampTree: null,
+  lampTreeStatus: "idle",
   _loadStatus: loadStatus,
 };
 let chunkLoader = null;
@@ -528,6 +534,9 @@ function render(options = {}) {
     case "techtree":
       html = renderTechtreeView(state, data);
       break;
+    case "lamptree":
+      html = renderLampTreeView(data);
+      break;
     case "calendar":
       html = renderCalendarView(state, data);
       break;
@@ -556,6 +565,14 @@ function render(options = {}) {
   }
 
   main.innerHTML = html;
+  if (state.view === "lamptree") {
+    mountLampTreeView(main, data, {
+      onRetry: () => {
+        data.lampTreeStatus = "idle";
+        ensureDataForCurrentView();
+      },
+    });
+  }
   updateNavIndicators();
   persistState();
 
@@ -832,6 +849,23 @@ function resolvePendingDeepLinkRow() {
 }
 
 async function ensureDataForCurrentView() {
+  if (state.view === "lamptree") {
+    if (!data.lampTree && data.lampTreeStatus !== "loading") {
+      data.lampTreeStatus = "loading";
+      render();
+      try {
+        data.lampTree = await defaultFetchJson("./data/lamp-tree.json");
+        data.lampTreeStatus = "ready";
+      } catch {
+        data.lampTreeStatus = "error";
+      }
+      if (state.view === "lamptree") {
+        render({ focusHeading: true });
+      }
+    }
+    return;
+  }
+
   const targetCampusId =
     state.view === "bottomup"
       ? state.bottomup?.selectedTarget?.univId
