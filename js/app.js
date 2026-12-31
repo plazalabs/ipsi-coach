@@ -90,10 +90,16 @@ import {
   renderLampTreeView,
   mountLampTreeView,
 } from "./views/lampTreeView.js";
+import { renderMyScoreView, mountMyScoreView } from "./views/myScoreView.js";
+import { renderFindView, mountFindView } from "./views/findView.js";
+import { renderReportView, mountReportView } from "./views/reportView.js";
+import { updateScoreStripDom, renderSourceModalBodyHtml } from "./views/v2Shell.js";
+import { hasAnyEnteredScore } from "./core/lampStore.js";
 
 const STORAGE_KEY = "ipsi_coach_state_v3";
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const VALID_VIEWS = ["tree", "ai", "bottomup", "english", "techtree", "lamptree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
+const V2_VIEWS = new Set(["my", "lamptree", "find", "report"]);
+const VALID_VIEWS = ["my", "lamptree", "find", "report", "tree", "ai", "bottomup", "english", "techtree", "calendar", "home", "susi", "jeongsi", "converter", "strategy", "summary"];
 const SEARCH_INPUT_ACTIONS = new Set([
   "root-conv-input-9",
   "root-conv-input-5",
@@ -288,6 +294,8 @@ let data = {
   _official2027LoadedChunks: new Set(),
   lampTree: null,
   lampTreeStatus: "idle",
+  nonsulRows: null,
+  nonsulStatus: "idle",
   _loadStatus: loadStatus,
 };
 let chunkLoader = null;
@@ -313,9 +321,14 @@ function readStorageRaw() {
   }
 }
 
+function getDefaultV2View() {
+  return hasAnyEnteredScore() ? "find" : "my";
+}
+
 function loadInitialState() {
   const { raw, blocked } = readStorageRaw();
   let merged = structuredClone(DEFAULT_STATE);
+  merged.view = getDefaultV2View();
   merged.storageBlocked = blocked;
 
   if (raw) {
@@ -324,7 +337,7 @@ function loadInitialState() {
       const { state: clean } = sanitizeStoredState(parsed, DEFAULT_STATE);
       merged = {
         ...clean,
-        view: "tree",
+        view: getDefaultV2View(),
         tree: { ...structuredClone(DEFAULT_TREE_STATE), step: "root" },
         bottomup: { ...structuredClone(DEFAULT_STATE.bottomup) },
         calendar: {
@@ -492,12 +505,33 @@ function updateNavIndicators() {
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     const target = btn.getAttribute("data-nav");
     const isActive = target === state.view;
-    if (btn.classList.contains("nav-tab") || btn.classList.contains("tabbar-item") || btn.classList.contains("nav-more-item")) {
+    if (
+      btn.classList.contains("nav-tab") ||
+      btn.classList.contains("tabbar-item") ||
+      btn.classList.contains("nav-more-item") ||
+      btn.classList.contains("v2-nav-btn") ||
+      btn.classList.contains("v2-mtab-btn") ||
+      btn.classList.contains("v2-more-item")
+    ) {
       btn.classList.toggle("is-active", isActive);
       if (isActive) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
     }
   });
+
+  const isV2 = V2_VIEWS.has(state.view);
+  const isDarkCalendar = state.view === "calendar";
+  document.documentElement.classList.toggle("is-v2-html", isV2);
+  document.body.classList.toggle("is-v2-view", isV2);
+  document.body.classList.toggle("is-v2-dark-calendar", isDarkCalendar);
+  const shell = document.getElementById("app-shell");
+  if (shell) {
+    shell.classList.toggle("is-v2-shell", isV2);
+    shell.classList.toggle("is-v2-dark-shell", isV2 || isDarkCalendar);
+  }
+  const mainEl = document.getElementById("app-main");
+  if (mainEl) mainEl.classList.toggle("is-v2-main", isV2);
+  updateScoreStripDom();
 }
 
 function render(options = {}) {
@@ -522,6 +556,15 @@ function render(options = {}) {
 
   let html = "";
   switch (state.view) {
+    case "my":
+      html = renderMyScoreView(data);
+      break;
+    case "find":
+      html = renderFindView(data);
+      break;
+    case "report":
+      html = renderReportView(data);
+      break;
     case "ai":
       html = renderAiView(state, data);
       break;
@@ -565,13 +608,22 @@ function render(options = {}) {
   }
 
   main.innerHTML = html;
+  const v2Callbacks = {
+    onNavigate: (viewName) => setView(viewName),
+    onRetry: () => {
+      data.lampTreeStatus = "idle";
+      data.nonsulStatus = "idle";
+      ensureDataForCurrentView();
+    },
+  };
   if (state.view === "lamptree") {
-    mountLampTreeView(main, data, {
-      onRetry: () => {
-        data.lampTreeStatus = "idle";
-        ensureDataForCurrentView();
-      },
-    });
+    mountLampTreeView(main, data, v2Callbacks);
+  } else if (state.view === "my") {
+    mountMyScoreView(main, data, v2Callbacks);
+  } else if (state.view === "find") {
+    mountFindView(main, data, v2Callbacks);
+  } else if (state.view === "report") {
+    mountReportView(main, data, v2Callbacks);
   }
   updateNavIndicators();
   persistState();
@@ -849,18 +901,46 @@ function resolvePendingDeepLinkRow() {
 }
 
 async function ensureDataForCurrentView() {
-  if (state.view === "lamptree") {
-    if (!data.lampTree && data.lampTreeStatus !== "loading") {
-      data.lampTreeStatus = "loading";
+  if (V2_VIEWS.has(state.view)) {
+    const needLamp = !data.lampTree && data.lampTreeStatus !== "loading";
+    const needNonsul =
+      (state.view === "find" || state.view === "report") &&
+      !data.nonsulRows &&
+      data.nonsulStatus !== "loading";
+
+    if (needLamp || needNonsul) {
+      if (needLamp) data.lampTreeStatus = "loading";
+      if (needNonsul) data.nonsulStatus = "loading";
       render();
-      try {
-        data.lampTree = await defaultFetchJson("./data/lamp-tree.json");
-        data.lampTreeStatus = "ready";
-      } catch {
-        data.lampTreeStatus = "error";
+      const tasks = [];
+      if (needLamp) {
+        tasks.push(
+          defaultFetchJson("./data/lamp-tree.json")
+            .then((j) => {
+              data.lampTree = j;
+              data.lampTreeStatus = "ready";
+            })
+            .catch(() => {
+              data.lampTreeStatus = "error";
+            })
+        );
       }
-      if (state.view === "lamptree") {
-        render({ focusHeading: true });
+      if (needNonsul) {
+        tasks.push(
+          defaultFetchJson("./data/susi-chunks/nonsul.json")
+            .then((j) => {
+              data.nonsulRows = Array.isArray(j) ? j : j?.rows || j?.records || [];
+              data.nonsulStatus = "ready";
+            })
+            .catch(() => {
+              data.nonsulRows = [];
+              data.nonsulStatus = "error";
+            })
+        );
+      }
+      await Promise.all(tasks);
+      if (V2_VIEWS.has(state.view)) {
+        render({ focusHeading: false });
       }
     }
     return;
@@ -2982,7 +3062,7 @@ function setupEvents() {
       ensureDataForCurrentView();
       return;
     }
-    const hashView = rawHash.replace(/^#/, "") || "tree";
+    const hashView = rawHash.replace(/^#/, "") || getDefaultV2View();
     if (VALID_VIEWS.includes(hashView) && hashView !== state.view) {
       setView(hashView, false);
     }
@@ -3014,15 +3094,54 @@ function setupEvents() {
     }
   });
 
+  const openSourceModal = () => {
+    const modal = document.getElementById("lt-source-modal");
+    const body = document.getElementById("lt-source-body");
+    if (!modal || !body) return;
+    body.innerHTML = renderSourceModalBodyHtml();
+    modal.hidden = false;
+    document.getElementById("close-source-btn")?.focus();
+  };
+
+  const closeSourceModal = () => {
+    const modal = document.getElementById("lt-source-modal");
+    if (modal) modal.hidden = true;
+  };
+
+  document.getElementById("close-source-btn")?.addEventListener("click", closeSourceModal);
+  document.getElementById("lt-source-modal")?.addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeSourceModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const srcModal = document.getElementById("lt-source-modal");
+      if (srcModal && !srcModal.hidden) closeSourceModal();
+    }
+  });
+
   document.addEventListener("click", (e) => {
-    for (const id of ["nav-more-menu", "mobile-more-menu"]) {
+    for (const id of ["nav-more-menu", "mobile-more-menu", "v2-more-menu"]) {
       const moreMenu = document.getElementById(id);
       if (moreMenu && moreMenu.open && !moreMenu.contains(e.target)) {
         moreMenu.open = false;
       }
     }
+    if (e.target.closest("[data-v2-open-source]")) {
+      const v2More = document.getElementById("v2-more-menu");
+      if (v2More) v2More.open = false;
+      openSourceModal();
+      return;
+    }
+    if (e.target.closest("[data-v2-open-glossary]")) {
+      const v2More = document.getElementById("v2-more-menu");
+      if (v2More) v2More.open = false;
+      document.getElementById("open-glossary-btn")?.click();
+      return;
+    }
     const navEl = e.target.closest("[data-nav]");
     if (navEl) {
+      const v2More = document.getElementById("v2-more-menu");
+      if (v2More) v2More.open = false;
       setView(navEl.getAttribute("data-nav"));
       return;
     }

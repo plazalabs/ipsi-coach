@@ -1,0 +1,264 @@
+/**
+ * 앱 전체 공통 메모리 상태 저장소 — WONSUMMER STUDIO
+ * - 4개 메뉴(#my, #lamptree, #find, #report)와 테크트리 3탭이 모두 이 한 곳만 읽고 쓴다.
+ * - localStorage나 URL에 저장하지 않는다. 이름·학교 필드는 두지 않는다.
+ * - 과목별 최종 성적이 있으면 myScore.average로 내신을 계산하고, 없으면 평균 칸 값을 쓴다.
+ */
+
+import { SUNEUNG, to9 } from "./lampTree.js";
+import { STEP } from "./lampProcess.js";
+import { average } from "./myScore.js";
+
+export function createEmptyProcessData() {
+  return {
+    stepIdx: 0,
+    midRows: {}, // { '1-1': [{ name, rank, n, c }] }
+    finRows: {}, // { '1-1': [{ name, rank, n, g, c }] }
+    left: {}, // { '1-1': '25' }
+    open: {}, // { '2-2': ['정보', '지구시스템과학'] }
+    mock: {}, // { '3-1 봄 모의': { kor, math, eng, soc, sci, hist } }
+    demo: false,
+    copiedStep: null,
+  };
+}
+
+export const store = {
+  initialized: false,
+  // 1) 내 성적 (평균 또는 과목별)
+  avgMode: "avg", // "avg" | "subj"
+  manualG5: null, // number | null (5등급제)
+  manualInput5: "",
+  manualInput9: "",
+  pct: null, // number | null (정시 백분위)
+  snInputs: { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" },
+  myTerm: "1-1",
+  myExamType: "fin", // "fin" | "mid"
+  myDemo: false,
+
+  // 2) 공통 목표 전구 (최대 3곳) · 상담에 담은 학과 (최대 6곳) · 들은 과목 · 자격
+  taken: new Set(),
+  quals: new Set(),
+  goals: [], // [{ key, tileKey, row }]
+  consults: [], // [{ key, kind: 'lamp'|'nonsul', row?, nonsulRow? }]
+  termPlan: { "2-1": [], "2-2": [], "3-1": [] },
+
+  // 3) 테크트리(#lamptree) UI 상태
+  activeTab: "board", // "board" | "choose" | "process"
+  kind: 0, // 0 교과, 1 종합, 2 정시
+  dept: "",
+  field: null,
+  regions: new Set(),
+  statusFilter: "all", // "all" | "on" | "near" | "off"
+  moreOpen: false,
+  mobileFiltersOpen: false,
+  selectedKey: null,
+  drawerDetailOpen: false,
+  mobileDetailOpen: false,
+  expandedSubjIds: new Set(),
+  mobileTab: "board",
+
+  // 4) 과목 고르기 UI 상태
+  chooseTiming: "1-1",
+  chooseActiveTerm: "2-1",
+  chooseArea: "전체",
+  chooseRanks: [],
+  chooseRanksOpen: false,
+  chooseDemo: false,
+
+  // 5) 판단 순서 UI 상태 (과목별 성적은 #my와 공유)
+  proc: createEmptyProcessData(),
+
+  // 6) 대학 찾기(#find) UI 상태
+  findKind: "gyogwa", // "gyogwa" | "jonghap" | "nonsul" | "jeongsi"
+  findQuery: "",
+  findRegions: new Set(),
+  findSortKey: "gap", // "gap" | "cut" | "univ" | "quota" | "comp"
+  findSortDir: "asc",
+  findSelectedKey: null,
+  findMobileDetailOpen: false,
+
+  // 7) 상담 요약(#report) UI 상태
+  reportTodos: null, // null이면 판단 순서 지금 시점 card.todo에서 자동 생성
+  reportCopied: false,
+};
+
+export function ensureStoreInitialized(D) {
+  if (!D || store.initialized) return;
+  const initialNames = SUNEUNG.slice(5, 8); // 대수, 미적분Ⅰ, 확률과 통계
+  store.taken = new Set();
+  for (const name of initialNames) {
+    const idx = D.subj.indexOf(name);
+    if (idx >= 0) store.taken.add(idx);
+  }
+  store.initialized = true;
+}
+
+export function getRowGoalKey(r) {
+  return `${r[0]}|${r[9]}|${r[3]}|${r[1]}|${r[2]}`;
+}
+
+export function getRowTileKey(r) {
+  return `${r[0]}|${r[9]}|${r[3]}`;
+}
+
+export function fmtUnivCampus(r, D) {
+  const base = D.univ[r[0]][0];
+  return r[9] ? `${base} ${r[9]}` : base;
+}
+
+export function getAllFinalSubjectRows() {
+  const out = [];
+  const terms = ["1-1", "1-2", "2-1", "2-2", "3-1"];
+  for (const t of terms) {
+    const rows = store.proc.finRows[t] || [];
+    for (const r of rows) {
+      out.push({
+        term: t,
+        name: String(r.name || "").trim(),
+        rank: r.rank !== "" && r.rank != null ? Number(r.rank) : null,
+        n: r.n !== "" && r.n != null ? Number(r.n) : null,
+        g: r.g !== "" && r.g != null ? Number(r.g) : null,
+        c: r.c !== "" && r.c != null ? Number(r.c) : null,
+      });
+    }
+  }
+  return out;
+}
+
+export function getSubjectFinalAverage() {
+  const rows = getAllFinalSubjectRows();
+  return average(rows);
+}
+
+/**
+ * 과목별 최종 성적이 있으면 average 우선, 없으면 평균 칸 값.
+ * 아무 성적도 없으면 null.
+ */
+export function getEffectiveG5() {
+  const subAvg = getSubjectFinalAverage();
+  if (subAvg) return subAvg.g5;
+  return store.manualG5;
+}
+
+export function getScoreSourceInfo() {
+  const subAvg = getSubjectFinalAverage();
+  const hasManual = store.manualG5 != null;
+  if (subAvg) {
+    return {
+      g5: subAvg.g5,
+      g9: subAvg.g9,
+      fromSubjects: true,
+      count: subAvg.count,
+      weighted: subAvg.weighted,
+      bothDiffer: hasManual && Math.abs(subAvg.g5 - store.manualG5) > 0.005,
+    };
+  }
+  if (hasManual) {
+    return {
+      g5: store.manualG5,
+      g9: to9(store.manualG5),
+      fromSubjects: false,
+      count: 0,
+      weighted: false,
+      bothDiffer: false,
+    };
+  }
+  return {
+    g5: null,
+    g9: null,
+    fromSubjects: false,
+    count: 0,
+    weighted: false,
+    bothDiffer: false,
+  };
+}
+
+export function getValidSnFromStore() {
+  const out = {};
+  for (const key of ["kor", "math", "eng", "soc", "sci"]) {
+    const v = Number(store.snInputs[key]);
+    if (!Number.isInteger(v) || v < 1 || v > 9) return null;
+    out[key] = v;
+  }
+  if (store.snInputs.hist !== "") {
+    const hv = Number(store.snInputs.hist);
+    if (Number.isInteger(hv) && hv >= 1 && hv <= 9) {
+      out.hist = hv;
+    }
+  }
+  return out;
+}
+
+export function hasAnyEnteredScore() {
+  return (
+    getEffectiveG5() != null ||
+    store.pct != null ||
+    Boolean(getValidSnFromStore())
+  );
+}
+
+export function toggleGoalRow(r) {
+  const key = getRowGoalKey(r);
+  const idx = store.goals.findIndex((g) => g.key === key);
+  if (idx >= 0) {
+    store.goals.splice(idx, 1);
+    return false;
+  }
+  if (store.goals.length >= 3) return false;
+  store.goals.push({ key, tileKey: getRowTileKey(r), row: r });
+  return true;
+}
+
+export function removeGoalByKey(key) {
+  store.goals = store.goals.filter((g) => g.key !== key);
+}
+
+export function toggleConsultLampRow(r) {
+  const key = `lamp|${getRowGoalKey(r)}`;
+  const idx = store.consults.findIndex((c) => c.key === key);
+  if (idx >= 0) {
+    store.consults.splice(idx, 1);
+    return false;
+  }
+  if (store.consults.length >= 6) return false;
+  store.consults.push({ key, kind: "lamp", row: r });
+  return true;
+}
+
+export function toggleConsultNonsulRow(nr) {
+  const key = `nonsul|${nr.univId || nr.univName}|${nr.dept}|${nr.admissionName}`;
+  const idx = store.consults.findIndex((c) => c.key === key);
+  if (idx >= 0) {
+    store.consults.splice(idx, 1);
+    return false;
+  }
+  if (store.consults.length >= 6) return false;
+  store.consults.push({ key, kind: "nonsul", nonsulRow: nr });
+  return true;
+}
+
+export function removeConsultByKey(key) {
+  store.consults = store.consults.filter((c) => c.key !== key);
+}
+
+export function getCurrentProcessStepName() {
+  const idx = Math.max(0, Math.min(STEP.length - 1, store.proc.stepIdx || 0));
+  return STEP[idx][0];
+}
+
+export function resetAllScoresAndPlans() {
+  store.manualG5 = null;
+  store.manualInput5 = "";
+  store.manualInput9 = "";
+  store.pct = null;
+  store.snInputs = { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" };
+  store.myDemo = false;
+  store.chooseDemo = false;
+  store.chooseRanks = [];
+  store.chooseRanksOpen = false;
+  store.proc = createEmptyProcessData();
+  store.termPlan = { "2-1": [], "2-2": [], "3-1": [] };
+  store.goals = [];
+  store.consults = [];
+  store.reportTodos = null;
+}

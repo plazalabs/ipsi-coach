@@ -1,5 +1,5 @@
 /**
- * 판단 순서 탭 렌더링 — WONSUMMER STUDIO
+ * 판단 순서 탭 렌더링 (LAYOUT2.md 전체 폭 45/55 · 390px 학년별 묶음) — WONSUMMER STUDIO
  * - 모든 계산은 js/core/lampProcess.js 와 data/lamp-tree.json 에만 의존한다.
  * - 그 시점까지 나온 성적만 본다(뒤 시점 성적을 앞 시점 카드에 섞지 않는다).
  * - 입력값은 메모리에만 두고 저장소나 주소에 넣지 않는다.
@@ -8,6 +8,7 @@
 
 import { to9 } from "../core/lampTree.js";
 import { STEP, gradeOf, card, score } from "../core/lampProcess.js";
+import { createEmptyProcessData } from "../core/lampStore.js";
 import { renderGoalSlotsHtml } from "./lampChooseSection.js";
 import { escapeHtml } from "../icons.js";
 
@@ -68,20 +69,10 @@ const MOCK_FIELDS = [
 ];
 
 export function createEmptyProcessState() {
-  return {
-    stepIdx: 0,
-    midRows: {}, // { '1-1': [{ name, rank, n, c }] }
-    finRows: {}, // { '1-1': [{ name, rank, n, g, c }] }
-    left: {}, // { '1-1': '25' }
-    open: {}, // { '2-2': ['정보', '지구시스템과학'] }
-    mock: {}, // { '3-1 봄 모의': { kor, math, eng, soc, sci, hist } }
-    demo: false,
-    copiedStep: null,
-  };
+  return createEmptyProcessData();
 }
 
 export function getProcessDemoData(D) {
-  // processtest.mjs의 지어낸 예시 성적(실제 학생 것이 아님)과 동적 목표 조회
   const X = (L, n) =>
     L.map(([name, rank, k]) => ({
       name,
@@ -309,7 +300,7 @@ export function buildProcessRec(ui) {
   return rec;
 }
 
-function stepHasData(stepName, kind, rec) {
+export function stepHasData(stepName, kind, rec) {
   const term = stepName.slice(0, 3);
   if (kind === "focus") return Boolean(rec.term[term]?.mid?.length);
   if (kind === "pick" || kind === "shift") return Boolean(rec.term[term]?.fin?.length);
@@ -345,7 +336,7 @@ export function buildProcessCopyText(stepName, cardData) {
 
 function renderBulbSvg(stateCls) {
   return `
-    <svg class="lt-tl-bulb-svg ${stateCls}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <svg class="lt-tl-bulb-svg ${stateCls}" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path d="M12 3a6 6 0 0 0-3.6 10.8V16h7.2v-2.2A6 6 0 0 0 12 3Z" class="lt-tl-bulb-glass"/>
       <rect x="9.2" y="17.5" width="5.6" height="1.8" rx="0.9" fill="currentColor"/>
       <rect x="10.2" y="20.1" width="3.6" height="1.5" rx="0.75" fill="currentColor"/>
@@ -393,7 +384,6 @@ function renderStepNumbersSummary(stepName, kind, rec, cardData) {
     return parts.join("");
   }
 
-  // mock
   const sn = rec.mock[stepName];
   if (!sn) {
     return `<p class="lt-proc-muted">넣은 모의고사 등급이 없습니다.</p>`;
@@ -445,7 +435,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1}"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="석차">
                     <input
                       type="number"
                       min="1"
@@ -459,7 +449,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 석차"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="수강자">
                     <input
                       type="number"
                       min="1"
@@ -473,7 +463,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 수강자 수"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="학점">
                     <input
                       type="number"
                       min="1"
@@ -487,7 +477,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 중간 과목 ${idx + 1} 학점"
                     />
                   </td>
-                  <td class="lt-tbl-grade">${escapeHtml(g)}</td>
+                  <td class="lt-tbl-grade" data-lt-th="등급">${escapeHtml(g)}</td>
                   <td>
                     <button
                       type="button"
@@ -506,11 +496,7 @@ function renderInputPanel(ui, stepName, kind, D) {
       <section class="lt-proc-input-box" aria-label="${escapeHtml(stepName)} 성적 입력">
         <div class="lt-proc-input-head">
           <h2 class="lt-sub-title">${escapeHtml(stepName)} 입력 표</h2>
-          <button
-            type="button"
-            class="lt-action-btn lt-action-btn--save"
-            data-lt-proc-mid-add="${escapeHtml(term)}"
-          >+ 과목 추가</button>
+          <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-proc-mid-add="${escapeHtml(term)}">+ 과목 추가</button>
         </div>
         <div class="lt-tbl-wrap">
           <table class="lt-proc-table">
@@ -562,7 +548,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1}"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="석차">
                     <input
                       type="number"
                       min="1"
@@ -576,7 +562,7 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 석차"
                     />
                   </td>
-                  <td>
+                  <td data-lt-th="수강자">
                     <input
                       type="number"
                       min="1"
@@ -590,14 +576,14 @@ function renderInputPanel(ui, stepName, kind, D) {
                       aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 수강자 수"
                     />
                   </td>
-                  <td class="lt-tbl-grade">
+                  <td class="lt-tbl-grade" data-lt-th="등급">
                     ${
                       autoGrade != null
                         ? `${escapeHtml(String(autoGrade))}등급`
                         : `<select class="lt-tbl-select" data-lt-proc-fin="g" data-lt-proc-term="${escapeHtml(term)}" data-lt-proc-idx="${idx}" aria-label="${escapeHtml(term)} 성적 과목 ${idx + 1} 등급">${gradeOpts.join("")}</select>`
                     }
                   </td>
-                  <td>
+                  <td data-lt-th="학점">
                     <input
                       type="number"
                       min="1"
@@ -637,7 +623,7 @@ function renderInputPanel(ui, stepName, kind, D) {
 
       planBlockHtml = `
         <div class="lt-proc-sub-block">
-          <span class="lt-strip-label">다음 학기(${escapeHtml(nx)}) 담은 과목 (과목 고르기 탭과 공유)</span>
+          <span class="lt-strip-label">다음 학기(${escapeHtml(nx)}) 담은 과목 (과목 고르기와 공유)</span>
           <div class="lt-plan-chips">
             ${
               planList.length > 0
@@ -666,7 +652,7 @@ function renderInputPanel(ui, stepName, kind, D) {
         </div>
 
         <div class="lt-proc-sub-block">
-          <span class="lt-strip-label">${escapeHtml(nx)} 학교가 여는 과목 (바꿀 과목 찾기용 · 선택)</span>
+          <span class="lt-strip-label">${escapeHtml(nx)} 학교가 여는 과목 (선택)</span>
           <div class="lt-plan-chips">
             ${
               openList.length > 0
@@ -700,11 +686,7 @@ function renderInputPanel(ui, stepName, kind, D) {
       <section class="lt-proc-input-box" aria-label="${escapeHtml(stepName)} 성적 입력">
         <div class="lt-proc-input-head">
           <h2 class="lt-sub-title">${escapeHtml(stepName)} 입력 표</h2>
-          <button
-            type="button"
-            class="lt-action-btn lt-action-btn--save"
-            data-lt-proc-fin-add="${escapeHtml(term)}"
-          >+ 과목 추가</button>
+          <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-proc-fin-add="${escapeHtml(term)}">+ 과목 추가</button>
         </div>
         <div class="lt-tbl-wrap">
           <table class="lt-proc-table">
@@ -740,7 +722,6 @@ function renderInputPanel(ui, stepName, kind, D) {
       </section>`;
   }
 
-  // mock
   const mObj = proc.mock[stepName] || { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" };
   const selects = MOCK_FIELDS.map(({ key, label }) => {
     const val = mObj[key] ?? "";
@@ -770,6 +751,24 @@ function renderInputPanel(ui, stepName, kind, D) {
     </section>`;
 }
 
+export function renderProcessControlsHtml(ui) {
+  const proc = ui.proc;
+  const rec = buildProcessRec(ui);
+  const hasAnyProcessData =
+    proc.demo ||
+    Object.keys(rec.term).length > 0 ||
+    Object.keys(rec.mock).length > 0 ||
+    Object.keys(rec.left).length > 0 ||
+    ui.goals.length > 0;
+
+  return `
+    <div class="lt-ctrl-inline">
+      <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-proc-demo="true">예시 넣어 보기</button>
+      ${hasAnyProcessData ? `<button type="button" class="lt-action-btn" data-lt-proc-clear="true">모두 지우기</button>` : ""}
+    </div>
+  `;
+}
+
 export function renderProcessTab(ui, D) {
   const proc = ui.proc;
   const curIdx = Math.max(0, Math.min(STEP.length - 1, proc.stepIdx || 0));
@@ -779,24 +778,18 @@ export function renderProcessTab(ui, D) {
   const goalRows = ui.goals.map((g) => g.row);
   const cardData = card(stepName, rec, goalRows, D);
 
-  // 현재 시점까지 끝난 학기만 채점 (뒤 시점 성적이 앞 카드에 섞이지 않도록 차단)
   const scopedScoreRec = buildRecUpToStep(rec, curIdx);
   const scored = score(scopedScoreRec);
   const scoredOk = scored.filter((x) => x.ok).length;
-
-  const hasAnyProcessData =
-    proc.demo ||
-    Object.keys(rec.term).length > 0 ||
-    Object.keys(rec.mock).length > 0 ||
-    Object.keys(rec.left).length > 0 ||
-    ui.goals.length > 0;
 
   const hasJonghapGoal = goalRows.some((r) => r[1] === 1);
   const isPickStep = PICK_TIMING_STEPS.has(stepName);
   const dateText = MOCK_2027_DATES[stepName] || "학교 일정 확인";
 
-  // 13개 전구 타임라인 (고1: 4칸, 고2: 4칸, 고3: 5칸 — 동일 13열 그리드로 폭 정확 일치)
-  const bulbsHtml = STEP.map(([tName, tKind], idx) => {
+  // LAYOUT2.md: 390px 모바일에서 고1 제목 아래 고1 시점, 고2 아래 고2, 고3 아래 고3이 나오도록 DOM 순서를 묶고
+  // 데스크톱에서는 grid-row/grid-column 클래스(.lt-tl-c1..13)로 13열 1줄 정확 정렬
+  const renderStepBtn = (idx) => {
+    const [tName, tKind] = STEP[idx];
     const isNow = idx === curIdx;
     const isPast = idx < curIdx;
     const hasData = stepHasData(tName, tKind, rec);
@@ -821,7 +814,7 @@ export function renderProcessTab(ui, D) {
     return `
       <button
         type="button"
-        class="lt-tl-step ${stateCls}"
+        class="lt-tl-step lt-tl-c${idx + 1} ${stateCls}"
         data-lt-proc-step-idx="${idx}"
         aria-current="${isNow ? "step" : "false"}"
       >
@@ -831,7 +824,16 @@ export function renderProcessTab(ui, D) {
         ${shortDate}
         ${pickTag}
       </button>`;
-  }).join("");
+  };
+
+  const timelineItemsHtml = `
+    <div class="lt-tl-group lt-tl-group--g1">고1</div>
+    ${[0, 1, 2, 3].map(renderStepBtn).join("")}
+    <div class="lt-tl-group lt-tl-group--g2">고2</div>
+    ${[4, 5, 6, 7].map(renderStepBtn).join("")}
+    <div class="lt-tl-group lt-tl-group--g3">고3</div>
+    ${[8, 9, 10, 11, 12].map(renderStepBtn).join("")}
+  `;
 
   const todoHtml =
     cardData.todo.length > 0
@@ -846,55 +848,41 @@ export function renderProcessTab(ui, D) {
       : `<p class="lt-proc-muted">필요한 숫자가 모두 들어갔습니다.</p>`;
 
   return `
-    <div class="lt-process-view" id="lt-process-view">
+    <div class="lt-process-view lt-pane-shell" id="lt-process-view">
       ${
         proc.demo
-          ? `<div class="lt-demo-banner" role="status">
-              <span><strong>지어낸 예시입니다.</strong> 실제 학생의 성적이 아니며, 시점별 카드 확인용입니다.</span>
+          ? `<div class="lt-demo-banner lt-demo-banner--compact" role="status">
+              <span><strong>지어낸 예시입니다.</strong> 실제 학생의 성적이 아니며 시점별 카드 확인용입니다.</span>
               <button type="button" class="lt-text-btn" data-lt-proc-clear="true">모두 지우기</button>
             </div>`
           : ""
       }
 
-      <section class="lt-proc-top" aria-label="목표 전구와 예시">
-        <div class="lt-proc-top-actions">
-          <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-proc-demo="true">예시 넣어 보기</button>
-          ${hasAnyProcessData ? `<button type="button" class="lt-action-btn" data-lt-proc-clear="true">모두 지우기</button>` : ""}
-        </div>
-        <div class="lt-proc-top-goals">
-          <span class="lt-strip-label">목표 전구 (최대 3개 · 전구판·과목 고르기와 공유)</span>
-          ${renderGoalSlotsHtml(ui.goals, D)}
-        </div>
-      </section>
-
-      <section class="lt-timeline-wrap" aria-label="고1 첫 중간고사부터 원서까지 13시점">
+      <section class="lt-timeline-wrap lt-timeline-wrap--v2" aria-label="고1 첫 중간고사부터 원서까지 13시점">
         <div class="lt-timeline-grid">
-          <div class="lt-tl-group lt-tl-group--g1">고1</div>
-          <div class="lt-tl-group lt-tl-group--g2">고2</div>
-          <div class="lt-tl-group lt-tl-group--g3">고3</div>
           <div class="lt-tl-wire" aria-hidden="true"></div>
-          ${bulbsHtml}
+          ${timelineItemsHtml}
         </div>
       </section>
 
-      <section class="lt-decide-bar" aria-label="이때 정할 것">
+      <section class="lt-decide-bar lt-decide-bar--compact" aria-label="이때 정할 것">
         <div class="lt-decide-main">
           <span class="lt-decide-badge">이때 정할 것</span>
           <p class="lt-decide-text">${escapeHtml(STEP_DECIDE_TEXT[stepName] || "")}</p>
+          ${isPickStep ? `<span class="lt-decide-sub">${escapeHtml(PROCESS_PICK_DATE_NOTICE)}</span>` : ""}
         </div>
-        ${
-          isPickStep
-            ? `<p class="lt-decide-sub">${escapeHtml(PROCESS_PICK_DATE_NOTICE)}</p>`
-            : ""
-        }
       </section>
 
-      <div class="lt-proc-workspace">
-        <div class="lt-proc-left">
+      <div class="lt-proc-workspace lt-proc-workspace--v2">
+        <div class="lt-pane lt-proc-left">
+          <div class="lt-proc-goals-compact">
+            <span class="lt-strip-label">목표 전구 (최대 3개 · 전구판·과목 고르기와 공유)</span>
+            ${renderGoalSlotsHtml(ui.goals, D)}
+          </div>
           ${renderInputPanel(ui, stepName, kind, D)}
         </div>
 
-        <article class="lt-proc-card" id="lt-proc-card" aria-label="${escapeHtml(stepName)} 판단 카드">
+        <article class="lt-pane lt-proc-card" id="lt-proc-card" aria-label="${escapeHtml(stepName)} 판단 카드">
           <div class="lt-proc-card-head">
             <div>
               <p class="lt-proc-past-note">${escapeHtml(PROCESS_PAST_NOTICE)}</p>
@@ -935,6 +923,8 @@ export function renderProcessTab(ui, D) {
               : ""
           }
 
+          <p class="lt-proc-win-note">${escapeHtml(PROCESS_ESTIMATE_NOTICE)}${hasJonghapGoal ? ` · ${escapeHtml(PROCESS_JONGHAP_NOTICE)}` : ""}</p>
+
           <div class="lt-proc-card-foot">
             <button type="button" class="lt-action-btn lt-action-btn--save" data-lt-proc-copy="true">
               ${proc.copiedStep === stepName ? "복사했습니다 ✓" : "판단 기록 복사"}
@@ -942,12 +932,6 @@ export function renderProcessTab(ui, D) {
           </div>
         </article>
       </div>
-
-      <footer class="lt-bottom-bar" aria-label="판단 순서 안내">
-        <p class="lt-bottom-disc">${escapeHtml(PROCESS_ESTIMATE_NOTICE)}</p>
-        ${hasJonghapGoal ? `<p class="lt-bottom-advice">${escapeHtml(PROCESS_JONGHAP_NOTICE)}</p>` : ""}
-        <p class="lt-bottom-src">이름·학교·석차는 복사나 저장에 들어가지 않습니다. · WONSUMMER STUDIO</p>
-      </footer>
     </div>
   `;
 }

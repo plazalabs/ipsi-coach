@@ -140,7 +140,6 @@ export function renderConverterResultSection(state) {
         <div class="conv-result-hero">
           <div class="conv-badge-row">
             <span class="tier-badge badge-below_near">${escapeHtml(res.officialNotice)}</span>
-            <span class="elig-pill">모델 ${escapeHtml(res.modelVersion)}</span>
             <span class="elig-pill">입력 척도: ${escapeHtml(res.inputScale)}</span>
           </div>
           <div class="source-caption mt-8">분포 가정 추정 — 5등급제 평균 ${res.inputGrade5.toFixed(2)}등급 참고 폭</div>
@@ -174,7 +173,6 @@ export function renderConverterResultSection(state) {
         <div class="conv-result-hero">
           <div class="conv-badge-row">
             <span class="tier-badge badge-below_near">${escapeHtml(res.officialNotice)}</span>
-            <span class="elig-pill">모델 ${escapeHtml(res.modelVersion)}</span>
             <span class="elig-pill">입력 척도: ${escapeHtml(res.inputScale)}</span>
           </div>
           <div class="source-caption mt-8">분포 가정 추정 — 9등급제 평균 ${res.inputGrade9.toFixed(2)}등급 참고 폭</div>
