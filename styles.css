@@ -18721,3 +18721,28 @@ html:has(body.is-v2-view) {
 .lt-jonghap-inline[hidden] {
   display: none;
 }
+
+@media print {
+  html.is-v2-html:has(#v2-report-root),
+  html.is-v2-html:has(#lt-print-sheet),
+  body.is-v2-view:has(#lt-print-sheet),
+  body.is-v2-view:has(#lt-print-sheet) #app-shell,
+  body.is-v2-view:has(#lt-print-sheet) #app-main {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body.is-v2-view:has(#lt-print-sheet) #v2-header,
+  body.is-v2-view:has(#lt-print-sheet) #v2-mobile-tabbar,
+  body.is-v2-view:has(#lt-print-sheet) .v2-footer-strip,
+  body.is-v2-view .lt-tab-panel:has(#lt-print-sheet) > :not(#lt-print-sheet),
+  body.is-v2-view #app-main :has(#lt-print-sheet) > :not(:has(#lt-print-sheet)):not(#lt-print-sheet) {
+    display: none !important;
+  }
+
+  .v2-find-tbody {
+    max-height: 220mm !important;
+    overflow: hidden !important;
+  }
+}
