@@ -102,6 +102,7 @@ export const store = {
   // 6) 대학 찾기(#find) UI 상태
   findKind: "gyogwa", // "gyogwa" | "jonghap" | "nonsul" | "jeongsi"
   findQuery: "",
+  findKindAuto: false, // 검색 결과가 있는 전형으로 자동 전환된 상태인지
   findAskBase: "5",
   findRegions: new Set(),
   findSortKey: "gap", // "gap" | "cut" | "univ" | "quota" | "comp"
@@ -138,6 +139,50 @@ export function ensureStoreInitialized(D) {
     if (idx >= 0) store.taken.add(idx);
   }
   store.initialized = true;
+  restorePendingPicks(D);
+}
+
+// 기억해 둔 목표·담은 학과의 열쇠말을 지금 자료의 줄로 되돌린다 (자료에서 사라진 줄은 버린다)
+let pendingPicks = null;
+function restorePendingPicks(D) {
+  if (!pendingPicks) return;
+  const { goals, consults } = pendingPicks;
+  pendingPicks = null;
+  const want = new Set([...goals, ...consults.filter((c) => typeof c === "string").map((c) => c.replace(/^lamp\|/, ""))]);
+  const byKey = new Map();
+  for (const r of D.row) {
+    const k = getRowGoalKey(r);
+    if (want.has(k)) byKey.set(k, r);
+  }
+  if (store.goals.length === 0) {
+    store.goals = goals.filter((k) => byKey.has(k)).slice(0, 3).map((k) => ({ key: k, tileKey: getRowTileKey(byKey.get(k)), row: byKey.get(k) }));
+  }
+  if (store.consults.length === 0) {
+    store.consults = consults
+      .map((c) => {
+        if (typeof c === "string") {
+          const row = byKey.get(c.replace(/^lamp\|/, ""));
+          return row ? { key: c, kind: "lamp", row } : null;
+        }
+        return c && typeof c.key === "string" && c.nonsulRow && typeof c.nonsulRow === "object" ? { key: c.key, kind: "nonsul", nonsulRow: c.nonsulRow } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 6);
+  }
+}
+
+const REMEMBER_TERMS = ["1-1", "1-2", "2-1", "2-2", "3-1"];
+function cleanRememberedRows(v) {
+  const out = {};
+  if (!v || typeof v !== "object") return out;
+  for (const t of REMEMBER_TERMS) {
+    if (!Array.isArray(v[t])) continue;
+    out[t] = v[t]
+      .filter((x) => x && typeof x === "object")
+      .slice(0, 40)
+      .map((x) => Object.fromEntries(["name", "rank", "tie", "n", "g", "c"].map((k) => [k, x[k] == null ? "" : String(x[k]).slice(0, 40)])));
+  }
+  return out;
 }
 
 export function getRowGoalKey(r) {
@@ -379,6 +424,8 @@ export function saveRememberedStateIfEnabled() {
       midRows: store.proc.midRows,
       termPlan: store.termPlan,
       chooseCustomGrade1: store.chooseCustomGrade1,
+      goals: store.goals.map((g) => g.key),
+      consults: store.consults.map((c) => (c.kind === "nonsul" ? { key: c.key, nonsulRow: c.nonsulRow } : c.key)),
     };
     window.localStorage.setItem(REMEMBER_STORAGE_KEY, JSON.stringify(snap));
   } catch {
@@ -426,8 +473,12 @@ export function loadRememberedStateIfPresent() {
       }
     }
     if (typeof snap.engUnivId === "string") store.engUnivId = snap.engUnivId;
-    if (snap.finRows && typeof snap.finRows === "object") store.proc.finRows = snap.finRows;
-    if (snap.midRows && typeof snap.midRows === "object") store.proc.midRows = snap.midRows;
+    store.proc.finRows = cleanRememberedRows(snap.finRows);
+    store.proc.midRows = cleanRememberedRows(snap.midRows);
+    pendingPicks = {
+      goals: Array.isArray(snap.goals) ? snap.goals.filter((k) => typeof k === "string") : [],
+      consults: Array.isArray(snap.consults) ? snap.consults : [],
+    };
     if (snap.termPlan && typeof snap.termPlan === "object") {
       store.termPlan = {
         "2-1": Array.isArray(snap.termPlan["2-1"]) ? snap.termPlan["2-1"] : [],

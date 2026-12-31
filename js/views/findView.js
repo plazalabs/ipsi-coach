@@ -11,6 +11,7 @@ import { to5, to9, lampRow, advice, QUAL, FIELD } from "../core/lampTree.js";
 import { gap } from "../core/myScore.js";
 import { readAsk } from "../core/lampAsk.js";
 import {
+  canonicalizeDeptName,
   tokenizeQuery,
   expandTargetSearchBlob,
   matchIndexedBlob,
@@ -269,8 +270,53 @@ function matchesFieldFilter(filterVal, dept) {
   return true;
 }
 
-function computeFilteredItems(data) {
-  const kindId = store.findKind || "gyogwa";
+// 2027 요강에는 있는데 작년 합격선 자료가 한 줄도 없는 학과를 찾는다 (물어보기와 대학 찾기가 함께 쓴다)
+const normDeptKey = (d) => String(canonicalizeDeptName(d) || d || "").normalize("NFC").replace(/[\s・·ㆍ.,()/&-]/g, "").toLowerCase();
+const NO_CUT_CACHE = { idx: null, tree: null, list: [] };
+export function findNoCutMajors(rawQuery, data, limit = 6) {
+  const idx = data?.officialRequirements2027Index;
+  const D = data?.lampTree;
+  const q = String(rawQuery || "")
+    .replace(/[59]\s*등급제/g, " ")
+    .replace(/(^|[^\d.])\d+(?:\.\d+)?(?![\d.])/g, "$1 ")
+    .replace(/등급제|등급|내신|백분위|수시|정시|교과|종합|학종/g, " ")
+    .trim();
+  if (!idx || !D || !q) return [];
+  if (NO_CUT_CACHE.idx !== idx || NO_CUT_CACHE.tree !== D) {
+    // 캠퍼스 번호가 자료마다 달라 대학 이름(괄호 앞)과 학과 이름으로 맞춘다. 있는 학과를 '없다'고 적지 않기 위해서다
+    const baseU = (n) => String(n || "").replace(/\s*\(.*$/, "").replace(/대학교$/, "대").replace(/여자대$/, "여대").replace(/교육대$/, "교대").replace(/^국립/, "");
+    const have = new Set(D.row.map((r) => `${baseU(D.univ[r[0]][0])}||${normDeptKey(r[3])}`));
+    NO_CUT_CACHE.idx = idx;
+    NO_CUT_CACHE.tree = D;
+    NO_CUT_CACHE.list = buildTargetCatalog(data).filter((c) => c.official2027Total > 0 && !have.has(`${baseU(c.univName)}||${normDeptKey(c.dept)}`));
+  }
+  return searchTargetCatalog(NO_CUT_CACHE.list, q, limit);
+}
+
+// 같은 검색어로 교과·종합·정시에 몇 줄이 있는지 센다 (지금 전형이 0줄일 때 안내와 자동 전환에 쓴다)
+function countLampKinds(data) {
+  return KIND_TABS.filter((t) => t.lampKind != null).map((t) => {
+    const r = computeFilteredItems(data, t.id);
+    return { id: t.id, label: t.label, total: r.items.length, hidden: r.hiddenQualCount };
+  });
+}
+
+// 검색어에 맞는 전형을 고른다. 검색어에 전형(종합·정시·백분위)이 적혀 있으면 그 전형, 아니면 결과가 있는 첫 전형
+function pickKindForQuery(data) {
+  const q = String(store.findQuery || "").trim();
+  if (!q && store.findKindAuto && store.findKind !== "gyogwa") return "gyogwa";
+  if (!q || !data?.lampTree || store.findKind === "nonsul") return null;
+  const parsed = readAsk(q, data?.universities || [], store.findAskBase || "5");
+  const said = parsed.kindSaid ? KIND_TABS.find((t) => t.lampKind === parsed.kind)?.id : null;
+  if (said) return said === store.findKind ? null : said;
+  const counts = countLampKinds(data);
+  if (!store.findKindAuto && counts.find((c) => c.id === (store.findKind || "gyogwa"))?.total) return null;
+  const best = counts.find((c) => c.total > 0)?.id || null;
+  return best === store.findKind ? null : best;
+}
+
+function computeFilteredItems(data, kindOverride = null) {
+  const kindId = kindOverride || store.findKind || "gyogwa";
   const rawQuery = String(store.findQuery || "").trim();
   const parsed = rawQuery
     ? readAsk(rawQuery, data?.universities || [], store.findAskBase || "5")
@@ -480,7 +526,8 @@ function renderDesktopRowHtml(item, selectedKey, D) {
     ? `백분위 ${fmtPct(r[6])}`
     : `5등급제 ${gInfo.cut5.toFixed(2)} (9등급제 ${fmt9(r[6])})`;
   const diffStr = fmtSigned(gInfo.d, isJeongsi);
-  const gapLabel = diffStr ? `${gInfo.word} ${diffStr}` : gInfo.word;
+  const shortWord = String(gInfo.word || "").replace("작년 선 ", ""); // 표 머리글이 "내 성적과 차이"라 짧게 적어 숫자가 잘리지 않게 한다
+  const gapLabel = diffStr ? `${shortWord} ${diffStr}` : shortWord;
   const stCls = gInfo.st === "on" ? "is-on" : gInfo.st === "near" ? "is-near" : gInfo.st === "off" ? "is-off" : "is-q";
   const rowTone = gInfo.st === "on" ? " is-row-on" : gInfo.st === "near" ? " is-row-near" : "";
   const trackLabel = isJeongsi && r[10] ? `${item.entry.trackName} · ${r[10]}` : item.entry.trackName;
@@ -1429,11 +1476,21 @@ export function mountFindView(container, data, callbacks = {}) {
     const selKey = getSelectedItem()?.key || "";
 
     if (total === 0) {
+      const others = String(store.findQuery || "").trim()
+        ? countLampKinds(data).filter((c) => c.id !== store.findKind && c.total > 0)
+        : [];
       tbodyEl.innerHTML = `<div class="v2-find-empty"><p>${
         store.findKind === "nonsul" && data?.nonsulStatus === "loading"
           ? "논술 자료를 불러오고 있습니다…"
-          : "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요."
-      }</p></div>`;
+          : others.length > 0
+            ? "이 전형에는 작년 합격선 자료가 없습니다. 다른 전형에는 있습니다."
+            : "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요."
+      }</p>${others
+        .map(
+          (c) =>
+            `<button type="button" class="lt-action-btn" data-v2-find-kind="${escapeHtml(c.id)}">${escapeHtml(c.label)} ${c.total.toLocaleString()}줄 보기</button>`
+        )
+        .join(" ")}</div>`;
       lastRange = { start: 0, end: 0, total: 0, sel: selKey };
       return;
     }
@@ -1480,12 +1537,6 @@ export function mountFindView(container, data, callbacks = {}) {
   const parsedBarEl = root.querySelector("#v2-find-parsed-bar");
   const qualBarEl = root.querySelector("#v2-find-qual-bar");
   const extraEl = root.querySelector("#v2-find-extra");
-  let cachedCat = null;
-  const getCatalog = () => {
-    if (!data?.officialRequirements2027Index) return [];
-    if (!cachedCat) cachedCat = buildTargetCatalog(data);
-    return cachedCat;
-  };
 
   const renderParsedAndQualAndExtra = () => {
     if (parsedBarEl) {
@@ -1560,16 +1611,14 @@ export function mountFindView(container, data, callbacks = {}) {
         extraEl.innerHTML = "";
         return;
       }
-      const catalog = getCatalog();
-      const hits = catalog.length > 0 ? searchTargetCatalog(cleanQ, catalog, 20) : [];
-      const noCut = hits.filter((m) => !m.hasCutoffs).slice(0, 6);
+      const noCut = findNoCutMajors(store.findQuery, data, 6);
       const qLow = cleanQ.toLowerCase().replace(/\s+/g, "");
       const noDataUnivs = (data?.universities || [])
         .filter((u) => {
           if (u.hasSusiData || u.hasJeongsiData) return false;
           const n1 = u.name.toLowerCase();
           const n2 = n1.replace(/대학교$/g, "대");
-          return n1.includes(qLow) || n2.includes(qLow) || qLow.includes(n2);
+          return n1.startsWith(qLow) || n2.startsWith(qLow) || qLow.startsWith(n2);
         })
         .slice(0, 4);
 
@@ -1587,7 +1636,7 @@ export function mountFindView(container, data, callbacks = {}) {
                      .map(
                        (m) => `
                      <li class="v2-ask-extra-row">
-                       <span><strong>${escapeHtml(m.univName)} ${escapeHtml(m.dept)}</strong> · 합격선 자료 없음, 2027 요강 있음</span>
+                       <span><strong>${escapeHtml(m.univName)} ${escapeHtml(m.dept)}</strong> · 이 이름으로는 작년 합격선이 없습니다</span>
                        <button type="button" class="lt-action-btn" data-v2-find-reqonly-uid="${escapeHtml(m.univId)}" data-v2-find-reqonly-dept="${escapeHtml(m.dept)}" data-v2-find-reqonly-univ="${escapeHtml(m.univName)}">요강 보기</button>
                      </li>`
                      )
@@ -1674,7 +1723,25 @@ export function mountFindView(container, data, callbacks = {}) {
     renderDetail();
   };
 
-  // 초기 렌더
+  const applyKind = (nextKind, auto = false) => {
+    store.findKind = nextKind;
+    store.findKindAuto = auto;
+    store.findSortKey = nextKind === "nonsul" ? "comp" : "gap";
+    store.findSortDir = "asc";
+    store.findSelectedKey = null;
+    store.findMobileDetailOpen = false;
+    store.findRecChoice = null;
+    root.querySelectorAll("[data-v2-find-kind][aria-pressed]").forEach((b) => {
+      const act = b.getAttribute("data-v2-find-kind") === nextKind;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-pressed", act ? "true" : "false");
+    });
+    syncAdvHeader();
+  };
+
+  // 초기 렌더 (바로 가는 주소로 들어온 검색어도 결과가 있는 전형으로 연다)
+  const initialKind = pickKindForQuery(data);
+  if (initialKind) applyKind(initialKind, true);
   recomputeAndRender(false);
 
   if (rightEl) mountFindDetailEvents(rightEl, data, () => renderDetail(true), callbacks);
@@ -1732,6 +1799,8 @@ export function mountFindView(container, data, callbacks = {}) {
   qInput?.addEventListener("input", () => {
     store.findQuery = qInput.value;
     qClear?.classList.toggle("is-hidden", !store.findQuery);
+    const autoKind = pickKindForQuery(data);
+    if (autoKind) applyKind(autoKind, true);
     recomputeAndRender(true);
   });
 
@@ -1900,18 +1969,7 @@ export function mountFindView(container, data, callbacks = {}) {
     if (btn.hasAttribute("data-v2-find-kind")) {
       const nextKind = btn.getAttribute("data-v2-find-kind") || "gyogwa";
       if (store.findKind !== nextKind) {
-        store.findKind = nextKind;
-        store.findSortKey = nextKind === "nonsul" ? "comp" : "gap";
-        store.findSortDir = "asc";
-        store.findSelectedKey = null;
-        store.findMobileDetailOpen = false;
-        store.findRecChoice = null;
-        root.querySelectorAll("[data-v2-find-kind]").forEach((b) => {
-          const act = b.getAttribute("data-v2-find-kind") === nextKind;
-          b.classList.toggle("is-active", act);
-          b.setAttribute("aria-pressed", act ? "true" : "false");
-        });
-        syncAdvHeader();
+        applyKind(nextKind);
         recomputeAndRender(true);
       }
       return;
@@ -2160,7 +2218,7 @@ export function mountFindDetailEvents(panelEl, data, rerenderDetail, callbacks =
       const dept = btn.getAttribute("data-dept") || "";
       const univ = btn.getAttribute("data-univ") || "";
       const effG5 = getEffectiveG5();
-      const studentInput = effG5 != null ? { scale: "5", gpa: effG5, pct: store.pct } : { scale: null, gpa: null, pct: store.pct };
+      const studentInput = effG5 != null ? { scale: "5", gpa: effG5, pct: store.pct } : { scale: "5", gpa: null, pct: store.pct };
       const comp = computeAdmissionMetrics({ univId: uid, dept }, studentInput, data);
       if (btn.hasAttribute("data-v2-detail-ai-copy")) {
         const prompt = buildExternalAiPrompt(comp);

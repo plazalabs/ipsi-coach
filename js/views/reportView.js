@@ -11,8 +11,6 @@ import { gap } from "../core/myScore.js";
 import { getKstDateParts } from "../core/calendar.js";
 import { getComparisonCsvFilename } from "../core/compare.js";
 import { buildShareLink, SHARE_PRIVACY_WARNING } from "../core/shareCodec.js";
-import { computeAdmissionMetrics, buildExternalAiPrompt } from "../core/aiJudge.js";
-import { buildUnivIdMap, resolveLampUnivId } from "./findView.js";
 import { buildProcessRec, stepHasData } from "./lampProcessSection.js";
 import {
   store,
@@ -312,45 +310,17 @@ function buildReportJsonPayload(D) {
   };
 }
 
-function buildReportAiPrompt(D, data) {
-  const firstLamp = store.consults.find((c) => c.kind !== "nonsul" && c.row);
-  if (firstLamp && D) {
-    const r = firstLamp.row;
-    const isJeongsi = r[1] === 2;
-    const g5 = getEffectiveG5();
-    const score = isJeongsi ? store.pct : g5;
-    const univIdMap = buildUnivIdMap(data);
-    const uid = resolveLampUnivId(D.univ[r[0]]?.[0] || "", univIdMap);
-    const rowObj = {
-      id: firstLamp.key,
-      univId: uid || "",
-      univName: fmtUnivCampus(r, D),
-      dept: r[3],
-      admissionName: D.track[r[2]]?.[0] || "",
-      admissionType: r[1] === 0 ? "교과" : r[1] === 1 ? "종합" : "정시",
-      cut70: r[6],
-      cut50: r[5] || null,
-      quota: r[4] || null,
-      suneungMin: fmtMinText(r, D),
-      year: 2026,
-      source: D.src?.[r[13]] || "",
-    };
-    const metrics = computeAdmissionMetrics({
-      category: isJeongsi ? "jeongsi" : "susi",
-      row: rowObj,
-      studentScore: score,
-      scoreScale: isJeongsi ? "pct" : "5grade",
-      cutoffScale: isJeongsi ? "pct" : "9grade",
-      historyRows: [rowObj],
-      data,
-      student: { g5, pct: store.pct, sn: getValidSnFromStore() },
-    });
-    const basePrompt = buildExternalAiPrompt(metrics, { studentNote: "" });
-    if (store.consults.length <= 1) return basePrompt;
-    return `${basePrompt}\n\n[함께 비교 중인 전체 목록 (${store.consults.length}곳)]\n${buildCopyText(D)}`;
-  }
+function buildReportAiPrompt(D) {
   return [
-    "아래는 학생의 현재 기록과 비교 목록입니다. 합격 여부를 단정하지 말고, 모집요강에서 추가로 확인할 항목과 준비 순서를 정리해 주세요.",
+    "당신은 한국 대학입시 자료를 정리하는 보조자입니다. 아래 상담 요약에 있는 사실과 숫자만 근거로 정리해 주세요.",
+    "",
+    "[꼭 지킬 것]",
+    "1. 아래에 없는 숫자(합격선, 모집인원, 환산점수)를 지어내지 마세요. 모르면 '요강 확인'이라고 적어 주세요.",
+    "2. 합격 여부나 가능성을 단정하지 마세요. 작년 선은 2026학년도 참고 숫자입니다.",
+    "3. 등급은 5등급제와 9등급제를 나란히 적어 주세요.",
+    "",
+    "[부탁할 일]",
+    "담은 학과마다 모집요강에서 더 확인할 항목과, 지금부터 준비할 순서를 쉬운 말로 정리해 주세요.",
     "",
     buildCopyText(D),
   ].join("\n");
@@ -757,7 +727,7 @@ export function mountReportView(container, data, callbacks = {}) {
     }
 
     if (btn.hasAttribute("data-v2-report-ai-copy")) {
-      const prompt = buildReportAiPrompt(D, data);
+      const prompt = buildReportAiPrompt(D);
       copyWithFallback(prompt, btn, "AI에 붙일 글 복사", "AI 글 복사됨");
       return;
     }

@@ -26,7 +26,7 @@ import { renderCalendarView } from "./views/calendarView.js";
 import { renderAskView, mountAskView } from "./views/askView.js";
 import { renderLampTreeView, mountLampTreeView } from "./views/lampTreeView.js";
 import { renderMyScoreView, mountMyScoreView } from "./views/myScoreView.js";
-import { renderFindView, mountFindView } from "./views/findView.js";
+import { renderFindView, mountFindView, buildUnivIdMap, resolveLampUnivId } from "./views/findView.js";
 import { renderReportView, mountReportView } from "./views/reportView.js";
 import { updateScoreStripDom, renderSourceModalBodyHtml } from "./views/v2Shell.js";
 import { decodeShareFragment } from "./core/shareCodec.js";
@@ -221,11 +221,39 @@ function applyDecodedShareToStore(decoded) {
   }
   const msgParts = [];
   if (store.consults.length > 0) msgParts.push(`담은 학과 ${store.consults.length}곳`);
-  if (decoded.legacyIds.length > 0 && store.consults.length === 0) msgParts.push(`옛 공유 ID ${decoded.legacyIds.length}건 확인`);
+  if (decoded.legacyIds.length > 0 && store.consults.length === 0) {
+    msgParts.push("옛 링크의 학과를 찾는 중");
+    restoreLegacyShareIds(decoded.legacyIds, decoded.containsScores);
+  }
   if (decoded.containsScores) msgParts.push("공유 링크에 포함된 성적 반영");
   else msgParts.push("성적은 빠져 있음");
   store.reportShareNotice = `공유 링크를 열었습니다 (${msgParts.join(" · ")}).`;
   return applied > 0 || decoded.hasData;
+}
+
+// 옛 공유 링크(#share=v=2&ids=...)의 번호를 옛 입결 줄에서 찾아 지금 자료의 줄로 잇는다
+async function restoreLegacyShareIds(ids, withScores) {
+  const tail = withScores ? "공유 링크에 포함된 성적 반영" : "성적은 빠져 있음";
+  try {
+    if (!chunkLoader || !data.lampTree) throw new Error("not ready");
+    await Promise.all([chunkLoader.ensureSusiType("교과"), chunkLoader.ensureSusiType("학종"), chunkLoader.ensureJeongsi()]);
+    const D = data.lampTree;
+    const want = new Set(ids);
+    const olds = [...(data.susi || []), ...(data.jeongsi || [])].filter((x) => x && want.has(x.id));
+    const idMap = buildUnivIdMap(data.universities);
+    const found = [];
+    for (const o of olds) {
+      const r = D.row.find(
+        (x) => x[3] === o.dept && D.track[x[2]][0] === o.admissionName && resolveLampUnivId(D.univ[x[0]][0], x[9], idMap) === o.univId
+      );
+      if (r) found.push({ key: `lamp|${getRowGoalKey(r)}`, kind: "lamp", row: r });
+    }
+    if (store.consults.length === 0) store.consults = found.slice(0, 6);
+    store.reportShareNotice = `공유 링크를 열었습니다 (옛 링크의 학과 ${ids.length}곳 중 ${found.length}곳을 담음 · ${tail}).`;
+  } catch {
+    store.reportShareNotice = `공유 링크를 열었지만 옛 링크의 학과는 찾지 못했습니다 (${tail}).`;
+  }
+  if (state.view === "report") render({ focusHeading: false });
 }
 
 function applyLegacyTargetToFindQuery(target, query, findKind) {

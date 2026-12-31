@@ -7,11 +7,10 @@
 
 import { escapeHtml } from "../icons.js";
 import { GLOSSARY } from "../core/glossary.js";
-import { to5, to9 } from "../core/lampTree.js";
+import { to5, to9, FIELD } from "../core/lampTree.js";
 import { ask } from "../core/lampAsk.js";
 import { YEARS, BANDS, FIELDS, guide } from "../core/lampGuide.js";
 import { expandTargetSearchBlob, matchIndexedBlob } from "../core/search.js";
-import { buildTargetCatalog, searchTargetCatalog } from "../core/bottomup.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import {
   store,
@@ -25,6 +24,7 @@ import {
   saveRememberedStateIfEnabled,
 } from "../core/lampStore.js";
 import {
+  findNoCutMajors,
   buildUnivIdMap,
   resolveLampUnivId,
   renderDetailBodyHtml,
@@ -34,6 +34,8 @@ import {
 import { renderV2FooterStrip, updateScoreStripDom } from "./v2Shell.js";
 
 const KIND_LABELS = { 0: "교과", 1: "종합", 2: "정시" };
+// 인문·상경 낱말에 걸리지만 이과 과목을 찾는 학과 (lampGuide.js 와 같은 기준)
+const FIELD_MIXED_RE = /수학|과학|물리|화학|생물|생명|지구|환경|컴퓨터|기술|간호|보건/;
 const QUAL_NAMES = {
   1: "농어촌",
   2: "특성화고",
@@ -54,8 +56,6 @@ const GLOSSARY_TERMS = [
 
 let cachedMatchFor = null;
 let cachedMatchFn = null;
-let cachedCatalogFor = null;
-let cachedCatalog = null;
 
 function getAskMatchFn(data) {
   const D = data?.lampTree;
@@ -71,19 +71,19 @@ function getAskMatchFn(data) {
       v = { id, b: expandTargetSearchBlob(n + " " + (r[9] || "") + " " + r[3], id) };
       cache.set(r, v);
     }
-    return (!u || u.has(v.id)) && (!t.length || matchIndexedBlob(v.b, t));
+    if (u && !u.has(v.id)) return false;
+    // "공학 2.5"처럼 끌리는 쪽을 적으면 학과 이름 글자가 아니라 길잡이와 같은 계열 기준으로 찾는다
+    const fields = t.filter((x) => FIELD[x.raw]);
+    if (fields.length > 0) {
+      if (!fields.every((x) => FIELD[x.raw].test(r[3]) && !((x.raw === "인문" || x.raw === "상경") && FIELD_MIXED_RE.test(r[3])))) return false;
+      const rest = t.filter((x) => !FIELD[x.raw]);
+      return rest.length === 0 || matchIndexedBlob(v.b, rest);
+    }
+    return !t.length || matchIndexedBlob(v.b, t);
   };
   cachedMatchFor = D;
   cachedMatchFn = fn;
   return fn;
-}
-
-function getTargetCatalogCached(data) {
-  if (!data?.officialRequirements2027Index) return [];
-  if (cachedCatalogFor === data.officialRequirements2027Index && cachedCatalog) return cachedCatalog;
-  cachedCatalog = buildTargetCatalog(data);
-  cachedCatalogFor = data.officialRequirements2027Index;
-  return cachedCatalog;
 }
 
 function annotateGlossaryHtml(rawText) {
@@ -179,25 +179,7 @@ function findNoCutoff2027AndUnivs(query, res, data) {
     .trim();
   if (!cleanQ) return { noCutMajors: [], noDataUnivs: [] };
 
-  const catalog = getTargetCatalogCached(data);
-  const searched = catalog.length > 0 ? searchTargetCatalog(cleanQ, catalog, 24) : [];
-  const existingKeys = new Set();
-  const D = data?.lampTree;
-  if (D && res) {
-    for (const item of [...(res.top || []), ...(res.rest || [])]) {
-      const uName = D.univ[item.row[0]][0];
-      existingKeys.add(`${uName}||${item.row[3]}`);
-    }
-  }
-
-  const noCutMajors = [];
-  for (const c of searched) {
-    if (c.hasCutoffs) continue;
-    const shortU = String(c.univName || "").replace(/대학교$/g, "대");
-    if (existingKeys.has(`${shortU}||${c.dept}`)) continue;
-    noCutMajors.push(c);
-    if (noCutMajors.length >= 6) break;
-  }
+  const noCutMajors = findNoCutMajors(query, data, 6);
 
   const noDataUnivs = [];
   const U = data?.universities || [];
@@ -206,7 +188,7 @@ function findNoCutoff2027AndUnivs(query, res, data) {
     if (u.hasSusiData || u.hasJeongsiData) continue;
     const n1 = u.name.toLowerCase();
     const n2 = n1.replace(/대학교$/g, "대");
-    if (n1.includes(qNorm) || n2.includes(qNorm) || qNorm.includes(n2)) {
+    if (n1.startsWith(qNorm) || n2.startsWith(qNorm) || qNorm.startsWith(n2)) {
       noDataUnivs.push(u);
       if (noDataUnivs.length >= 4) break;
     }
@@ -455,7 +437,7 @@ function renderSearchResultPane(data) {
                   const rKey = `req2027|${m.univId}|${m.dept}`;
                   return `
                   <li class="v2-ask-extra-row">
-                    <span><strong>${escapeHtml(m.univName)} ${escapeHtml(m.dept)}</strong> · 합격선 자료 없음, 2027 요강 있음</span>
+                    <span><strong>${escapeHtml(m.univName)} ${escapeHtml(m.dept)}</strong> · 이 이름으로는 작년 합격선이 없습니다</span>
                     <button type="button" class="lt-action-btn" data-ask-detail="${escapeHtml(rKey)}">요강 보기</button>
                   </li>`;
                 })
@@ -633,7 +615,8 @@ function buildParentSummaryText(g, D) {
     const rangeTxt = g.pos.exact
       ? `5등급제 ${g.pos.lo.toFixed(2)} (9등급제 약 ${g.pos.lo9.toFixed(2)})`
       : `5등급제 ${g.pos.lo.toFixed(2)}~${g.pos.hi.toFixed(2)} (9등급제 약 ${g.pos.lo9.toFixed(2)}~${g.pos.hi9.toFixed(2)})`;
-    lines.push(`지금 위치: ${rangeTxt} · 교과 70%선 안쪽 대학 ${g.pos.openHi.on}~${g.pos.openLo.on}곳 / ${g.pos.openLo.all}곳`);
+    const cntTxt = g.pos.openHi.on === g.pos.openLo.on ? `${g.pos.openLo.on}곳` : `${g.pos.openHi.on}곳에서 ${g.pos.openLo.on}곳`;
+    lines.push(`지금 위치: ${rangeTxt}. 내신으로 뽑는 전형에서 작년 합격선(70%선) 안쪽 학과가 있는 대학은 ${g.pos.openLo.all}곳 중 ${cntTxt}입니다.`);
   } else {
     lines.push("지금 위치: 성적표에서 과목별 석차와 수강자 수를 먼저 확인합니다.");
   }

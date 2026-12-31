@@ -471,14 +471,14 @@ function renderControlsBar(D) {
           <div class="lt-sim-body">
             <div class="lt-sim-head">
               <strong>정시 문항 올려 보기 (가상 어림)</strong>
-              <span class="lt-sim-result">백분위 ${sim.currentPct.toFixed(1)} → <strong>${sim.upgradedPct.toFixed(1)}</strong> (+${sim.gainPct.toFixed(1)}%p) · 새로 켜지는 대학 <strong>+${diffOn}곳</strong> (켜짐 ${simOn}곳)</span>
+              <span class="lt-sim-result">백분위 ${sim.currentPct.toFixed(1)} → <strong>${sim.upgradedPct.toFixed(1)}</strong> (+${sim.gainPct.toFixed(1)}%p) · 새로 켜지는 학과 <strong>+${diffOn}곳</strong> (켜진 학과 ${simOn}곳)</span>
               <button type="button" class="lt-text-btn" data-lt-sim-reset="true">초기화</button>
             </div>
             <div class="lt-sim-rows">
               <div class="lt-sim-row"><span class="lt-strip-label">국어 더 맞히기</span><div class="lt-chip-row">${qOpts("ltSimQKor", store.ltSimQKor)}</div></div>
               <div class="lt-sim-row"><span class="lt-strip-label">수학 더 맞히기</span><div class="lt-chip-row">${qOpts("ltSimQMath", store.ltSimQMath)}</div></div>
             </div>
-            <p class="v2-card-sub">${escapeHtml(sim.disclaimer)}</p>
+            <p class="v2-card-sub">${store.pct == null ? "아직 백분위를 넣지 않아 처음 값으로 계산했습니다. " : ""}${escapeHtml(sim.disclaimer)}</p>
           </div>`;
       } else {
         const curG5 = getLampG5();
@@ -501,7 +501,7 @@ function renderControlsBar(D) {
           <div class="lt-sim-body">
             <div class="lt-sim-head">
               <strong>수시 과목별 올려 보기 (가상 어림)</strong>
-              <span class="lt-sim-result">5등급제 ${sim.currentGpa.toFixed(2)}(9등급제 약 ${to9(sim.currentGpa).toFixed(2)}) → <strong>5등급제 ${sim.upgradedGpa.toFixed(2)}</strong>(9등급제 약 ${to9(sim.upgradedGpa).toFixed(2)}) · 새로 켜지는 대학 <strong>+${diffOn}곳</strong> (켜짐 ${simOn}곳)</span>
+              <span class="lt-sim-result">5등급제 ${sim.currentGpa.toFixed(2)}(9등급제 약 ${to9(sim.currentGpa).toFixed(2)}) → <strong>5등급제 ${sim.upgradedGpa.toFixed(2)}</strong>(9등급제 약 ${to9(sim.upgradedGpa).toFixed(2)}) · 새로 켜지는 학과 <strong>+${diffOn}곳</strong> (켜진 학과 ${simOn}곳)</span>
               <button type="button" class="lt-text-btn" data-lt-sim-reset="true">초기화</button>
             </div>
             <div class="lt-sim-rows">
@@ -509,7 +509,7 @@ function renderControlsBar(D) {
               <div class="lt-sim-row"><span class="lt-strip-label">수학 올리기</span><div class="lt-chip-row">${sOpts("ltSimMath", store.ltSimMath)}</div></div>
               <div class="lt-sim-row"><span class="lt-strip-label">영어 올리기</span><div class="lt-chip-row">${sOpts("ltSimEng", store.ltSimEng)}</div></div>
             </div>
-            <p class="v2-card-sub">${escapeHtml(sim.disclaimer)}</p>
+            <p class="v2-card-sub">${getEffectiveG5() == null ? "아직 성적을 넣지 않아 5등급제 2.50(9등급제 약 4.11)으로 계산했습니다. " : ""}${escapeHtml(sim.disclaimer)}</p>
           </div>`;
       }
     }
