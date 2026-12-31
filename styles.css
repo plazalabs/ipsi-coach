@@ -10672,3 +10672,1263 @@ body.is-v2-dark-calendar .cal-step-btn {
 .v2-find-thead .v2-fc-univ {
   align-items: center;
 }
+
+/* ==========================================================================
+   쉬운 첫 화면(#ask) + 5메뉴 + 1학년 칸 + 복원 16항목 스타일 (WONSUMMER STUDIO)
+   - 인라인 style 0개 · 글자 15px 이상 · 명암비 4.5 이상 · 누르는 곳 높이 40px 이상
+   ========================================================================== */
+
+/* 5메뉴 데스크톱·모바일 탭바 */
+.v2-nav-btn {
+  padding: 6px 11px;
+}
+
+.v2-mobile-tabbar {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.v2-mtab-btn {
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* #ask 첫 화면 (검색칸 + 잘 모르겠어요 두 칸만) */
+.v2-ask-home {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  background-color: #151310;
+}
+
+.v2-ask-home-grid {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.v2-ask-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px;
+  border: 1.5px solid #3d372d;
+  border-radius: 16px;
+  background-color: #1e1a15;
+  color: #f3ede2;
+}
+
+.v2-ask-card--search {
+  border-color: #6b5626;
+}
+
+.v2-ask-card--guide {
+  background-color: #1a1712;
+}
+
+.v2-ask-card-title {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.35;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-ask-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.v2-ask-input {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 14px;
+  font-size: 1.0625rem;
+  background-color: #14110d;
+  border: 1.5px solid #595043;
+  color: #f3ede2;
+  border-radius: 10px;
+}
+
+.v2-ask-input::placeholder {
+  color: #a89f91;
+}
+
+.v2-ask-input:focus {
+  outline: 2px solid #f4b936;
+  outline-offset: 1px;
+  border-color: #f4b936;
+}
+
+.v2-ask-go-btn,
+.v2-ask-start-btn {
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.v2-ask-start-btn {
+  align-self: flex-start;
+}
+
+.v2-ask-help {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #cfc6b8;
+}
+
+.v2-ask-home-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* #ask 검색 결과 작업대 (데스크톱 페이지 스크롤 0 · 안쪽 스크롤) */
+.v2-ask-bar {
+  flex-shrink: 0;
+}
+
+.v2-ask-form--compact .v2-ask-input {
+  min-height: 42px;
+  font-size: 0.9375rem;
+}
+
+.v2-ask-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  width: 100%;
+}
+
+.v2-ask-workspace.has-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+}
+
+.v2-ask-left {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-ask-right {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  border-left: 1px solid #353028;
+  background-color: #1a1713;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v2-ask-detail-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-ask-answer-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1.5px solid #5a4923;
+  border-radius: 12px;
+  background-color: #201c15;
+}
+
+.v2-ask-headline {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.38;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-ask-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.v2-ask-assumed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-ask-notice {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #d6cdbe;
+}
+
+.v2-ask-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #353028;
+  border-radius: 12px;
+  background-color: #1b1814;
+}
+
+.v2-ask-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-ask-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #cfc6b8;
+  background-color: #231f19;
+  border-bottom: 1px solid #353028;
+  white-space: nowrap;
+}
+
+.v2-ask-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #2b261f;
+  vertical-align: middle;
+}
+
+.v2-ask-tr:last-child td {
+  border-bottom: 0;
+}
+
+.v2-ask-tr:hover td {
+  background-color: #231f19;
+}
+
+.v2-ask-tr.is-selected td {
+  background-color: #2b2415;
+}
+
+.v2-ask-dept-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-ask-track-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.v2-ask-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #6b5626;
+  background-color: #2d2412;
+  color: #f4b936;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.v2-ask-td-cut {
+  white-space: nowrap;
+}
+
+.v2-ask-td-act {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.v2-ask-footer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-ask-qual-panel,
+.v2-ask-zero,
+.v2-ask-extra {
+  padding: 12px 14px;
+  border: 1px solid #3a352d;
+  border-radius: 12px;
+  background-color: #1c1914;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-ask-extra-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-ask-extra-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-ask-extra-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #231f19;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+/* #ask 잘 모르겠어요(길잡이) */
+.v2-guide-topbar {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.v2-guide-top-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-guide-top-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-guide-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-guide-qs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.v2-guide-q-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #3a352d;
+  border-radius: 12px;
+  background-color: #1c1914;
+}
+
+.v2-guide-q-label {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-guide-exact-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.v2-guide-exact-in {
+  width: 120px;
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+.v2-guide-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.v2-guide-ans-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-guide-big {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: #f3ede2;
+}
+
+.v2-guide-big strong {
+  color: #f4b936;
+}
+
+.v2-guide-near {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-guide-near-lbl {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #f4b936;
+}
+
+.v2-guide-near-list,
+.v2-guide-g1-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: #f3ede2;
+}
+
+.v2-guide-g1-next {
+  color: #cfc6b8;
+  margin-left: 6px;
+}
+
+.v2-guide-todo-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #f3ede2;
+}
+
+.v2-guide-subj-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #4a453d;
+  border-radius: 999px;
+  background-color: #241f18;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+}
+
+/* 성적표 그림 (모름 선택 시) */
+.v2-report-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-guide-diag-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+.v2-diag-sheet {
+  border: 1px solid #4a453d;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #151310;
+}
+
+.v2-diag-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 0.9fr;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #2d2820;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-diag-row:last-child {
+  border-bottom: 0;
+}
+
+.v2-diag-head {
+  background-color: #241f18;
+  font-weight: 700;
+  color: #cfc6b8;
+}
+
+.v2-diag-hl {
+  color: #f4b936;
+  font-weight: 800;
+}
+
+/* 점선 밑줄 쉬운 용어 버튼 & 팝업 (높이 40px 이상 유지) */
+.v2-glos-term {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 2px 4px;
+  border: 0;
+  border-bottom: 1.5px dotted #f4b936;
+  background: transparent;
+  color: #f4b936;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+
+.v2-glos-term:hover,
+.v2-glos-term:focus-visible {
+  background-color: rgba(244, 185, 54, 0.14);
+  border-radius: 4px;
+}
+
+.v2-guide-glos-pop {
+  padding: 12px 14px;
+  border: 1.5px solid #f4b936;
+  border-radius: 12px;
+  background-color: #241e14;
+  color: #f3ede2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-guide-glos-pop[hidden] {
+  display: none;
+}
+
+.v2-guide-glos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-guide-strat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.v2-guide-strat-card {
+  padding: 10px 12px;
+  border: 1px solid #3a352d;
+  border-radius: 10px;
+  background-color: #1c1914;
+}
+
+.v2-guide-strat-card h4 {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-guide-strat-card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #f3ede2;
+}
+
+/* ==========================================================================
+   과목 고르기 1학년 칸 + 올려 보기 팝오버 (#lamptree)
+   ========================================================================== */
+.lt-grade-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lt-term-box--grade1 {
+  border-color: #5a4923;
+  background-color: #1b1812;
+}
+
+.lt-term-box--past {
+  opacity: 0.92;
+}
+
+.lt-term-head-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lt-g1-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #2b2416;
+  border: 1px solid #6b5626;
+  color: #f4b936;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.lt-g1-custom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lt-g1-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lt-g1-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid #332e26;
+  border-radius: 8px;
+  background-color: #16130f;
+}
+
+.lt-g1-name-btn {
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #221e18;
+  color: #f3ede2;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lt-g1-name-btn.is-active {
+  border-color: #f4b936;
+  background-color: #352b14;
+  color: #f4b936;
+}
+
+.lt-g1-inputs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lt-g1-grade-sel {
+  min-height: 40px;
+  min-width: 82px;
+  font-size: 0.9375rem;
+}
+
+.lt-g1-num {
+  width: 72px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #12100d;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+}
+
+.lt-g1-norank {
+  font-size: 0.9375rem;
+  color: #cfc6b8;
+  padding: 4px 8px;
+}
+
+.lt-g1-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lt-choose-card.is-next-highlight {
+  border-color: #f4b936;
+  box-shadow: 0 0 0 1.5px #f4b936;
+  background-color: #262014;
+}
+
+.lt-next-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #352b14;
+  color: #f4b936;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.lt-next-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #f4b936;
+  border-radius: 10px;
+  background-color: #2a2213;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+}
+
+/* 올려 보기 시뮬레이터 팝오버 */
+.lt-sim-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 300px;
+  max-width: 420px;
+}
+
+.lt-sim-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lt-sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.lt-sim-num {
+  width: 96px;
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+.lt-sim-result {
+  padding: 10px 12px;
+  border: 1px solid #6b5626;
+  border-radius: 8px;
+  background-color: #272012;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.lt-sim-result strong {
+  color: #f4b936;
+}
+
+/* ==========================================================================
+   내 성적 (#my): 이 컴퓨터에 기억하기 · 5↔9 환산 · 백분위 막대
+   ========================================================================== */
+.v2-my-remember-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-my-remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #1e1a15;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.v2-my-remember-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #f4b936;
+}
+
+.v2-conv-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v2-my-conv-err {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #993b34;
+  border-radius: 8px;
+  background-color: #381816;
+  color: #ffd0cc;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.v2-ruler-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-ruler-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #cfc6b8;
+}
+
+.v2-ruler {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.v2-ruler--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.v2-ruler--9 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.v2-ruler > span,
+.v2-ruler-seg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid #3d372d;
+  border-radius: 8px;
+  background-color: #211d17;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.v2-ruler > span strong,
+.v2-ruler > span small,
+.v2-ruler-seg strong,
+.v2-ruler-seg span,
+.v2-ruler-seg small {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: #cfc6b8;
+}
+
+.v2-ruler > span.is-active,
+.v2-ruler-seg.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+  font-weight: 800;
+}
+
+.v2-ruler > span.is-active small,
+.v2-ruler-seg.is-active small {
+  color: #151310;
+}
+
+/* ==========================================================================
+   대학 찾기 (#find): 한 줄 해석 · 더 거르기 · 자격 제한 · 상세 복사/AI/입학처
+   ========================================================================== */
+.v2-find-parsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border: 1px solid #5a4923;
+  border-radius: 10px;
+  background-color: #221d14;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+}
+
+.v2-find-adv-panel {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #3d372d;
+  border-radius: 10px;
+  background-color: #1b1813;
+}
+
+.v2-find-adv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.v2-find-adv-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: #cfc6b8;
+}
+
+.v2-find-adv-item select,
+.v2-find-adv-item input {
+  min-height: 40px;
+  font-size: 0.9375rem;
+}
+
+.v2-find-qual-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid #2f2b25;
+  background-color: #1a1712;
+  font-size: 0.9375rem;
+  color: #cfc6b8;
+}
+
+.v2-detail-sub-actions,
+.v2-detail-ai-btns,
+.v2-detail-portal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.v2-detail-portal a.lt-action-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   상담 요약 (#report): 비교 카드 · 공유 링크 · 내보내기 · 성적 가리기 인쇄
+   ========================================================================== */
+.v2-report-share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid #f4b936;
+  border-radius: 10px;
+  background-color: #292214;
+  color: #f3ede2;
+  font-size: 0.9375rem;
+}
+
+.v2-report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.v2-report-card {
+  padding: 14px;
+  border: 1px solid #3a352d;
+  border-radius: 12px;
+  background-color: #1c1914;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-report-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-report-card-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-report-card-sub {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: #cfc6b8;
+}
+
+.v2-report-card-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-report-card-dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid #2b261f;
+}
+
+.v2-report-card-dl dt {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #cfc6b8;
+}
+
+.v2-report-card-dl dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #f3ede2;
+}
+
+.v2-report-export-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v2-report-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-report-share-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.v2-report-share-warn {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #993b34;
+  border-radius: 8px;
+  background-color: #381816;
+  color: #ffd0cc;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* 삭제 × 버튼도 누르는 높이 40px 이상 보장 */
+.lt-row-del-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* 1023px 이하 반응형 */
+@media (max-width: 1023px) {
+  .v2-ask-home {
+    align-items: flex-start;
+    padding: 14px 12px 24px;
+  }
+
+  .v2-ask-home-grid,
+  .v2-guide-qs,
+  .v2-guide-answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-ask-card {
+    padding: 18px 16px;
+  }
+
+  .v2-ask-workspace,
+  .v2-ask-workspace.has-detail {
+    display: block;
+    overflow: visible;
+  }
+
+  .v2-ask-left,
+  .v2-guide-scroll {
+    height: auto;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .v2-ask-right {
+    display: none;
+  }
+
+  .v2-conv-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-report-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-ask-td-cut {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 720px) {
+  .v2-ask-table-wrap {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .v2-ask-table,
+  .v2-ask-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .v2-ask-table thead {
+    display: none;
+  }
+
+  .v2-ask-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid #353028;
+    border-radius: 12px;
+    background-color: #1c1914;
+  }
+
+  .v2-ask-table td {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  .v2-ask-td-act {
+    width: 100%;
+    padding-top: 4px;
+  }
+
+  .v2-ask-detail-btn {
+    width: 100%;
+  }
+}
+
+/* 인쇄: 성적 가리기 + 길잡이 1장 인쇄 */
+@media print {
+  #v2-report-root.is-hide-scores-print .v2-score-sensitive {
+    display: none !important;
+  }
+
+  html.is-v2-html:has(#v2-ask-root),
+  body.is-v2-view:has(#v2-ask-root),
+  body.is-v2-view:has(#v2-ask-root) #app-shell,
+  body.is-v2-view:has(#v2-ask-root) #app-main,
+  #v2-ask-root,
+  #v2-ask-root .v2-guide-scroll {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body.is-v2-view:has(#v2-ask-root) #v2-header,
+  body.is-v2-view:has(#v2-ask-root) #v2-mobile-tabbar,
+  body.is-v2-view:has(#v2-ask-root) .v2-foot-strip,
+  #v2-ask-root .v2-ask-bar,
+  #v2-ask-root .v2-guide-qs,
+  #v2-ask-root .v2-guide-actions,
+  #v2-ask-root .v2-guide-glos-pop {
+    display: none !important;
+  }
+
+  #v2-ask-root .v2-guide-answers {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #v2-ask-root .v2-guide-ans-card,
+  #v2-ask-root .v2-diag-sheet,
+  #v2-ask-root .v2-guide-strat-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #888888 !important;
+  }
+
+  #v2-ask-root .v2-card-title,
+  #v2-ask-root .v2-guide-big,
+  #v2-ask-root .v2-guide-big strong,
+  #v2-ask-root .v2-guide-near-lbl,
+  #v2-ask-root .v2-diag-hl,
+  #v2-ask-root .v2-glos-term,
+  #v2-ask-root .v2-card-sub,
+  #v2-ask-root .v2-ask-notice {
+    color: #111111 !important;
+  }
+}

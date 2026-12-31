@@ -67,11 +67,50 @@ export const SAENGGIBU_GUIDES = {
   },
 };
 
+export const SUSI_UPGRADE_DISCLAIMER =
+  "과목당 등급 상향에 따른 평균 내신 변화는 일반고 주요 교과 이수단위(국·수·영 각 약 20% 비중)를 가정한 가상 참고 시나리오예요. 실제 대학별 반영교과와 환산공식에 따라 결과는 달라지며, 합격 판단이 아니에요.";
+
+export const JEONGSI_QUESTION_DISCLAIMER = QUESTION_SCENARIO_MODEL.assumptions;
+
+function round2(v) {
+  return Math.round(v * 100) / 100;
+}
+
 function round1(v) {
   return Math.round(v * 10) / 10;
 }
 
-function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extraMath = 0) {
+export function estimateUpgradedGpa(currentGpa, scale, upgrades = {}) {
+  const numGpa = Number(currentGpa);
+  const isScale5 = String(scale) === "5";
+  const maxGpa = isScale5 ? 5.0 : 9.0;
+  const clampedCur = Number.isFinite(numGpa) ? Math.min(maxGpa, Math.max(1.0, numGpa)) : isScale5 ? 2.5 : 4.11;
+
+  const kor = Math.max(0, Math.min(2, Number(upgrades.kor || 0)));
+  const math = Math.max(0, Math.min(2, Number(upgrades.math || 0)));
+  const eng = Math.max(0, Math.min(2, Number(upgrades.eng || 0)));
+  const totalSteps = kor + math + eng;
+
+  const stepWeight = isScale5 ? 0.11 : 0.2;
+  const rawDelta = round2(totalSteps * stepWeight);
+  const upgradedGpa = round2(Math.max(1.0, clampedCur - rawDelta));
+  const actualDelta = round2(clampedCur - upgradedGpa);
+
+  return {
+    scale: isScale5 ? "5" : "9",
+    currentGpa: round2(clampedCur),
+    upgradedGpa,
+    delta: actualDelta,
+    upgrades: { kor, math, eng },
+    totalSteps,
+    stepWeight,
+    isEstimate: true,
+    isUnverifiedScenario: true,
+    disclaimer: SUSI_UPGRADE_DISCLAIMER,
+  };
+}
+
+export function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extraMath = 0) {
   const numPct = Number(currentPct);
   const basePct = Number.isFinite(numPct) ? Math.min(100, Math.max(0, numPct)) : 75.0;
   const korQ = Math.max(0, Math.min(QUESTION_SCENARIO_MODEL.maxKor, Math.round(Number(extraKor || 0))));
@@ -92,7 +131,17 @@ function estimateJeongsiGainFromQuestions(currentPct, extraKor = 0, extraMath = 
   for (let i = 0; i < mathQ; i++) addStep("math");
 
   const upgradedPct = Math.max(round1(basePct), round1(pct));
-  return { upgradedPct };
+  const gainPct = Math.max(0, round1(upgradedPct - round1(basePct)));
+  return {
+    currentPct: round1(basePct),
+    upgradedPct,
+    gainPct,
+    extraKor: korQ,
+    extraMath: mathQ,
+    totalQuestions: korQ + mathQ,
+    isEstimate: true,
+    disclaimer: JEONGSI_QUESTION_DISCLAIMER,
+  };
 }
 
 export function estimateQuestionsNeededForPctGap(currentPct, targetPct) {

@@ -28,6 +28,7 @@ export const CORE_DATASET_SPECS = Object.freeze([
   { key: "officialRequirements2027", url: "./data/official-requirements-2027.json", label: "2027 공식 지원요건 매니페스트" },
   { key: "officialRequirements2027Index", url: "./data/official-requirements-2027-index.json", label: "2027 공식 지원요건 검색 색인" },
   { key: "calendarSchedule", url: "./data/calendar-schedule.json", label: "학생부·입시 달력" },
+  { key: "strategyRules", url: "./data/strategy-rules.json", label: "입시 전략 참고 규칙" },
 ]);
 
 export function normalizeSusiChunkType(susiType) {
