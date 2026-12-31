@@ -9621,6 +9621,7 @@ body.is-v2-dark-calendar .glossary-plain {
 .lt-slider {
   height: 40px;
   min-height: 40px;
+  background-color: transparent;
 }
 
 .v2-foot-src-btn {
@@ -10483,4 +10484,140 @@ html:has(body.is-v2-view) {
     gap: 2px;
   }
 }
+
+/* ==========================================================================
+   4단계: 학생부 달력 전체 폭(>=1024px, 폭 98%+) 및 1440x900 첫 화면 표 노출
+   ========================================================================== */
+body.is-v2-dark-calendar #app-main {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+.cal-fullwidth {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 10px 12px 28px !important;
+  box-sizing: border-box;
+}
+
+.cal-compact-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background: #1d1a16;
+  border: 1px solid #353028;
+  border-radius: 10px;
+}
+
+.cal-compact-row1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.cal-compact-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #f3ede2;
+  line-height: 1.2;
+}
+
+.cal-compact-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-top-meta {
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.cal-compact-row2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.cal-grade-btns--compact {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 !important;
+}
+
+.cal-grade-btns--compact .cal-grade-btn {
+  min-height: 40px !important;
+  padding: 6px 12px !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px;
+  width: auto !important;
+}
+
+.cal-compact-tip {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #c8bfb0;
+}
+
+.cal-fullwidth .cal-board {
+  width: 100%;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cal-fullwidth .cal-semester-block {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.cal-fullwidth .cal-semester-head {
+  margin-bottom: 8px;
+}
+
+.cal-fullwidth .cal-grid-scroll {
+  width: 100%;
+}
+
+.cal-fullwidth .cal-grid {
+  width: 100%;
+}
+
+.cal-fullwidth .cal-cell {
+  min-height: 52px;
+  padding: 6px 8px;
+}
+
+.cal-fullwidth .cal-month-head {
+  min-height: 44px;
+  padding: 6px 8px;
+  color: #1f2937;
+}
+
+.cal-fullwidth .cal-common-chip {
+  min-height: 40px;
+  font-size: 0.9375rem !important;
+}
+
+.cal-fullwidth .site-footer-inner,
+body.is-v2-dark-calendar .site-footer-inner {
+  max-width: none;
+  padding: 0 12px;
+}
+
 
