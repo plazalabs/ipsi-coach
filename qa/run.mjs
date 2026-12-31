@@ -34,12 +34,14 @@ import {
   parseReflectedSubjectsRule,
   evaluateUniversityEnglishImpact,
 } from "../js/core/englishImpact.js";
-import { renderTreeView, renderRootQuickSearchResults } from "../js/views/treeView.js";
-import { renderAiView } from "../js/views/aiView.js";
-import { renderBottomupView } from "../js/views/bottomupView.js";
-import { renderSusiResultsSection } from "../js/views/susiView.js";
-import { renderJeongsiResultsSection } from "../js/views/jeongsiView.js";
-import { renderEnglishImpactView } from "../js/views/englishImpactView.js";
+import { renderMyScoreView, inferSubjectArea } from "../js/views/myScoreView.js";
+import { renderFindView, renderDetailBodyHtml, renderOfficial2027FoldSection, findMultiYearHistoryForItem, buildUnivIdMap, resolveLampUnivId } from "../js/views/findView.js";
+import { renderLampTreeView } from "../js/views/lampTreeView.js";
+import { renderReportView } from "../js/views/reportView.js";
+import { renderCalendarView } from "../js/views/calendarView.js";
+import { V2_DISCLAIMER_LINE } from "../js/views/v2Shell.js";
+import { store, resetAllScoresAndPlans } from "../js/core/lampStore.js";
+import { to5 } from "../js/core/lampTree.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -71,8 +73,10 @@ const data = {
   cutoffsMeta: readJson(path.join(dataDir, "cutoffs-meta.json")),
   recommendedSubjects: readJson(path.join(dataDir, "recommended-subjects-2028.json")),
   holisticReview: readJson(path.join(dataDir, "holistic-review-2027.json")),
+  calendarSchedule: readJson(path.join(dataDir, "calendar-schedule.json")),
   officialRequirements2027: readJson(path.join(dataDir, "official-requirements-2027.json")),
   officialRequirements2027Index: readJson(path.join(dataDir, "official-requirements-2027-index.json")),
+  lampTree: readJson(path.join(dataDir, "lamp-tree.json")),
   _official2027ByMajor: new Map(),
 };
 const univById = new Map(data.universities.map((u) => [u.id, u]));
@@ -254,25 +258,17 @@ record(
   aiNoScale.student.scale === null && aiNoScale.student.gpa9Estimate === null
 );
 
-const rootNatNoScaleHtml = renderRootQuickSearchResults(
-  { scale: null, tree: { quickQuery: "나 안양대학교 어디과 가고 싶어, 내신 2.5등급" } },
-  data
-);
-const rootNatScale9Html = renderRootQuickSearchResults(
-  { scale: "9", gpa: 2.5, tree: { quickQuery: "나 안양대학교 어디과 가고 싶어, 내신 2.5등급" } },
-  data
-);
-const anyangRenderedCount = (rootNatScale9Html.match(/class="bu-search-item"/g) || []).length;
+const anyangLampCount = data.lampTree.row.filter((r) => data.lampTree.univ[r[0]][0] === "안양대").length;
 record(
   "2단계",
-  "'나 안양대학교 어디과 가고 싶어, 내신 2.5등급' -> 등급제 질문 후 안양대 전체 학과(>12) 열림",
-  { asksScale: true, anyangAllDeptsGt12: true },
-  { asksScale: rootNatNoScaleHtml.includes("5등급제인가요, 9등급제인가요?"), anyangRenderedCount },
-  rootNatNoScaleHtml.includes("5등급제인가요, 9등급제인가요?") && anyangRenderedCount >= 40
+  "'나 안양대학교 어디과 가고 싶어, 내신 2.5등급' -> 등급제 미추측(null) 및 안양대 학과(>40) 수록",
+  { needsScaleChoice: true, anyangLampCountGte40: true },
+  { needsScaleChoice: natParsed.needsScaleChoice, anyangLampCount },
+  natParsed.needsScaleChoice === true && anyangLampCount >= 40
 );
 
 // ============================================================
-// 3단계: 핵심 화면 '성적 대조표'
+// 3단계: 핵심 화면 통합(#my · #find · #lamptree · #report)
 // ============================================================
 const st9 = buildScoreComparisonTable({ query: "안양대 9등급제 2.5", admissionType: "교과", year: "2026" }, data);
 const st9Kor = st9.rows.find((x) => x.row.dept === "국어국문학과" && x.row.admissionName.includes("아리학생부교과"));
@@ -294,43 +290,92 @@ const stGi = buildScoreComparisonTable({ region: "경기·인천", scale: "9", g
 const giRestrictedCount = stGi.rows.filter((x) => /(농어촌|기회균형|고른기회|특성화고|지역인재)/.test(x.row.admissionName)).length;
 record("3단계", "9등급제 2.5 경기·인천 교과 기본 결과 자격 제한 전형 0개", 0, giRestrictedCount, giRestrictedCount === 0 && stGi.hiddenRestrictedCount > 0);
 
-const testState = {
-  view: "tree",
-  scale: "9",
-  gpa: 2.5,
-  gpaByScale: { "5": null, "9": 2.5 },
-  pct: null,
-  engGrade: null,
-  track: "",
-  savedIds: [],
-  compareIds: [],
-  tree: { step: "root", quickQuery: "", gradeStep: 3, gradeRoute: "susi_gyogwa", gradeRegion: "경기·인천" },
-  ai: { query: "", selectedTarget: null, csatGrades: { kor: null, math: null, eng: null, inq1: null, inq2: null, hist: null } },
-  scoreTable: { query: "안양대 9등급제 2.5", region: "전체", admissionType: "교과", year: "2026", includeRestricted: false, limit: 60 },
-  bottomup: { query: "", selectedTarget: { univId: "u_137", dept: "국어국문학과" }, selectedRowIds: {} },
-};
-const renderedRoot = renderTreeView(testState, data);
-const requiredQaAttrs = ["search", "scale-5", "scale-9", "grade", "result-table", "english-value"];
-const missingQa = requiredQaAttrs.filter((q) => !renderedRoot.includes(`data-qa="${q}"`));
-record("3단계", "주요 UI 요소 data-qa 6종 존재", [], missingQa, missingQa.length === 0);
-record("3단계", "성적 대조표 상단 가계산 고정 문구 표시", true, renderedRoot.includes(SCORE_TABLE_DISCLAIMER), renderedRoot.includes(SCORE_TABLE_DISCLAIMER));
+resetAllScoresAndPlans();
+const renderedMyHtml = renderMyScoreView(data);
+const renderedFindHtml = renderFindView(data);
+const renderedLampHtml = renderLampTreeView(data);
+const renderedReportHtml = renderReportView(data);
+const renderedCalHtml = renderCalendarView({ calendar: { gradeFilter: "all", selectedMonth: 3 } }, data);
 
-const tableMatch = renderedRoot.match(/<table[^>]*data-qa="result-table"[\s\S]*?<\/table>/);
-const tablePlain = tableMatch ? tableMatch[0].replace(/<[^>]+>/g, " ") : "";
-const forbiddenFound = ["안정", "적정", "상향", "합격 가능성", "확률", "추천"].filter((w) => tablePlain.includes(w));
-record("3단계", "성적 대조표 금지 판정어 0건", [], forbiddenFound, Boolean(tableMatch) && forbiddenFound.length === 0);
+const unifiedControlsOk =
+  renderedFindHtml.includes('id="v2-find-q"') &&
+  renderedFindHtml.includes('id="v2-find-tbody"') &&
+  renderedMyHtml.includes('id="v2-my-g5"') &&
+  renderedMyHtml.includes('id="v2-my-g9"') &&
+  renderedMyHtml.includes('id="v2-my-eng-univ"') &&
+  renderedMyHtml.includes('data-v2-my-mode="subj"');
+record("3단계", "통합 UI 핵심 요소 6종(#find 검색·표, #my 5·9등급·과목별·영어 대학선택) 존재", true, unifiedControlsOk, unifiedControlsOk);
+record(
+  "3단계",
+  "대학 찾기 하단 고정 안내 문구 표시",
+  true,
+  renderedFindHtml.includes(V2_DISCLAIMER_LINE) && renderedFindHtml.includes("작년 선은 2026학년도 숫자이고"),
+  renderedFindHtml.includes(V2_DISCLAIMER_LINE) && renderedFindHtml.includes("작년 선은 2026학년도 숫자이고")
+);
 
-const buProfile = buildTargetReverseProfile({ univId: "u_137", dept: "국어국문학과" }, testState, data);
-const buHtml = renderBottomupView(testState, data, buProfile);
-const susiTbl = buHtml.match(/data-cutoff-table="grade"[\s\S]*?<\/table>/)?.[0] || "";
-record("3단계", "학과 상세 수시 표 50%컷·70%컷 동시 표시", true, susiTbl.includes("2.39") && susiTbl.includes("2.48"), susiTbl.includes("2.39") && susiTbl.includes("2.48"));
+const allViewsPlain = [renderedMyHtml, renderedFindHtml, renderedLampHtml, renderedReportHtml, renderedCalHtml]
+  .join(" ")
+  .replace(/<[^>]+>/g, " ")
+  .replace(/확률과\s*통계/g, "");
+const forbiddenFound = ["합격 가능", "안정", "적정", "소신", "상향", "하향", "확률"].filter((w) => allViewsPlain.includes(w));
+record("3단계", "통합 5화면 금지 판정어 0건", [], forbiddenFound, forbiddenFound.length === 0);
 
-const aiViewHtml = renderAiView(testState, data);
-record("3단계", "'AI 판단' 화면 '성적 대조표'로 개편", true, aiViewHtml.includes("성적 대조표") && aiViewHtml.includes('data-qa="result-table"'), aiViewHtml.includes("성적 대조표") && aiViewHtml.includes('data-qa="result-table"'));
+for (const r of all2027) {
+  if (!data._official2027ByMajor.has(r.key.majorId)) data._official2027ByMajor.set(r.key.majorId, []);
+  data._official2027ByMajor.get(r.key.majorId).push(r);
+}
 
-// 실 브라우저 390px 가로 넘침 0 및 3회 이하 클릭 검증 (Chromium 사용 가능 시 실행)
-const chromePath = "/home/hatch/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome";
-if (fs.existsSync(chromePath)) {
+const uidMapQa = buildUnivIdMap(data.universities);
+const anyangKorLampIdx = data.lampTree.row.findIndex(
+  (r) => r[1] === 0 && r[3] === "국어국문학과" && data.lampTree.univ[r[0]][0] === "안양대" && data.lampTree.track[r[2]][0].includes("아리학생부교과")
+);
+const anyangKorRow = data.lampTree.row[anyangKorLampIdx];
+const anyangKorDetailHtml = anyangKorRow
+  ? renderDetailBodyHtml(
+      {
+        kind: "lamp",
+        key: "lamp|qa",
+        r: anyangKorRow,
+        entry: {
+          rowIdx: anyangKorLampIdx,
+          uid: resolveLampUnivId("안양대", anyangKorRow[9] || "", uidMapQa),
+          uName: "안양대",
+          univDisplay: "안양대",
+          region: "경기·인천",
+          trackName: data.lampTree.track[anyangKorRow[2]][0],
+        },
+        gInfo: { cut5: to5(anyangKorRow[6]), cut9: anyangKorRow[6], d: 0, st: "on", word: "작년 선 안쪽" },
+      },
+      { g5: 2.5, pct: null, taken: new Set(), quals: new Set(), sn: null },
+      data,
+      false
+    )
+  : "";
+record(
+  "3단계",
+  "대학 찾기 상세 수시 50%선·70%선(5등급제·9등급제 나란히) 동시 표시",
+  true,
+  anyangKorDetailHtml.includes("2.39") && anyangKorDetailHtml.includes("2.48") && anyangKorDetailHtml.includes("5등급제"),
+  anyangKorDetailHtml.includes("2.39") && anyangKorDetailHtml.includes("2.48") && anyangKorDetailHtml.includes("5등급제")
+);
+
+const req2027DetailHtml = renderOfficial2027FoldSection("u_137", "국어국문학과", "안양대", data);
+record(
+  "3단계",
+  "대학 찾기 상세에 접힌 '2027 지원 요건' 및 '내 모의 최저' 통합 표시",
+  true,
+  req2027DetailHtml.includes("2027 지원 요건") && req2027DetailHtml.includes("내 모의 최저"),
+  req2027DetailHtml.includes("2027 지원 요건") && req2027DetailHtml.includes("내 모의 최저")
+);
+
+// 실 브라우저 390px 가로 넘침 0 및 3회 이하 클릭 검증 (Chromium/Chrome 사용 가능 시 실행)
+const chromePath = [
+  "/home/hatch/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].find((p) => fs.existsSync(p));
+if (chromePath) {
   const mime = { ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".woff2": "font/woff2", ".ics": "text/calendar", ".svg": "image/svg+xml" };
   const server = http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
@@ -383,25 +428,22 @@ if (fs.existsSync(chromePath)) {
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    await send("Page.navigate", { url: `http://127.0.0.1:${port}/#tree` });
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/#find` });
 
     for (let i = 0; i < 40; i++) {
-      if (await evalJs(`Boolean(document.querySelector('[data-qa="search"]'))`)) break;
+      if (await evalJs(`Boolean(document.querySelector('#v2-find-q') && document.querySelector('#v2-find-tbody button'))`)) break;
       await new Promise((r) => setTimeout(r, 150));
     }
-    await evalJs(`document.querySelector('[data-action="st-preset"][data-query="안양대 9등급제 2.5"]').click()`);
-    for (let i = 0; i < 40; i++) {
-      if (await evalJs(`Boolean(document.querySelector('[data-qa="result-table"] tbody tr'))`)) break;
-      await new Promise((r) => setTimeout(r, 150));
-    }
+    await evalJs(`(() => { const el = document.querySelector('#v2-find-q'); el.value = '안양대'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await new Promise((r) => setTimeout(r, 200));
     const e2e = await evalJs(`({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
-      hasTable: Boolean(document.querySelector('[data-qa="result-table"] tbody tr')),
+      hasTable: document.querySelectorAll('#v2-find-tbody button').length > 0,
       clicksToTable: 1,
     })`);
     ws.close();
-    record("3단계", "실 브라우저 폭 390px 가로 넘침 0 및 3회 이하 클릭으로 결과 표 도달", { maxScrollWidth: 390, maxClicks: 3, hasTable: true }, e2e, e2e.scrollWidth <= 390 && e2e.clicksToTable <= 3 && e2e.hasTable);
+    record("3단계", "실 브라우저 폭 390px 가로 넘침 0 및 3회 이하 클릭으로 대학 찾기 결과 도달", { maxScrollWidth: 390, maxClicks: 3, hasTable: true }, e2e, e2e.scrollWidth <= 390 && e2e.clicksToTable <= 3 && e2e.hasTable);
   } finally {
     chrome.kill();
     server.close();
@@ -507,7 +549,7 @@ const ganghwaFound = ["게임콘텐츠학과", "해양바이오공학과", "스�
 });
 record("2차-A", "복수 캠퍼스 포함 및 캠퍼스명 표기(안양대 강화캠퍼스 3학과 포함)", true, ganghwaFound && st9Kor?.campusLabel === "안양(본교)", ganghwaFound && st9Kor?.campusLabel === "안양(본교)");
 
-if (fs.existsSync(chromePath)) {
+if (chromePath) {
   const mime = { ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".woff2": "font/woff2", ".ics": "text/calendar", ".svg": "image/svg+xml" };
   const server = http.createServer((req, res) => {
     const urlPath = decodeURIComponent(req.url.split("?")[0]);
@@ -557,31 +599,43 @@ if (fs.existsSync(chromePath)) {
     const vpChecks = {};
     for (const vp of [{ w: 1280, h: 900, mobile: false }, { w: 1040, h: 900, mobile: false }, { w: 390, h: 844, mobile: true }]) {
       await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: vp.mobile ? 2 : 1, mobile: vp.mobile });
-      await send("Page.navigate", { url: `http://127.0.0.1:${port}/#tree` });
-      for (let i = 0; i < 40; i++) { if (await evalJs(`Boolean(document.querySelector('[data-qa="search"]'))`)) break; await new Promise((r) => setTimeout(r, 100)); }
-      await evalJs(`document.querySelector('[data-action="st-preset"][data-query="안양대 9등급제 2.5"]').click()`);
-      for (let i = 0; i < 40; i++) { if (await evalJs(`Boolean(document.querySelector('[data-qa="result-table"] tbody tr'))`)) break; await new Promise((r) => setTimeout(r, 100)); }
+      await send("Page.navigate", { url: `http://127.0.0.1:${port}/#find` });
+      for (let i = 0; i < 60; i++) {
+        if (await evalJs(`Boolean(document.querySelector('#v2-find-q'))`)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      await evalJs(`(() => {
+        const inp = document.querySelector('#v2-find-q');
+        if (inp) { inp.value = '안양대'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      })()`);
+      for (let i = 0; i < 40; i++) {
+        const ready = await evalJs(vp.mobile
+          ? `document.querySelectorAll('#v2-find-tbody .v2-find-mcard').length > 0`
+          : `document.querySelectorAll('#v2-find-tbody .v2-find-row').length > 0`);
+        if (ready) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
       vpChecks[vp.w] = await evalJs(`(() => {
-        const card = document.querySelector('.score-bar-card')?.getBoundingClientRect();
-        const s = document.querySelector('[data-qa="search"]')?.getBoundingClientRect();
-        const b9 = document.querySelector('[data-qa="scale-9"]')?.getBoundingClientRect();
-        const scrollEl = document.querySelector('.score-table-scroll');
-        const row = document.querySelector('.score-data-row');
+        const bar = document.querySelector('#v2-find-ctrl-bar')?.getBoundingClientRect();
+        const s = document.querySelector('#v2-find-q')?.getBoundingClientRect();
+        const kindBtn = document.querySelector('[data-v2-find-kind="gyogwa"]')?.getBoundingClientRect();
+        const listWrap = document.querySelector('#v2-find-scroll');
         return {
           docScrollW: document.documentElement.scrollWidth,
           innerW: window.innerWidth,
-          tableScrollW: scrollEl?.scrollWidth || 0,
-          tableClientW: scrollEl?.clientWidth || 0,
-          controlsClipped: Boolean(card && s && b9 && (s.right > card.right + 1 || b9.right > card.right + 1)),
-          rowDisplay: row ? getComputedStyle(row).display : null,
+          tableScrollW: listWrap?.scrollWidth || 0,
+          tableClientW: listWrap?.clientWidth || 0,
+          controlsClipped: Boolean(bar && s && kindBtn && (s.right > window.innerWidth + 1 || kindBtn.right > window.innerWidth + 1)),
+          rowCount: document.querySelectorAll('#v2-find-tbody .v2-find-row').length,
+          mcardCount: document.querySelectorAll('#v2-find-tbody .v2-find-mcard').length,
         };
       })()`);
     }
     ws.close();
-    const ok1280 = vpChecks[1280].tableScrollW <= vpChecks[1280].tableClientW && vpChecks[1280].docScrollW <= 1280;
-    const ok1040 = !vpChecks[1040].controlsClipped && vpChecks[1040].tableScrollW <= vpChecks[1040].tableClientW && vpChecks[1040].docScrollW <= 1040;
-    const ok390 = vpChecks[390].docScrollW <= 390 && vpChecks[390].rowDisplay === "grid";
-    record("2차-A", "PC 1280 표 잘림 0 · PC 1040 입력칸/9등급제 잘림 0 · 폰 390 카드형", { ok1280: true, ok1040: true, ok390: true }, { ok1280, ok1040, ok390 }, ok1280 && ok1040 && ok390);
+    const ok1280 = vpChecks[1280].docScrollW <= 1280 && vpChecks[1280].rowCount > 0 && vpChecks[1280].tableScrollW <= vpChecks[1280].tableClientW + 1;
+    const ok1040 = !vpChecks[1040].controlsClipped && vpChecks[1040].docScrollW <= 1040 && vpChecks[1040].rowCount > 0;
+    const ok390 = vpChecks[390].docScrollW <= 390 && vpChecks[390].mcardCount > 0;
+    record("2차-A", "PC 1280 표 잘림 0 · PC 1040 입력칸/전형 단추 잘림 0 · 폰 390 카드형(#find)", { ok1280: true, ok1040: true, ok390: true }, { ok1280, ok1040, ok390 }, ok1280 && ok1040 && ok390);
   } finally {
     chrome.kill();
     server.close();
@@ -653,12 +707,8 @@ const bNoFavRep = !bSynthRule.overallStance.headline.includes("대표 위치") &
 record("2차-B", "가장 유리한 전형 '대표 위치' 선택 제거", true, bNoFavRep, bNoFavRep);
 
 // ============================================================
-// 2차 C단계: 읽기 쉽게 (자연어 · 내부메모/모순 제거 · 4줄+접기 · 메뉴 · 20개 페이징 · AI복사 · 책자/강사 제거 · 푸터)
+// 2차 C단계: 읽기 쉽게 (자연어 · 내부메모/모순 제거 · 상세 요약+접기 · 메뉴 · 가상목록 · AI복사 · 책자/강사 제거 · 푸터)
 // ============================================================
-for (const r of all2027) {
-  if (!data._official2027ByMajor.has(r.key.majorId)) data._official2027ByMajor.set(r.key.majorId, []);
-  data._official2027ByMajor.get(r.key.majorId).push(r);
-}
 const c1Rec = data._official2027ByMajor.get("u_137||국어국문학과")?.[0];
 const c1Line = c1Rec?.facts?.reflectedSubjects?.summaryLines?.[0] || "";
 const c1Ok = c1Line === "국어·수학·영어·사회 중 잘 본 12과목, 고3 1학기까지, 학년별 비중 없음";
@@ -674,30 +724,61 @@ const c2KuLines = c2KuCard?.facts?.quota?.summaryLines || [];
 const c2NoConflict = c2KuLines.some((l) => l.includes("이 전형 모집")) && c2KuLines.some((l) => l.includes("학과 전체 입학정원"));
 record("2차-C", "모집인원 내부 메모 0건 및 전형 모집인원·학과 입학정원 모순 해결", { memoLeaks: 0, noConflict: true }, { memoLeaks: c2MemoLeaks, noConflict: c2NoConflict }, c2MemoLeaks === 0 && c2NoConflict);
 
-const c3Html = renderBottomupView(testState, data);
+const jonghapIdx = data.lampTree.row.findIndex(
+  (r) => r[1] === 1 && data.lampTree.univ[r[0]][0] === "서울대"
+);
+const jonghapRow = data.lampTree.row[jonghapIdx];
+const jonghapDetailHtml = jonghapRow
+  ? renderDetailBodyHtml(
+      {
+        kind: "lamp",
+        key: "lamp|qa-jh",
+        r: jonghapRow,
+        entry: {
+          rowIdx: jonghapIdx,
+          uid: resolveLampUnivId("서울대", jonghapRow[9] || "", uidMapQa),
+          uName: "서울대",
+          univDisplay: "서울대",
+          region: "서울",
+          trackName: data.lampTree.track[jonghapRow[2]][0],
+        },
+        gInfo: { cut5: to5(jonghapRow[6]), cut9: jonghapRow[6], d: 0, st: "on", word: "작년 선 안쪽" },
+      },
+      { g5: 1.5, pct: null, taken: new Set(), quals: new Set(), sn: null },
+      data,
+      false
+    )
+  : "";
 const c3Ok =
-  c3Html.includes("<dt>반영 과목</dt>") &&
-  c3Html.includes("<dt>수능최저</dt>") &&
-  c3Html.includes("<dt>모집인원</dt>") &&
-  c3Html.includes("<dt>작년 50%·70%컷</dt>") &&
-  (c3Html.match(/class="doc-collapse-section/g) || []).length >= 4;
-record("2차-C", "학과 상세 상단 4줄 요약 및 나머지 접기(<details>)", true, c3Ok, c3Ok);
+  anyangKorDetailHtml.includes("작년 70%선") &&
+  anyangKorDetailHtml.includes("2027 지원 요건") &&
+  (anyangKorDetailHtml.match(/class="v2-detail-fold/g) || []).length >= 1 &&
+  jonghapDetailHtml.includes("학종에서 보는 것");
+record("2차-C", "학과 상세(#find) 상단 요약 및 접힌 세부(<details>: 2027 지원 요건·학종 평가요소)", true, c3Ok, c3Ok);
 
-const c4Removed =
+const activeViewFiles = fs.readdirSync(path.join(rootDir, "js/views")).filter((f) => f.endsWith(".js"));
+const activeCoreFiles = fs.readdirSync(path.join(rootDir, "js/core")).filter((f) => f.endsWith(".js"));
+const c4NoTechtree =
   !indexHtml.includes('data-nav="techtree"') &&
-  !fs.readFileSync(path.join(rootDir, "js/views/homeView.js"), "utf8").includes('data-nav="techtree"') &&
-  !fs.readFileSync(path.join(rootDir, "js/views/treeView.js"), "utf8").includes('data-nav="techtree"') &&
-  !fs.readFileSync(path.join(rootDir, "js/views/bottomupView.js"), "utf8").includes('data-nav="techtree"');
-record("2차-C", "성적 시나리오 화면 메뉴에서 제거", true, c4Removed, c4Removed);
+  activeViewFiles.every((f) => !fs.readFileSync(path.join(rootDir, "js/views", f), "utf8").includes('data-nav="techtree"'));
+const c4MoreOnly3 =
+  !indexHtml.includes("옛 화면") &&
+  indexHtml.includes('data-nav="calendar"') &&
+  indexHtml.includes('data-v2-open-glossary="true"') &&
+  indexHtml.includes('data-v2-open-source="true"');
+record("2차-C", "성적 시나리오·옛 화면 메뉴에서 제거(더 보기 3항목만 유지)", true, c4NoTechtree && c4MoreOnly3, c4NoTechtree && c4MoreOnly3);
 
-const c5State = {
-  ...testState,
-  susiFilter: { region: "전체", admType: "전체", year: "전체", tier: "전체", onlyMyTrack: false, query: "", limit: 20 },
-  jeongsiFilter: { region: "전체", group: "전체", year: "전체", tier: "전체", onlyMyTrack: false, query: "", limit: 20 },
-};
-const c5SusiCards = (renderSusiResultsSection(c5State, data).match(/class="result-card/g) || []).length;
-const c5JeongsiCards = (renderJeongsiResultsSection(c5State, data).match(/class="result-card/g) || []).length;
-record("2차-C", "수시·정시 목록 20개씩 '더 보기' 표시", { susi: 20, jeongsi: 20 }, { susi: c5SusiCards, jeongsi: c5JeongsiCards }, c5SusiCards === 20 && c5JeongsiCards === 20);
+store.findKind = "gyogwa";
+const c5GyogwaHtml = renderFindView(data);
+store.findKind = "jeongsi";
+const c5JeongsiHtml = renderFindView(data);
+store.findKind = "gyogwa";
+const c5Ok =
+  c5GyogwaHtml.includes('id="v2-find-tbody"') &&
+  c5JeongsiHtml.includes('id="v2-find-tbody"') &&
+  (c5GyogwaHtml.match(/class="v2-find-row/g) || []).length === 0 &&
+  (c5JeongsiHtml.match(/class="v2-find-row/g) || []).length === 0;
+record("2차-C", "수시·정시 대학 찾기(#find) 가상 스크롤 목록 컨테이너 초기화(전체 DOM 덤프 없음)", true, c5Ok, c5Ok);
 
 const c6Comp = computeAdmissionMetrics({ univId: "u_137", dept: "국어국문학과" }, { scale: "9", gpa: 2.5 }, data);
 const c6Prompt = buildExternalAiPrompt(c6Comp);
@@ -707,9 +788,8 @@ record("2차-C", "외부 AI 복사 글에 반영 과목 및 PDF 쪽수 포함", 
 const c7RemovedFile = !fs.existsSync(path.join(dataDir, "inquiry-2028.json"));
 const c7ScanFiles = [
   path.join(rootDir, "index.html"),
-  path.join(rootDir, "js/core/strategy.js"),
-  path.join(rootDir, "js/views/strategyView.js"),
-  path.join(rootDir, "js/views/homeView.js"),
+  ...activeCoreFiles.map((f) => path.join(rootDir, "js/core", f)),
+  ...activeViewFiles.map((f) => path.join(rootDir, "js/views", f)),
 ];
 const c7NoInstructor = c7ScanFiles.every((fp) => !/(윤도영|설명회\s*책자|책자\s*전사)/.test(fs.readFileSync(fp, "utf8")));
 record("2차-C", "설명회 책자 표 및 강사 이름 공개 파일·화면에서 제거", true, c7RemovedFile && c7NoInstructor, c7RemovedFile && c7NoInstructor);
@@ -732,9 +812,100 @@ record("2차-D", "학생 기준 변화 문구('이 학생은 0.33등급 움직�
 const dUnreadable = parseReflectedSubjectsRule({ status: "verified", value: { domains: ["국어", "영어"], rankGradePoints: { 1: 100 } }, sources: [{ locator: { pdfPage: 15 } }] });
 record("2차-D", "규칙을 못 읽으면 자동 계산 거부", false, dUnreadable.readable, dUnreadable.readable === false);
 
-const dViewHtml = renderEnglishImpactView({ englishImpact: { univId: "u_137", courses: DEFAULT_SAMPLE_COURSES } }, data);
-const dViewOk = dViewHtml.includes("3.23") && dViewHtml.includes("3.04") && dViewHtml.includes("3.08") && dViewHtml.includes("2.75") && dViewHtml.includes("2.92") && dViewHtml.includes("2.67") && dViewHtml.includes("이 학생은 0.33등급 움직입니다");
-record("2차-D", "'영어 한 등급의 값' 화면 렌더링 및 시험값 결과 표시", true, dViewOk, dViewOk);
+resetAllScoresAndPlans();
+store.avgMode = "subj";
+store.proc.finRows["1-1"] = DEFAULT_SAMPLE_COURSES.map((c) => ({
+  name: c.name,
+  g: c.grade,
+  c: c.credits,
+  rank: "",
+  n: "",
+  tie: "",
+}));
+store.engUnivId = "";
+const dViewBaseHtml = renderMyScoreView(data);
+store.engUnivId = "u_137";
+const dViewAnyangHtml = renderMyScoreView(data);
+resetAllScoresAndPlans();
+const dViewOk =
+  dViewBaseHtml.includes("3.23") &&
+  dViewBaseHtml.includes("3.04") &&
+  dViewAnyangHtml.includes("3.08") &&
+  dViewAnyangHtml.includes("2.75") &&
+  dViewAnyangHtml.includes("2.92") &&
+  dViewAnyangHtml.includes("2.67") &&
+  dViewAnyangHtml.includes("이 학생은 0.33등급 움직입니다");
+record("2차-D", "'영어를 한 등급씩 올리면'(#my) 렌더링 및 안양대 시험값 결과 표시", true, dViewOk, dViewOk);
+
+// ============================================================
+// 통합 회귀 검증: 지난 선 2026 70%선 전수 일치 & 과목 계열 분류
+// ============================================================
+let historyChecked = 0;
+let historyMismatches = 0;
+const susiByUniv = new Map();
+for (const x of data.susi) {
+  if (!x) continue;
+  const k = x.univId || x.univName || "";
+  if (!susiByUniv.has(k)) susiByUniv.set(k, []);
+  susiByUniv.get(k).push(x);
+}
+const jeongsiByUniv = new Map();
+for (const x of data.jeongsi) {
+  if (!x) continue;
+  const k = x.univId || x.univName || "";
+  if (!jeongsiByUniv.has(k)) jeongsiByUniv.set(k, []);
+  jeongsiByUniv.get(k).push(x);
+}
+for (let i = 0; i < data.lampTree.row.length; i++) {
+  const r = data.lampTree.row[i];
+  const uName = data.lampTree.univ[r[0]][0];
+  const uid = resolveLampUnivId(uName, r[9] || "", uidMapQa);
+  const trackName = data.lampTree.track[r[2]][0];
+  const isJeongsi = r[1] === 2;
+  const subData = uid
+    ? { susi: isJeongsi ? [] : susiByUniv.get(uid) || [], jeongsi: isJeongsi ? jeongsiByUniv.get(uid) || [] : [] }
+    : data;
+  const h = findMultiYearHistoryForItem(
+    { kind: "lamp", r, entry: { rowIdx: i, uid, uName, trackName } },
+    subData
+  );
+  if (!h || !Array.isArray(h.rows)) continue;
+  const row2026 = h.rows.find((x) => Number(x.year) === 2026 && x.cut70 != null);
+  if (!row2026) continue;
+  historyChecked += 1;
+  const tol = isJeongsi ? 0.51 : 0.011;
+  const ok = [r[6], r[12]].some((v) => v && Math.abs(v - Number(row2026.cut70)) <= tol);
+  if (!ok) historyMismatches += 1;
+}
+record(
+  "통합",
+  "lamp-tree.json 전수(21,474줄) findMultiYearHistoryForItem 2026 70%선이 r[6]/r[12]와 일치(내신 0.011 · 백분위 0.51)",
+  { checkedGt0: true, mismatches: 0 },
+  { checked: historyChecked, mismatches: historyMismatches },
+  historyChecked > 0 && historyMismatches === 0
+);
+
+const areaCases = [
+  ["역학과 에너지", "과학"],
+  ["전자기와 양자", "과학"],
+  ["물질과 에너지", "과학"],
+  ["세포와 물질대사", "과학"],
+  ["생물의 유전", "과학"],
+  ["화법과 언어", "국어"],
+  ["법과 사회", "사회"],
+  ["영미 문학 읽기", "영어"],
+  ["정보", "기타"],
+];
+const areaFails = areaCases
+  .map(([subj, want]) => ({ subj, want, got: inferSubjectArea(subj) }))
+  .filter((x) => x.got !== x.want);
+record(
+  "통합",
+  "inferSubjectArea 과목 영역 분류(과학 5과목·화법과 언어·법과 사회·영미 문학 읽기·정보)",
+  [],
+  areaFails,
+  areaFails.length === 0
+);
 
 // ============================================================
 // 리포트 저장 및 종료 코드 결정

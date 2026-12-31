@@ -8,6 +8,8 @@
 import { to5, to9, lampRow, advice } from "../core/lampTree.js";
 import { STEP, card } from "../core/lampProcess.js";
 import { gap } from "../core/myScore.js";
+import { getKstDateParts } from "../core/calendar.js";
+import { getComparisonCsvFilename } from "../core/compare.js";
 import { buildProcessRec, stepHasData } from "./lampProcessSection.js";
 import {
   store,
@@ -21,7 +23,10 @@ import {
 import { renderV2FooterStrip, updateScoreStripDom } from "./v2Shell.js";
 import { escapeHtml } from "../icons.js";
 
-const REF_DATE = "2026-12-31";
+function getKstTodayIso() {
+  return getKstDateParts(new Date()).isoDate;
+}
+
 const OFFICIAL_G3_DATES = {
   "3-1 봄 모의": "2027년 3월 24일",
   "3-1 6월 모의": "2027년 6월 3일",
@@ -87,7 +92,7 @@ function buildStatusSummaryLine() {
     parts.push(`정시 백분위 ${fmtPct(store.pct)}`);
   }
   parts.push(`들은 과목 ${store.taken.size}개`);
-  parts.push(`기준 ${REF_DATE}`);
+  parts.push(`기준 ${getKstTodayIso()}`);
   return parts.join(" · ");
 }
 
@@ -162,10 +167,13 @@ function buildConsultRowsModel(D) {
         key: item.key,
         univDept: `${univDisplay} ${nr.dept}`,
         track: nr.admissionName || "논술",
+        quotaText: nr.quota != null ? `${nr.quota}명` : "",
         cut70: nr.cut70 != null ? fmtDualCut(nr.cut70) : "요강 확인",
+        cut50: nr.cut50 != null ? fmtDualCut(nr.cut50) : "",
         diff: nr.competitionRate != null ? `경쟁률 ${Number(nr.competitionRate).toFixed(2)}:1` : "요강 확인",
         minText: "요강 확인",
         checkNote: "논술은 시험으로 뽑습니다. 경쟁률은 2026학년도입니다.",
+        source: nr.source || "",
       };
     }
 
@@ -175,10 +183,13 @@ function buildConsultRowsModel(D) {
         key: item.key,
         univDept: "자료 확인",
         track: "—",
+        quotaText: "",
         cut70: "요강 확인",
+        cut50: "",
         diff: "—",
         minText: "요강 확인",
         checkNote: "자료 확인",
+        source: "",
       };
     }
     const isJeongsi = r[1] === 2;
@@ -199,12 +210,37 @@ function buildConsultRowsModel(D) {
       key: item.key,
       univDept: `${fmtUnivCampus(r, D)} ${r[3]}`,
       track: trackLabel,
+      quotaText: r[4] ? `${r[4]}명` : "",
       cut70: isJeongsi ? `백분위 ${fmtPct(r[6])}` : fmtDualCut(r[6]),
+      cut50: r[5] ? (isJeongsi ? `백분위 ${fmtPct(r[5])}` : fmtDualCut(r[5])) : "",
       diff: diffText,
       minText: fmtMinText(r, D),
       checkNote,
+      source: D.src?.[r[13]] || "",
     };
   });
+}
+
+function escapeCsvCell(val) {
+  if (val === null || val === undefined) return "";
+  let s = String(val);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function buildReportCsv(D) {
+  const rows = buildConsultRowsModel(D);
+  const headers = ["대학·학과", "전형", "모집인원", "작년 70%선", "작년 50%선", "내 성적과 차이", "수능최저", "확인할 점", "출처"];
+  const lines = [headers.map(escapeCsvCell).join(",")];
+  for (const r of rows) {
+    lines.push(
+      [r.univDept, r.track, r.quotaText || "요강 확인", r.cut70, r.cut50 || "요강 확인", r.diff, r.minText, r.checkNote, r.source || "요강 확인"]
+        .map(escapeCsvCell)
+        .join(",")
+    );
+  }
+  return `\uFEFF${lines.join("\n")}`;
 }
 
 function buildCopyText(D) {
@@ -223,8 +259,11 @@ function buildCopyText(D) {
     lines.push("- 담은 학과 없음 (대학 찾기에서 상담에 담기를 누르세요)");
   } else {
     rows.forEach((r, idx) => {
+      const cut50Part = r.cut50 ? ` | 50%선: ${r.cut50}` : "";
+      const quotaPart = r.quotaText ? ` | 모집: ${r.quotaText}` : "";
+      const srcPart = r.source ? ` | 출처: ${r.source}` : "";
       lines.push(
-        `${idx + 1}. ${r.univDept} | ${r.track} | 작년 70%선: ${r.cut70} | 차이: ${r.diff} | 최저: ${r.minText} | 확인: ${r.checkNote}`
+        `${idx + 1}. ${r.univDept} | ${r.track}${quotaPart} | 작년 70%선: ${r.cut70}${cut50Part} | 차이: ${r.diff} | 최저: ${r.minText} | 확인: ${r.checkNote}${srcPart}`
       );
     });
   }
@@ -273,11 +312,20 @@ function renderReportInnerHtml(D) {
                   (r) => `
                 <tr>
                   <td class="v2-rt-univ"><strong>${escapeHtml(r.univDept)}</strong></td>
-                  <td>${escapeHtml(r.track)}</td>
-                  <td class="v2-rt-num">${escapeHtml(r.cut70)}</td>
+                  <td>
+                    <span>${escapeHtml(r.track)}</span>
+                    ${r.quotaText ? `<span class="v2-rt-sub">모집 ${escapeHtml(r.quotaText)}</span>` : ""}
+                  </td>
+                  <td class="v2-rt-num">
+                    <span>${escapeHtml(r.cut70)}</span>
+                    ${r.cut50 ? `<span class="v2-rt-sub">50%선 ${escapeHtml(r.cut50)}</span>` : ""}
+                  </td>
                   <td class="v2-rt-num">${escapeHtml(r.diff)}</td>
                   <td>${escapeHtml(r.minText)}</td>
-                  <td class="v2-rt-note">${escapeHtml(r.checkNote)}</td>
+                  <td class="v2-rt-note">
+                    <span>${escapeHtml(r.checkNote)}</span>
+                    ${r.source ? `<span class="v2-rt-sub">출처: ${escapeHtml(r.source)}</span>` : ""}
+                  </td>
                   <td class="v2-report-del-col">
                     <button type="button" class="lt-row-del-btn" data-v2-report-del="${escapeHtml(r.key)}" aria-label="${escapeHtml(r.univDept)} 상담에서 빼기">×</button>
                   </td>
@@ -316,11 +364,18 @@ function renderReportInnerHtml(D) {
     <div class="v2-report-section">
       <div class="v2-report-sec-head">
         <h2>담은 학과 비교 (${rows.length}/6)</h2>
-        ${
-          rows.length > 0 && rows.length < 6
-            ? `<button type="button" class="lt-action-btn v2-report-no-print" data-v2-report-go-find="true">+ 학과 더 담기</button>`
-            : ""
-        }
+        <div class="v2-report-sec-btns v2-report-no-print">
+          ${
+            rows.length > 0 && rows.length < 6
+              ? `<button type="button" class="lt-action-btn" data-v2-report-go-find="true">+ 학과 더 담기</button>`
+              : ""
+          }
+          ${
+            rows.length > 0
+              ? `<button type="button" class="lt-action-btn" data-v2-report-clear="true">목록 비우기</button>`
+              : ""
+          }
+        </div>
       </div>
       ${tableHtml}
     </div>
@@ -354,6 +409,7 @@ export function renderReportView(data) {
           <div class="lt-ctrl-btns v2-report-actions">
             <button type="button" class="lt-action-btn lt-action-btn--save" data-v2-report-print="true">밝은 종이로 인쇄</button>
             <button type="button" class="lt-action-btn" data-v2-report-copy="true">${store.reportCopied ? "복사됨" : "글로 복사"}</button>
+            <button type="button" class="lt-action-btn" data-v2-report-csv="true">표 파일 저장</button>
           </div>
         </div>
       </div>
@@ -417,6 +473,12 @@ export function mountReportView(container, data, callbacks = {}) {
       return;
     }
 
+    if (btn.hasAttribute("data-v2-report-clear")) {
+      store.consults = [];
+      rerenderBody();
+      return;
+    }
+
     if (btn.hasAttribute("data-v2-report-reset-todos")) {
       store.reportTodos = null;
       rerenderBody();
@@ -425,6 +487,29 @@ export function mountReportView(container, data, callbacks = {}) {
 
     if (btn.hasAttribute("data-v2-report-print")) {
       window.print();
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-report-csv")) {
+      const csv = buildReportCsv(D);
+      try {
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = getComparisonCsvFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch {
+        const box = root.querySelector("#v2-report-copy-fallback");
+        const ta = root.querySelector("#v2-report-copy-ta");
+        if (box && ta) {
+          ta.value = csv;
+          box.hidden = false;
+        }
+      }
       return;
     }
 

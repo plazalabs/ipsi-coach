@@ -8,12 +8,13 @@
 import { SUNEUNG, to9 } from "./lampTree.js";
 import { STEP } from "./lampProcess.js";
 import { average } from "./myScore.js";
+import { rankToGrades } from "./converter.js";
 
 export function createEmptyProcessData() {
   return {
     stepIdx: 0,
-    midRows: {}, // { '1-1': [{ name, rank, n, c }] }
-    finRows: {}, // { '1-1': [{ name, rank, n, g, c }] }
+    midRows: {}, // { '1-1': [{ name, rank, tie, n, c }] }
+    finRows: {}, // { '1-1': [{ name, rank, tie, n, g, c }] }
     left: {}, // { '1-1': '25' }
     open: {}, // { '2-2': ['정보', '지구시스템과학'] }
     mock: {}, // { '3-1 봄 모의': { kor, math, eng, soc, sci, hist } }
@@ -34,6 +35,7 @@ export const store = {
   myTerm: "1-1",
   myExamType: "fin", // "fin" | "mid"
   myDemo: false,
+  engUnivId: "", // "" = 전체 과목 기본, 그 외 univId (core/englishImpact.js)
 
   // 2) 공통 목표 전구 (최대 3곳) · 상담에 담은 학과 (최대 6곳) · 들은 과목 · 자격
   taken: new Set(),
@@ -76,6 +78,7 @@ export const store = {
   findSortDir: "asc",
   findSelectedKey: null,
   findMobileDetailOpen: false,
+  findRecChoice: null,
 
   // 7) 상담 요약(#report) UI 상태
   reportTodos: null, // null이면 판단 순서 지금 시점 card.todo에서 자동 생성
@@ -112,12 +115,26 @@ export function getAllFinalSubjectRows() {
   for (const t of terms) {
     const rows = store.proc.finRows[t] || [];
     for (const r of rows) {
+      const hasRank = r.rank !== "" && r.rank != null;
+      const hasN = r.n !== "" && r.n != null;
+      const tieVal = r.tie !== "" && r.tie != null ? r.tie : 1;
+      let resolvedG = r.g !== "" && r.g != null ? Number(r.g) : null;
+      if (hasRank && hasN) {
+        const calc = rankToGrades(r.rank, r.n, { tieCount: tieVal, gradeSystem: "5" });
+        if (calc && calc.status === "calculated") {
+          resolvedG = calc.grade5;
+        } else {
+          // 입력 오류(동점 범위 초과·소수 등) 시 잘못된 등급 계산 차단
+          resolvedG = null;
+        }
+      }
       out.push({
         term: t,
         name: String(r.name || "").trim(),
-        rank: r.rank !== "" && r.rank != null ? Number(r.rank) : null,
-        n: r.n !== "" && r.n != null ? Number(r.n) : null,
-        g: r.g !== "" && r.g != null ? Number(r.g) : null,
+        rank: hasRank ? Number(r.rank) : null,
+        tie: tieVal,
+        n: hasN ? Number(r.n) : null,
+        g: resolvedG,
         c: r.c !== "" && r.c != null ? Number(r.c) : null,
       });
     }
@@ -253,6 +270,7 @@ export function resetAllScoresAndPlans() {
   store.pct = null;
   store.snInputs = { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" };
   store.myDemo = false;
+  store.engUnivId = "";
   store.chooseDemo = false;
   store.chooseRanks = [];
   store.chooseRanksOpen = false;
@@ -260,5 +278,6 @@ export function resetAllScoresAndPlans() {
   store.termPlan = { "2-1": [], "2-2": [], "3-1": [] };
   store.goals = [];
   store.consults = [];
+  store.findRecChoice = null;
   store.reportTodos = null;
 }

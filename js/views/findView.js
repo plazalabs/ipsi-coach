@@ -17,6 +17,15 @@ import {
 } from "../core/search.js";
 import { collectMultiYearHistory } from "../core/compare.js";
 import {
+  FACT_NAMES_2027,
+  NO_AUTO_LINK_POLICY,
+  getOfficial2027ForMajor,
+} from "../core/officialRequirements2027.js";
+import { evaluateCsatMinimum2027 } from "../core/aiJudge.js";
+import { evaluateRecommendationClause } from "../core/bottomup.js";
+import { findHolisticReviewByUnivId } from "../core/holisticReview.js";
+import { renderSafeExternalLink } from "../core/security.js";
+import {
   store,
   ensureStoreInitialized,
   getRowGoalKey,
@@ -72,28 +81,47 @@ const LAMP_INDEX_CACHE = new WeakMap();
 let cachedUnivNameIdMap = null;
 let cachedUnivSource = null;
 
-function buildUnivIdMap(universities) {
+export function buildUnivIdMap(universities) {
   if (!Array.isArray(universities)) return new Map();
   if (cachedUnivSource === universities && cachedUnivNameIdMap) return cachedUnivNameIdMap;
   const map = new Map();
   for (const u of universities) {
     if (!u || !u.name || !u.id) continue;
     const full = String(u.name).trim();
-    const short = full.replace(/대학교/g, "대");
-    const base = short.replace(/\s*\([^)]*\)\s*$/, "").trim();
-    if (!map.has(full)) map.set(full, u.id);
-    if (!map.has(short)) map.set(short, u.id);
-    if (u.campus && u.campus !== "본교") {
-      const k = `${base} ${u.campus}`.trim();
-      if (!map.has(k)) map.set(k, u.id);
-    }
-    if (u.campus === "본교" || !map.has(base)) {
-      map.set(base, u.id);
+    const short1 = full.replace(/대학교/g, "대");
+    const short2 = full.replace(/여자대학교/g, "여대").replace(/대학교/g, "대");
+    const short3 = short2.replace(/교육대/g, "교대");
+    const base = short2.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const camp = String(u.campus || "본교").trim();
+    const variants = Array.from(new Set([full, short1, short2, short3, base].filter(Boolean)));
+    for (const v of variants) {
+      map.set(`${v}|${camp}`, u.id);
+      if (camp === "본교") {
+        map.set(`${v}|`, u.id);
+        map.set(v, u.id);
+      } else {
+        const k = `${v} ${camp}`.trim();
+        if (!map.has(k)) map.set(k, u.id);
+        if (!map.has(v)) map.set(v, u.id);
+      }
     }
   }
   cachedUnivSource = universities;
   cachedUnivNameIdMap = map;
   return map;
+}
+
+export function resolveLampUnivId(uName, campus, uidMap) {
+  if (!uidMap || uidMap.size === 0) return "";
+  const camp = String(campus || "").trim();
+  const baseName = String(uName || "").trim();
+  return (
+    uidMap.get(`${baseName}|${camp}`) ||
+    (camp ? uidMap.get(`${baseName} ${camp}`) : "") ||
+    uidMap.get(`${baseName}|본교`) ||
+    uidMap.get(baseName) ||
+    ""
+  );
 }
 
 function getLampKindEntries(D, lampKind, universities) {
@@ -115,11 +143,7 @@ function getLampKindEntries(D, lampKind, universities) {
     const univDisplay = campus ? `${uName} ${campus}` : uName;
     const trackName = D.track[r[2]][0];
     const gun = r[1] === 2 && r[10] ? ` ${r[10]}` : "";
-    const uid =
-      uidMap.get(univDisplay) ||
-      uidMap.get(`${uName}(${campus})`) ||
-      uidMap.get(uName) ||
-      "";
+    const uid = resolveLampUnivId(uName, campus, uidMap);
     const blob = expandTargetSearchBlob(
       `${uName} ${campus} ${u[1]} ${r[3]} ${trackName}${gun}`,
       uid
@@ -128,6 +152,7 @@ function getLampKindEntries(D, lampKind, universities) {
       rowIdx: i,
       key: `lamp|${getRowGoalKey(r)}`,
       r,
+      uid,
       uName,
       univDisplay,
       region: u[1],
@@ -443,28 +468,321 @@ function renderMobileCardHtml(item, selectedKey, D) {
     </button>`;
 }
 
-function findMultiYearHistoryForItem(item, data) {
-  if (item.kind === "nonsul") {
-    const all = Array.isArray(data?.nonsulRows) ? data.nonsulRows : [];
-    const h = collectMultiYearHistory(item.nr, all);
-    return h.hasMultiYear ? h : null;
-  }
-  const r = item.r;
-  const pool = r[1] === 2 ? data?.jeongsi : data?.susi;
-  if (!Array.isArray(pool) || pool.length === 0) return null;
-  const uName = item.entry.uName;
-  const match = pool.find(
-    (x) =>
-      x &&
-      x.dept === r[3] &&
-      String(x.univName || "").replace(/대학교/g, "대").startsWith(uName.replace(/대학교/g, "대"))
-  );
-  if (!match) return null;
-  const h = collectMultiYearHistory(match, pool);
-  return h.hasMultiYear ? h : null;
+function parseMockGradesFor2027() {
+  const p = (v) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= 9 ? n : null;
+  };
+  const sn = store.snInputs || {};
+  return {
+    kor: p(sn.kor),
+    math: p(sn.math),
+    eng: p(sn.eng),
+    inq1: p(sn.soc),
+    inq2: p(sn.sci),
+    hist: p(sn.hist),
+  };
 }
 
-function renderDetailBodyHtml(item, s, data, isMobileSheet) {
+export function findMultiYearHistoryForItem(item, data) {
+  if (!item) return null;
+  if (item.kind === "nonsul") {
+    const pool =
+      Array.isArray(data?.susi) && data.susi.length > 0
+        ? data.susi
+        : Array.isArray(data?.nonsulRows)
+          ? data.nonsulRows
+          : [];
+    if (pool.length === 0) return null;
+    const h = collectMultiYearHistory(item.nr, pool);
+    return h.rows.length > 0 ? h : null;
+  }
+  const r = item.r;
+  const isJeongsi = r[1] === 2;
+  const pool = isJeongsi ? data?.jeongsi : data?.susi;
+  if (!Array.isArray(pool) || pool.length === 0) return null;
+  const uid = item.entry.uid;
+  const admType = r[1] === 0 ? "교과" : r[1] === 1 ? "학종" : "";
+  const trackName = item.entry.trackName;
+  const normShort = (s) =>
+    String(s || "")
+      .replace(/여자대학교/g, "여대")
+      .replace(/대학교/g, "대")
+      .trim();
+  const uShort = normShort(item.entry.uName);
+
+  const isSameUniv = (x) =>
+    (uid && x.univId === uid) ||
+    (!uid && normShort(x.univName).startsWith(uShort));
+
+  // 전형 이름이 표기만 다른 줄은 2026 70%선이 표와 같을 때만 같은 전형으로 본다(다른 전형 숫자 금지)
+  const tol = isJeongsi ? 0.51 : 0.011;
+  const sameCut = (x) =>
+    Number(x.year) === 2026 &&
+    x.cut70 != null &&
+    [r[6], r[12]].some((v) => v && Math.abs(v - x.cut70) <= tol);
+  const cands = pool.filter(
+    (x) =>
+      x && isSameUniv(x) && x.dept === r[3] && (isJeongsi || x.admissionType === admType) && sameCut(x)
+  );
+  const match = cands.find((x) => x.admissionName === trackName) || (cands.length === 1 ? cands[0] : null);
+  if (!match) return null;
+  const h = collectMultiYearHistory(match, pool);
+  h.rows = h.rows.filter((x) => Number(x.year) !== 2026 || x === match);
+  return h.rows.length > 0 ? h : null;
+}
+
+function renderThreeYearTableSection(history, isJeongsi) {
+  if (!history || !Array.isArray(history.rows) || history.rows.length === 0) return "";
+  const allowedYears = new Set([2026, 2025, 2024]);
+  const byYear = new Map();
+  for (const hr of history.rows) {
+    const y = Number(hr?.year);
+    if (!allowedYears.has(y)) continue;
+    if (hr.cut70 == null && hr.cut50 == null) continue;
+    if (!byYear.has(y)) byYear.set(y, hr);
+  }
+  const yearRows = [2026, 2025, 2024].map((y) => byYear.get(y)).filter(Boolean);
+  if (yearRows.length < 2) return ""; // 2026 한 해뿐이면 위 '작년 70%선'과 같은 말이라 접는다
+
+  const yearsLabel = yearRows.map((hr) => `${hr.year}`).join("·");
+  const fmtVal = (v) => {
+    if (v == null || !Number.isFinite(Number(v))) return "요강 확인";
+    return isJeongsi ? `백분위 ${fmtPct(v)}` : fmtDualCut(v);
+  };
+
+  return `
+    <details class="v2-detail-fold" data-v2-find-years="true" open>
+      <summary class="v2-detail-fold-sum">지난 선 (${escapeHtml(yearsLabel)}학년도)</summary>
+      <div class="v2-detail-fold-body">
+        <div class="v2-year-table-wrap">
+          <table class="v2-year-table">
+            <thead>
+              <tr>
+                <th scope="col">학년도</th>
+                <th scope="col">70%선</th>
+                <th scope="col">50%선</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${yearRows
+                .map(
+                  (hr) => `
+                <tr>
+                  <td class="v2-yt-year">${escapeHtml(String(hr.year))}학년도</td>
+                  <td>${escapeHtml(fmtVal(hr.cut70))}</td>
+                  <td>${escapeHtml(fmtVal(hr.cut50))}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <p class="v2-card-sub">${escapeHtml(history.note)}</p>
+      </div>
+    </details>`;
+}
+
+const CSAT_BADGE_TONE = {
+  met: "is-on",
+  not_applicable: "is-on",
+  not_met: "is-off",
+  manual_check: "is-q",
+  need_input: "is-near",
+  unknown: "is-q",
+};
+
+export function renderOfficial2027FoldSection(uid, dept, univDisplay, data) {
+  if (!uid || !dept) return "";
+  const majorId = `${uid}||${dept}`;
+  const off = getOfficial2027ForMajor(majorId, data);
+  if (!off || off.status === "not_covered") {
+    return `
+      <details class="v2-detail-fold" data-v2-find-req2027="true">
+        <summary class="v2-detail-fold-sum">2027 지원 요건 (요강 확인)</summary>
+        <div class="v2-detail-fold-body">
+          <p class="v2-card-sub">이 학과의 2027 공식 전형 요건이 수록되지 않았습니다. 대학 입학처 최신 모집요강을 확인하세요.</p>
+        </div>
+      </details>`;
+  }
+  if (off.status === "chunk_pending") {
+    return `
+      <details class="v2-detail-fold" data-v2-find-req2027="true">
+        <summary class="v2-detail-fold-sum">2027 지원 요건 (${off.totalCount}개 전형 · 불러오는 중)</summary>
+        <div class="v2-detail-fold-body">
+          <p class="v2-card-sub">2027 모집요강 원문 자료를 불러오고 있습니다…</p>
+        </div>
+      </details>`;
+  }
+
+  const csatGrades = parseMockGradesFor2027();
+  const hasAnyRec = off.items.some((it) => it.requiresRecommendation);
+  const firstRecItem = off.items.find((it) => it.requiresRecommendation);
+  const recEval = hasAnyRec
+    ? evaluateRecommendationClause(store.findRecChoice, {
+        univName: univDisplay,
+        trackName: firstRecItem?.key?.trackId || "추천형",
+        recommendationLimit: firstRecItem?.recommendationLimit || "",
+      })
+    : null;
+
+  const tracksHtml = off.items
+    .map((it) => {
+      const seasonLabel = it.key.season === "jeongsi" ? `정시${it.key.group ? ` ${it.key.group}군` : ""}` : "수시";
+      const csatEval = evaluateCsatMinimum2027(it.facts.csatMinimum, csatGrades);
+      const csatTone = CSAT_BADGE_TONE[csatEval.status] || "is-q";
+
+      const factRowsHtml = FACT_NAMES_2027.map((fn) => {
+        const fact = it.facts[fn];
+        if (!fact) return "";
+        const lines = Array.isArray(fact.summaryLines) ? fact.summaryLines : [];
+        const srcList = Array.isArray(fact.sources) ? fact.sources : [];
+        const locParts = [];
+        for (const sr of srcList) {
+          if (sr.locatorText && !locParts.includes(sr.locatorText)) locParts.push(sr.locatorText);
+        }
+        const firstSrc = srcList[0];
+        const srcLink =
+          firstSrc?.officialUrl
+            ? renderSafeExternalLink(firstSrc.officialUrl, `${firstSrc.title || "요강 원문"} ↗`, {
+                className: "v2-req-src-link",
+              })
+            : firstSrc?.title
+              ? escapeHtml(firstSrc.title)
+              : "";
+        return `
+          <div class="v2-req-fact-row">
+            <dt>${escapeHtml(fact.label)}</dt>
+            <dd>
+              ${lines.map((l) => `<p class="v2-req-fact-line">${escapeHtml(l)}</p>`).join("")}
+              ${
+                locParts.length > 0 || srcLink
+                  ? `<p class="v2-req-fact-src">${
+                      locParts.length > 0 ? `<span>${escapeHtml(locParts.join(" · "))}</span>` : ""
+                    }${locParts.length > 0 && srcLink ? " · " : ""}${srcLink}</p>`
+                  : ""
+              }
+            </dd>
+          </div>`;
+      }).join("");
+
+      const primarySrc = it.primarySource;
+      const primarySrcHtml = primarySrc
+        ? `<p class="v2-req-primary-src">출처: ${escapeHtml(primarySrc.publisher || "")}${
+            primarySrc.publisher && primarySrc.title ? " · " : ""
+          }${
+            primarySrc.officialUrl
+              ? renderSafeExternalLink(primarySrc.officialUrl, `${primarySrc.title || "2027 모집요강"} ↗`, {
+                  className: "v2-req-src-link",
+                })
+              : escapeHtml(primarySrc.title || "대학 입학처")
+          }</p>`
+        : "";
+
+      return `
+        <article class="v2-req2027-card" data-req2027-track="${escapeHtml(it.key.trackId)}">
+          <div class="v2-req2027-head">
+            <strong>${escapeHtml(it.key.trackId)}</strong>
+            <span class="v2-req2027-meta">${escapeHtml(seasonLabel)} · ${escapeHtml(it.catalogStatusMeta.badge)}</span>
+          </div>
+          <div class="v2-req2027-csat" data-csat-status="${escapeHtml(csatEval.status)}">
+            <span class="v2-sw-badge ${csatTone}">내 모의 최저 · ${escapeHtml(csatEval.label)}</span>
+            <span class="v2-req2027-csat-detail">${escapeHtml(csatEval.detail || csatEval.reason || "")}</span>
+          </div>
+          <dl class="v2-req-fact-dl">${factRowsHtml}</dl>
+          ${primarySrcHtml}
+        </article>`;
+    })
+    .join("");
+
+  const recCheckHtml = recEval
+    ? `
+      <div class="v2-rec-check" aria-label="학교장 추천 조항 확인">
+        <div class="v2-rec-check-row">
+          <span class="v2-rec-check-label">학교장 추천 가능 여부</span>
+          <div class="lt-chip-row">
+            ${[
+              ["yes", "가능"],
+              ["no", "불가"],
+              ["unknown", "모름"],
+            ]
+              .map(
+                ([val, lbl]) => `
+              <button type="button" class="lt-chip${store.findRecChoice === val ? " is-active" : ""}" data-v2-find-rec="${val}" aria-pressed="${store.findRecChoice === val ? "true" : "false"}">${lbl}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <p class="v2-card-sub"><strong>${escapeHtml(recEval.badge)}:</strong> ${escapeHtml(recEval.message)}</p>
+      </div>`
+    : "";
+
+  return `
+    <details class="v2-detail-fold" data-v2-find-req2027="true">
+      <summary class="v2-detail-fold-sum">2027 지원 요건 (${off.totalCount}개 전형 · 내 모의 최저)</summary>
+      <div class="v2-detail-fold-body">
+        <p class="v2-card-sub">${escapeHtml(NO_AUTO_LINK_POLICY)}</p>
+        ${recCheckHtml}
+        <div class="v2-req2027-list">${tracksHtml}</div>
+      </div>
+    </details>`;
+}
+
+export function renderHolisticReviewFoldSection(uid, data) {
+  if (!uid) return "";
+  const holistic = findHolisticReviewByUnivId(data?.holisticReview, uid);
+  if (!holistic) return "";
+
+  const srcHtml =
+    holistic.sourceLinkStatus === "reverify_needed"
+      ? `<p class="v2-card-sub">${escapeHtml(holistic.sourceLinkNote || "대학 입학처에서 최신 평가요소를 확인하세요.")}${
+          holistic.admissionPortalUrl
+            ? ` · ${renderSafeExternalLink(holistic.admissionPortalUrl, "입학처 바로가기 ↗", { className: "v2-req-src-link" })}`
+            : ""
+        }</p>`
+      : holistic.sourceUrl
+        ? `<p class="v2-card-sub">출처: ${renderSafeExternalLink(holistic.sourceUrl, `${holistic.univLabel} 공식 안내 ↗`, { className: "v2-req-src-link" })}</p>`
+        : "";
+
+  return `
+    <details class="v2-detail-fold" data-v2-find-holistic="true">
+      <summary class="v2-detail-fold-sum">학종에서 보는 것 (${escapeHtml(holistic.univLabel)} · ${holistic.trackCount}개 전형)</summary>
+      <div class="v2-detail-fold-body">
+        ${!holistic.hasNumericRatio ? `<p class="v2-card-sub">평가 비율을 공개하지 않은 전형은 비율 칸을 비워 두었습니다.</p>` : ""}
+        <div class="v2-year-table-wrap">
+          <table class="v2-year-table v2-holistic-table">
+            <thead>
+              <tr>
+                <th scope="col">전형</th>
+                <th scope="col">평가 요소</th>
+                <th scope="col">비율</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${holistic.tracks
+                .map((t) =>
+                  t.elements
+                    .map(
+                      (el, eIdx) => `
+                  <tr>
+                    ${eIdx === 0 ? `<td rowspan="${t.elements.length}" class="v2-ht-track">${escapeHtml(t.trackName)}</td>` : ""}
+                    <td>${escapeHtml(el.element)}</td>
+                    <td class="v2-ht-ratio">${el.ratio !== null ? escapeHtml(el.ratioText) : ""}</td>
+                  </tr>`
+                    )
+                    .join("")
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        ${holistic.note ? `<p class="v2-card-sub">${escapeHtml(holistic.note)}</p>` : ""}
+        ${srcHtml}
+      </div>
+    </details>`;
+}
+
+export function renderDetailBodyHtml(item, s, data, isMobileSheet) {
   if (!item) {
     return `
       <div class="v2-detail-empty">
@@ -485,6 +803,8 @@ function renderDetailBodyHtml(item, s, data, isMobileSheet) {
     const cut70 = nr.cut70 != null ? fmtDualCut(nr.cut70) : "요강 확인";
     const cut50 = nr.cut50 != null ? fmtDualCut(nr.cut50) : "요강 확인";
     const history = findMultiYearHistoryForItem(item, data);
+    const threeYearHtml = renderThreeYearTableSection(history, false);
+    const req2027Html = renderOfficial2027FoldSection(nr.univId, nr.dept, item.univDisplay, data);
 
     return `
       <div class="v2-detail-card">
@@ -517,14 +837,8 @@ function renderDetailBodyHtml(item, s, data, isMobileSheet) {
           ${nr.note ? `<div><dt>안내</dt><dd>${escapeHtml(nr.note)}</dd></div>` : ""}
         </dl>
 
-        ${
-          history
-            ? `<div class="v2-detail-sec">
-                <h3>이전 학년도 이력</h3>
-                <p class="v2-card-sub">${escapeHtml(history.note)}</p>
-              </div>`
-            : ""
-        }
+        ${threeYearHtml}
+        ${req2027Html}
       </div>`;
   }
 
@@ -532,6 +846,7 @@ function renderDetailBodyHtml(item, s, data, isMobileSheet) {
   const r = item.r;
   const gInfo = item.gInfo;
   const isJeongsi = r[1] === 2;
+  const isJonghap = r[1] === 1;
   const hasScore = isJeongsi ? s.pct != null : s.g5 != null;
   const L = hasScore ? lampRow(r, s, D) : lampRow(r, { ...s, g5: 5, pct: 0 }, D);
   const gSt = hasScore ? L.g : "?";
@@ -576,6 +891,9 @@ function renderDetailBodyHtml(item, s, data, isMobileSheet) {
   const t2 = rule?.[7] || "";
   const minRaw = fmtFullMin(r, D);
   const history = findMultiYearHistoryForItem(item, data);
+  const threeYearHtml = renderThreeYearTableSection(history, isJeongsi);
+  const req2027Html = renderOfficial2027FoldSection(item.entry.uid, r[3], item.entry.univDisplay, data);
+  const holisticHtml = isJonghap ? renderHolisticReviewFoldSection(item.entry.uid, data) : "";
 
   const switches = [
     { label: isJeongsi ? "수능" : "내신", st: gSt, why: gWhy },
@@ -665,26 +983,9 @@ function renderDetailBodyHtml(item, s, data, isMobileSheet) {
         ${D.track[r[2]][1] > 0 ? `<p class="v2-card-sub">지원자격: ${escapeHtml(QUAL[D.track[r[2]][1]])}</p>` : ""}
       </div>
 
-      ${
-        history
-          ? `<div class="v2-detail-sec">
-              <h3>이전 학년도 이력</h3>
-              <p class="v2-card-sub">${escapeHtml(history.note)}</p>
-              <ul class="v2-hist-list">
-                ${history.rows
-                  .map(
-                    (hr) =>
-                      `<li>${escapeHtml(String(hr.year || ""))}학년도: ${
-                        hr.cut70 != null
-                          ? escapeHtml(isJeongsi ? `백분위 ${fmtPct(hr.cut70)}` : fmtDualCut(hr.cut70))
-                          : "요강 확인"
-                      }</li>`
-                  )
-                  .join("")}
-              </ul>
-            </div>`
-          : ""
-      }
+      ${threeYearHtml}
+      ${req2027Html}
+      ${holisticHtml}
     </div>`;
 }
 
@@ -857,22 +1158,75 @@ export function mountFindView(container, data, callbacks = {}) {
     return current.items[0] || null;
   };
 
-  const renderDetail = () => {
+  let pendingCampusLoads = new Set();
+  const maybeEnsureDetailData = (selItem) => {
+    if (!selItem) return;
+    const uid = selItem.kind === "nonsul" ? selItem.nr?.univId : selItem.entry?.uid;
+    const dept = selItem.kind === "nonsul" ? selItem.nr?.dept : selItem.r?.[3];
+    if (uid && dept && callbacks?.onEnsureOfficialCampus) {
+      const off = getOfficial2027ForMajor(`${uid}||${dept}`, data);
+      if (off?.status === "chunk_pending" && !pendingCampusLoads.has(uid)) {
+        pendingCampusLoads.add(uid);
+        Promise.resolve(callbacks.onEnsureOfficialCampus(uid))
+          .then(() => {
+            pendingCampusLoads.delete(uid);
+            if (document.body.contains(root)) renderDetail();
+          })
+          .catch(() => {
+            pendingCampusLoads.delete(uid);
+          });
+      }
+    }
+    if (callbacks?.onEnsureHistoryPool) {
+      const poolType = store.findKind === "jeongsi" ? "jeongsi" : store.findKind === "gyogwa" ? "교과" : store.findKind === "jonghap" ? "학종" : "논술";
+      Promise.resolve(callbacks.onEnsureHistoryPool(poolType))
+        .then((didLoad) => {
+          if (didLoad && document.body.contains(root)) renderDetail();
+        })
+        .catch(() => {});
+    }
+  };
+
+  const renderDetail = (preserveReqOpen = false) => {
     const selItem = getSelectedItem();
     if (selItem && !store.findSelectedKey) {
       store.findSelectedKey = selItem.key;
     }
+    const wasReqOpen =
+      preserveReqOpen ||
+      Boolean(rightEl?.querySelector("[data-v2-find-req2027]")?.open) ||
+      Boolean(sheetPanel?.querySelector("[data-v2-find-req2027]")?.open);
+    const wasHolOpen =
+      Boolean(rightEl?.querySelector("[data-v2-find-holistic]")?.open) ||
+      Boolean(sheetPanel?.querySelector("[data-v2-find-holistic]")?.open);
     if (rightEl) {
       rightEl.innerHTML = renderDetailBodyHtml(selItem, current.s, data, false);
+      if (wasReqOpen) {
+        const el = rightEl.querySelector("[data-v2-find-req2027]");
+        if (el) el.open = true;
+      }
+      if (wasHolOpen) {
+        const el = rightEl.querySelector("[data-v2-find-holistic]");
+        if (el) el.open = true;
+      }
     }
     if (sheetEl && sheetPanel) {
       if (isMobile() && store.findMobileDetailOpen && selItem) {
         sheetPanel.innerHTML = renderDetailBodyHtml(selItem, current.s, data, true);
+        if (wasReqOpen) {
+          const el = sheetPanel.querySelector("[data-v2-find-req2027]");
+          if (el) el.open = true;
+        }
+        if (wasHolOpen) {
+          const el = sheetPanel.querySelector("[data-v2-find-holistic]");
+          if (el) el.open = true;
+        }
         sheetEl.hidden = false;
       } else {
         sheetEl.hidden = true;
       }
     }
+    maybeEnsureDetailData(selItem);
   };
 
   const renderListWindow = (force = false) => {
@@ -938,6 +1292,7 @@ export function mountFindView(container, data, callbacks = {}) {
     if (store.findSelectedKey && !itemMap.has(store.findSelectedKey)) {
       store.findSelectedKey = current.items[0]?.key || null;
       store.findMobileDetailOpen = false;
+      store.findRecChoice = null;
     } else if (!store.findSelectedKey && current.items.length > 0) {
       store.findSelectedKey = current.items[0].key;
     }
@@ -1062,6 +1417,7 @@ export function mountFindView(container, data, callbacks = {}) {
         store.findSortDir = "asc";
         store.findSelectedKey = null;
         store.findMobileDetailOpen = false;
+        store.findRecChoice = null;
         root.querySelectorAll("[data-v2-find-kind]").forEach((b) => {
           const act = b.getAttribute("data-v2-find-kind") === nextKind;
           b.classList.toggle("is-active", act);
@@ -1126,9 +1482,17 @@ export function mountFindView(container, data, callbacks = {}) {
     if (btn.hasAttribute("data-v2-find-select")) {
       const key = btn.getAttribute("data-v2-find-select");
       store.findSelectedKey = key;
+      store.findRecChoice = null;
       if (isMobile()) store.findMobileDetailOpen = true;
       renderListWindow(true);
       renderDetail();
+      return;
+    }
+
+    if (btn.hasAttribute("data-v2-find-rec")) {
+      const val = btn.getAttribute("data-v2-find-rec");
+      store.findRecChoice = store.findRecChoice === val ? null : val;
+      renderDetail(true);
       return;
     }
 

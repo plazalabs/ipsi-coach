@@ -562,27 +562,3 @@ export function convert9To5Range(grade9) {
   };
 }
 
-/**
- * 등급제 전환 시 기존 숫자의 조용한 재사용을 방지하는 순수 헬퍼 (P0-03)
- */
-export function switchGradeScale(state, nextScale) {
-  const target = nextScale === "9" ? "9" : "5";
-  const prev = state.scale === "9" ? "9" : "5";
-  const gpaByScale = {
-    "5": state.gpaByScale?.["5"] ?? (prev === "5" ? state.gpa : null),
-    "9": state.gpaByScale?.["9"] ?? (prev === "9" ? state.gpa : null),
-  };
-
-  if (prev === target) {
-    return { scale: target, gpa: state.gpa, gpaByScale, needsReinput: state.gpa == null };
-  }
-
-  gpaByScale[prev] = typeof state.gpa === "number" && Number.isFinite(state.gpa) ? state.gpa : null;
-  const restored = typeof gpaByScale[target] === "number" && Number.isFinite(gpaByScale[target]) ? gpaByScale[target] : null;
-  return {
-    scale: target,
-    gpa: restored,
-    gpaByScale,
-    needsReinput: restored === null,
-  };
-}

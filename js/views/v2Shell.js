@@ -7,6 +7,8 @@ import {
   getScoreSourceInfo,
   getValidSnFromStore,
 } from "../core/lampStore.js";
+import { OFFICIAL_SOURCE_LINKS } from "../core/externalLinks.js";
+import { renderSafeExternalLink } from "../core/security.js";
 import { escapeHtml } from "../icons.js";
 
 export const V2_DISCLAIMER_LINE =
@@ -14,16 +16,20 @@ export const V2_DISCLAIMER_LINE =
 
 export const V2_SOURCE_ITEMS = [
   {
-    title: "합격선 (2026학년도)",
-    desc: "수시(교과·종합)는 입시코치 자료(대학 입학처 공식 공시·어디가 연계) 기준, 정시는 전국 동일 기준인 대입정보포털 어디가 70% 백분위 기준입니다. 논술 경쟁률은 2026학년도 수시 입결 자료입니다.",
+    title: "합격선 (2026학년도 · 지난 3년)",
+    desc: "수시(교과·종합)는 입시코치 자료(대학 입학처 공식 공시·어디가 연계) 기준, 정시는 전국 동일 기준인 대입정보포털 어디가 70% 백분위 기준입니다. 논술 경쟁률은 2026학년도 수시 입결 자료이며, 2024·2025년 이력은 같은 전형 자료가 있는 해만 표시합니다.",
+  },
+  {
+    title: "2027 지원 요건 · 학종 평가 요소",
+    desc: "대학별 2027학년도 수시·정시 모집요강 원문(쪽수·출처 포함)과 2027학년도 주요 대학 학종 서류평가 요소를 바탕으로 정리했습니다. 최종 지원 전 대학 입학처 최신 공고를 확인하세요.",
   },
   {
     title: "권장과목 및 수능최저 (2028학년도)",
     desc: "한국대학교육협의회(대교협) 2028학년도 대학입학전형 권장과목·수능최저 자료집(github.com/kaoruko-dot/univ-2028 정리본)을 바탕으로 정리했습니다.",
   },
   {
-    title: "5등급제 ↔ 9등급제 환산",
-    desc: "대진대 2028 환산표를 기준으로 양 끝 구간을 선형 보간한 어림값이며 공식 환산표가 아닙니다. 대학별 산출 방식에 따라 차이가 날 수 있습니다.",
+    title: "5등급제 ↔ 9등급제 환산 · 공식 석차등급",
+    desc: "과목 석차·동석차 등급은 교육부 2026 학교생활기록부 기재요령(5등급제 누적 10/34/66/90/100%, 경계 동점 중간석차백분율) 기준입니다. 평균 5↔9 환산은 대진대 2028 환산표 어림값입니다.",
   },
   {
     title: "과목 고르기 및 판단 순서 기준",
@@ -94,6 +100,17 @@ export function renderV2FooterStrip(extraText = "") {
 }
 
 export function renderSourceModalBodyHtml() {
+  const officialLinksHtml = OFFICIAL_SOURCE_LINKS.map(
+    (lnk) => `
+      <li class="v2-src-link-item">
+        <span class="v2-src-link-org">${escapeHtml(lnk.org)}</span>
+        ${renderSafeExternalLink(lnk.url, `${lnk.label} ↗`, {
+          className: "v2-src-link-a",
+          ariaLabel: `${lnk.org} ${lnk.label} 새 창에서 열기`,
+        })}
+      </li>`
+  ).join("");
+
   return `
     <div class="v2-src-list">
       ${V2_SOURCE_ITEMS.map(
@@ -103,6 +120,10 @@ export function renderSourceModalBodyHtml() {
             <p class="v2-src-desc">${escapeHtml(it.desc)}</p>
           </section>`
       ).join("")}
+      <section class="v2-src-item" aria-label="공식 입시 확인처 링크">
+        <h3 class="v2-src-title">공식 계획 · 요강 확인처</h3>
+        <ul class="v2-src-links">${officialLinksHtml}</ul>
+      </section>
       <p class="v2-src-foot">제작: WONSUMMER STUDIO · 모든 입력값은 브라우저 메모리에만 머물며 저장되지 않습니다.</p>
     </div>
   `;
