@@ -46,17 +46,6 @@ const REGION_ORDER = [
   "제주",
 ];
 
-const QUAL_SHORT_LABELS = [
-  "일반",
-  "농어촌",
-  "특성화고",
-  "기회균형",
-  "장애·특수교육",
-  "특별",
-  "지역인재",
-  "추천",
-];
-
 const CSAT_FIELDS = [
   { key: "kor", label: "국어" },
   { key: "math", label: "수학" },
@@ -64,6 +53,8 @@ const CSAT_FIELDS = [
   { key: "soc", label: "통합사회" },
   { key: "sci", label: "통합과학" },
 ];
+
+const CSAT_HIST_FIELD = { key: "hist", label: "한국사 (선택)" };
 
 const GROUP_DEFS = [
   { id: "math", label: "수학", rootIndex: 7, range: [7, 14], extras: [42, 43, 44] },
@@ -103,7 +94,7 @@ const ui = {
   regions: new Set(),
   quals: new Set(),
   taken: new Set(),
-  snInputs: { kor: "", math: "", eng: "", soc: "", sci: "" },
+  snInputs: { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" },
   moreOpen: false,
   mobileFiltersOpen: false,
   selectedKey: null,
@@ -262,7 +253,26 @@ function getValidSn() {
     if (!Number.isInteger(v) || v < 1 || v > 9) return null;
     out[key] = v;
   }
+  if (ui.snInputs.hist !== "") {
+    const hv = Number(ui.snInputs.hist);
+    if (Number.isInteger(hv) && hv >= 1 && hv <= 9) {
+      out.hist = hv;
+    }
+  }
   return out;
+}
+
+function getSnHintText(snComplete, snFilledCount) {
+  if (snComplete) {
+    return ui.snInputs.hist !== ""
+      ? "수능 5과목·한국사 입력 완료 — 최저 계산 반영 중"
+      : "다섯 칸 입력 완료 — 최저 계산 반영 중 (한국사는 선택)";
+  }
+  return `다섯 칸을 모두 넣어야 최저를 계산합니다 (${snFilledCount}/5 · 한국사는 선택)`;
+}
+
+function hasAnySnInput() {
+  return [...CSAT_FIELDS, CSAT_HIST_FIELD].some(({ key }) => ui.snInputs[key] !== "");
 }
 
 function buildEngineState() {
@@ -281,7 +291,12 @@ function buildEngineState() {
 
 function getTileKey(tile) {
   const r = tile.best.row;
-  return `${r[0]}|${r[3]}`;
+  return `${r[0]}|${r[9]}|${r[3]}`;
+}
+
+function fmtUnivName(row, D) {
+  const base = D.univ[row[0]][0];
+  return row[9] ? `${base} ${row[9]}` : base;
 }
 
 function fmt9(val) {
@@ -406,18 +421,18 @@ function renderTopBar(D, counts) {
   const qualBtns = QUAL.slice(1)
     .map((qFull, idx) => {
       const qId = idx + 1;
-      const shortLabel = QUAL_SHORT_LABELS[qId] || qFull;
       const active = ui.quals.has(qId);
       return `
-        <button type="button" class="lt-chip${active ? " is-active" : ""}" data-lt-qual="${qId}" aria-pressed="${active ? "true" : "false"}" title="${escapeHtml(qFull)}">
-          ${escapeHtml(shortLabel)}
+        <button type="button" class="lt-chip${active ? " is-active" : ""}" data-lt-qual="${qId}" aria-pressed="${active ? "true" : "false"}">
+          ${escapeHtml(qFull)}
         </button>`;
     })
     .join("");
 
-  const csatSelects = CSAT_FIELDS.map(({ key, label }) => {
+  const allCsatFields = [...CSAT_FIELDS, CSAT_HIST_FIELD];
+  const csatSelects = allCsatFields.map(({ key, label }) => {
     const val = ui.snInputs[key];
-    const opts = [`<option value="">미입력</option>`];
+    const opts = [`<option value="">${key === "hist" ? "안 넣음" : "미입력"}</option>`];
     for (let g = 1; g <= 9; g++) {
       opts.push(`<option value="${g}"${val === String(g) ? " selected" : ""}>${g}등급</option>`);
     }
@@ -429,6 +444,8 @@ function renderTopBar(D, counts) {
         </select>
       </label>`;
   }).join("");
+
+  const anySnFilled = hasAnySnInput();
 
   return `
     <section class="lt-topbar" aria-label="조건 조종판">
@@ -543,9 +560,9 @@ function renderTopBar(D, counts) {
             <div class="lt-csat-head">
               <span class="lt-strip-label">수능 등급</span>
               <span class="lt-csat-hint" id="lt-csat-hint">
-                ${snComplete ? "다섯 칸 입력 완료 — 최저 계산 반영 중" : `다섯 칸을 모두 넣어야 최저를 계산합니다 (${snFilledCount}/5)`}
+                ${escapeHtml(getSnHintText(snComplete, snFilledCount))}
               </span>
-              <button type="button" class="lt-text-btn" data-lt-sn-clear="true"${snFilledCount > 0 ? "" : " hidden"}>수능 지우기</button>
+              <button type="button" class="lt-text-btn" data-lt-sn-clear="true"${anySnFilled ? "" : " hidden"}>수능 지우기</button>
             </div>
             <div class="lt-csat-grid">
               ${csatSelects}
@@ -681,7 +698,7 @@ function renderTreeColumn(D, tiles, selectedTile) {
 
   if (selectedTile) {
     const row = selectedTile.best.row;
-    const uName = D.univ[row[0]][0];
+    const uName = fmtUnivName(row, D);
     const rIdx = row[7];
     let hasPick = false;
     for (const gid of orderedIds) {
@@ -832,7 +849,7 @@ function buildGradeDetailWhy(L, s) {
     return `작년 70%선 백분위 ${fmtPct(r[6])} 기준 (입력 백분위 ${fmtPct(s.pct)})`;
   }
   if (L.g === "?" && r[12]) {
-    return `두 자료의 70%선(9등급제 ${fmt9(r[6])} / ${fmt9(r[12])}) 기준 불이 갈려 입학처 확인이 필요합니다.`;
+    return `두 자료의 70%선(5등급제 ${to5(r[6]).toFixed(2)} / ${to5(r[12]).toFixed(2)}, 9등급제 ${fmt9(r[6])} / ${fmt9(r[12])}) 기준 불이 갈려 입학처 확인이 필요합니다.`;
   }
   return `작년 70%선 ${fmtDualCutoff(r[6], r[1])} 기준 (입력 5등급제 ${s.g5.toFixed(2)}, 9등급제 약 ${to9(s.g5).toFixed(2)})`;
 }
@@ -841,11 +858,10 @@ function renderDetailPanel(tile, s, D) {
   if (!tile) return "";
   const L = tile.best;
   const r = L.row;
-  const uName = D.univ[r[0]][0];
+  const uName = fmtUnivName(r, D);
   const uRegion = D.univ[r[0]][1];
   const trackName = D.track[r[2]][0];
   const srcName = D.src[r[13]] || "자료 없음";
-  const campusTag = r[9] ? ` · ${r[9]}` : "";
   const gunTag = r[1] === 2 && r[10] ? ` · ${r[10]}` : "";
   const quotaText = r[4] ? `${r[4]}명` : "자료 없음";
   const cut50 = r[5] ? fmtDualCutoff(r[5], r[1]) : "자료 없음";
@@ -900,7 +916,7 @@ function renderDetailPanel(tile, s, D) {
             <h3 class="lt-detail-title">${escapeHtml(uName)} ${escapeHtml(r[3])}</h3>
             <span class="lt-status-pill lt-status-pill--${L.st}">${escapeHtml(LAMP_TEXT[L.st])}</span>
           </div>
-          <p class="lt-detail-sub">${escapeHtml(uRegion)}${escapeHtml(campusTag)}${escapeHtml(gunTag)} · ${escapeHtml(trackName)} · 모집 ${escapeHtml(quotaText)}</p>
+          <p class="lt-detail-sub">${escapeHtml(uRegion)}${escapeHtml(gunTag)} · ${escapeHtml(trackName)} · 모집 ${escapeHtml(quotaText)}</p>
         </div>
         <div class="lt-detail-head-actions">
           <button type="button" class="lt-action-btn lt-mobile-see-subj" data-lt-see-subjects="true">필요한 과목 보기</button>
@@ -968,9 +984,8 @@ function renderLampCard(tile, D) {
   const r = L.row;
   const key = getTileKey(tile);
   const selected = ui.selectedKey === key;
-  const uName = D.univ[r[0]][0];
+  const uName = fmtUnivName(r, D);
   const trackName = D.track[r[2]][0];
-  const campusTag = r[9] ? ` (${r[9]})` : "";
   const gunTag = r[1] === 2 && r[10] ? ` · ${r[10]}` : "";
   const quotaText = r[4] ? `모집 ${r[4]}명` : "모집 자료 없음";
   const cut70 = fmtDualCutoff(r[6], r[1]);
@@ -986,7 +1001,7 @@ function renderLampCard(tile, D) {
       >
         <div class="lt-lamp-head">
           <div class="lt-lamp-names">
-            <span class="lt-lamp-univ">${escapeHtml(uName)}${escapeHtml(campusTag)}</span>
+            <span class="lt-lamp-univ">${escapeHtml(uName)}</span>
             <span class="lt-lamp-dept">${escapeHtml(r[3])}</span>
           </div>
           <span class="lt-status-pill lt-status-pill--${L.st}">${escapeHtml(LAMP_TEXT[L.st])}</span>
@@ -1092,7 +1107,7 @@ function getSelectedNeedGroups(selectedTile, D) {
   }
   const pickRaw = pick.length > 0 && r[7] >= 0 ? D.rule[r[7]][6] || "" : "";
   return {
-    univ: D.univ[r[0]][0],
+    univ: fmtUnivName(r, D),
     dept: r[3],
     all,
     pick,
@@ -1114,7 +1129,7 @@ function renderPrintSheetHtml(D, tiles, counts, selectedTile) {
       ? top12
           .map((t) => {
             const r = t.best.row;
-            const uName = D.univ[r[0]][0];
+            const uName = fmtUnivName(r, D);
             const cut = fmtDualCutoff(r[6], r[1]);
             const stText = LAMP_TEXT[t.best.st];
             return `
@@ -1438,7 +1453,7 @@ export function buildSharePngDataUrl(D) {
       // 대학 이름
       ctx.fillStyle = "#1F1B17";
       ctx.font = `700 21px ${FONT}`;
-      ctx.fillText(fitText(ctx, D.univ[r[0]][0], cardW - pillW - 36), cx + 16, cy + 34);
+      ctx.fillText(fitText(ctx, fmtUnivName(r, D), cardW - pillW - 36), cx + 16, cy + 34);
 
       // 학과 이름
       ctx.fillStyle = "#414844";
@@ -1696,17 +1711,15 @@ function syncTopBarControls(rootEl) {
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
 
-  // 수능 5칸 상태
+  // 수능 5칸 + 한국사(선택) 상태
   const snComplete = Boolean(getValidSn());
   const snFilled = CSAT_FIELDS.filter(({ key }) => ui.snInputs[key] !== "").length;
   const snHint = rootEl.querySelector("#lt-csat-hint");
   if (snHint) {
-    snHint.textContent = snComplete
-      ? "다섯 칸 입력 완료 — 최저 계산 반영 중"
-      : `다섯 칸을 모두 넣어야 최저를 계산합니다 (${snFilled}/5)`;
+    snHint.textContent = getSnHintText(snComplete, snFilled);
   }
   const snClear = rootEl.querySelector("[data-lt-sn-clear]");
-  if (snClear) snClear.hidden = snFilled === 0;
+  if (snClear) snClear.hidden = !hasAnySnInput();
 
   // 더 넣기 패널
   const moreBadgeCount = ui.quals.size + (snComplete ? 1 : 0);
@@ -1886,7 +1899,7 @@ export function mountLampTreeView(container, data, callbacks = {}) {
     }
 
     if (btn.hasAttribute("data-lt-sn-clear")) {
-      ui.snInputs = { kor: "", math: "", eng: "", soc: "", sci: "" };
+      ui.snInputs = { kor: "", math: "", eng: "", soc: "", sci: "", hist: "" };
       rootEl.querySelectorAll("[data-lt-sn]").forEach((sel) => {
         sel.value = "";
       });
