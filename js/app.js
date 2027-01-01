@@ -29,6 +29,7 @@ import { renderMyScoreView, mountMyScoreView } from "./views/myScoreView.js";
 import { renderFindView, mountFindView, buildUnivIdMap, resolveLampUnivId } from "./views/findView.js";
 import { renderReportView, mountReportView } from "./views/reportView.js";
 import { renderRoadView, mountRoadView } from "./views/roadView.js";
+import { renderFollowView, mountFollowView } from "./views/followView.js";
 import { updateScoreStripDom, renderSourceModalBodyHtml } from "./views/v2Shell.js";
 import { decodeShareFragment } from "./core/shareCodec.js";
 import { to9 } from "./core/lampTree.js";
@@ -39,8 +40,8 @@ import {
 } from "./core/lampStore.js";
 
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v3", "ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const V2_VIEWS = new Set(["ask", "my", "lamptree", "find", "report", "road"]);
-const VALID_VIEWS = ["ask", "my", "lamptree", "find", "report", "calendar", "road"];
+const V2_VIEWS = new Set(["ask", "my", "lamptree", "find", "report", "road", "follow"]);
+const VALID_VIEWS = ["ask", "my", "lamptree", "find", "report", "calendar", "road", "follow"];
 
 const LEGACY_ROUTE_MAP = {
   home: "my",
@@ -379,6 +380,9 @@ function render(options = {}) {
     case "road":
       html = renderRoadView();
       break;
+    case "follow":
+      html = renderFollowView(data);
+      break;
     case "calendar":
       html = renderCalendarView(state, data);
       break;
@@ -428,6 +432,8 @@ function render(options = {}) {
     mountReportView(main, data, v2Callbacks);
   } else if (state.view === "road") {
     mountRoadView(main, data, v2Callbacks);
+  } else if (state.view === "follow") {
+    mountFollowView(main, data, v2Callbacks);
   }
 
   updateNavIndicators();

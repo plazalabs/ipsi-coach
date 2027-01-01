@@ -1,5 +1,5 @@
 /**
- * 3년 길 지도 (#road) — 노선도 화면
+ * 3년 길 지도 (#road): 노선도 화면
  * - 계산은 순수 함수 js/core/lampRoad.js 의 road, firstOpen, stopById 를 그대로 쓴다.
  * - 성적과 lamp-tree.json 자료를 쓰지 않으므로 자료가 오기 전에도 바로 그린다.
  */
