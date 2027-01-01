@@ -12108,6 +12108,651 @@ body.is-v2-dark-calendar .cal-step-btn {
   }
 }
 
+/* ============================================================
+   3년 길 지도 (#road) 및 첫 화면 길 지도 단추
+   ============================================================ */
+.v2-start-road-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.v2-start-road-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 17px;
+  border-radius: 8px;
+}
+
+.v2-road-view {
+  background-color: #151310;
+  color: #f3ede2;
+}
+
+.v2-road-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #2f2b25;
+  background-color: #1a1713;
+}
+
+.v2-road-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f3ede2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.v2-road-years {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-road-year-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.v2-road-year-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-road-year-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-road-note {
+  margin: 0;
+  font-size: 16px;
+  color: #f4b936;
+  font-weight: 600;
+}
+
+.v2-road-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  overflow: hidden;
+}
+
+.v2-road-map {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 18px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: #151310;
+}
+
+.v2-road-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1a1713;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.v2-road-row.is-current-zone {
+  border: 2px solid #f4b936;
+  background-color: #1f1b13;
+}
+
+.v2-road-zone-name {
+  width: 88px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-road-row.is-current-zone .v2-road-zone-name {
+  color: #f4b936;
+}
+
+.v2-road-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-road-wire {
+  display: none;
+}
+
+.v2-road-stops {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  align-items: start;
+  position: relative;
+}
+
+.v2-road-stops--n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.v2-road-stops--n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.v2-road-stops--n5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.v2-road-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.v2-road-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  height: 3px;
+  background-color: #4a453d;
+  z-index: 0;
+}
+
+.v2-road-stop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #f3ede2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.v2-road-stop:hover {
+  background-color: rgba(244, 185, 54, 0.08);
+}
+
+.v2-road-stop.is-selected {
+  border-color: #f4b936;
+  background-color: rgba(244, 185, 54, 0.14);
+}
+
+.v2-road-stop:focus-visible {
+  outline: 2px solid #f4b936;
+  outline-offset: 2px;
+}
+
+.v2-road-stop-bulb {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v2-road-bulb-svg {
+  display: block;
+}
+
+.v2-road-now-tag {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background-color: #f4b936;
+  color: #151310;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.v2-road-stop-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.v2-road-stop-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f3ede2;
+  word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.v2-road-stop.is-now .v2-road-stop-name {
+  color: #f4b936;
+}
+
+.v2-road-stop-when {
+  font-size: 15px;
+  color: #bfb5a5;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v2-road-end {
+  flex-shrink: 0;
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v2-road-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v2-road-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.v2-road-gate-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-road-mobile-card {
+  display: none;
+}
+
+.v2-road-aside {
+  border-left: 1px solid #2f2b25;
+  background-color: #1a1713;
+  padding: 18px 20px;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-road-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.v2-road-card-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-road-nav-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #4a453d;
+  background-color: #24201a;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-road-nav-btn:hover:not(:disabled) {
+  border-color: #f4b936;
+}
+
+.v2-road-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.v2-road-card-pos {
+  font-size: 15px;
+  color: #bfb5a5;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-road-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16px;
+  color: #d6ccbc;
+}
+
+.v2-road-meta-st {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 1px solid #4a453d;
+  color: #d6ccbc;
+}
+
+.v2-road-meta-st.is-past {
+  border-color: #f4b936;
+  color: #f4b936;
+}
+
+.v2-road-meta-st.is-now {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-road-card-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #f3ede2;
+  line-height: 1.3;
+}
+
+.v2-road-card-why {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #e4dccf;
+}
+
+.v2-road-todo-box {
+  padding: 14px 16px;
+  border: 2px solid #f4b936;
+  border-radius: 8px;
+  background-color: #211c13;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-road-box-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-road-todo-text {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+.v2-road-parent-box {
+  padding: 14px 16px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #171410;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-road-parent-box .v2-road-box-label {
+  color: #d6ccbc;
+}
+
+.v2-road-parent-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+.v2-road-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.v2-road-open-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 800;
+  border-radius: 8px;
+  justify-content: center;
+}
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .v2-road-map {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .v2-road-row {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .v2-road-zone-name {
+    width: 74px;
+    font-size: 16px;
+  }
+
+  .v2-road-stop-name {
+    font-size: 15px;
+  }
+
+  .v2-road-end {
+    width: 48px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v2-road-bar {
+    padding: 12px;
+  }
+
+  .v2-road-body {
+    display: block;
+    overflow: visible;
+  }
+
+  .v2-road-aside {
+    display: none;
+  }
+
+  .v2-road-map {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .v2-road-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .v2-road-zone-name {
+    width: auto;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2f2b25;
+    font-size: 17px;
+  }
+
+  .v2-road-track {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: 8px;
+  }
+
+  .v2-road-stops,
+  .v2-road-stops--n1,
+  .v2-road-stops--n3,
+  .v2-road-stops--n5 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+
+  .v2-road-stops::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 24px;
+    bottom: 24px;
+    width: 3px;
+    background-color: #4a453d;
+    z-index: 0;
+  }
+
+  .v2-road-node {
+    align-items: stretch;
+  }
+
+  .v2-road-node::before {
+    display: none;
+  }
+
+  .v2-road-stop {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 12px;
+    padding: 8px 10px;
+    min-height: 54px;
+  }
+
+  .v2-road-stop-bulb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .v2-road-now-tag {
+    position: static;
+    transform: none;
+    display: none;
+  }
+
+  .v2-road-stop.is-now .v2-road-stop-text::after {
+    content: "지금 여기";
+    padding: 2px 8px;
+    border-radius: 8px;
+    background-color: #f4b936;
+    color: #151310;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .v2-road-stop-text {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .v2-road-stop-name {
+    text-align: left;
+    font-size: 17px;
+    -webkit-line-clamp: 2;
+  }
+
+  .v2-road-mobile-card {
+    display: block;
+    margin-top: 6px;
+  }
+
+  .v2-road-card--inline {
+    padding: 14px;
+    border: 1px solid #4a453d;
+    border-radius: 8px;
+    background-color: #151310;
+    height: auto;
+  }
+
+  .v2-road-end {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 8px;
+  }
+
+  .v2-road-turn {
+    display: none;
+  }
+
+  .v2-road-gate {
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-road-year-btn,
+  .v2-road-stop {
+    transition: none;
+  }
+}
+
 /* 인쇄: 성적 가리기 + 길잡이 1장 인쇄 */
 @media print {
   #v2-report-root.is-hide-scores-print .v2-score-sensitive {

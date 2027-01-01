@@ -57,7 +57,7 @@ const GLOSSARY_TERMS = [
 let cachedMatchFor = null;
 let cachedMatchFn = null;
 
-function getAskMatchFn(data) {
+export function getAskMatchFn(data) {
   const D = data?.lampTree;
   const U = data?.universities || [];
   if (cachedMatchFor === D && cachedMatchFn) return cachedMatchFn;
@@ -234,6 +234,9 @@ function renderHomePane() {
               </button>`
               )
               .join("")}
+          </div>
+          <div class="v2-start-road-row">
+            <button type="button" class="lt-action-btn v2-start-road-btn" data-nav="road">3년 길 지도 보기</button>
           </div>
           <p class="v2-ask-help">세 번만 누르면 지금 할 일이 나옵니다. 성적을 몰라도 됩니다.</p>
         </section>
@@ -907,6 +910,7 @@ function renderGuidePane(data) {
 
       <div class="v2-guide-actions">
         <button type="button" class="lt-action-btn lt-action-btn--save" data-guide-to-ask="true">${asked || input.year === "중3" ? "이 조건으로 대학 보기" : "정시로 대학 보기"}</button>
+        <button type="button" class="lt-action-btn" data-guide-to-road="true">3년 길 지도에서 보기</button>
         <button type="button" class="lt-action-btn" data-guide-copy-parent="true">부모님께 보낼 글 복사</button>
         <button type="button" class="lt-action-btn" data-guide-print="true">인쇄</button>
       </div>
@@ -1079,6 +1083,7 @@ export function mountAskView(container, data, callbacks = {}) {
     const startYear = e.target?.closest?.("[data-start-year]");
     if (startYear) {
       store.guideYear = startYear.getAttribute("data-start-year") || "모름";
+      store.roadOpen = null;
       goStep(asksRank(store.guideYear, new Date()) ? "rank" : "field");
       return;
     }
@@ -1275,6 +1280,12 @@ export function mountAskView(container, data, callbacks = {}) {
       store.askShowRest = false;
       store.askSelectedKey = null;
       rerender();
+      return;
+    }
+    const toRoadBtn = e.target?.closest?.("[data-guide-to-road]");
+    if (toRoadBtn) {
+      store.roadOpen = null;
+      callbacks.onNavigate?.("road");
       return;
     }
     const copyParent = e.target?.closest?.("[data-guide-copy-parent]");

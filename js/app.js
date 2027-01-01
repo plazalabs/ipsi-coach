@@ -28,6 +28,7 @@ import { renderLampTreeView, mountLampTreeView } from "./views/lampTreeView.js";
 import { renderMyScoreView, mountMyScoreView } from "./views/myScoreView.js";
 import { renderFindView, mountFindView, buildUnivIdMap, resolveLampUnivId } from "./views/findView.js";
 import { renderReportView, mountReportView } from "./views/reportView.js";
+import { renderRoadView, mountRoadView } from "./views/roadView.js";
 import { updateScoreStripDom, renderSourceModalBodyHtml } from "./views/v2Shell.js";
 import { decodeShareFragment } from "./core/shareCodec.js";
 import { to9 } from "./core/lampTree.js";
@@ -38,8 +39,8 @@ import {
 } from "./core/lampStore.js";
 
 const LEGACY_STORAGE_KEYS = ["ipsi_coach_state_v3", "ipsi_coach_state_v2", "ipsi_coach_state_v1"];
-const V2_VIEWS = new Set(["ask", "my", "lamptree", "find", "report"]);
-const VALID_VIEWS = ["ask", "my", "lamptree", "find", "report", "calendar"];
+const V2_VIEWS = new Set(["ask", "my", "lamptree", "find", "report", "road"]);
+const VALID_VIEWS = ["ask", "my", "lamptree", "find", "report", "calendar", "road"];
 
 const LEGACY_ROUTE_MAP = {
   home: "my",
@@ -323,13 +324,15 @@ function closeMoreMenu() {
 }
 
 function updateNavIndicators() {
+  const navActiveView = state.view === "road" || state.view === "follow" ? "ask" : state.view;
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     const target = btn.getAttribute("data-nav");
-    const isActive = target === state.view;
+    const isMoreItem = btn.classList.contains("v2-more-item");
+    const isActive = isMoreItem ? target === state.view : target === navActiveView;
     if (
       btn.classList.contains("v2-nav-btn") ||
       btn.classList.contains("v2-mtab-btn") ||
-      btn.classList.contains("v2-more-item")
+      isMoreItem
     ) {
       btn.classList.toggle("is-active", isActive);
       if (isActive) btn.setAttribute("aria-current", "page");
@@ -372,6 +375,9 @@ function render(options = {}) {
       break;
     case "report":
       html = renderReportView(data);
+      break;
+    case "road":
+      html = renderRoadView();
       break;
     case "calendar":
       html = renderCalendarView(state, data);
@@ -420,6 +426,8 @@ function render(options = {}) {
     mountFindView(main, data, v2Callbacks);
   } else if (state.view === "report") {
     mountReportView(main, data, v2Callbacks);
+  } else if (state.view === "road") {
+    mountRoadView(main, data, v2Callbacks);
   }
 
   updateNavIndicators();

@@ -59,6 +59,10 @@ export const store = {
   guideExactInput: "",
   guideExactScale: "5",
 
+  // 1-c) 길 지도(#road) · 따라 하기(#follow) UI 상태 (저장하지 않음)
+  roadOpen: null,
+  follow: { kind: "subject", step: "year", term: null, query: "", known: null },
+
   // 2) 공통 목표 전구 (최대 3곳) · 상담에 담은 학과 (최대 6곳) · 들은 과목 · 자격
   taken: new Set(),
   quals: new Set(),
@@ -540,4 +544,6 @@ export function resetAllScoresAndPlans() {
   store.reportShareNotice = "";
   store.reportShareIncludeScores = false;
   store.reportShareConfirmed = false;
+  store.roadOpen = null;
+  store.follow = { kind: "subject", step: "year", term: null, query: "", known: null };
 }
