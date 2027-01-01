@@ -427,13 +427,6 @@ function computeFilteredItems(data, kindOverride = null) {
       continue;
     }
 
-    const qCode = D.track[e.r[2]][1];
-    if (qCode && qCode !== 7 && !store.quals.has(qCode)) {
-      hiddenQualCount += 1;
-      hiddenQualMap[qCode] = (hiddenQualMap[qCode] || 0) + 1;
-      continue;
-    }
-
     if (isJeongsi && advGroup !== "all" && e.r[10] !== advGroup) continue;
     if (advField !== "all" && !matchesFieldFilter(advField, e.r[3])) continue;
     if (advTrackSub && !e.trackName.includes(advTrackSub)) continue;
@@ -441,6 +434,13 @@ function computeFilteredItems(data, kindOverride = null) {
 
     const gInfo = gap(e.r, s);
     if (advStatus !== "all" && gInfo.st !== advStatus) continue;
+
+    const qCode = D.track[e.r[2]][1];
+    if (qCode && qCode !== 7 && !store.quals.has(qCode)) {
+      hiddenQualCount += 1;
+      hiddenQualMap[qCode] = (hiddenQualMap[qCode] || 0) + 1;
+      continue;
+    }
 
     items.push({
       kind: "lamp",
@@ -1476,21 +1476,53 @@ export function mountFindView(container, data, callbacks = {}) {
     const selKey = getSelectedItem()?.key || "";
 
     if (total === 0) {
-      const others = String(store.findQuery || "").trim()
-        ? countLampKinds(data).filter((c) => c.id !== store.findKind && c.total > 0)
-        : [];
-      tbodyEl.innerHTML = `<div class="v2-find-empty"><p>${
-        store.findKind === "nonsul" && data?.nonsulStatus === "loading"
-          ? "논술 자료를 불러오고 있습니다…"
-          : others.length > 0
-            ? "이 전형에는 작년 합격선 자료가 없습니다. 다른 전형에는 있습니다."
-            : "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요."
-      }</p>${others
-        .map(
-          (c) =>
-            `<button type="button" class="lt-action-btn" data-v2-find-kind="${escapeHtml(c.id)}">${escapeHtml(c.label)} ${c.total.toLocaleString()}줄 보기</button>`
-        )
-        .join(" ")}</div>`;
+      const isNonsulLoading = store.findKind === "nonsul" && data?.nonsulStatus === "loading";
+      const hasQuery = Boolean(String(store.findQuery || "").trim());
+      const hidCnt = current.hiddenQualCount || 0;
+      const hidMap = current.hiddenQualMap || {};
+      const otherKinds =
+        !isNonsulLoading && hasQuery
+          ? countLampKinds(data).filter((c) => c.id !== store.findKind)
+          : [];
+      const otherVisible = otherKinds.filter((c) => c.total > 0);
+      const otherHiddenOnly = otherKinds.filter((c) => c.total === 0 && c.hidden > 0);
+      const kindLabel = KIND_TABS.find((t) => t.id === store.findKind)?.label || "교과";
+
+      let emptyMsg = "조건에 맞는 학과가 없습니다. 검색어나 지역을 넓혀 보세요.";
+      if (isNonsulLoading) {
+        emptyMsg = "논술 자료를 불러오고 있습니다…";
+      } else if (hidCnt > 0) {
+        emptyMsg = `${kindLabel} 합격선은 자격 전형에만 ${hidCnt.toLocaleString()}줄 있습니다. 해당하는 자격을 누르면 보입니다.`;
+      } else if (otherVisible.length > 0) {
+        emptyMsg = "이 전형에는 작년 합격선 자료가 없습니다. 다른 전형에는 있습니다.";
+      } else if (otherHiddenOnly.length > 0) {
+        emptyMsg = "이 전형에는 작년 합격선 자료가 없습니다. 다른 전형의 자격 전형에는 있습니다.";
+      }
+
+      const btns = [];
+      if (!isNonsulLoading && hidCnt > 0) {
+        const qKeys = Object.keys(hidMap)
+          .map(Number)
+          .filter((q) => QUAL_HIDE_LABELS[q] && hidMap[q] > 0)
+          .sort((a, b) => a - b);
+        for (const q of qKeys) {
+          btns.push(
+            `<button type="button" class="lt-action-btn" data-v2-find-qual="${escapeHtml(String(q))}">${escapeHtml(`${QUAL_HIDE_LABELS[q]} ${hidMap[q].toLocaleString()}줄 보기`)}</button>`
+          );
+        }
+      }
+      for (const c of otherVisible) {
+        btns.push(
+          `<button type="button" class="lt-action-btn" data-v2-find-kind="${escapeHtml(c.id)}">${escapeHtml(`${c.label} ${c.total.toLocaleString()}줄 보기`)}</button>`
+        );
+      }
+      for (const c of otherHiddenOnly) {
+        btns.push(
+          `<button type="button" class="lt-action-btn" data-v2-find-kind="${escapeHtml(c.id)}">${escapeHtml(`${c.label} 자격 전형 ${c.hidden.toLocaleString()}줄 보기`)}</button>`
+        );
+      }
+
+      tbodyEl.innerHTML = `<div class="v2-find-empty"><p>${escapeHtml(emptyMsg)}</p>${btns.join(" ")}</div>`;
       lastRange = { start: 0, end: 0, total: 0, sel: selKey };
       return;
     }
