@@ -87,11 +87,11 @@ export function updateScoreStripDom() {
   }
 }
 
-export function renderV2FooterStrip(extraText = "") {
+export function renderV2FooterStrip(extraText = "", line = V2_DISCLAIMER_LINE) {
   return `
     <footer class="v2-foot-strip" aria-label="안내 및 출처">
       <p class="v2-foot-text">
-        <span>${escapeHtml(V2_DISCLAIMER_LINE)}</span>
+        <span>${escapeHtml(line)}</span>
         ${extraText ? `<span class="v2-foot-extra"> · ${escapeHtml(extraText)}</span>` : ""}
       </p>
       <button type="button" class="v2-foot-src-btn" data-v2-open-source="true">숫자 출처</button>

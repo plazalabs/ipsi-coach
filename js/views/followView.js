@@ -6,6 +6,7 @@
 
 import { escapeHtml } from "../icons.js";
 import { to5, to9 } from "../core/lampTree.js";
+import { rankToGrades } from "../core/converter.js";
 import { YEARS, YEAR_LABEL, GRADE1, yearSub, when } from "../core/lampGuide.js";
 import {
   STEP_LABEL,
@@ -70,6 +71,25 @@ function ensureFollowState() {
 function formatTermLabel(term) {
   const [y, s] = String(term || "1-1").split("-");
   return `${y}학년 ${s}학기`;
+}
+
+// 석차와 수강자 수가 맞게 들어 있으면 내 성적 화면과 같은 방법으로 5등급제 등급을 낸다. {g} 또는 {err} 또는 null
+function rankGrade(row) {
+  const has = (v) => v !== "" && v != null;
+  if (!row || !has(row.rank) || !has(row.n)) return null;
+  const c = rankToGrades(row.rank, row.n, { tieCount: has(row.tie) ? row.tie : 1, gradeSystem: "5" });
+  return c && c.status === "calculated" ? { g: c.grade5 } : { err: true };
+}
+
+// 성적표가 9등급제인 학년(졸업생과 2024년까지 고1이 된 학생)은 등급 숫자를 그대로 누르면 틀리므로 석차로 넣는다
+function isNineScale(today) {
+  return store.guideYear === "졸업" || when(store.guideYear, today).scale === "9";
+}
+
+function rankNoteText(row) {
+  const r = rankGrade(row);
+  if (!r) return "";
+  return r.err ? "석차와 수강자 수를 다시 확인해 주세요." : `석차로 계산하면 5등급제 ${r.g}등급입니다.`;
 }
 
 function resolveActiveTerm(today) {
@@ -395,7 +415,8 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
   const hasAnyRankInTerm = (store.proc.finRows[term] || []).some(
     (r) => (r.rank !== "" && r.rank != null) || (r.n !== "" && r.n != null)
   );
-  const showRank = isScoreFlow || showRankInSubjectFlow || hasAnyRankInTerm;
+  const nine = isNineScale(today);
+  const showRank = nine || isScoreFlow || showRankInSubjectFlow || hasAnyRankInTerm;
 
   const termBtnsHtml = terms
     .map((t) => {
@@ -415,14 +436,15 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
       ? subjNames
           .map((name) => {
             const row = getFinRowByName(term, name);
-            const curG = row && row.g !== "" && row.g != null ? String(row.g) : "";
+            const calc = rankGrade(row);
+            const curG = calc ? String(calc.g ?? "") : row && row.g !== "" && row.g != null ? String(row.g) : "";
             const curRank = row && row.rank != null ? String(row.rank) : "";
             const curN = row && row.n != null ? String(row.n) : "";
             return `
               <div class="v2-follow-grade-row" data-follow-subj-row="${escapeHtml(name)}">
                 <div class="v2-follow-grade-top">
                   <span class="v2-follow-subj-name">${escapeHtml(name)}</span>
-                  <div class="v2-follow-g-btns" role="group" aria-label="${escapeHtml(name)} 등급">
+                  ${nine ? "" : `<div class="v2-follow-g-btns" role="group" aria-label="${escapeHtml(name)} 등급">
                     ${[1, 2, 3, 4, 5]
                       .map((g) => {
                         const active = curG === String(g);
@@ -432,11 +454,13 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
                             class="v2-follow-g-btn${active ? " is-active" : ""}"
                             data-follow-grade-name="${escapeHtml(name)}"
                             data-follow-grade-val="${g}"
+                            aria-label="${escapeHtml(name)} ${g}등급"
                             aria-pressed="${active ? "true" : "false"}"
+                            ${calc ? "disabled" : ""}
                           >${g}</button>`;
                       })
                       .join("")}
-                  </div>
+                  </div>`}
                 </div>
                 ${
                   showRank
@@ -470,6 +494,7 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
                         placeholder="예: 248"
                       />
                     </label>
+                    <p class="v2-follow-rank-note" data-follow-rank-note="true" role="status">${escapeHtml(rankNoteText(row))}</p>
                   </div>`
                     : ""
                 }
@@ -506,7 +531,7 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
     ? {
         what: "석차는 그 과목에서 몇 등인지, 수강자 수는 그 과목을 들은 학생 수입니다.",
         where: "성적통지표에서 '석차(동석차수)/수강자수'라고 적힌 칸입니다.",
-        unsure: "석차등급만 눌러도 됩니다.",
+        unsure: nine ? "모르는 과목은 비워 두고 넘어가도 됩니다." : "석차등급만 눌러도 됩니다.",
         sampleCol: "rank",
       }
     : {
@@ -519,7 +544,8 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
   return `
     <div class="v2-follow-split">
       <div class="v2-follow-main">
-        <h1 class="v2-follow-q" tabindex="-1">지금까지 받은 등급을 넣어 주세요</h1>
+        <h1 class="v2-follow-q" tabindex="-1">${nine ? "지금까지 받은 석차를 넣어 주세요" : "지금까지 받은 등급을 넣어 주세요"}</h1>
+        ${nine ? `<p class="v2-follow-sub">이 학년의 성적표는 9등급제입니다. 석차와 수강자 수를 넣으면 5등급제로 계산합니다.</p>` : ""}
         <div class="v2-follow-terms" role="group" aria-label="학기 고르기">
           ${termBtnsHtml}
         </div>
@@ -535,10 +561,10 @@ function renderGradeEditorStep(data, { isScoreFlow, today }) {
   `;
 }
 
-function renderSubjectListItems(items) {
+function renderSubjectListItems(items, badge = true) {
   const hasSides = items.some((x) => x.side);
   if (!hasSides) {
-    return items.map(renderSingleSubjectItem).join("");
+    return items.map((x) => renderSingleSubjectItem(x, badge)).join("");
   }
   const groups = [];
   const bySide = new Map();
@@ -555,18 +581,38 @@ function renderSubjectListItems(items) {
       (side) => `
       <div class="v2-follow-side-group">
         ${side ? `<h3 class="v2-follow-side-title">${escapeHtml(side)}</h3>` : ""}
-        ${bySide.get(side).map(renderSingleSubjectItem).join("")}
+        ${bySide.get(side).map((x) => renderSingleSubjectItem(x, badge)).join("")}
       </div>`
     )
     .join("");
 }
 
-function renderSingleSubjectItem(x) {
+// 학과가 적었거나 미리 준비할 과목은 한 줄씩, 수능에 나오기만 하는 과목은 한 칸에 모은다
+function renderFirstItems(items) {
+  const own = items.filter((x) => x.n > 0 || x.weak);
+  const rest = items.filter((x) => !own.includes(x));
+  const order = rest.filter((x) => x.after).map((x) => `${x.after} 다음 ${x.name}`).join(", ");
+  return `
+    ${own.map((x) => renderSingleSubjectItem(x)).join("")}
+    ${
+      rest.length
+        ? `
+      <div class="v2-follow-subj-item">
+        <div class="v2-follow-subj-head"><span class="v2-follow-subj-title">${own.length ? "그 밖에 수능에 나오는 과목" : "수능에 나오는 과목"}</span></div>
+        <ul class="v2-follow-sn-list">${rest.map((x) => `<li>${escapeHtml(x.name)}</li>`).join("")}</ul>
+        ${order ? `<p class="v2-follow-subj-after">보통 듣는 순서: ${escapeHtml(order)}</p>` : ""}
+      </div>`
+        : ""
+    }
+  `;
+}
+
+function renderSingleSubjectItem(x, badge = true) {
   return `
     <div class="v2-follow-subj-item${x.weak ? " is-weak" : ""}">
       <div class="v2-follow-subj-head">
         <span class="v2-follow-subj-title">${escapeHtml(x.name)}</span>
-        ${x.weak ? `<span class="v2-follow-weak-badge">미리 준비</span>` : ""}
+        ${x.weak && badge ? `<span class="v2-follow-weak-badge">미리 준비</span>` : ""}
       </div>
       <p class="v2-follow-subj-who">${escapeHtml(x.who)}</p>
       ${x.grade ? `<p class="v2-follow-subj-grade">${escapeHtml(x.grade)}</p>` : ""}
@@ -626,7 +672,7 @@ function renderAnswerStep(data) {
             <p class="v2-follow-col-sub">수능에 나오거나 학과가 핵심으로 적은 과목</p>
           </div>
           <div class="v2-follow-col-body">
-            ${res.first.length ? renderSubjectListItems(res.first) : `<p class="v2-follow-empty-note">없습니다</p>`}
+            ${res.first.length ? renderFirstItems(res.first) : `<p class="v2-follow-empty-note">없습니다</p>`}
           </div>
         </section>
 
@@ -636,7 +682,7 @@ function renderAnswerStep(data) {
             <p class="v2-follow-col-sub">대학이 권장하거나 골라 듣기로 적은 과목</p>
           </div>
           <div class="v2-follow-col-body">
-            ${res.seen.length ? renderSubjectListItems(res.seen) : `<p class="v2-follow-empty-note">따로 적은 과목이 없습니다</p>`}
+            ${res.seen.length ? renderSubjectListItems(res.seen) : `<p class="v2-follow-empty-note">${res.think.length || res.first.some((x) => x.n > 0) ? "옆 칸에 있는 과목이 전부입니다" : "따로 적은 과목이 없습니다"}</p>`}
           </div>
         </section>
 
@@ -648,7 +694,7 @@ function renderAnswerStep(data) {
           <div class="v2-follow-col-body">
             ${
               res.think.length
-                ? renderSubjectListItems(res.think)
+                ? renderSubjectListItems(res.think, false)
                 : `<p class="v2-follow-empty-note">${hasAnyScore ? "없습니다" : "성적을 넣으면 여기에 알려 드립니다"}</p>`
             }
           </div>
@@ -963,7 +1009,7 @@ export function renderFollowView(data) {
         ${bodyHtml}
       </div>
       ${renderBottomBar(kind, steps, step)}
-      ${renderV2FooterStrip()}
+      ${renderV2FooterStrip("", kind === "score" ? "넣은 성적은 이 화면에서 계산할 때만 쓰고 어디로도 보내지 않습니다." : "과목은 대학들이 낸 2028학년도 권장과목 자료로 봅니다. 여는 과목은 학교에서 확인하세요.")}
     </section>
   `;
 }
@@ -1034,6 +1080,18 @@ export function mountFollowView(container, data, callbacks = {}) {
       const { term } = resolveActiveTerm(new Date());
       if (name && (field === "rank" || field === "n")) {
         upsertFinRowByName(term, name, { [field]: rankInput.value.trim() });
+        const rowEl = rankInput.closest(".v2-follow-grade-row");
+        const saved = getFinRowByName(term, name);
+        const calc = rankGrade(saved);
+        const shown = calc ? String(calc.g ?? "") : String(saved?.g ?? "");
+        const noteEl = rowEl?.querySelector("[data-follow-rank-note]");
+        if (noteEl) noteEl.textContent = rankNoteText(saved);
+        rowEl?.querySelectorAll("[data-follow-grade-val]").forEach((b) => {
+          const active = shown !== "" && b.getAttribute("data-follow-grade-val") === shown;
+          b.disabled = Boolean(calc);
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
         updateScoreStripDom();
       }
       return;
@@ -1107,6 +1165,20 @@ export function mountFollowView(container, data, callbacks = {}) {
       }
       saveRememberedStateIfEnabled();
       updateScoreStripDom();
+    }
+  });
+
+  // 1부터 9 밖이거나 숫자가 아닌 값은 저장되지 않으므로 칸도 저장된 값으로 되돌린다
+  root.addEventListener("change", (e) => {
+    const sn = e.target?.closest?.("[data-follow-sn]");
+    if (sn && sn.value.trim() !== (store.snInputs[sn.getAttribute("data-follow-sn")] || "")) {
+      sn.value = store.snInputs[sn.getAttribute("data-follow-sn")] || "";
+      callbacks.onToast?.("1부터 9 사이 숫자만 넣을 수 있습니다");
+    }
+    const pct = e.target?.closest?.("[data-follow-pct]");
+    if (pct && pct.value.trim() !== "" && Number(pct.value) !== store.pct) {
+      pct.value = store.pct != null ? String(store.pct) : "";
+      callbacks.onToast?.("0부터 100 사이 숫자만 넣을 수 있습니다");
     }
   });
 
@@ -1197,7 +1269,7 @@ export function mountFollowView(container, data, callbacks = {}) {
       store.guideYear = y;
       store.roadOpen = null;
       store.follow.term = null;
-      const nextSteps = subjectSteps(y);
+      const nextSteps = ensureFollowState().steps;
       goToStep(nextSteps[1] || "answer");
       return;
     }

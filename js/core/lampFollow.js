@@ -13,12 +13,12 @@ export function subjectSteps(year) {
   if (year === "고3" || year === "졸업") return ["year", "answer"];
   return ["year", "goal", "grade", "answer"];
 }
-export const scoreSteps = ["avg", "subject", "mock", "result"];
+export const scoreSteps = ["year", "avg", "subject", "mock", "result"];
 // 성적을 적을 학기. 지금 학년에서 이미 끝났거나 보고 있는 학기까지만
 export function termsFor(year, today) {
   const all = ["1-1", "1-2", "2-1", "2-2", "3-1"], m = today.getMonth() + 1, k = { 고1: 0, 고2: 1, 고3: 2 }[year];
-  if (year === "졸업") return all;
-  if (k == null) return ["1-1"];
+  if (year === "중3") return ["1-1"];
+  if (k == null) return all; // 졸업생과 학년을 안 고른 사람
   const second = m < 3 || m >= 8;
   return all.slice(0, k * 2 + (second ? 2 : 1));
 }
@@ -63,16 +63,17 @@ export function answer(a, D) {
   const grade = (v) => (v.s ? `${v.s.txt || `${v.s.from} 상위 ${v.s.pct}%`}` : "");
   const after = (n) => { const p = EDGE.find((e) => e[1] === n)?.[0]; return p && !BASIC.includes(p) && !had.has(p) ? p : null; };
   const item = (name, who, n) => { const v = choose(name, c, D); return { name, who, n, v: v.v, weak: v.s?.st === "weak", grade: grade(v), after: after(name) }; };
-  for (const n of SN) first.push({ ...item(n, "수능에 나오는 과목", 99), sn: true });
+  for (const n of SN) first.push({ ...item(n, "수능에 나오는 과목", 0), sn: true });
   let of = 0;
   if (goals.length) {
     D.subj.forEach((name, id) => {
       const w = goals.map((r) => [univName(r, D), need(r, id, D)]).filter((x) => x[1]); if (!w.length || BASIC.includes(name)) return;
       const by = new Map(); for (const [u, k] of w) if (!by.has(k)) by.set(k, [u]); else if (!by.get(k).includes(u)) by.get(k).push(u);
-      const said = ["all", "pick", "rec"].filter((k) => by.has(k)).map((k) => `${by.get(k).join(", ")} ${SAID[k]}`).join(", "), sn = first.find((x) => x.name === name);
-      if (sn) { sn.who = `수능에 나오는 과목, ${said}`; return; }
-      const x = item(name, said, w.length);
-      if (by.has("all")) first.push(x); else if (x.v === "고민" || x.v === "피하기") think.push(x); else seen.push(x);
+      const said = ["all", "pick", "rec"].filter((k) => by.has(k)).map((k) => `${by.get(k).join(", ")} ${SAID[k]}`).join(" · "), sn = first.find((x) => x.name === name);
+      if (sn) { sn.who = `수능에 나오는 과목 · ${said}`; sn.n = w.length; sn.all = by.has("all"); return; }
+      const x = { ...item(name, said, w.length), all: by.has("all") };
+      // 대학이 멀어서가 아니라 과목 성적이 약할 때만 think 에 둔다
+      if (by.has("all")) first.push(x); else if (x.weak) think.push(x); else seen.push(x);
     });
     for (const r of goals) {
       const u = univName(r, D), R = r[7] >= 0 ? D.rule[r[7]] : null;
@@ -87,5 +88,5 @@ export function answer(a, D) {
   const taken = [...first, ...seen, ...think].filter((x) => had.has(x.name)).map((x) => x.name);
   if (!had.size && a.year !== "중3") notes.push("성적을 넣으면 어려울 수 있는 과목을 따로 알려 드립니다.");
   if (a.year === "고2" && !["2-1", "2-2"].some((t) => (a.finRows?.[t] || []).length)) notes.push("2학년에서 이미 들었거나 신청한 과목은 빼고 보세요.");
-  return { closed: false, first: cut(first), seen: ord(cut(seen)), think: ord(cut(think)), taken, notes, questions: QUESTIONS, byGoal: goals.length > 0, field };
+  return { closed: false, first: cut([...first.filter((x) => x.all), ...first.filter((x) => x.n && !x.all), ...first.filter((x) => !x.n)]), seen: ord(cut(seen)), think: ord(cut(think)), taken, notes, questions: QUESTIONS, byGoal: goals.length > 0, field };
 }

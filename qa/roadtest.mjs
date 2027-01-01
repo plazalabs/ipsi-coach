@@ -17,8 +17,8 @@ t("예비 고1", nowStop("중3", day(1)).id === 1); t("모름", nowStop("모름"
 const R = road("고2", day(1)), all = R.zones.flatMap((z) => z.stops); t("지금은 하나", all.filter((s) => s.st === "now").length === 1 && all.filter((s) => s.st === "past").length === 6 && all.filter((s) => s.st === "next").length === 5);
 t("모르면 불 없음", road("모름", day(1)).zones.flatMap((z) => z.stops).every((s) => s.st === "next"));
 // 걸음과 학기
-t("걸음", subjectSteps("고1").join() === "year,goal,grade,answer" && subjectSteps("중3").join() === "year,goal,answer" && subjectSteps("고3").join() === "year,answer" && subjectSteps("모름").length === 4 && scoreSteps.length === 4);
-t("학기", termsFor("고1", day(1)).join() === "1-1,1-2" && termsFor("고1", day(5)).join() === "1-1" && termsFor("고2", day(1)).join() === "1-1,1-2,2-1,2-2" && termsFor("고3", day(6)).join() === "1-1,1-2,2-1,2-2,3-1" && termsFor("고3", day(10)).length === 5 && termsFor("중3", day(1)).join() === "1-1");
+t("걸음", subjectSteps("고1").join() === "year,goal,grade,answer" && subjectSteps("중3").join() === "year,goal,answer" && subjectSteps("고3").join() === "year,answer" && subjectSteps("모름").length === 4 && scoreSteps.join() === "year,avg,subject,mock,result");
+t("학기", termsFor("고1", day(1)).join() === "1-1,1-2" && termsFor("고1", day(5)).join() === "1-1" && termsFor("고2", day(1)).join() === "1-1,1-2,2-1,2-2" && termsFor("고3", day(6)).join() === "1-1,1-2,2-1,2-2,3-1" && termsFor("고3", day(10)).length === 5 && termsFor("중3", day(1)).join() === "1-1" && termsFor("모름", day(1)).length === 5 && termsFor("졸업", day(1)).length === 5);
 // 성적 읽기
 const K = known({ "1-2": [{ name: "공통수학", g: "4" }], "1-1": [{ name: "공통수학", rank: "30", n: "300" }, { name: "통합과학", rank: "400", n: "300", g: "2" }, { name: "", g: "1" }] });
 t("나중 학기", K.grade.공통수학 === 4 && K.rank.공통수학 === undefined && K.grade.통합과학 === 2 && Object.keys(K.grade).length === 2);

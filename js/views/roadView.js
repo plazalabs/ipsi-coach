@@ -201,7 +201,7 @@ export function renderRoadView() {
         </aside>
       </div>
 
-      ${renderV2FooterStrip()}
+      ${renderV2FooterStrip("", "노란 불은 지금 자리를 뜻합니다. 정확한 날짜는 학교와 대학 공지에서 확인하세요.")}
     </section>
   `;
 }
@@ -215,7 +215,7 @@ function openStopDestination(stop, callbacks) {
     return;
   }
   if (go === "score") {
-    const startStep = stop.id === 8 || stop.id === 11 ? "mock" : "avg";
+    const startStep = stop.id === 8 || stop.id === 11 ? "mock" : store.guideYear === "모름" ? "year" : "avg";
     store.follow = { kind: "score", step: startStep, term: null, query: "", known: null };
     callbacks.onNavigate?.("follow");
     return;

@@ -823,7 +823,7 @@ export function mountMyScoreView(container, data, callbacks = {}) {
     if (!btn) return;
 
     if (btn.hasAttribute("data-v2-open-follow-score")) {
-      store.follow = { kind: "score", step: "avg", term: null, query: "", known: null };
+      store.follow = { kind: "score", step: store.guideYear === "모름" ? "year" : "avg", term: null, query: "", known: null };
       callbacks.onNavigate?.("follow");
       return;
     }
