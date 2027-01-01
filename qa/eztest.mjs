@@ -19,7 +19,7 @@ ok(A('간호',{g5:3}).has,'저장된 성적을 씀');ok(A('교대 2').top.every(
 for(const q of ['안양대 2.5','경기 간호 3','강원 3','2.5'])for(const t of A(q).top){ok(t.gap===Math.round((T.to5(t.row[6])-A(q).me.g5)*100)/100,'차이 '+q);const k=D.track[t.row[2]][1];ok(k===0||k===7,'자격 전형이 보임 '+q)}
 const d=new Date(2026,11,31),m=new Date(2027,2,2);
 ok(G.when('고2',d).exam===2028&&G.when('고2',d).scale==='5'&&G.when('고3',d).scale==='9'&&G.when('고3',m).scale==='5'&&G.when('고3',m).exam===2028,'학년도');
-for(const year of [undefined,...G.YEARS])for(const b of [undefined,...G.BANDS.map(z=>z.id)])for(const field of [undefined,...G.FIELDS]){const g=G.guide({year,band:b,field},D,d);ok(g.todo.length===3,'할 일 셋');if(b&&b!=='?')ok(g.pos.openLo.on>=g.pos.openHi.on&&g.pos.openLo.on<=g.pos.openLo.all,'범위');ok(!/NaN|undefined/.test(JSON.stringify(g)),'빈 값');ok(!/합격 가능|안정|적정|소신|상향|확률(?!과)/.test(JSON.stringify(g.todo)),'금지말')}
+for(const year of [undefined,...G.YEARS])for(const b of [undefined,...G.BANDS.map(z=>z.id)])for(const field of [undefined,...G.FIELDS]){const g=G.guide({year,band:b,field},D,d);ok(g.todo.length===3,'할 일 셋');if(year==='중3')ok(g.pos===null,'예비 고1은 등수를 안 물음');else if(b&&b!=='?')ok(g.pos.openLo.on>=g.pos.openHi.on&&g.pos.openLo.on<=g.pos.openLo.all,'범위');ok(!/NaN|undefined/.test(JSON.stringify(g)),'빈 값');ok(!/합격 가능|안정|적정|소신|상향|확률(?!과)/.test(JSON.stringify(g.todo)),'금지말')}
 let g=G.guide({year:'고1',band:'3'},D,d);ok(g.pos.openLo.on===128&&g.pos.openHi.on===75&&g.pos.openLo.all===156,'고1 3등급대');ok(g.grade1.length===7&&g.grade1[1].next.includes('대수')&&g.grade1.filter(z=>z.rank).length===6,'1학년 과목');
 ok(G.guide({field:'인문'},D,d).subj.few===true,'인문은 과학을 권하지 않음');
 console.log(bad?`틀린 것 ${bad}개 / ${n}`:`모두 통과 ${n}`);

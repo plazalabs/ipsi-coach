@@ -10820,6 +10820,111 @@ body.is-v2-dark-calendar .cal-step-btn {
   margin-top: 4px;
 }
 
+/* 첫 화면: 학년부터 묻는 큰 질문. 큰 모니터에서는 글자와 단추가 같이 커진다 */
+.v2-ask-home-grid.v2-start {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: min(1500px, 92vw);
+  gap: clamp(14px, 1.4vw, 28px);
+  margin: auto;
+}
+
+.v2-start-main {
+  padding: clamp(18px, 2.6vw, 56px);
+  gap: clamp(14px, 1.6vw, 32px);
+  border-color: #6b5626;
+}
+
+.v2-start-q {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.3vw, 3.2rem);
+  line-height: 1.25;
+  font-weight: 800;
+  color: #f3ede2;
+  outline: none;
+}
+
+.v2-start-years {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(8px, 0.9vw, 18px);
+}
+
+.v2-start-years--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.v2-start-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: clamp(72px, 7.4vw, 168px);
+  padding: 10px 8px;
+  border: 1.5px solid #595043;
+  border-radius: 14px;
+  background-color: #241f18;
+  color: #f3ede2;
+  font-family: inherit;
+  cursor: pointer;
+  word-break: keep-all;
+}
+
+.v2-start-btn strong {
+  font-size: clamp(1.15rem, 1.5vw, 2.1rem);
+  font-weight: 800;
+}
+
+.v2-start-btn span {
+  font-size: clamp(0.9375rem, 0.95vw, 1.3rem);
+  color: #cfc6b8;
+}
+
+.v2-start-btn:hover,
+.v2-start-btn:focus-visible {
+  border-color: #f4b936;
+  background-color: #33290f;
+  outline: none;
+}
+
+.v2-start .v2-ask-help {
+  font-size: clamp(0.9375rem, 1vw, 1.35rem);
+}
+
+.v2-start .v2-ask-card--search {
+  border-color: #3d372d;
+  padding: clamp(16px, 1.6vw, 34px) clamp(18px, 2.6vw, 56px);
+}
+
+.v2-start .v2-ask-card-title {
+  font-size: clamp(1.1rem, 1.25vw, 1.7rem);
+}
+
+.v2-start .v2-ask-input,
+.v2-start .v2-ask-go-btn {
+  min-height: clamp(48px, 3vw, 72px);
+  font-size: clamp(1.0625rem, 1.1vw, 1.5rem);
+}
+
+.v2-start-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v2-start-count {
+  font-size: clamp(0.9375rem, 1vw, 1.3rem);
+  color: #cfc6b8;
+}
+
+.v2-guide-exact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* #ask 검색 결과 작업대 (데스크톱 페이지 스크롤 0 · 안쪽 스크롤) */
 .v2-ask-bar {
   flex-shrink: 0;
@@ -11116,6 +11221,95 @@ body.is-v2-dark-calendar .cal-step-btn {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* 길잡이 답: 할 일 하나를 가장 크게 */
+.v2-guide-wrap {
+  width: 100%;
+  max-width: min(1700px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-guide-head {
+  margin: 6px 0 0;
+  font-size: clamp(1.35rem, 1.9vw, 2.6rem);
+  line-height: 1.3;
+  font-weight: 800;
+  color: #f3ede2;
+  word-break: keep-all;
+  outline: none;
+}
+
+.v2-guide-headsub {
+  margin: 0;
+}
+
+.v2-guide-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.v2-guide-one {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(16px, 1.6vw, 34px);
+  border: 1.5px solid #f4b936;
+}
+
+.v2-guide-do {
+  margin: 0;
+  font-size: clamp(1.3rem, 1.75vw, 2.3rem);
+  line-height: 1.4;
+  font-weight: 800;
+  color: #f4b936;
+  word-break: keep-all;
+}
+
+.v2-guide-why {
+  margin: 0;
+  font-size: clamp(1rem, 1.1vw, 1.4rem);
+  line-height: 1.5;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+.v2-guide-one .v2-guide-todo-list {
+  font-size: clamp(0.9375rem, 1vw, 1.25rem);
+}
+
+.v2-guide-side {
+  padding: clamp(16px, 1.4vw, 28px);
+}
+
+.v2-guide-pick {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.v2-guide-pick li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #2d2820;
+  font-size: clamp(0.9375rem, 1vw, 1.2rem);
+  color: #f3ede2;
+}
+
+.v2-guide-pick li span {
+  color: #cfc6b8;
+}
+
+.v2-guide-more .v2-guide-answers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .v2-guide-big {
@@ -11822,6 +12016,20 @@ body.is-v2-dark-calendar .cal-step-btn {
 
   .v2-ask-card {
     padding: 18px 16px;
+  }
+
+  .v2-start-years,
+  .v2-start-years--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-start-btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .v2-guide-two,
+  .v2-guide-more .v2-guide-answers {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .v2-ask-workspace,

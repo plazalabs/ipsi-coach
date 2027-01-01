@@ -794,7 +794,7 @@ const c7ScanFiles = [
 const c7NoInstructor = c7ScanFiles.every((fp) => !/(윤도영|설명회\s*책자|책자\s*전사)/.test(fs.readFileSync(fp, "utf8")));
 record("2차-C", "설명회 책자 표 및 강사 이름 공개 파일·화면에서 제거", true, c7RemovedFile && c7NoInstructor, c7RemovedFile && c7NoInstructor);
 
-const c8Ok = indexHtml.includes("WONSUMMER STUDIO") && /id="footer-commit-hash">[0-9a-f]{7}<\/code>/.test(indexHtml) && /datetime="2026-\d{2}-\d{2}"/.test(indexHtml);
+const c8Ok = indexHtml.includes("WONSUMMER STUDIO") && /id="footer-commit-hash">[0-9a-f]{7}<\/code>/.test(indexHtml) && /datetime="20\d{2}-\d{2}-\d{2}"/.test(indexHtml);
 record("2차-C", "하단 푸터 'WONSUMMER STUDIO' 및 버전(커밋 7자리, 날짜) 표시", true, c8Ok, c8Ok);
 
 // ============================================================
