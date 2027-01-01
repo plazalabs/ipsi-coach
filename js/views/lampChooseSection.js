@@ -5,6 +5,7 @@
  * - 인라인 style 속성 0개, 출력 문자열 전체 escapeHtml 적용.
  */
 
+import { known } from "../core/lampFollow.js";
 import { to9, SUNEUNG } from "../core/lampTree.js";
 import { AREA, choose, load } from "../core/lampChoose.js";
 import { GRADE1, nextOf } from "../core/lampGuide.js";
@@ -330,11 +331,11 @@ function renderGrade1TermBox(term, ui) {
 export function renderChooseTab(ui, D) {
   const goalRows = ui.goals.map((g) => g.row);
   // 1-1, 1-2 finRows에 입력한 석차/수강자 수도 과목 판정 rankMap에 자동 합산
-  const g1Rows = [...(ui.proc?.finRows?.["1-1"] || []), ...(ui.proc?.finRows?.["1-2"] || [])];
-  const rankMap = { ...buildRankMapFromRows(g1Rows), ...buildRankMapFromRows(ui.chooseRanks) };
+  const g1Known = known({ "1-1": ui.proc?.finRows?.["1-1"] || [], "1-2": ui.proc?.finRows?.["1-2"] || [] });
+  const rankMap = { ...g1Known.rank, ...buildRankMapFromRows(ui.chooseRanks) };
   const effG5 = getEffectiveG5();
   const me = effG5 != null ? { g5: effG5, pct: ui.pct } : undefined;
-  const ctx = { rank: rankMap, goals: goalRows, me };
+  const ctx = { rank: rankMap, grade: g1Known.grade, goals: goalRows, me };
 
   const subjOptions = (selected) => {
     const opts = [`<option value="">과목 선택</option>`];

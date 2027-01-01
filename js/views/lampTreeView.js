@@ -1473,7 +1473,12 @@ function renderBoardBody(D) {
 
 function renderActiveTabPanel(D) {
   if (store.activeTab === "choose") {
-    return renderChooseTab(store, D);
+    return `
+      <div class="v2-follow-entry-bar">
+        <button type="button" class="lt-action-btn lt-action-btn--save v2-follow-entry-btn" data-lt-open-follow-subject="true">처음이면 하나씩 따라 하기</button>
+      </div>
+      ${renderChooseTab(store, D)}
+    `;
   }
   if (store.activeTab === "process") {
     return renderProcessTab(store, D);
@@ -1920,6 +1925,12 @@ export function mountLampTreeView(container, data, callbacks = {}) {
   rootEl.addEventListener("click", (e) => {
     const btn = e.target?.closest?.("button");
     if (!btn) return;
+
+    if (btn.hasAttribute("data-lt-open-follow-subject")) {
+      store.follow = { kind: "subject", step: "year", term: null, query: "", known: null };
+      callbacks.onNavigate?.("follow");
+      return;
+    }
 
     if (btn.hasAttribute("data-lt-mode")) {
       const nextMode = btn.getAttribute("data-lt-mode");

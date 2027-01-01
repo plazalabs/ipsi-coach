@@ -12108,6 +12108,1834 @@ body.is-v2-dark-calendar .cal-step-btn {
   }
 }
 
+/* ============================================================
+   3년 길 지도 (#road) 및 첫 화면 길 지도 단추
+   ============================================================ */
+.v2-start-road-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.v2-start-road-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 17px;
+  border-radius: 8px;
+}
+
+.v2-road-view {
+  background-color: #151310;
+  color: #f3ede2;
+}
+
+.v2-road-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #2f2b25;
+  background-color: #1a1713;
+}
+
+.v2-road-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f3ede2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.v2-road-years {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-road-year-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.v2-road-year-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-road-year-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-road-note {
+  margin: 0;
+  font-size: 16px;
+  color: #f4b936;
+  font-weight: 600;
+}
+
+.v2-road-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  overflow: hidden;
+}
+
+.v2-road-map {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 18px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: #151310;
+}
+
+.v2-road-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1a1713;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.v2-road-row.is-current-zone {
+  border: 2px solid #f4b936;
+  background-color: #1f1b13;
+}
+
+.v2-road-zone-name {
+  width: 88px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-road-row.is-current-zone .v2-road-zone-name {
+  color: #f4b936;
+}
+
+.v2-road-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-road-wire {
+  display: none;
+}
+
+.v2-road-stops {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  align-items: start;
+  position: relative;
+}
+
+.v2-road-stops--n1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.v2-road-stops--n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.v2-road-stops--n5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.v2-road-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.v2-road-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  height: 3px;
+  background-color: #4a453d;
+  z-index: 0;
+}
+
+.v2-road-stop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #f3ede2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.v2-road-stop:hover {
+  background-color: rgba(244, 185, 54, 0.08);
+}
+
+.v2-road-stop.is-selected {
+  border-color: #f4b936;
+  background-color: rgba(244, 185, 54, 0.14);
+}
+
+.v2-road-stop:focus-visible {
+  outline: 2px solid #f4b936;
+  outline-offset: 2px;
+}
+
+.v2-road-stop-bulb {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.v2-road-bulb-svg {
+  display: block;
+}
+
+.v2-road-now-tag {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background-color: #f4b936;
+  color: #151310;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.v2-road-stop-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.v2-road-stop-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f3ede2;
+  word-break: keep-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.v2-road-stop.is-now .v2-road-stop-name {
+  color: #f4b936;
+}
+
+.v2-road-stop-when {
+  font-size: 15px;
+  color: #bfb5a5;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v2-road-end {
+  flex-shrink: 0;
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v2-road-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v2-road-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.v2-road-gate-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-road-mobile-card {
+  display: none;
+}
+
+.v2-road-aside {
+  border-left: 1px solid #2f2b25;
+  background-color: #1a1713;
+  padding: 18px 20px;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-road-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.v2-road-card-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-road-nav-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #4a453d;
+  background-color: #24201a;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-road-nav-btn:hover:not(:disabled) {
+  border-color: #f4b936;
+}
+
+.v2-road-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.v2-road-card-pos {
+  font-size: 15px;
+  color: #bfb5a5;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-road-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16px;
+  color: #d6ccbc;
+}
+
+.v2-road-meta-st {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 1px solid #4a453d;
+  color: #d6ccbc;
+}
+
+.v2-road-meta-st.is-past {
+  border-color: #f4b936;
+  color: #f4b936;
+}
+
+.v2-road-meta-st.is-now {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-road-card-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #f3ede2;
+  line-height: 1.3;
+}
+
+.v2-road-card-why {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #e4dccf;
+}
+
+.v2-road-todo-box {
+  padding: 14px 16px;
+  border: 2px solid #f4b936;
+  border-radius: 8px;
+  background-color: #211c13;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-road-box-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-road-todo-text {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+.v2-road-parent-box {
+  padding: 14px 16px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #171410;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-road-parent-box .v2-road-box-label {
+  color: #d6ccbc;
+}
+
+.v2-road-parent-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+.v2-road-card-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.v2-road-open-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 800;
+  border-radius: 8px;
+  justify-content: center;
+}
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .v2-road-map {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .v2-road-row {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .v2-road-zone-name {
+    width: 74px;
+    font-size: 16px;
+  }
+
+  .v2-road-stop-name {
+    font-size: 15px;
+  }
+
+  .v2-road-end {
+    width: 48px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v2-road-bar {
+    padding: 12px;
+  }
+
+  .v2-road-body {
+    display: block;
+    overflow: visible;
+  }
+
+  .v2-road-aside {
+    display: none;
+  }
+
+  .v2-road-map {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .v2-road-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .v2-road-zone-name {
+    width: auto;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2f2b25;
+    font-size: 17px;
+  }
+
+  .v2-road-track {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    gap: 8px;
+  }
+
+  .v2-road-stops,
+  .v2-road-stops--n1,
+  .v2-road-stops--n3,
+  .v2-road-stops--n5 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+
+  .v2-road-stops::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 24px;
+    bottom: 24px;
+    width: 3px;
+    background-color: #4a453d;
+    z-index: 0;
+  }
+
+  .v2-road-node {
+    align-items: stretch;
+  }
+
+  .v2-road-node::before {
+    display: none;
+  }
+
+  .v2-road-stop {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 12px;
+    padding: 8px 10px;
+    min-height: 54px;
+  }
+
+  .v2-road-stop-bulb {
+    width: 44px;
+    height: 44px;
+  }
+
+  .v2-road-now-tag {
+    position: static;
+    transform: none;
+    display: none;
+  }
+
+  .v2-road-stop.is-now .v2-road-stop-text::after {
+    content: "지금 여기";
+    padding: 2px 8px;
+    border-radius: 8px;
+    background-color: #f4b936;
+    color: #151310;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .v2-road-stop-text {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .v2-road-stop-name {
+    text-align: left;
+    font-size: 17px;
+    -webkit-line-clamp: 2;
+  }
+
+  .v2-road-mobile-card {
+    display: block;
+    margin-top: 6px;
+  }
+
+  .v2-road-card--inline {
+    padding: 14px;
+    border: 1px solid #4a453d;
+    border-radius: 8px;
+    background-color: #151310;
+    height: auto;
+  }
+
+  .v2-road-end {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 8px;
+  }
+
+  .v2-road-turn {
+    display: none;
+  }
+
+  .v2-road-gate {
+    flex-direction: row;
+    gap: 10px;
+    padding-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-road-year-btn,
+  .v2-road-stop {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   하나씩 따라 하기 (#follow) 및 들어가는 단추 · 견본 성적표
+   ============================================================ */
+.v2-follow-entry-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid #2f2b25;
+  background-color: #1a1713;
+}
+
+.v2-follow-entry-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 8px;
+}
+
+.v2-follow-view {
+  background-color: #151310;
+  color: #f3ede2;
+}
+
+.v2-follow-top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #2f2b25;
+  background-color: #1a1713;
+}
+
+.v2-follow-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v2-follow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #bfb5a5;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.v2-follow-step.is-past {
+  color: #f3ede2;
+  cursor: pointer;
+  border-color: #3a352c;
+}
+
+.v2-follow-step.is-past:hover {
+  border-color: #f4b936;
+}
+
+.v2-follow-step.is-now {
+  color: #f4b936;
+  border-color: #f4b936;
+  background-color: rgba(244, 185, 54, 0.12);
+}
+
+.v2-follow-step-wire {
+  width: 18px;
+  height: 2px;
+  background-color: #4a453d;
+  flex-shrink: 0;
+}
+
+.v2-follow-all-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.v2-follow-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.v2-follow-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  overflow: hidden;
+}
+
+.v2-follow-main {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v2-follow-single {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.v2-follow-q {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #f3ede2;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.v2-follow-q:focus {
+  outline: none; /* 걸음이 바뀔 때 화면 읽기 프로그램에 알리려고 옮기는 초점이라 테두리를 그리지 않는다 */
+}
+
+.v2-follow-sub {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #d6ccbc;
+}
+
+.v2-follow-year-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 960px;
+}
+
+.v2-follow-year-btn {
+  min-height: 88px;
+  padding: 14px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.v2-follow-year-btn strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.v2-follow-year-btn span {
+  font-size: 15px;
+  color: #bfb5a5;
+}
+
+.v2-follow-year-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-follow-year-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-year-btn.is-active span {
+  color: #2b2416;
+}
+
+.v2-follow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-follow-chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #f4b936;
+  background-color: #231e14;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.v2-follow-chip-x {
+  color: #f4b936;
+  font-weight: 800;
+}
+
+.v2-follow-search-input {
+  width: 100%;
+  min-height: 48px;
+  font-size: 18px;
+  border-radius: 8px;
+}
+
+.v2-follow-dept-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-follow-limit-note,
+.v2-follow-count-note {
+  margin: 0;
+  font-size: 15px;
+  color: #f4b936;
+  font-weight: 600;
+}
+
+.v2-follow-empty-note {
+  margin: 0;
+  font-size: 16px;
+  color: #bfb5a5;
+  line-height: 1.5;
+}
+
+.v2-follow-dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-follow-dept-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1c1914;
+}
+
+.v2-follow-dept-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v2-follow-dept-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+.v2-follow-dept-meta {
+  font-size: 15px;
+  color: #bfb5a5;
+}
+
+.v2-follow-dept-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1.5px solid #f4b936;
+  background-color: #f4b936;
+  color: #151310;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.v2-follow-dept-btn.is-added {
+  background-color: transparent;
+  color: #f4b936;
+}
+
+.v2-follow-dept-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.v2-follow-field-box {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #2f2b25;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-follow-field-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.v2-follow-field-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+.v2-follow-field-note {
+  font-size: 15px;
+  color: #f4b936;
+  font-weight: 700;
+}
+
+.v2-follow-field-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-follow-field-btn {
+  min-height: 44px;
+  min-width: 82px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-follow-field-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-follow-field-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-follow-term-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-follow-term-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-grade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-follow-grade-row {
+  padding: 12px 14px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1c1914;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-follow-grade-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.v2-follow-subj-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+.v2-follow-g-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.v2-follow-g-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #151310;
+  color: #f3ede2;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.v2-follow-g-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-follow-g-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-rank-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.v2-follow-rank-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  color: #d6ccbc;
+}
+
+.v2-follow-rank-input {
+  min-height: 44px;
+  font-size: 17px;
+  border-radius: 8px;
+}
+
+.v2-follow-add-subj {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.v2-follow-add-select {
+  flex: 1 1 200px;
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+.v2-follow-add-btn,
+.v2-follow-rank-toggle {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+.v2-follow-help-pane {
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid #2f2b25;
+  background-color: #1a1713;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-follow-help-card {
+  padding: 14px 16px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #151310;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v2-follow-help-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-follow-help-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #f3ede2;
+  word-break: keep-all;
+}
+
+/* 견본 성적표 (밝은 종이) */
+.v2-sample-paper {
+  background-color: #fffdf7;
+  color: #222222;
+  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid #d9d0be;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-sample-paper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.v2-sample-paper-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #222222;
+}
+
+.v2-sample-look-badge {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background-color: #f4b936;
+  color: #151310;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.v2-sample-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.v2-sample-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  color: #222222;
+}
+
+.v2-sample-table th,
+.v2-sample-table td {
+  border: 1px solid #c9c0ae;
+  padding: 6px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.v2-sample-table th {
+  background-color: #f4efe3;
+  font-weight: 700;
+}
+
+.v2-sample-table th.is-hl-col {
+  background-color: #f4b936;
+  color: #151310;
+}
+
+.v2-sample-table td.is-hl-cell {
+  background-color: #fff4d2;
+}
+
+.v2-sample-ring {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 2.5px solid #e09f14;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #151310;
+  background-color: #fff8df;
+}
+
+.v2-sample-paper-foot {
+  margin: 0;
+  font-size: 15px;
+  color: #555046;
+}
+
+/* 과목 답 화면 */
+.v2-follow-answer-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 22px;
+  overflow: hidden;
+}
+
+.v2-follow-answer-head {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v2-follow-cols {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  overflow: hidden;
+}
+
+.v2-follow-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1a1713;
+}
+
+.v2-follow-col-head {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid #2f2b25;
+  background-color: #201c16;
+}
+
+.v2-follow-col-title {
+  margin: 0 0 4px 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-follow-col-sub {
+  margin: 0;
+  font-size: 15px;
+  color: #d6ccbc;
+  line-height: 1.35;
+}
+
+.v2-follow-col-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-follow-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.v2-follow-side-title {
+  margin: 4px 0 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f4b936;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #353028;
+}
+
+.v2-follow-subj-item {
+  padding: 10px 12px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #151310;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v2-follow-subj-item.is-weak {
+  border-color: #f4b936;
+}
+
+.v2-follow-subj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-follow-subj-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #f3ede2;
+}
+
+.v2-follow-weak-badge {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background-color: #f4b936;
+  color: #151310;
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.v2-follow-subj-who,
+.v2-follow-subj-grade,
+.v2-follow-subj-after {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #d6ccbc;
+}
+
+.v2-follow-subj-grade {
+  color: #f4b936;
+  font-weight: 700;
+}
+
+.v2-follow-answer-extras {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.v2-follow-notes-box,
+.v2-follow-questions-box {
+  flex: 1 1 320px;
+  padding: 12px 16px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1a1713;
+}
+
+.v2-follow-note-line {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #f3ede2;
+}
+
+.v2-follow-note-line:last-child {
+  margin-bottom: 0;
+}
+
+.v2-follow-questions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.v2-follow-questions-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #f4b936;
+}
+
+.v2-follow-copy-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.v2-follow-questions-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #f3ede2;
+}
+
+.v2-follow-closed-box {
+  padding: 20px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  background-color: #1a1713;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-follow-closed-note {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.v2-follow-closed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 성적 따라 하기 */
+.v2-follow-yesno {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.v2-follow-choice-btn {
+  min-height: 54px;
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #1e1b16;
+  color: #f3ede2;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-follow-choice-btn:hover {
+  border-color: #f4b936;
+}
+
+.v2-follow-choice-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-avg-box {
+  padding: 16px;
+  border: 1px solid #353028;
+  border-radius: 8px;
+  background-color: #1a1713;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 460px;
+}
+
+.v2-follow-scale-group {
+  display: flex;
+  gap: 8px;
+}
+
+.v2-follow-scale-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1.5px solid #4a453d;
+  background-color: #151310;
+  color: #f3ede2;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.v2-follow-scale-btn.is-active {
+  background-color: #f4b936;
+  border-color: #f4b936;
+  color: #151310;
+}
+
+.v2-follow-avg-preview {
+  margin: 0;
+  font-size: 18px;
+  color: #f4b936;
+}
+
+.v2-follow-err {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ff8f7a;
+}
+
+.v2-follow-mock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 600px;
+}
+
+.v2-follow-mock-input,
+.v2-follow-pct-input {
+  min-height: 46px;
+  font-size: 18px;
+  border-radius: 8px;
+}
+
+.v2-follow-pct-wrap {
+  max-width: 320px;
+}
+
+.v2-follow-result-card {
+  padding: 24px;
+  border: 2px solid #f4b936;
+  border-radius: 8px;
+  background-color: #1e1a12;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v2-follow-result-big {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #f3ede2;
+  line-height: 1.4;
+}
+
+.v2-follow-result-big strong {
+  color: #f4b936;
+}
+
+.v2-follow-result-sub {
+  font-size: 19px;
+  font-weight: 700;
+  color: #d6ccbc;
+}
+
+.v2-follow-result-empty {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f3ede2;
+  line-height: 1.5;
+}
+
+.v2-follow-result-extra {
+  margin: 0;
+  font-size: 17px;
+  color: #d6ccbc;
+}
+
+/* 하단 고정 줄 */
+.v2-follow-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 24px;
+  border-top: 1px solid #2f2b25;
+  background-color: #1a1713;
+}
+
+.v2-follow-foot-btn,
+.v2-follow-skip-btn,
+.v2-follow-next-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.v2-follow-next-btn {
+  min-width: 112px;
+  font-weight: 800;
+}
+
+@media (max-width: 1023px) {
+  .v2-follow-top {
+    padding: 10px 12px;
+  }
+
+  .v2-follow-step-wire {
+    width: 10px;
+  }
+
+  .v2-follow-body {
+    overflow: visible;
+    padding-bottom: 84px;
+  }
+
+  .v2-follow-split {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .v2-follow-main,
+  .v2-follow-single,
+  .v2-follow-answer-wrap {
+    overflow: visible;
+    height: auto;
+    padding: 14px 12px;
+  }
+
+  .v2-follow-help-pane {
+    overflow: visible;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid #2f2b25;
+    padding: 14px 12px;
+  }
+
+  .v2-follow-q {
+    font-size: 22px;
+  }
+
+  .v2-follow-year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-follow-cols {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .v2-follow-col,
+  .v2-follow-col-body {
+    overflow: visible;
+    height: auto;
+  }
+
+  .v2-follow-answer-extras {
+    flex-direction: column;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .v2-follow-mock-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-follow-foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 58px;
+    z-index: 95;
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-top: 1.5px solid #4a453d;
+  }
+
+  .v2-follow-foot-btn,
+  .v2-follow-skip-btn,
+  .v2-follow-next-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 15px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .v2-follow-view .v2-foot-strip {
+    margin-bottom: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-follow-year-btn,
+  .v2-follow-field-btn,
+  .v2-follow-term-btn,
+  .v2-follow-g-btn,
+  .v2-follow-choice-btn {
+    transition: none;
+  }
+}
+
+.v2-follow-rank-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4b936;
+}
+
+.v2-follow-rank-note:empty {
+  display: none;
+}
+
+.v2-follow-g-btn:disabled {
+  cursor: default;
+}
+
+.v2-follow-g-btn:disabled:not(.is-active) {
+  opacity: 0.45;
+}
+
+.v2-follow-sn-list {
+  margin: 4px 0 2px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v2-follow-sn-list li {
+  padding: 6px 12px;
+  border: 1px solid #4a453d;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #f3ede2;
+}
+
+/* 큰 모니터: 길 지도와 따라 하기를 멀리서도 읽히게 키운다 */
+@media (min-width: 1800px) and (min-height: 940px) {
+  .v2-road-view,
+  .v2-follow-view {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1250px) {
+  .v2-road-view,
+  .v2-follow-view {
+    zoom: 1.45;
+  }
+}
+
+/* 휴대폰: 걸음 표시를 한 줄로 줄인다 */
+@media (max-width: 640px) {
+  .v2-follow-top {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .v2-follow-steps {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .v2-follow-step {
+    padding: 4px 6px;
+    white-space: nowrap;
+  }
+
+  .v2-follow-step:not(.is-now) {
+    border-color: transparent;
+  }
+
+  .v2-follow-step:not(.is-now) .v2-follow-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .v2-follow-step-wire {
+    width: 6px;
+  }
+
+  .v2-follow-all-btn {
+    flex-shrink: 0;
+    padding: 0 10px;
+  }
+}
+
 /* 인쇄: 성적 가리기 + 길잡이 1장 인쇄 */
 @media print {
   #v2-report-root.is-hide-scores-print .v2-score-sensitive {

@@ -543,6 +543,7 @@ export function renderMyScoreView(data) {
       <h1 class="sr-only">내 성적</h1>
       <div class="lt-ctrl-bar" id="v2-my-ctrl-bar">
         <div class="lt-ctrl-row">
+          <button type="button" class="lt-action-btn lt-action-btn--save v2-follow-entry-btn" data-v2-open-follow-score="true">처음이면 하나씩 따라 하기</button>
           <div class="lt-kind-group" role="group" aria-label="성적 입력 방식 전환">
             <button type="button" class="lt-seg-btn${store.avgMode === "avg" ? " is-active" : ""}" data-v2-my-mode="avg" aria-pressed="${store.avgMode === "avg" ? "true" : "false"}">평균만 넣기</button>
             <button type="button" class="lt-seg-btn${store.avgMode === "subj" ? " is-active" : ""}" data-v2-my-mode="subj" aria-pressed="${store.avgMode === "subj" ? "true" : "false"}">과목별로 넣기</button>
@@ -820,6 +821,12 @@ export function mountMyScoreView(container, data, callbacks = {}) {
   root.addEventListener("click", (e) => {
     const btn = e.target?.closest?.("button");
     if (!btn) return;
+
+    if (btn.hasAttribute("data-v2-open-follow-score")) {
+      store.follow = { kind: "score", step: store.guideYear === "모름" ? "year" : "avg", term: null, query: "", known: null };
+      callbacks.onNavigate?.("follow");
+      return;
+    }
 
     if (btn.hasAttribute("data-v2-my-remember")) {
       const next = !store.rememberOnDevice;
