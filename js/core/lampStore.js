@@ -52,6 +52,9 @@ export const store = {
   guideYear: "모름",
   guideBand: "?",
   guideField: "모름",
+  guideStep: "answer", // "rank" | "field" | "answer"
+  guideRegion: "", // 빈칸이면 전국
+  guideMore: false,
   guideExactMode: false,
   guideExactInput: "",
   guideExactScale: "5",

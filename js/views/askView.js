@@ -9,7 +9,7 @@ import { escapeHtml } from "../icons.js";
 import { GLOSSARY } from "../core/glossary.js";
 import { to5, to9, FIELD } from "../core/lampTree.js";
 import { ask } from "../core/lampAsk.js";
-import { YEARS, BANDS, FIELDS, guide } from "../core/lampGuide.js";
+import { YEARS, YEAR_LABEL, BANDS, FIELDS, guide, yearSub, asksRank } from "../core/lampGuide.js";
 import { expandTargetSearchBlob, matchIndexedBlob } from "../core/search.js";
 import { renderSafeExternalLink } from "../core/security.js";
 import {
@@ -218,11 +218,28 @@ function buildAskHeadline(res) {
 }
 
 function renderHomePane() {
+  const today = new Date();
   return `
     <div class="v2-ask-home">
-      <div class="v2-ask-home-grid">
+      <div class="v2-ask-home-grid v2-start">
+        <section class="v2-ask-card v2-ask-card--guide v2-start-main" aria-labelledby="v2-ask-guide-title">
+          <h2 id="v2-ask-guide-title" class="v2-start-q">지금 몇 학년인가요?</h2>
+          <div class="v2-start-years" id="v2-ask-guide-start">
+            ${YEARS.filter((y) => y !== "모름")
+              .map(
+                (y) => `
+              <button type="button" class="v2-start-btn" data-start-year="${escapeHtml(y)}">
+                <strong>${escapeHtml(YEAR_LABEL[y])}</strong>
+                <span>${escapeHtml(yearSub(y, today))}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+          <p class="v2-ask-help">세 번만 누르면 지금 할 일이 나옵니다. 성적을 몰라도 됩니다.</p>
+        </section>
+
         <section class="v2-ask-card v2-ask-card--search" aria-labelledby="v2-ask-search-title">
-          <h2 id="v2-ask-search-title" class="v2-ask-card-title">궁금한 대학이나 등급을 바로 물어보세요</h2>
+          <h2 id="v2-ask-search-title" class="v2-ask-card-title">대학 이름이나 등급을 알면 바로 찾기</h2>
           <form class="v2-ask-form" id="v2-ask-form">
             <label for="v2-ask-q" class="sr-only">대학, 학과, 지역, 등급 입력</label>
             <input
@@ -236,12 +253,6 @@ function renderHomePane() {
             <button type="submit" class="lt-action-btn lt-action-btn--save v2-ask-go-btn" id="v2-ask-go">보기</button>
           </form>
           <p class="v2-ask-help">대학, 학과, 지역, 등급을 띄어 쓰면 됩니다. 예: 경기 간호 3</p>
-        </section>
-
-        <section class="v2-ask-card v2-ask-card--guide" aria-labelledby="v2-ask-guide-title">
-          <h2 id="v2-ask-guide-title" class="v2-ask-card-title">잘 모르겠어요</h2>
-          <p class="v2-ask-help">학년·등수·끌리는 쪽만 누르면 지금 위치, 이번 학기 할 일, 과목을 바로 알려 드립니다.</p>
-          <button type="button" class="lt-action-btn lt-action-btn--save v2-ask-start-btn" id="v2-ask-guide-start" data-ask-start-guide="true">시작하기</button>
         </section>
       </div>
     </div>
@@ -588,29 +599,27 @@ function renderSearchResultPane(data) {
 }
 
 function getGuideInput() {
+  const year = store.guideYear || "모름";
+  const field = store.guideField || "모름";
+  const regions = store.guideRegion ? new Set([store.guideRegion]) : null;
+  if (!asksRank(year, new Date())) return { year, band: "?", g5: null, field, regions: null };
   const storedG5 = getEffectiveG5();
   let g5 = null;
-  if (store.guideExactMode && store.guideExactInput !== "") {
-    const n = Number(store.guideExactInput);
-    if (Number.isFinite(n)) {
-      if (store.guideExactScale === "5" && n >= 1 && n <= 5) g5 = Math.round(n * 100) / 100;
-      else if (store.guideExactScale === "9" && n >= 1 && n <= 9) g5 = to5(n);
-    }
-  } else if (!store.guideExactMode && store.guideBand === "?" && storedG5 != null) {
-    g5 = storedG5;
-  }
-  return {
-    year: store.guideYear || "모름",
-    band: g5 != null ? "?" : store.guideBand || "?",
-    g5,
-    field: store.guideField || "모름",
-    regions: null,
-  };
+  if (store.guideExactMode) g5 = readGuideExact();
+  else if (store.guideBand === "?" && storedG5 != null) g5 = storedG5;
+  return { year, band: g5 != null ? "?" : store.guideBand || "?", g5, field, regions };
+}
+
+function readGuideExact() {
+  const n = Number(store.guideExactInput);
+  if (store.guideExactInput === "" || !Number.isFinite(n)) return null;
+  if (store.guideExactScale === "5") return n >= 1 && n <= 5 ? Math.round(n * 100) / 100 : null;
+  return n >= 1 && n <= 9 ? to5(n) : null;
 }
 
 function buildParentSummaryText(g, D) {
   const lines = [];
-  lines.push(`[입시코치 정리] 학년: ${g.year}${g.exam ? ` (${g.exam}학년도 대입 · ${g.scale || "5"}등급제)` : ""}`);
+  lines.push(`[입시코치 정리] 학년: ${g.label}${g.exam ? ` (${g.exam}학년도 대입 · ${g.scale || "5"}등급제)` : ""}`);
   if (g.pos) {
     const rangeTxt = g.pos.exact
       ? `5등급제 ${g.pos.lo.toFixed(2)} (9등급제 약 ${g.pos.lo9.toFixed(2)})`
@@ -618,9 +627,9 @@ function buildParentSummaryText(g, D) {
     const cntTxt = g.pos.openHi.on === g.pos.openLo.on ? `${g.pos.openLo.on}곳` : `${g.pos.openHi.on}곳에서 ${g.pos.openLo.on}곳`;
     lines.push(`지금 위치: ${rangeTxt}. 내신으로 뽑는 전형에서 작년 합격선(70%선) 안쪽 학과가 있는 대학은 ${g.pos.openLo.all}곳 중 ${cntTxt}입니다.`);
   } else {
-    lines.push("지금 위치: 성적표에서 과목별 석차와 수강자 수를 먼저 확인합니다.");
+    lines.push(`지금 위치: ${g.head}.`);
   }
-  lines.push(`이번 학기 할 일: 1) ${g.todo[0]} 2) ${g.todo[1]} 3) ${g.todo[2]}`);
+  lines.push(`지금 할 일: 1) ${g.todo[0]} 2) ${g.todo[1]} 3) ${g.todo[2]}`);
   if (g.subj) {
     const recs = g.subj.etc.map((x) => x.name).join(", ");
     lines.push(`과목 참고: 수능 공통(${g.subj.suneung.join("·")})${recs ? ` / 자주 나오는 과목(${recs})` : ""}`);
@@ -654,11 +663,92 @@ function renderStrategyFoldHtml(data) {
   `;
 }
 
+const FIELD_SUB = {
+  공학: "컴퓨터, 기계, 전기, 건축",
+  자연: "수학, 물리, 생명, 환경",
+  의약: "의대, 약대, 간호, 보건",
+  인문: "국어, 영어, 역사, 사회",
+  상경: "경영, 경제, 무역",
+  모름: "아직 못 정했어요",
+};
+
+function guideStepNow() {
+  const step = store.guideStep || "answer";
+  return step === "rank" && !asksRank(store.guideYear, new Date()) ? "field" : step;
+}
+
+function renderGuideQuestion(step) {
+  const hasRank = asksRank(store.guideYear, new Date());
+  const total = hasRank ? 3 : 2;
+  const storedG5 = getEffectiveG5();
+  const title = step === "rank" ? "100명 중 몇 등쯤인가요?" : "끌리는 쪽이 있나요?";
+  const sub =
+    step === "rank"
+      ? "과목 등수를 어림잡아 고르면 됩니다. 전교 등수여도 괜찮습니다."
+      : "나중에 바꿔도 됩니다.";
+  const opts =
+    step === "rank"
+      ? BANDS.map(
+          (b) =>
+            `<button type="button" class="v2-start-btn" data-guide-band="${escapeHtml(b.id)}"><strong>${escapeHtml(
+              b.id === "?" ? "잘 모르겠어요" : b.label
+            )}</strong></button>`
+        ).join("")
+      : FIELDS.map(
+          (f) =>
+            `<button type="button" class="v2-start-btn" data-guide-field="${escapeHtml(f)}"><strong>${escapeHtml(
+              f === "모름" ? "잘 모르겠어요" : f
+            )}</strong><span>${escapeHtml(FIELD_SUB[f])}</span></button>`
+        ).join("");
+  const exact =
+    step === "rank"
+      ? `
+        <div class="v2-guide-exact-row">
+          ${
+            storedG5 != null
+              ? `<button type="button" class="lt-action-btn" data-guide-use-mine="true">내 성적 평균으로 보기: 5등급제 ${storedG5.toFixed(2)} (9등급제 약 ${to9(storedG5).toFixed(2)})</button>`
+              : ""
+          }
+          <button type="button" class="lt-action-btn${store.guideExactMode ? " is-active" : ""}" data-guide-exact-toggle="true">평균 등급 숫자를 알아요</button>
+          ${
+            store.guideExactMode
+              ? `
+            <div class="v2-guide-exact-box">
+              <label class="sr-only" for="v2-guide-exact-scale">등급제 선택</label>
+              <select id="v2-guide-exact-scale" class="lt-tbl-select" data-guide-exact-scale="true">
+                <option value="5"${store.guideExactScale === "5" ? " selected" : ""}>5등급제</option>
+                <option value="9"${store.guideExactScale === "9" ? " selected" : ""}>9등급제</option>
+              </select>
+              <label class="sr-only" for="v2-guide-exact-val">평균 등급</label>
+              <input type="number" step="0.01" min="1" max="9" inputmode="decimal" id="v2-guide-exact-val" class="v2-input v2-guide-exact-in" value="${escapeHtml(store.guideExactInput)}" placeholder="예: 2.50" />
+              <button type="button" class="lt-action-btn lt-action-btn--save" data-guide-exact-go="true">다음</button>
+            </div>`
+              : ""
+          }
+        </div>`
+      : "";
+  return `
+    <div class="v2-ask-home">
+      <div class="v2-ask-home-grid v2-start">
+        <section class="v2-ask-card v2-ask-card--guide v2-start-main" aria-labelledby="v2-guide-q-title">
+          <div class="v2-start-top">
+            <button type="button" class="lt-action-btn" data-guide-back="true">뒤로</button>
+            <span class="v2-start-count">${escapeHtml(YEAR_LABEL[store.guideYear] || "")} · 질문 ${step === "rank" ? 2 : total} / ${total}</span>
+          </div>
+          <h2 id="v2-guide-q-title" class="v2-start-q" tabindex="-1">${title}</h2>
+          <div class="v2-start-years v2-start-years--three">${opts}</div>
+          <p class="v2-ask-help">${sub}</p>
+          ${exact}
+        </section>
+      </div>
+    </div>
+  `;
+}
+
 function renderGuidePane(data) {
   const D = data?.lampTree;
   const input = getGuideInput();
   const g = guide(input, D, new Date());
-  const storedG5 = getEffectiveG5();
   const sampleBtnLabel = store.myDemo ? "예시 지우기" : "예시 성적 넣기";
 
   const posCardHtml = g.pos
@@ -678,41 +768,10 @@ function renderGuidePane(data) {
             }`
           )}
         </p>
-      </div>
-      ${
-        g.pos.near.inside.length > 0 || g.pos.near.above.length > 0
-          ? `
-        <div class="v2-guide-near">
-          ${
-            g.pos.near.inside.length > 0
-              ? `<p class="v2-guide-near-lbl">가까운 안쪽 대학</p>
-                 <ul class="v2-guide-near-list">
-                   ${g.pos.near.inside
-                     .map(
-                       (x) =>
-                         `<li><strong>${escapeHtml(fmtUnivCampus(x.row, D))} ${escapeHtml(x.row[3])}</strong> · 5등급제 ${x.cut5.toFixed(2)} (9등급제 ${Number(x.cut9).toFixed(2)})</li>`
-                     )
-                     .join("")}
-                 </ul>`
-              : ""
-          }
-          ${
-            g.pos.near.above.length > 0
-              ? `<p class="v2-guide-near-lbl">조금 위 대학</p>
-                 <ul class="v2-guide-near-list">
-                   ${g.pos.near.above
-                     .map(
-                       (x) =>
-                         `<li><strong>${escapeHtml(fmtUnivCampus(x.row, D))} ${escapeHtml(x.row[3])}</strong> · 5등급제 ${x.cut5.toFixed(2)} (9등급제 ${Number(x.cut9).toFixed(2)})</li>`
-                     )
-                     .join("")}
-                 </ul>`
-              : ""
-          }
-        </div>`
-          : ""
-      }`
-    : `
+      </div>`
+    : `<p class="v2-card-sub">등수를 고르면 숫자가 나옵니다.</p>`;
+
+  const diagramHtml = `
       <div class="v2-report-diagram" aria-label="성적표에서 석차와 수강자 수를 찾는 법">
         <p class="v2-guide-diag-title">성적표에서 ${annotateGlossaryHtml("석차")}와 수강자 수를 찾는 법</p>
         <div class="v2-diag-sheet">
@@ -776,13 +835,49 @@ function renderGuidePane(data) {
             : `<p class="v2-guide-near-lbl">자주 나오는 선택 과목 (자료 대학 ${g.subj.of}곳 중)</p>
                <div class="lt-chip-row">${g.subj.etc.map((x) => `<span class="v2-guide-subj-pill">${escapeHtml(x.name)} (${x.n}곳)</span>`).join("")}</div>`
       }
-      ${grade1Html}`
+      ${input.year === "중3" ? "" : grade1Html}`
     : `<p class="v2-card-sub">과목 선택이 끝난 시기입니다. 이미 들은 과목 등급을 지키고, 목표 대학의 ${annotateGlossaryHtml("수능최저")}와 모집요강을 확인합니다.</p>`;
+
+  const item = (x) =>
+    `<li><strong>${escapeHtml(fmtUnivCampus(x.row, D))} ${escapeHtml(x.row[3])}</strong><span>5등급제 ${x.cut5.toFixed(2)} (9등급제 ${Number(x.cut9).toFixed(2)})</span></li>`;
+  const order = ["서울", "경기·인천", "강원", "대전·세종·충청", "대구·경북", "부산·울산·경남", "광주·전라", "제주"];
+  const regions = [...new Set(D.univ.map((u) => u[1]))].filter(Boolean).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const near = g.pos?.near;
+  const asked = asksRank(input.year, new Date());
+  const sideHtml = near
+    ? `
+      <h3 class="v2-card-title">예를 들면 이런 곳</h3>
+      <div class="lt-chip-row" role="group" aria-label="지역 고르기">
+        ${["", ...regions]
+          .map(
+            (r) =>
+              `<button type="button" class="lt-chip${(store.guideRegion || "") === r ? " is-active" : ""}" data-guide-region="${escapeHtml(r)}" aria-pressed="${(store.guideRegion || "") === r ? "true" : "false"}">${escapeHtml(r || "전국")}</button>`
+          )
+          .join("")}
+      </div>
+      <p class="v2-guide-near-lbl">작년 합격선 안쪽</p>
+      ${near.inside.length > 0 ? `<ul class="v2-guide-pick">${near.inside.map(item).join("")}</ul>` : `<p class="v2-card-sub">이 조건에는 안쪽 학과가 없습니다. 지역이나 끌리는 쪽을 바꿔 보세요.</p>`}
+      ${near.above.length > 0 ? `<p class="v2-guide-near-lbl">조금만 올리면 닿는 곳</p><ul class="v2-guide-pick">${near.above.map(item).join("")}</ul>` : ""}
+      <p class="v2-card-sub">${g.pos.exact ? "이 평균" : "고른 등수의 가운데"}에서 가까운 학과 가운데 모집인원이 많은 대학부터 보여 줍니다.</p>`
+    : asked
+      ? diagramHtml
+      : input.year === "중3"
+        ? grade1Html
+        : `<h3 class="v2-card-title">정시 위치 보기</h3>
+           <p class="v2-card-sub">수능 백분위를 알면 "가천대 백분위 80"처럼 물어보세요. 작년 정시 합격선과 견줘 드립니다.</p>`;
+
+  const bandNow = BANDS.find((b) => b.id === input.band);
+  const rankText =
+    input.g5 != null ? `평균 5등급제 ${input.g5.toFixed(2)} (9등급제 약 ${to9(input.g5).toFixed(2)})` : bandNow && bandNow.id !== "?" ? bandNow.label : "등수 모름";
 
   return `
     <div class="lt-ctrl-bar v2-ask-bar">
       <div class="lt-ctrl-row v2-guide-topbar">
-        <span class="v2-guide-top-title">잘 모르겠어요 · 누르는 즉시 답이 바뀝니다</span>
+        <div class="v2-guide-top-acts">
+          <button type="button" class="lt-action-btn" data-ask-go-home="true">${escapeHtml(YEAR_LABEL[input.year] || "학년")} 바꾸기</button>
+          ${asked ? `<button type="button" class="lt-action-btn" data-guide-step="rank">${escapeHtml(rankText)} 바꾸기</button>` : ""}
+          <button type="button" class="lt-action-btn" data-guide-step="field">${escapeHtml(input.field === "모름" ? "끌리는 쪽 모름" : input.field)} 바꾸기</button>
+        </div>
         <div class="v2-guide-top-acts">
           <button type="button" class="lt-action-btn" data-v2-sample-fill="true">${escapeHtml(sampleBtnLabel)}</button>
           <button type="button" class="lt-action-btn" data-ask-go-home="true">처음으로</button>
@@ -791,93 +886,48 @@ function renderGuidePane(data) {
     </div>
 
     <div class="v2-guide-scroll">
-      <section class="v2-guide-qs" aria-label="질문 세 개">
-        <div class="v2-guide-q-row">
-          <span class="v2-guide-q-label">1. 학년</span>
-          <div class="lt-chip-row">
-            ${YEARS.map(
-              (y) =>
-                `<button type="button" class="lt-chip${store.guideYear === y ? " is-active" : ""}" data-guide-year="${escapeHtml(y)}" aria-pressed="${store.guideYear === y ? "true" : "false"}">${escapeHtml(y)}</button>`
-            ).join("")}
-          </div>
-        </div>
+      <div class="v2-guide-wrap">
+      <h2 class="v2-guide-head" id="v2-guide-head" tabindex="-1">${escapeHtml(g.head)}</h2>
+      ${g.pos ? `<p class="v2-card-sub v2-guide-headsub">${annotateGlossaryHtml("내신으로 뽑는 교과 전형의 작년 70%선으로 셌습니다. 합격을 약속하는 숫자는 아닙니다.")}</p>` : ""}
 
-        <div class="v2-guide-q-row">
-          <span class="v2-guide-q-label">2. 100명 중 등수</span>
-          <div class="lt-chip-row">
-            ${BANDS.map(
-              (b) =>
-                `<button type="button" class="lt-chip${!store.guideExactMode && store.guideBand === b.id ? " is-active" : ""}" data-guide-band="${escapeHtml(b.id)}" aria-pressed="${!store.guideExactMode && store.guideBand === b.id ? "true" : "false"}">${escapeHtml(b.label)}</button>`
-            ).join("")}
-            <button type="button" class="lt-action-btn${store.guideExactMode ? " is-active" : ""}" data-guide-exact-toggle="true">숫자를 알아요</button>
-          </div>
-          ${
-            store.guideExactMode
-              ? `
-            <div class="v2-guide-exact-box">
-              <label class="sr-only" for="v2-guide-exact-val">내신 등급 직접 입력</label>
-              <select id="v2-guide-exact-scale" class="lt-tbl-select" data-guide-exact-scale="true" aria-label="등급제 선택">
-                <option value="5"${store.guideExactScale === "5" ? " selected" : ""}>5등급제</option>
-                <option value="9"${store.guideExactScale === "9" ? " selected" : ""}>9등급제</option>
-              </select>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
-                max="${store.guideExactScale === "5" ? "5" : "9"}"
-                id="v2-guide-exact-val"
-                class="v2-input v2-guide-exact-in"
-                value="${escapeHtml(store.guideExactInput || (storedG5 != null ? storedG5.toFixed(2) : ""))}"
-                placeholder="예: 2.50"
-              />
-            </div>`
-              : storedG5 != null && store.guideBand === "?"
-                ? `<p class="v2-card-sub">내 성적에 넣은 평균(5등급제 ${storedG5.toFixed(2)}, 9등급제 약 ${to9(storedG5).toFixed(2)})으로 보고 있습니다.</p>`
-                : ""
-          }
-        </div>
-
-        <div class="v2-guide-q-row">
-          <span class="v2-guide-q-label">3. 끌리는 쪽</span>
-          <div class="lt-chip-row">
-            ${FIELDS.map(
-              (f) =>
-                `<button type="button" class="lt-chip${store.guideField === f ? " is-active" : ""}" data-guide-field="${escapeHtml(f)}" aria-pressed="${store.guideField === f ? "true" : "false"}">${escapeHtml(f)}</button>`
-            ).join("")}
-          </div>
-        </div>
+      <section class="v2-guide-two" aria-label="한 줄 답">
+        <article class="v2-my-card v2-guide-one">
+          <h3 class="v2-card-title">지금 할 일 하나</h3>
+          <p class="v2-guide-do">${escapeHtml(g.todo[0])}</p>
+          <p class="v2-guide-why">${escapeHtml(g.why)}</p>
+          <p class="v2-guide-near-lbl">그다음에 할 일</p>
+          <ol class="v2-guide-todo-list">
+            ${g.todo.slice(1).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+          </ol>
+        </article>
+        <article class="v2-my-card v2-guide-ans-card v2-guide-side">${sideHtml}</article>
       </section>
 
       <div id="v2-guide-glos-pop" class="v2-guide-glos-pop" hidden role="status"></div>
 
-      <section class="v2-guide-answers" aria-label="맞춤 안내 세 칸">
-        <article class="v2-my-card v2-guide-ans-card">
-          <h3 class="v2-card-title">1) 지금 위치</h3>
-          ${posCardHtml}
-        </article>
-
-        <article class="v2-my-card v2-guide-ans-card">
-          <h3 class="v2-card-title">2) 이번 학기에 할 일 셋</h3>
-          <ol class="v2-guide-todo-list">
-            ${g.todo.map((t) => `<li>${annotateGlossaryHtml(t)}</li>`).join("")}
-          </ol>
-        </article>
-
-        <article class="v2-my-card v2-guide-ans-card">
-          <h3 class="v2-card-title">3) 나중에 후회가 적은 과목</h3>
-          ${subjCardHtml}
-        </article>
-      </section>
-
-      ${g.dataNote ? `<p class="v2-ask-notice v2-guide-datanote">${escapeHtml(g.dataNote)}</p>` : ""}
-
       <div class="v2-guide-actions">
-        <button type="button" class="lt-action-btn lt-action-btn--save" data-guide-to-ask="true">이 조건으로 대학 보기</button>
+        <button type="button" class="lt-action-btn lt-action-btn--save" data-guide-to-ask="true">${asked || input.year === "중3" ? "이 조건으로 대학 보기" : "정시로 대학 보기"}</button>
         <button type="button" class="lt-action-btn" data-guide-copy-parent="true">부모님께 보낼 글 복사</button>
         <button type="button" class="lt-action-btn" data-guide-print="true">인쇄</button>
       </div>
 
+      <details class="v2-detail-fold v2-guide-more" data-guide-more="true"${store.guideMore ? " open" : ""}>
+        <summary class="v2-detail-fold-sum">숫자와 과목 자세히 보기</summary>
+        <div class="v2-detail-fold-body v2-guide-answers">
+          <article class="v2-my-card v2-guide-ans-card">
+            <h3 class="v2-card-title">지금 위치</h3>
+            ${posCardHtml}
+          </article>
+          <article class="v2-my-card v2-guide-ans-card">
+            <h3 class="v2-card-title">나중에 후회가 적은 과목</h3>
+            ${subjCardHtml}
+          </article>
+        </div>
+      </details>
+
+      ${g.dataNote ? `<p class="v2-ask-notice v2-guide-datanote">${escapeHtml(g.dataNote)}</p>` : ""}
       ${renderStrategyFoldHtml(data)}
+      </div>
     </div>
   `;
 }
@@ -897,7 +947,8 @@ export function renderAskView(data) {
   } else if (store.askMode === "search") {
     bodyHtml = renderSearchResultPane(data);
   } else if (store.askMode === "guide") {
-    bodyHtml = renderGuidePane(data);
+    const step = guideStepNow();
+    bodyHtml = step === "answer" ? renderGuidePane(data) : renderGuideQuestion(step);
   } else {
     bodyHtml = renderHomePane();
   }
@@ -920,6 +971,16 @@ export function mountAskView(container, data, callbacks = {}) {
     mountAskView(container, data, callbacks);
     updateScoreStripDom();
   };
+
+  const goStep = (step) => {
+    store.askMode = "guide";
+    store.guideStep = step;
+    rerender();
+    container.querySelector("#v2-guide-q-title, #v2-guide-head")?.focus?.({ preventScroll: true });
+  };
+  root.querySelector("[data-guide-more]")?.addEventListener("toggle", (e) => {
+    store.guideMore = e.target.open;
+  });
 
   // Lazy load official 2027 & history chunks when detail is open
   if (store.askMode === "search" && store.askSelectedKey && data?.lampTree) {
@@ -975,8 +1036,7 @@ export function mountAskView(container, data, callbacks = {}) {
       return;
     }
     if (t.id === "v2-guide-exact-val") {
-      store.guideExactInput = t.value;
-      rerender();
+      store.guideExactInput = t.value; // 다시 그리면 적던 칸을 놓치므로 '다음'을 누를 때 읽는다
     }
   });
 
@@ -984,7 +1044,6 @@ export function mountAskView(container, data, callbacks = {}) {
     const t = e.target;
     if (t.matches("[data-guide-exact-scale]")) {
       store.guideExactScale = t.value === "9" ? "9" : "5";
-      rerender();
     }
   });
 
@@ -1010,8 +1069,53 @@ export function mountAskView(container, data, callbacks = {}) {
 
     const startGuide = e.target?.closest?.("[data-ask-start-guide]");
     if (startGuide) {
-      store.askMode = "guide";
+      // 잘 모르겠어요 = 첫 화면의 학년 질문부터
+      store.askMode = "home";
+      store.askSelectedKey = null;
+      store.askMobileDetailOpen = false;
       rerender();
+      return;
+    }
+    const startYear = e.target?.closest?.("[data-start-year]");
+    if (startYear) {
+      store.guideYear = startYear.getAttribute("data-start-year") || "모름";
+      goStep(asksRank(store.guideYear, new Date()) ? "rank" : "field");
+      return;
+    }
+    const stepBtn = e.target?.closest?.("[data-guide-step]");
+    if (stepBtn) {
+      goStep(stepBtn.getAttribute("data-guide-step"));
+      return;
+    }
+    const backBtn = e.target?.closest?.("[data-guide-back]");
+    if (backBtn) {
+      if (guideStepNow() === "field" && asksRank(store.guideYear, new Date())) goStep("rank");
+      else {
+        store.askMode = "home";
+        rerender();
+      }
+      return;
+    }
+    const regionBtn = e.target?.closest?.("[data-guide-region]");
+    if (regionBtn) {
+      store.guideRegion = regionBtn.getAttribute("data-guide-region") || "";
+      const keep = root.querySelector(".v2-guide-scroll")?.scrollTop || 0;
+      rerender();
+      const sc = container.querySelector(".v2-guide-scroll");
+      if (sc) sc.scrollTop = keep;
+      return;
+    }
+    const mineBtn = e.target?.closest?.("[data-guide-use-mine]");
+    if (mineBtn) {
+      store.guideExactMode = false;
+      store.guideBand = "?";
+      goStep("field");
+      return;
+    }
+    const exactGo = e.target?.closest?.("[data-guide-exact-go]");
+    if (exactGo) {
+      if (readGuideExact() == null) callbacks.onToast?.(store.guideExactScale === "5" ? "5등급제는 1에서 5 사이로 적어 주세요." : "9등급제는 1에서 9 사이로 적어 주세요.");
+      else goStep("field");
       return;
     }
 
@@ -1125,17 +1229,11 @@ export function mountAskView(container, data, callbacks = {}) {
     }
 
     // Guide controls
-    const gYear = e.target?.closest?.("[data-guide-year]");
-    if (gYear) {
-      store.guideYear = gYear.getAttribute("data-guide-year") || "모름";
-      rerender();
-      return;
-    }
     const gBand = e.target?.closest?.("[data-guide-band]");
     if (gBand) {
       store.guideExactMode = false;
       store.guideBand = gBand.getAttribute("data-guide-band") || "?";
-      rerender();
+      goStep("field");
       return;
     }
     const gExact = e.target?.closest?.("[data-guide-exact-toggle]");
@@ -1147,7 +1245,7 @@ export function mountAskView(container, data, callbacks = {}) {
     const gField = e.target?.closest?.("[data-guide-field]");
     if (gField) {
       store.guideField = gField.getAttribute("data-guide-field") || "모름";
-      rerender();
+      goStep("answer");
       return;
     }
     const glosBtn = e.target?.closest?.("[data-ask-glos]");
@@ -1165,11 +1263,13 @@ export function mountAskView(container, data, callbacks = {}) {
     if (toAskBtn) {
       const inp = getGuideInput();
       const parts = [];
+      if (inp.regions) parts.push(store.guideRegion.split("·")[0]);
       if (inp.field && inp.field !== "모름") parts.push(inp.field);
       const b = BANDS.find((x) => x.id === inp.band);
       const g5Val = inp.g5 ?? (b && b.lo != null ? Math.round(((b.lo + b.hi) / 2) * 100) / 100 : null);
       if (g5Val != null) parts.push(g5Val.toFixed(2));
-      store.askQuery = parts.join(" ").trim() || "가천대 2.5";
+      if (!asksRank(inp.year, new Date()) && inp.year !== "중3") parts.push("정시");
+      store.askQuery = parts.join(" ").trim() || (inp.year === "중3" ? "가천대" : "가천대 2.5");
       store.askBase = "5";
       store.askMode = "search";
       store.askShowRest = false;
@@ -1189,6 +1289,8 @@ export function mountAskView(container, data, callbacks = {}) {
     }
     const printBtn = e.target?.closest?.("[data-guide-print]");
     if (printBtn) {
+      const more = root.querySelector("[data-guide-more]");
+      if (more) more.open = true;
       window.print();
     }
   });

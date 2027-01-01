@@ -223,7 +223,12 @@ try {
   await saveShot("ask_home_1440");
 
   // 수동 흐름 (a) + 항목 13 (전략 참고 규칙) + 쉬운 용어 점선 밑줄 팝업
-  await evalJs(`document.querySelector('#v2-ask-guide-start')?.click()`);
+  const yearNames = await evalJs(`[...document.querySelectorAll('[data-start-year] strong')].map((b) => b.textContent.trim()).join()`);
+  record("START", "첫 질문은 예비 고1, 고1, 고2, 고3, 졸업생 (초등, 중학생 없음)", yearNames === "예비 고1,고1,고2,고3,졸업생", yearNames);
+  for (const q of ['[data-start-year="고1"]', '[data-guide-band="?"]', '[data-guide-field="모름"]']) {
+    await evalJs(`document.querySelector('${q}')?.click()`);
+    await sleep(120);
+  }
   await sleep(220);
   await saveShot("ask_guide_1440");
   const guideCheck = await evalJs(`(() => {
@@ -249,8 +254,8 @@ try {
   })()`);
   record(
     "FLOW-A",
-    "잘 모르겠어요 — 모름 3개 유지 시 3칸·성적표 그림·점선 용어 팝업·부모님 글 복사",
-    guideCheck.cards === 3 && guideCheck.hasDiagram && guideCheck.todoCount === 3 && guideCheck.glosPopOpen && guideCheck.copiedParent,
+    "잘 모르겠어요 — 고1, 등수와 끌리는 쪽 모름이면 할 일 하나, 그다음 둘, 성적표 그림·점선 용어 팝업·부모님 글 복사",
+    guideCheck.cards === 3 && guideCheck.hasDiagram && guideCheck.todoCount === 2 && guideCheck.glosPopOpen && guideCheck.copiedParent,
     JSON.stringify(guideCheck)
   );
   record(
@@ -929,6 +934,11 @@ try {
         }
 
         await evalJs(`document.querySelector('[data-ask-start-guide]')?.click()`);
+        await sleep(120);
+        for (const q of ['[data-start-year="고1"]', '[data-guide-band="3"]', '[data-guide-field="공학"]']) {
+          await evalJs(`document.querySelector('${q}')?.click()`);
+          await sleep(120);
+        }
         await sleep(260);
         if (vp.name === "390x844") await saveShot("ask_guide_390");
         const aGuide = await evalJs(auditScript);
